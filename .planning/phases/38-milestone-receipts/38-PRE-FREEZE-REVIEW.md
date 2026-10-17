@@ -24,7 +24,7 @@ findings:
   total: 0
 status: clean
 ---
-<!-- phase38-preparation/1 kind=review source_sha=ca5f78a40eb7640b016a8f0a040044f3c1377171 codedigest=9cb9896984d35ec6f8d44029de8e8b8b30fb7147795970f3be731fe4b96b1ff3 disposition=clear -->
+<!-- phase38-preparation/1 kind=review source_sha=cdd959fd77ce285c5770172c51e1530ead9968de codedigest=9cb9896984d35ec6f8d44029de8e8b8b30fb7147795970f3be731fe4b96b1ff3 disposition=clear -->
 
 # Phase 38: Pre-freeze Code Review
 
@@ -54,3 +54,7 @@ No open findings.
 _Reviewed: 2026-10-17T07:59:19Z_
 _Reviewer: the agent (gsd-code-reviewer)_
 _Depth: standard_
+
+## Replacement actual-freeze source-equivalence binding — 2026-10-17
+
+The preparation marker now binds actual freeze `cdd959fd77ce285c5770172c51e1530ead9968de` to inspected/executed code source `ca5f78a40eb7640b016a8f0a040044f3c1377171`, with identical canonical codedigest `9cb9896984d35ec6f8d44029de8e8b8b30fb7147795970f3be731fe4b96b1ff3`. Every intervening commit changes planning metadata only and excludes protected config; the freeze tree contains status:validated preparation. Reviews, executions and the phase372 acceptance block retain their real source identity; this is a checked source-equivalence binding, not rerun or relabeled evidence. Earlier actual-freeze sections remain historical. Final hosted approval/execution/binding and EVD-17 remain pending.

@@ -11,7 +11,7 @@ source_sha: ca5f78a40eb7640b016a8f0a040044f3c1377171
 codedigest: 9cb9896984d35ec6f8d44029de8e8b8b30fb7147795970f3be731fe4b96b1ff3
 created: "2026-10-17"
 ---
-<!-- phase38-preparation/1 kind=security source_sha=ca5f78a40eb7640b016a8f0a040044f3c1377171 codedigest=9cb9896984d35ec6f8d44029de8e8b8b30fb7147795970f3be731fe4b96b1ff3 disposition=secured -->
+<!-- phase38-preparation/1 kind=security source_sha=cdd959fd77ce285c5770172c51e1530ead9968de codedigest=9cb9896984d35ec6f8d44029de8e8b8b30fb7147795970f3be731fe4b96b1ff3 disposition=secured -->
 
 # Phase38 replacement-freeze security
 
@@ -40,3 +40,7 @@ The auditor independently inspected the retained parent executions: bounded prod
 | internal/compiler/session/session_phase38_receipts_test.go | 6648de034f8be3147ef57862a20179f97848e5a7d86e4ce7dc27f86f293f6266 |
 
 Four partial parent scopes and expensive native/mutation/full/race/producer lanes remain hosted. The failed24cfc634/run38991888297/1 is historical, with four failed jobs and race not run. Replacement freeze selection, exact-SHA approval, authenticated successful hosted receipts and final retained-byte binding remain pending. User config SHA148ccc4c56db8516788c264216ae277d9860d43e00b92de299d8ccff2fd59521 remains unstaged; lock/cache/private sibling remain untouched. No unregistered flags were identified in the incremental scope.
+
+## Replacement actual-freeze source-equivalence binding — 2026-10-17
+
+The preparation marker now binds actual freeze `cdd959fd77ce285c5770172c51e1530ead9968de` to inspected/executed code source `ca5f78a40eb7640b016a8f0a040044f3c1377171`, with identical canonical codedigest `9cb9896984d35ec6f8d44029de8e8b8b30fb7147795970f3be731fe4b96b1ff3`. Every intervening commit changes planning metadata only and excludes protected config; the freeze tree contains status:validated preparation. Reviews, executions and the phase372 acceptance block retain their real source identity; this is a checked source-equivalence binding, not rerun or relabeled evidence. Earlier actual-freeze sections remain historical. Final hosted approval/execution/binding and EVD-17 remain pending.

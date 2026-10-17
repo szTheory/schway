@@ -37,7 +37,7 @@ nyquist:
   partial_phases: ["38"]
   not_validated_phases: []
 ---
-<!-- phase38-preparation/1 kind=audit source_sha=ca5f78a40eb7640b016a8f0a040044f3c1377171 codedigest=9cb9896984d35ec6f8d44029de8e8b8b30fb7147795970f3be731fe4b96b1ff3 disposition=EVD-17-pending -->
+<!-- phase38-preparation/1 kind=audit source_sha=cdd959fd77ce285c5770172c51e1530ead9968de codedigest=9cb9896984d35ec6f8d44029de8e8b8b30fb7147795970f3be731fe4b96b1ff3 disposition=EVD-17-pending -->
 
 # M007 source-closure milestone audit
 
@@ -127,3 +127,7 @@ Only pending requirement: EVD-17
 Independent integration review carries forward seven wired seams and five product flows after verifying the sole bcfc→ca5f code delta is the Phase38 test wrapper. The old host-dependent missing-Go assertion is removed; the isolated refusal remains, and the real capture now requires the actual supported host label. Independent review is clear; Phase38 preparation security closes7/7 and incremental Phase37.2 security retains19/19 dispositions. All46finite gate controls passed after the change. These new observations do not relabel historical engine/optimization/hosted receipts or promote the four partial parent scopes.
 
 Three-source requirement joins remain18satisfied/19total:15direct summary joins,3documented manual owner/consumer joins and onlyEVD-17pending exclusivelyPhase38. No unintended orphan, implementation blocker or new language requirement was found. The previous canonical audit bytes are preserved in PRE-REFREEZE-MILESTONE-AUDIT.md; its initial pending-finalization wording remains historical. The actual-SHA checkpoint remains mandatory.
+
+## Replacement actual-freeze source-equivalence binding — 2026-10-17
+
+The preparation marker now binds actual freeze `cdd959fd77ce285c5770172c51e1530ead9968de` to inspected/executed code source `ca5f78a40eb7640b016a8f0a040044f3c1377171`, with identical canonical codedigest `9cb9896984d35ec6f8d44029de8e8b8b30fb7147795970f3be731fe4b96b1ff3`. Every intervening commit changes planning metadata only and excludes protected config; the freeze tree contains status:validated preparation. Reviews, executions and the phase372 acceptance block retain their real source identity; this is a checked source-equivalence binding, not rerun or relabeled evidence. Earlier actual-freeze sections remain historical. Final hosted approval/execution/binding and EVD-17 remain pending.

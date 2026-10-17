@@ -6,7 +6,7 @@ nyquist_compliant: false
 wave_0_complete: true
 created: "2026-10-16"
 ---
-<!-- phase38-preparation/1 kind=validation source_sha=ca5f78a40eb7640b016a8f0a040044f3c1377171 codedigest=9cb9896984d35ec6f8d44029de8e8b8b30fb7147795970f3be731fe4b96b1ff3 disposition=focused -->
+<!-- phase38-preparation/1 kind=validation source_sha=cdd959fd77ce285c5770172c51e1530ead9968de codedigest=9cb9896984d35ec6f8d44029de8e8b8b30fb7147795970f3be731fe4b96b1ff3 disposition=focused -->
 
 # Phase 38 — Validation Strategy
 
@@ -170,3 +170,7 @@ All24 fixed Phase37.2 captures were also re-executed at the new code digest9cb98
 This document remains status:validated for executed preparation; nyquist_compliant:false until hosted authority and final retained-byte binding. Actual new freeze SHA and preparation marker will be rebound only after these committed facts exist. Old actual-SHA approval was consumed and cannot authorize the replacement.
 
 Current-source independent code review is clear; preparation security closes7/7 and closure security retains19/19. The fresh18/19audit has no implementation blocker. After rebinding actual report/audit bytes, the real closure gate returned `{"valid":true,"problems":[]}`, exit0. Canonical freshness and actual freeze preflight follow the committed preparation.
+
+## Replacement actual-freeze source-equivalence binding — 2026-10-17
+
+The preparation marker now binds actual freeze `cdd959fd77ce285c5770172c51e1530ead9968de` to inspected/executed code source `ca5f78a40eb7640b016a8f0a040044f3c1377171`, with identical canonical codedigest `9cb9896984d35ec6f8d44029de8e8b8b30fb7147795970f3be731fe4b96b1ff3`. Every intervening commit changes planning metadata only and excludes protected config; the freeze tree contains status:validated preparation. Reviews, executions and the phase372 acceptance block retain their real source identity; this is a checked source-equivalence binding, not rerun or relabeled evidence. Earlier actual-freeze sections remain historical. Final hosted approval/execution/binding and EVD-17 remain pending.
