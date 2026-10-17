@@ -85,8 +85,11 @@ func gateUnitConsumerFile(t *testing.T, label string, src any) bool {
 
 // TestPhase30GateUnitConsumerInventory is the consumer half of flag (c): the
 // non-test files outside diagnostic and debugmap that name the identity-bearing
-// diagnostic types or debugmap.Entry are pinned, so plan 30-02's Unit plumbing
-// knows every consumer it can touch.
+// diagnostic types or debugmap.Entry are pinned, so Unit plumbing knows every
+// consumer it can touch. protocol/presentation.go resolves the source unit for
+// primary, cause, and repair spans; session_file_application.go forwards
+// diagnostics and constructs pathoracle refusal diagnostics. session_entry.go
+// remains a synthetic diagnostic producer.
 func TestPhase30GateUnitConsumerInventory(t *testing.T) {
 	root := testsupport.ProjectPath()
 	var files []string
@@ -134,12 +137,14 @@ func TestPhase30GateUnitConsumerInventory(t *testing.T) {
 		"internal/compiler/modload/load.go",
 		"internal/compiler/modload/merge.go",
 		"internal/compiler/modload/resolve.go",
+		"internal/compiler/protocol/presentation.go",
 		"internal/compiler/protocol/protocol.go",
 		"internal/compiler/reduce/mismatch.go",
 		"internal/compiler/session/session.go",
 		"internal/compiler/session/session_admit.go",
 		"internal/compiler/session/session_app_verify.go",
 		"internal/compiler/session/session_entry.go",
+		"internal/compiler/session/session_file_application.go",
 		"internal/compiler/session/session_modules.go",
 		"internal/compiler/session/session_phase5.go",
 		"internal/compiler/session/session_phase5_compare.go",

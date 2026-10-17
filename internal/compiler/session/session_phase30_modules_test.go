@@ -10,6 +10,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"reflect"
 	"regexp"
 	"sort"
 	"strings"
@@ -156,10 +157,21 @@ func TestPhase30CheckFileThroughLoader(t *testing.T) {
 			t.Fatal(err)
 		}
 		fromBytes := session.Check(source)
-		fileJSON, _ := json.Marshal(fromFile)
-		byteJSON, _ := json.Marshal(fromBytes)
-		if !bytes.Equal(fileJSON, byteJSON) {
-			t.Fatalf("CheckFile differs from Check(bytes):\n%s\n%s", fileJSON, byteJSON)
+		if fromFile.Presentation == nil {
+			t.Fatal("CheckFile must retain the caller-supplied source presentation")
+		}
+		entry, ok := fromFile.Presentation.Sources[""]
+		if !ok || entry.Label != path || !bytes.Equal(entry.Bytes, source) || len(fromFile.Presentation.Sources) != 1 {
+			t.Fatalf("CheckFile entry presentation = %+v, want only exact label %q and captured source bytes", fromFile.Presentation, path)
+		}
+		if fromBytes.Presentation != nil {
+			t.Fatal("Check(bytes) must not invent a file presentation label")
+		}
+		fileSemantic, bytesSemantic := fromFile, fromBytes
+		fileSemantic.Presentation = nil
+		bytesSemantic.Presentation = nil
+		if !reflect.DeepEqual(fileSemantic, bytesSemantic) {
+			t.Fatalf("after clearing only Presentation, CheckFile differs semantically from Check(bytes):\nfile=%+v\nbytes=%+v", fileSemantic, bytesSemantic)
 		}
 		if fromFile.UnitTrees != nil {
 			t.Fatal("a no-import program must carry no UnitTrees")
@@ -391,6 +403,46 @@ func phase30CloneProgram(t *testing.T, program core.Program) core.Program {
 		t.Fatal(err)
 	}
 	return clone
+}
+
+func phase30ForeignFault(t *testing.T, program core.Program, functionID string) core.Program {
+	t.Helper()
+	forged := phase30CloneProgram(t, program)
+	function := &forged.Functions[phase30FunctionIndex(t, forged, functionID)]
+	if function.Linear == nil || len(function.Linear.Operations) == 0 {
+		t.Fatalf("function %s has no operation for the Foreign mutation", functionID)
+	}
+	last := len(function.Linear.Operations) - 1
+	function.Linear.Operations[last].Foreign = &core.ForeignOperationContract{
+		Symbol: "forged_symbol", ABIType: "forged_abi", Mode: "acquire", ParameterType: "U64", ResultType: "U64", Unwind: "none", NonlocalExit: "none",
+	}
+	return forged
+}
+
+func phase30SameNameUncalledHelperFixture(t *testing.T) string {
+	t.Helper()
+	entry := phase30SameNameFixture(t)
+	libPath := filepath.Join(filepath.Dir(entry), "lib.schway")
+	libBytes, err := os.ReadFile(libPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	libSource := string(libBytes)
+	libSource, ok := strings.CutPrefix(libSource, "module lib\n\nexport {\n  fn run\n}\n\n")
+	if !ok {
+		t.Fatal("same-name library fixture has an unexpected header")
+	}
+	libSource = "module lib\n\nexport {\n  fn run\n}\n\n" + libSource
+	before := libSource
+	libSource = strings.Replace(libSource, "\nfn run(n: U64) -> U64 {", "\nfn safe(n: U64) -> U64 {\n  let r = n % 7\n  r\n}\n\nfn run(n: U64) -> U64 {", 1)
+	libSource = strings.Replace(libSource, "let h = helper(n)", "let h = safe(n)", 1)
+	if libSource == before || strings.Contains(libSource, "let h = helper(n)") || !strings.Contains(libSource, "fn helper(n: U64)") || !strings.Contains(libSource, "fn safe(n: U64)") {
+		t.Fatal("same-name fixture did not redirect lib.run to a safe equivalent helper")
+	}
+	if err := os.WriteFile(libPath, []byte(libSource), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	return entry
 }
 
 func phase30FunctionIndex(t *testing.T, program core.Program, id string) int {
@@ -833,17 +885,60 @@ func TestPhase30SameBareNameTwoModules(t *testing.T) {
 		if err := pathoracle.ValidateLocalOwnerPaths(phase30CloneProgram(t, program)); err != nil {
 			t.Fatalf("faithful program refused: %v", err)
 		}
-		forged := phase30CloneProgram(t, program)
-		function := &forged.Functions[phase30FunctionIndex(t, forged, phase30LibHelperID)]
-		last := len(function.Linear.Operations) - 1
-		function.Linear.Operations[last].Foreign = &core.ForeignOperationContract{
-			Symbol: "forged_symbol", ABIType: "forged_abi", Mode: "acquire", ParameterType: "U64", ResultType: "U64", Unwind: "none", NonlocalExit: "none",
+		calledFault := phase30ForeignFault(t, program, phase30LibHelperID)
+		libRunCallID := ""
+		for _, function := range program.Functions {
+			if function.ID != "s1:lib:fn:run" || function.Linear == nil {
+				continue
+			}
+			for _, operation := range function.Linear.Operations {
+				if operation.Kind == core.OpCall && operation.CalleeID == phase30LibHelperID {
+					libRunCallID = operation.ID
+				}
+			}
 		}
-		err := pathoracle.ValidateLocalOwnerPaths(forged)
-		if err == nil || !strings.HasPrefix(err.Error(), "pathoracle.local_owner_") {
-			t.Fatalf("local-owner path on lib helper was not refused: %v", err)
+		if libRunCallID == "" {
+			t.Fatal("lib.run has no call to the declared lib.helper")
 		}
-		phase30RequireAttribution(t, "pathoracle (containment)", err.Error())
+		calledErr := pathoracle.ValidateLocalOwnerPaths(calledFault)
+		if calledErr == nil || !strings.HasPrefix(calledErr.Error(), "pathoracle.scalar_call_context:") ||
+			!strings.Contains(calledErr.Error(), `caller "s1:lib:fn:run"`) || !strings.Contains(calledErr.Error(), fmt.Sprintf(`operation %q`, libRunCallID)) ||
+			strings.Contains(calledErr.Error(), phase30EntryHelperID) {
+			t.Fatalf("called forged helper refusal=%v, want pathoracle.scalar_call_context attributed to lib.run operation %s", calledErr, libRunCallID)
+		}
+
+		uncalledEntry := phase30SameNameUncalledHelperFixture(t)
+		uncalledCheck, err := session.CheckFile(uncalledEntry)
+		if err != nil || len(uncalledCheck.Diagnostics) != 0 {
+			t.Fatalf("uncalled-helper projection check diagnostics=%+v err=%v", uncalledCheck.Diagnostics, err)
+		}
+		uncalledProgram := uncalledCheck.Program
+		_ = phase30FunctionIndex(t, uncalledProgram, phase30LibHelperID)
+		_ = phase30FunctionIndex(t, uncalledProgram, phase30EntryHelperID)
+		for _, function := range uncalledProgram.Functions {
+			if function.Linear == nil {
+				continue
+			}
+			for _, operation := range function.Linear.Operations {
+				if operation.CalleeID == phase30LibHelperID {
+					t.Fatalf("uncalled-helper projection still calls %s from %s", phase30LibHelperID, function.ID)
+				}
+			}
+		}
+		if err := pathoracle.ValidateLocalOwnerPaths(phase30CloneProgram(t, uncalledProgram)); err != nil {
+			t.Fatalf("faithful uncalled-helper projection refused: %v", err)
+		}
+		uncalledFault := phase30ForeignFault(t, uncalledProgram, phase30LibHelperID)
+		calledForeign := calledFault.Functions[phase30FunctionIndex(t, calledFault, phase30LibHelperID)].Linear.Operations
+		uncalledForeign := uncalledFault.Functions[phase30FunctionIndex(t, uncalledFault, phase30LibHelperID)].Linear.Operations
+		if !reflect.DeepEqual(calledForeign[len(calledForeign)-1].Foreign, uncalledForeign[len(uncalledForeign)-1].Foreign) {
+			t.Fatal("called and uncalled cases do not carry the same Foreign fault")
+		}
+		uncalledErr := pathoracle.ValidateLocalOwnerPaths(uncalledFault)
+		if uncalledErr == nil || !strings.HasPrefix(uncalledErr.Error(), "pathoracle.local_owner_shape:") || strings.Contains(uncalledErr.Error(), phase30EntryHelperID) {
+			t.Fatalf("uncalled forged helper refusal=%v, want local_owner_shape naming lib.helper only", uncalledErr)
+		}
+		phase30RequireAttribution(t, "pathoracle uncalled-helper attribution", uncalledErr.Error())
 	})
 
 	t.Run("census-callgraph", func(t *testing.T) {
@@ -1144,8 +1239,40 @@ func TestPhase30ErrorsNeverLeakAbsolutePaths(t *testing.T) {
 			}
 			jsonText, humanText := phase30ResultJSON(t, result), phase30ResultHuman(t, result)
 			paths := hostPaths(t, entry)
-			if leaks(jsonText, paths) || leaks(humanText, paths) {
-				t.Fatalf("result leaks a host path %v:\n%s\n%s", paths, jsonText, humanText)
+			if leaks(jsonText, paths) {
+				t.Fatalf("JSON diagnostic identity/text leaks a host path %v:\n%s", paths, jsonText)
+			}
+			if result.Presentation == nil {
+				t.Fatal("file command omitted its captured presentation context")
+			}
+			entrySource, ok := result.Presentation.Sources[""]
+			if !ok || entrySource.Label != entry {
+				t.Fatalf("entry label=%q, want exact caller-supplied label %q", entrySource.Label, entry)
+			}
+			for unit, captured := range result.Presentation.Sources {
+				if unit == "" {
+					continue
+				}
+				label := filepath.FromSlash(captured.Label)
+				if captured.Label == "" || filepath.IsAbs(label) || filepath.Clean(label) != label || label == ".." || strings.HasPrefix(label, ".."+string(filepath.Separator)) || strings.Contains(captured.Label, filepath.ToSlash(filepath.Dir(entry))) {
+					t.Fatalf("imported unit %q has non-relative presentation label %q", unit, captured.Label)
+				}
+			}
+			// D-07 allows the exact caller-supplied entry label in Human output.
+			// Replace only that verified label in a private deep copy; every other
+			// Human field must remain free of canonical and temporary host paths.
+			privatePresentation := phase30ClonePresentation(result.Presentation)
+			privateEntry := privatePresentation.Sources[""]
+			if privateEntry.Label != entry {
+				t.Fatalf("copied entry label=%q, want exact caller label %q", privateEntry.Label, entry)
+			}
+			privateEntry.Label = "__schway_authorized_entry_label__"
+			privatePresentation.Sources[""] = privateEntry
+			privateResult := result
+			privateResult.Presentation = privatePresentation
+			privateHuman := phase30ResultHuman(t, privateResult)
+			if leaks(privateHuman, paths) {
+				t.Fatalf("Human output contains a host path beyond the exact authorized entry label %q:\n%s\noriginal:\n%s", entry, privateHuman, humanText)
 			}
 			for _, name := range row.names {
 				if !strings.Contains(found.Message, name) {
@@ -1167,4 +1294,17 @@ func TestPhase30ErrorsNeverLeakAbsolutePaths(t *testing.T) {
 			t.Fatalf("control: with the error-text leak mutant engaged the module.not_found result must contain the TempDir path: %s", phase30ResultJSON(t, result))
 		}
 	})
+}
+
+func phase30ClonePresentation(in *protocol.PresentationContext) *protocol.PresentationContext {
+	if in == nil {
+		return nil
+	}
+	clone := &protocol.PresentationContext{Sources: make(map[string]protocol.CapturedSource, len(in.Sources))}
+	for unit, source := range in.Sources {
+		copied := source
+		copied.Bytes = append([]byte(nil), source.Bytes...)
+		clone.Sources[unit] = copied
+	}
+	return clone
 }
