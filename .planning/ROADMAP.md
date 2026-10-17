@@ -356,7 +356,7 @@ Plans:
 3. Original Phase28/30/31goldens and approved37.1amendments stay unchanged; successor rows are path/field/source/old/new bound and reject unrelated changes.
 4. Independent review/security and affected verification refresh pass; a fresh milestone audit precedes any resumed38freeze. EVD-17 remains Pending and no37.2remote write occurs.
 
-**Plans:** 4/5 plans executed
+**Plans:** 5/5 plans executed
 
 Plans:
 **Wave 1**
@@ -368,7 +368,7 @@ Plans:
 - [x] 37.2-04-PLAN.md — Source-bound historical compatibility amendments
 
 **Wave 3** *(blocked on Wave 2 completion)*
-- [ ] 37.2-05-PLAN.md — Clean-host controls, citations and checked closure evidence
+- [x] 37.2-05-PLAN.md — Clean-host controls, citations and checked closure evidence
 
 **Scope disposition — 2026-10-16:** Independent recheck resolved the acceptance-gate blocker. Plans03/05 exceed the ten-file advisory threshold because they cover fourteen named subprocess consumers and the finite closure consumer respectively; tasks remain partitioned5/5/4 and3/3/5, with no concrete split risk identified. Execute sequentially in this checkout, preserve bounded selectors and partial-host residuals; no new requirement or Phase38 approval is implied.
 
