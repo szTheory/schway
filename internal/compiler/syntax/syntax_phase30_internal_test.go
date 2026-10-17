@@ -44,8 +44,10 @@ func TestPhase30ImportPathSyntaxRefused(t *testing.T) {
 		name, form, path, code string
 	}{
 		{"dotdot", "dotdot", "..x", "syntax.expected_module_name"},
-		{"absolute", "absolute", "/etc/x", "syntax.unexpected_byte"},
-		{"slash", "slash", "a/b", "syntax.unexpected_byte"},
+		// Phase37.2, 2026-10-16: Phase34 exact-span parser ownership
+		// replaces duplicate lexer errors for these two refused slashes.
+		{"absolute", "absolute", "/etc/x", "syntax.expected_module_name"},
+		{"slash", "slash", "a/b", "syntax.expected_lbrace"},
 		{"quoted", "", `"a"`, "syntax.expected_module_name"},
 	} {
 		t.Run(test.name, func(t *testing.T) {
@@ -53,6 +55,21 @@ func TestPhase30ImportPathSyntaxRefused(t *testing.T) {
 			refused := Parse(source)
 			if phase30HasCode(refused.Diagnostics, test.code) == 0 {
 				t.Fatalf("seam off: codes = %v, want %s", codesOf(refused.Diagnostics), test.code)
+			}
+			if test.form == "absolute" || test.form == "slash" {
+				start := strings.Index(string(source), test.path)
+				if test.form == "slash" {
+					start++
+				}
+				found := false
+				for _, d := range refused.Diagnostics {
+					if d.Code == test.code && d.Primary.Start == start && d.Primary.End == start+1 {
+						found = true
+					}
+				}
+				if !found {
+					t.Fatalf("missing parser-owned slash %s at%d:%d: %+v", test.code, start, start+1, refused.Diagnostics)
+				}
 			}
 			if !phase30Syntax(refused.Diagnostics) {
 				t.Fatalf("seam off: no syntax.* refusal in %v", codesOf(refused.Diagnostics))

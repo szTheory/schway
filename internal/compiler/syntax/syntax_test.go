@@ -142,6 +142,7 @@ func withoutSpans(program ast.Program) ast.Program {
 		function.Body.Span = noSpan
 		if function.Body.Linear != nil {
 			function.Body.Linear.Span = noSpan
+			function.Body.Linear.ResultSpan = noSpan
 			for bindingIndex := range function.Body.Linear.Bindings {
 				function.Body.Linear.Bindings[bindingIndex].Span = noSpan
 				function.Body.Linear.Bindings[bindingIndex].RHS.Span = noSpan
@@ -152,6 +153,7 @@ func withoutSpans(program ast.Program) ast.Program {
 					match.Arms[armIndex].Span = noSpan
 					if body := match.Arms[armIndex].Body; body != nil {
 						body.Span = noSpan
+						body.ResultSpan = noSpan
 						for bindingIndex := range body.Bindings {
 							body.Bindings[bindingIndex].Span = noSpan
 							body.Bindings[bindingIndex].RHS.Span = noSpan
@@ -164,6 +166,7 @@ func withoutSpans(program ast.Program) ast.Program {
 			function.Body.Arms[armIndex].Span = noSpan
 			if body := function.Body.Arms[armIndex].Body; body != nil {
 				body.Span = noSpan
+				body.ResultSpan = noSpan
 				for bindingIndex := range body.Bindings {
 					body.Bindings[bindingIndex].Span = noSpan
 					body.Bindings[bindingIndex].RHS.Span = noSpan
@@ -1186,5 +1189,48 @@ func TestFormatLetBinaryExpressions(t *testing.T) {
 		if !reflect.DeepEqual(before, after) {
 			t.Fatalf("%q semantic AST changed", expression)
 		}
+	}
+}
+
+// Phase37.2: presentation projection must continue to distinguish semantic order.
+func TestPhase372SemanticProjectionDiscriminatesOrder(t *testing.T) {
+	for _, tc := range []struct {
+		name   string
+		source []byte
+		arms   bool
+	}{
+		{"binding_order", generatedLinearProgram(30), false},
+		{"arm_order", generatedBranchProgram(1), true},
+		{"terminal_arm_order", generatedBranchProgram(0), true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			original, changed := syntax.Parse(tc.source), syntax.Parse(tc.source)
+			if len(original.Diagnostics) != 0 || len(changed.Diagnostics) != 0 {
+				t.Fatal("control source must parse")
+			}
+			if !reflect.DeepEqual(withoutSpans(original.Program), withoutSpans(changed.Program)) {
+				t.Fatal("independent clean copies differ")
+			}
+			if tc.arms {
+				body := changed.Program.Funcs[0].Body
+				arms := body.Arms
+				if body.Linear != nil && body.Linear.TerminalMatch != nil {
+					arms = body.Linear.TerminalMatch.Arms
+				}
+				if len(arms) < 2 {
+					t.Fatal("control needs two arms")
+				}
+				arms[0], arms[1] = arms[1], arms[0]
+			} else {
+				bindings := changed.Program.Funcs[0].Body.Linear.Bindings
+				if len(bindings) < 2 {
+					t.Fatal("control needs two bindings")
+				}
+				bindings[0], bindings[1] = bindings[1], bindings[0]
+			}
+			if reflect.DeepEqual(withoutSpans(original.Program), withoutSpans(changed.Program)) {
+				t.Fatal("semantic order mutation erased by projection")
+			}
+		})
 	}
 }
