@@ -1161,6 +1161,20 @@ test('isolated tampering receives its exact refusal class', async t => {
     const restore = reportTextMutation(ledger, relative, text => text.replace('threats_open: 0', 'threats_open: 1'));
     try { assertRefusal(fixture, ledger, 'acceptance_record_mismatch'); } finally { restore(); }
   });
+  for (const [name, original, duplicate] of [
+    ['open count', 'threats_open: 0', 'threats_open: 5'],
+    ['equal open count', 'threats_open: 0', 'threats_open: 0'],
+    ['status', 'status: secured', 'status: open_threats'],
+    ['total', 'threats_total: 19', 'threats_total: 20'],
+    ['closed', 'threats_closed: 19', 'threats_closed: 18'],
+    ['quoted key', 'threats_open: 0', '"threats_open": 5']
+  ]) {
+    await runCase(`security duplicate ${name} frontmatter is refused`, 'acceptance_record_mismatch', ledger => {
+      const relative = fixture.records.find(record => record.kind === 'security').path;
+      const restore = reportTextMutation(ledger, relative, text => text.replace(original, `${original}\n${duplicate}`));
+      try { assertRefusal(fixture, ledger, 'acceptance_record_mismatch'); } finally { restore(); }
+    });
+  }
   await runCase('security accepted-risk log is required', 'acceptance_record_mismatch', ledger => {
     const relative = fixture.records.find(record => record.kind === 'security').path;
     const restore = reportTextMutation(ledger, relative, text => text.replace(/T-372-SC — Accepted[^\n]*/, 'T-372-SC — Reviewed risk'));
@@ -1210,11 +1224,22 @@ test('both added CLIResult callers are required fixed evidence and capture input
       assertRefusal(fixture, ledger, 'input_bytes_mismatch');
     });
     await t.test(`${relative}: changed actual bytes retain original hash and are refused`, () => {
+      // The preceding missing-row case wrote its own invalid ledger. Restore
+      // both ledger and bytes, and require a clean positive before and after.
+      saveLedger(fixture, clone(fixture.ledger));
+      assert.deepEqual(validateClosure({ repoRoot: fixture.repoRoot, ledgerPath: LEDGER_PATH }), { valid: true, problems: [] });
       const file = path.join(fixture.repoRoot, relative);
       const original = fs.readFileSync(file);
-      fs.writeFileSync(file, Buffer.concat([original, Buffer.from('\nactual-byte-tamper') ]));
-      const result = validateClosure({ repoRoot: fixture.repoRoot, ledgerPath: LEDGER_PATH });
-      assert.equal(result.problems[0].code, 'input_bytes_mismatch', JSON.stringify(result));
+      try {
+        fs.writeFileSync(file, Buffer.concat([original, Buffer.from('\nactual-byte-tamper') ]));
+        const result = validateClosure({ repoRoot: fixture.repoRoot, ledgerPath: LEDGER_PATH });
+        assert.equal(result.problems[0].code, 'input_bytes_mismatch', JSON.stringify(result));
+        assert.equal(result.problems[0].detail, `actual input SHA changed: ${relative}`);
+      } finally {
+        fs.writeFileSync(file, original);
+        saveLedger(fixture, clone(fixture.ledger));
+      }
+      assert.deepEqual(validateClosure({ repoRoot: fixture.repoRoot, ledgerPath: LEDGER_PATH }), { valid: true, problems: [] });
     });
   }
   for (const [id, spec] of Object.entries(FIXTURE_MANIFEST.captures)) {

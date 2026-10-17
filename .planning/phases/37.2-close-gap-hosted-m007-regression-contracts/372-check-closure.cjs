@@ -535,8 +535,18 @@ const parseAcceptance = (report, record, ledger, repoRoot, inputsByPath) => {
     }).sort((a, b) => (a?.id || '').localeCompare(b?.id || ''));
     const expectedRows = [...EXPECTED_THREATS].sort((a, b) => a.id.localeCompare(b.id));
     if (JSON.stringify(threatRows) !== JSON.stringify(expectedRows)) refuse('acceptance_record_mismatch', 'security report threat rows must match exact authored id/severity/disposition/CLOSED fields');
-    const frontmatter = text.match(/^---\s*\r?\n([\s\S]*?)\r?\n---\s*$/m);
-    if (!frontmatter || !/^status:\s*["']?secured["']?\s*$/m.test(frontmatter[1]) || !/^threats_total:\s*19\s*$/m.test(frontmatter[1]) || !/^threats_closed:\s*19\s*$/m.test(frontmatter[1]) || !/^threats_open:\s*0\s*$/m.test(frontmatter[1])) refuse('acceptance_record_mismatch', 'security frontmatter must report secured with exactly 19 closed and zero open threats');
+    const frontmatter = text.match(/^---[ \t]*\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/);
+    if (!frontmatter) refuse('acceptance_record_mismatch', 'security frontmatter is missing');
+    // This finite report contract uses unique, plain scalar keys. Refuse YAML
+    // aliases, nesting and duplicate/quoted keys instead of interpreting them.
+    const fields = new Map();
+    for (const line of frontmatter[1].split(/\r?\n/)) {
+      if (!line.trim() || line.trimStart().startsWith('#')) continue;
+      const entry = line.match(/^([a-z_]+):[ \t]*(.*)$/);
+      if (!entry || fields.has(entry[1])) refuse('acceptance_record_mismatch', 'security frontmatter keys must be unique plain scalars');
+      fields.set(entry[1], entry[2].trim());
+    }
+    if (!['secured', '"secured"', "'secured'"].includes(fields.get('status')) || fields.get('threats_total') !== '19' || fields.get('threats_closed') !== '19' || fields.get('threats_open') !== '0') refuse('acceptance_record_mismatch', 'security frontmatter must report secured with exactly 19 closed and zero open threats');
     const tableRows = text.split(/\r?\n/).filter(line => /^\s*\|\s*T-372-/.test(line)).map(line => {
       const cells = line.split('|').map(cell => cell.trim());
       if (cells.length !== 7 || cells[0] !== '' || cells[6] !== '') return null;
