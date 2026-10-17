@@ -363,7 +363,7 @@ Plans:
 
 **Plans**: Not planned (expected 3: freeze, push-and-dispatch checkpoint, `.planning`-only ingest; planning follows the M007 audit)
 **Wave 1**
-- [ ] 38-01-PLAN.md
+- [x] 38-01-PLAN.md
 
 **Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 38-02-PLAN.md
@@ -383,7 +383,7 @@ Plans:
 | 36. Scalar Helper Calls | 8/8 | Complete    | 2026-10-15 |
 | 37. CRC-32 Consumer, Interpreter File Route, and Guide | 9/9 | Complete    | 2026-10-15 |
 | 37.1. Close gap: legacy terminal outcomes (INSERTED) | 4/4 | Complete    | 2026-10-16 |
-| 38. Milestone Receipts | 0/3 | Planned     | - |
+| 38. Milestone Receipts | 1/3 | In Progress | - |
 
 **Coverage:** 19/19 M007 requirements have exactly one phase owner. DX-22 is
 owned by Phase 34; its dynamic-shift-amount item is delivered by Phase 35's

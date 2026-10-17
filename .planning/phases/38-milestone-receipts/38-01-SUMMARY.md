@@ -1,0 +1,109 @@
+---
+phase: 38-milestone-receipts
+plan: "01"
+subsystem: milestone-evidence
+tags: [go, c17, receipts, git-freeze, github-actions, fail-closed]
+requires:
+  - phase: 37.1
+    provides: Verified terminal-outcome closure and all completed M007 programs
+provides:
+  - Opt-in complete M007 producer with exact manifest event accounting
+  - Freeze/run/final source and evidence consistency gates
+  - Independent reviewed and audited actual freeze for the explicit remote checkpoint
+affects: [38-02-hosted-run, 38-03-planning-only-ingest, M007-audit]
+actuals:
+  tokens: 196189
+  tasks: 3
+  commits: 17
+plan_head_before: d8cccd4a3aedae454ae53f5623314d5909bd9058
+plan_head_after: a93610650d5c21ddfd4a40082bbbe6ee3720dee1
+tech-stack:
+  added: []
+  patterns: [lossless Go JSON event inventory, all-parent Git path guards, source-equivalent preparation records]
+key-files:
+  created:
+    - scripts/check-milestone-binding.sh
+    - testdata/receipts/M007.manifest
+    - internal/compiler/session/session_phase38_receipts_test.go
+    - .planning/phases/38-milestone-receipts/38-FREEZE.json
+  modified:
+    - scripts/verify-phase32.sh
+    - .github/workflows/ci.yml
+    - .planning/M007-MILESTONE-AUDIT.md
+    - .planning/phases/38-milestone-receipts/38-VALIDATION.md
+key-decisions:
+  - Preserve all 39 M006 rows and the no-argument producer; M007 is opt-in.
+  - Require exact package and test event reachability; synthetic gates do not establish hosted provenance.
+  - Capture the actual workspace config baseline in freeze data and protect its bytes, index and committed history.
+  - Implement final candidate and all-parent history checks before the planning-only ingest plan.
+  - Bind source-equivalent planning preparation to the actual freeze while crediting real review and execution revisions.
+patterns-established:
+  - Preparation JSON hashes actual bounded regular record bytes with one source/disposition marker after frontmatter.
+  - Final mode resolves actual candidate HEAD and rejects non-planning ingest history and working-tree paths.
+requirements-completed: []
+coverage:
+  - id: D1
+    description: The bounded public CRC interpreter/native tracer exercises the producer and refuses incomplete evidence.
+    verification:
+      - kind: integration
+        ref: "internal/compiler/session:TestPhase38ReceiptTracer"
+        status: pass
+    human_judgment: false
+  - id: D2
+    description: The finite M007 manifest preserves inherited cases and connects exact process and structured witnesses to required Go events.
+    verification:
+      - kind: integration
+        ref: "internal/compiler/session:TestPhase38ManifestConsumerBindings,TestPhase38ProducerInventoryControls"
+        status: pass
+    human_judgment: false
+  - id: D3
+    description: Real binding, history/worktree and CI controls reject altered bytes, partial identities, config inclusion, merge-only changes and invalid final candidates.
+    verification:
+      - kind: integration
+        ref: "internal/compiler/session:TestPhase38BindingControls,TestPhase38FreezeWorktreeControls,TestPhase38FinalCandidateControls,TestPhase38FreezeCommitConfigControls,TestPhase38WorkflowFailureControls"
+        status: pass
+    human_judgment: false
+  - id: D4
+    description: The actual independently reviewed and audited preparation freeze passes source/config/record consistency checks.
+    verification:
+      - kind: other
+        ref: "sh scripts/check-milestone-binding.sh freeze .planning/phases/38-milestone-receipts/38-FREEZE.json"
+        status: pass
+    human_judgment: false
+duration: 110min
+completed: 2026-10-17
+status: complete
+---
+
+# Phase38 Plan01 — reviewed receipt preparation and actual freeze
+
+The complete M007 receipt path and its refusal controls are committed, independently reviewed and audited, and bound to actual freeze `24cfc63461f9438a275e405c264688d7cb032dd8` with codedigest `f21194d7244778ac073269734e0103a6e1e0f6c59335e84305176401b465aadf`. EVD-17 remains Pending; this plan does not claim a hosted run or final binding.
+
+## Accomplishments
+
+- The opt-in producer preserves the original M006 branch and all39 inherited case rows. M007 requires106 process rows (39 inherited,52CRC,15helper),17 control roots,480 exact events and119 reached bindings. Structured helper/bitwise witnesses remain structured. Full optimization matrices and scoped terminal controls are named, without expanding older programs into a new matrix.
+- Go JSON package lifecycle and every named test event must run/pass exactly once; missing/skipped/partial/duplicate/wrong-package evidence refuses. Lossless event hex avoids false generic unavailable sentinels while retaining exact raw JSON bytes. CI pipefail, exact attempt artifact names, always-upload and missing-file error preserve failures.
+- Strict bounded metadata, real preparation hashes/markers, exact source/run/attempt/job/artifact/log identities, explicit workspace-config data and all-parent Git path guards protect freeze/run/final. Actual final HEAD and valid ingest-base ancestry are required; source/nonplanning/config histories, even merge-only or restored, refuse.
+- Independent code review is clear and security is SECURED7/7 at06e72dda. Phase33 freshness passes60/60; all six implemented phases remain canonically fresh. The new three-source milestone audit satisfies18/19 requirements with EVD-17 alone pending and no additional implementation blocker. A planning metadata commit with validated38documentation became the actual freeze; source-equivalence rebinding explicitly preserves the true review/test revisions.
+
+## Task commits
+
+1. Tracer RED3188cc46 and implementation916e85cc; finite inventoryc2da3cf1.
+2. Review remediation6e827de2/02cfd716, wrong-package controls0d5d5144, explicit config/final mode47500361/88b11413/efff39f9, all-parent historyef935deb/991abac4, freeze-commit config87e1a6d9/06e72dda.
+3. Reconciled preparation/audit24cfc634 (actual freeze); source-equivalent freeze/scope recorda9361065. Earlier blocked review/security bytes and phase-verifier snapshots remain in named history files.
+
+## Verification and evidence limits
+
+The bounded CRC tracer and inventory/CI/generic-gate unions passed at their recorded revisions. Latest executor freeze/final union passed in12.991s at06e72dda; independent code/security reviewers each ran only TestPhase38FreezeCommitConfigControls, security1.623s. Phase33's final refresh ran that root in2.277s with no fail/skip and canonical v3 fingerprint2a98572600537ac49b37a2d5ae4ab808859e3cc5484bb9f5c60797bf6d6b5310. Preceding51-event bounded union18.985s at991abac4 is historical. All old/current execution revisions are explicit in VALIDATION and33-38-REFRESH-RUN.json. Six documentation/groundedness guards passed in2.118s after reconciliation. Freeze preflight passed at the actual committed freeze and again at planning descendanta9361065.
+
+No full local suite, full/race lane, complete producer, broad native matrix, capture-pressure test or hosted action was run for this preparation. The audit performed source inspection and joins only. Generic gates prove supplied-byte consistency; later authenticated GitHub observations establish provenance. Elapsed duration above is wall-clock plan work, not a measured generate/verify/run feedback distribution. actuals excludes this summary's own metadata commit.
+
+## Deviations and findings
+
+Review-driven correctness/portability repairs stayed in the same narrow checker/test slice. Reached red controls caught package lifecycle/inventory drift, count accounting, missing real preparation-byte checks, numeric/boolean identity aliases, missing attempt IDs, a nonportable config constant, an unfinished final gate, config commit/restore, merge-only history and config inclusion in the freeze commit. All are fixed without waived findings. Plan03 explicitly refreshes preparation-file SHA links when its planning-only validation metadata changes, retaining original committed bytes and fixed freeze/source/authority identity; no future source extension is needed.
+
+## Next owner and blockers
+
+Plan02 must present the actual freeze-specific blocking-human checkpoint. Live read-only inspection sees old tip `9f8f878fc5328f953eac6ed04a716478ae986fab`, 515 reachable commits and 1238 changed history paths for a non-force fast-forward of refs/heads/phase26-validation to the freeze. Full commit/path inventory is38-PUSH-SCOPE.json. No sibling private checkout or credential-file path is included; original workspace config bytes, local lock/cache and post-freeze planning descendants are excluded from the proposed push. No remote write has occurred. Plan03 alone may complete EVD-17 after one successful same-attempt two-host run and durable copied-byte/final-descendant gates.
+
+The living documents and38CONTEXT retain the complete next-capability table and named z1g/trz/z1s dormant dispositions. No language/backend/dependency/next-milestone requirement was promoted.
