@@ -1,7 +1,9 @@
 package session_test
 
 import (
+	"bytes"
 	"crypto/sha256"
+	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
@@ -38,6 +40,12 @@ import (
 // emitter call in test files too.
 
 const phase30GoldenSchema = "phase30.prechange-corpus/1"
+const (
+	phase30DiagnosticFieldSet         = 2
+	phase30ControlNativeCSuccessorSHA = "ffdaaf82e1fcd0137bd677f36085305c6c5f9049649f6c3345107ce72fd286a8"
+	phase30Phase371LedgerSHA          = "2dd098ee0038f120d0670c3dd059b589834d610ebbc8f02b42f645e032235c78"
+	phase30Phase371CensusSHA          = "518f32d2fcab58fce5719baf5d7248e3f032d48afc212bb535a463aa1a9c5f27"
+)
 
 // phase30PreChangeMinCorpus is the entry count observed when the golden was
 // generated (walked files plus the one generated row); it keeps the walk from
@@ -70,6 +78,17 @@ var phase30NewCommittedPaths = map[string]bool{
 	"examples/checksum/checksum.schway": true,
 	// 2026-10-12 (Phase 31, plan 31-07): the second consumer of the library.
 	"examples/checksum/adler_low.schway": true,
+	// 2026-10-14 (Phase 35, plan 35-05): public bitwise runtime witness.
+	"examples/bitwise.schway": true,
+	// 2026-10-16 (Phase 37, plan 37-01): CRC32 module and low-byte witnesses.
+	"examples/crc32/crc32.schway":   true,
+	"examples/crc32/crc_low.schway": true,
+	// 2026-10-16 (Phase 37, plan 37-09): shared CRC32 library source.
+	"examples/crc32/lib/crc32.schway": true,
+	// 2026-10-14 (Phase 36, plan 36-06): repeated helper-call examples.
+	"examples/helper_calls/crc_step.schway": true,
+	"examples/helper_calls/importer.schway": true,
+	"examples/helper_calls/public.schway":   true,
 }
 
 // phase30RetiredPaths lists frozen-golden paths that may be absent because the
@@ -101,6 +120,167 @@ type phase30PreChangeEntry struct {
 	ControlNativeC  string `json:"control_native_c"`
 	DebugMap        string `json:"debug_map"`
 	FormatSHA256    string `json:"format_sha256"`
+}
+
+type phase30DiagnosticFieldDelta struct {
+	Field    string
+	OldValue string
+	NewValue string
+}
+
+type phase30DiagnosticSuccessor struct {
+	Path         string
+	SourceSHA256 string
+	Fields       []phase30DiagnosticFieldDelta
+}
+
+// These four source hashes are the exact bytes at the frozen Phase30 golden
+// revision 4ea05fd7e2f8dec830fb6392331e44c86bda0e8a. New check/debug values
+// come from hosted failure run 38991888297, attempt 1, and remain bound to
+// each exact source and frozen old field value.
+var phase30DiagnosticSuccessors = []phase30DiagnosticSuccessor{
+	{
+		Path:         "testdata/distinctness/empty_file.schway",
+		SourceSHA256: "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+		Fields: []phase30DiagnosticFieldDelta{
+			{Field: "check_sha256", OldValue: "b37e9b0d3f2409696e4ae793abf77f9809656b89608d60b8b3e5c1f56860b066", NewValue: "2573586eb07540699df90017bd0359e6571fa593ca5498b43c2845136f124bb8"},
+			{Field: "debug_map", OldValue: "ce01026ac83a1a193242c873bdf9a2f928447c478aefa08d8f5aac1377db49b0", NewValue: "3089cc4f6c08ceb2e37747781800eecca665b010bdcaad956cf04d6ed9d9f1cc"},
+		},
+	},
+	{
+		Path:         "testdata/distinctness/stray_semicolon.schway",
+		SourceSHA256: "790604cb6cbe849f792a944b1966a0ef524567b89068e3d55fadf4961df3b70c",
+		Fields: []phase30DiagnosticFieldDelta{
+			{Field: "check_sha256", OldValue: "3e5aabbccd3f03aa8c18df9354e4cc59ebd129eb2bc7746e23d8a5de42aa15e8", NewValue: "57eedfc66620828ef60d1022dca6008ae3b3a128bf8fb57b391565c86ae20775"},
+			{Field: "debug_map", OldValue: "d466d043f062a0a70c8f992d888958f6a878b56f8091fba16b95bfd75c85a384", NewValue: "05a85940f811fc833d52dc5e5cb8f9a6b5620b2ffe1ae40251eb20c995d691a1"},
+		},
+	},
+	{
+		Path:         "testdata/phase1/malformed.schway",
+		SourceSHA256: "309bd8935a51ecb20ffb7f028ef523be63c7e21342b35ed867983f38570e2e96",
+		Fields: []phase30DiagnosticFieldDelta{
+			{Field: "check_sha256", OldValue: "68d6464896c15cc9fd83d58560ab26469a66ca2f624a76a293c3cdae2b0c6f38", NewValue: "5d0de77ce1729fbfe17a22ff4339324e6c677ad1ebc608c713a7072e97cd9bae"},
+			{Field: "debug_map", OldValue: "db185d2299c521b7903b4eb8788dd6b4272097ac2eb3a826f6b7fc4e49a37285", NewValue: "7b96fad67cece422fd70847661a88ff0241cb263338cbb4571ac940e8f2f3b5d"},
+		},
+	},
+	{
+		Path:         "testdata/phase19/literal_malformed.schway",
+		SourceSHA256: "3dc93519d28272ba037adf9ef1fa1a213d5d4e6fdba23a8a80999bc78d39f8a6",
+		Fields: []phase30DiagnosticFieldDelta{
+			{Field: "check_sha256", OldValue: "c1160ccc39c0753f5fc172edbd1879e72e3e1263ee010455e83c77f0734f6add", NewValue: "c70e3af4fd58c523b82b4ccaea93295871fe084377f21f78ea7eba2dce74045c"},
+			{Field: "debug_map", OldValue: "35cbe88c6b5791dcfa365dd898553ee57b5d261cfeee0982424c97c06fd206b9", NewValue: "9359ffac578c9ece6cd00cb7cb8edfa688e73e82ace2df97caa698d5fc02de7c"},
+		},
+	},
+}
+
+var phase30ExpectedDiagnosticPaths = map[string]bool{
+	"testdata/distinctness/empty_file.schway":      true,
+	"testdata/distinctness/stray_semicolon.schway": true,
+	"testdata/phase1/malformed.schway":             true,
+	"testdata/phase19/literal_malformed.schway":    true,
+}
+
+func phase30EntryField(entry phase30PreChangeEntry, field string) string {
+	switch field {
+	case "check_sha256":
+		return entry.CheckSHA256
+	case "debug_map":
+		return entry.DebugMap
+	default:
+		return ""
+	}
+}
+
+func phase30ValidDigest(value string) bool {
+	decoded, err := hex.DecodeString(value)
+	return err == nil && len(decoded) == sha256.Size
+}
+
+func phase30DiagnosticSuccessorProblems(golden phase30PreChangeGolden, observed []phase30PreChangeEntry, successors []phase30DiagnosticSuccessor) []string {
+	var problems []string
+	if len(successors) != len(phase30ExpectedDiagnosticPaths) {
+		problems = append(problems, fmt.Sprintf("diagnostic successor table has %d paths, want %d", len(successors), len(phase30ExpectedDiagnosticPaths)))
+	}
+	goldenByPath := map[string]phase30PreChangeEntry{}
+	for _, entry := range golden.Entries {
+		goldenByPath[entry.Path] = entry
+	}
+	observedByPath := map[string]phase30PreChangeEntry{}
+	observedCount := map[string]int{}
+	for _, entry := range observed {
+		observedCount[entry.Path]++
+		observedByPath[entry.Path] = entry
+	}
+	for path := range phase30ExpectedDiagnosticPaths {
+		if observedCount[path] != 1 {
+			problems = append(problems, fmt.Sprintf("diagnostic source %s occurs %d times in observed entries, want 1", path, observedCount[path]))
+		}
+	}
+
+	seenPaths := map[string]int{}
+	for _, successor := range successors {
+		seenPaths[successor.Path]++
+		if !phase30ExpectedDiagnosticPaths[successor.Path] {
+			problems = append(problems, successor.Path+": diagnostic successor has an unauthorized path")
+			continue
+		}
+		if seenPaths[successor.Path] > 1 {
+			problems = append(problems, successor.Path+": duplicate diagnostic successor path")
+			continue
+		}
+		if !phase30ValidDigest(successor.SourceSHA256) {
+			problems = append(problems, successor.Path+": diagnostic source SHA-256 is malformed")
+		}
+		source, err := os.ReadFile(testsupport.ProjectPath(filepath.FromSlash(successor.Path)))
+		if err != nil {
+			problems = append(problems, successor.Path+": read diagnostic source: "+err.Error())
+		} else if phase30Hash(source) != successor.SourceSHA256 {
+			problems = append(problems, successor.Path+": diagnostic source bytes changed")
+		}
+		old, hasOld := goldenByPath[successor.Path]
+		current, hasCurrent := observedByPath[successor.Path]
+		if !hasOld {
+			problems = append(problems, successor.Path+": diagnostic source is absent from frozen golden")
+		}
+		if !hasCurrent {
+			problems = append(problems, successor.Path+": diagnostic source is absent from observed entries")
+		}
+		if len(successor.Fields) != phase30DiagnosticFieldSet {
+			problems = append(problems, fmt.Sprintf("%s: diagnostic successor has %d fields, want %d", successor.Path, len(successor.Fields), phase30DiagnosticFieldSet))
+		}
+		seenFields := map[string]int{}
+		for _, delta := range successor.Fields {
+			seenFields[delta.Field]++
+			if delta.Field != "check_sha256" && delta.Field != "debug_map" {
+				problems = append(problems, fmt.Sprintf("%s: unauthorized diagnostic field %q", successor.Path, delta.Field))
+				continue
+			}
+			if seenFields[delta.Field] > 1 {
+				problems = append(problems, fmt.Sprintf("%s: duplicate diagnostic field %q", successor.Path, delta.Field))
+				continue
+			}
+			if !phase30ValidDigest(delta.OldValue) || !phase30ValidDigest(delta.NewValue) || delta.OldValue == delta.NewValue {
+				problems = append(problems, fmt.Sprintf("%s: invalid old/new diagnostic values for %s", successor.Path, delta.Field))
+			}
+			if hasOld && phase30EntryField(old, delta.Field) != delta.OldValue {
+				problems = append(problems, fmt.Sprintf("%s: %s old value is not the frozen golden value", successor.Path, delta.Field))
+			}
+			if hasCurrent && phase30EntryField(current, delta.Field) != delta.NewValue {
+				problems = append(problems, fmt.Sprintf("%s: %s new value is not the observed value", successor.Path, delta.Field))
+			}
+		}
+		for _, field := range []string{"check_sha256", "debug_map"} {
+			if seenFields[field] != 1 {
+				problems = append(problems, fmt.Sprintf("%s: missing diagnostic field %s", successor.Path, field))
+			}
+		}
+	}
+	for path := range phase30ExpectedDiagnosticPaths {
+		if seenPaths[path] != 1 {
+			problems = append(problems, fmt.Sprintf("%s: diagnostic successor occurs %d times, want 1", path, seenPaths[path]))
+		}
+	}
+	return problems
 }
 
 func phase30GoldenPath() string {
@@ -247,10 +427,212 @@ func phase30Observe(t *testing.T) []phase30PreChangeEntry {
 	return entries
 }
 
+type phase30CByteEdit struct {
+	Offset       int    `json:"offset"`
+	BeforeBase64 string `json:"before_base64"`
+	AfterBase64  string `json:"after_base64"`
+	AnchorBase64 string `json:"anchor_base64"`
+	AnchorOffset int    `json:"anchor_offset"`
+	AnchorCount  int    `json:"anchor_count"`
+}
+
+type phase30CAmendment struct {
+	Corpus       string             `json:"corpus"`
+	Path         string             `json:"path"`
+	Route        string             `json:"route"`
+	SourceSHA256 string             `json:"source_sha256"`
+	CoreSHA256   string             `json:"checked_core_sha256"`
+	OldCSHA256   string             `json:"old_c_sha256"`
+	Edits        []phase30CByteEdit `json:"edits"`
+	NewCSHA256   string             `json:"expected_c_sha256"`
+}
+
+type phase30CensusRoute struct {
+	Name          string `json:"route"`
+	Outcome       string `json:"outcome"`
+	CBase64       string `json:"c_base64"`
+	CBytes        int    `json:"c_bytes"`
+	CSHA256       string `json:"c_sha256"`
+	FrozenOutcome string `json:"frozen_outcome"`
+	FrozenCBase64 string `json:"frozen_c_base64"`
+	FrozenCBytes  int    `json:"frozen_c_bytes"`
+	FrozenCSHA256 string `json:"frozen_c_sha256"`
+}
+
+type phase30CensusEntry struct {
+	Corpus      string               `json:"corpus"`
+	Path        string               `json:"path"`
+	SourceB64   string               `json:"source_base64"`
+	SourceBytes int                  `json:"source_bytes"`
+	SourceSHA   string               `json:"source_sha256"`
+	CoreB64     string               `json:"checked_core_base64"`
+	CoreBytes   int                  `json:"checked_core_bytes"`
+	CoreSHA     string               `json:"checked_core_sha256"`
+	Routes      []phase30CensusRoute `json:"routes"`
+}
+
+func phase30ValidateControlNativeCSuccessor(t *testing.T, golden phase30PreChangeGolden, observed []phase30PreChangeEntry) {
+	t.Helper()
+	const (
+		path       = "examples/sum_to_n.schway"
+		corpus     = "phase34"
+		routeName  = "control_native_c"
+		sourceSHA  = "6e3a5c992eb45a741ba17d55df3c378e681a7b151544d6625000cc23411f3aa6"
+		coreSHA    = "b149a1761f25983ae17d817bc034bc03da8a3f12e5a699c236deb929a0055b36"
+		oldCSHA    = "163eb1d42ad269797fb0ea95be9252c643fb495e1f10d4bba372979186bed02c"
+		editOffset = 10977
+		anchorSHA  = "ab9272e10d7e766a8a57afd6ed649119c0d19297ad0819c657e0ed219fdf675d"
+	)
+	ledgerRaw, err := os.ReadFile(testsupport.ProjectPath("testdata", "phase371", "compatibility-amendments.json"))
+	if err != nil {
+		t.Fatalf("read frozen Phase371 amendment ledger: %v", err)
+	}
+	if phase30Hash(ledgerRaw) != phase30Phase371LedgerSHA {
+		t.Fatalf("Phase371 amendment ledger bytes changed: sha256=%s", phase30Hash(ledgerRaw))
+	}
+	var ledger struct {
+		Schema  string              `json:"schema"`
+		Entries []phase30CAmendment `json:"entries"`
+	}
+	if err := json.Unmarshal(ledgerRaw, &ledger); err != nil {
+		t.Fatalf("decode frozen Phase371 amendment ledger: %v", err)
+	}
+	var amendment *phase30CAmendment
+	for i := range ledger.Entries {
+		entry := &ledger.Entries[i]
+		if entry.Corpus == corpus && entry.Path == path && entry.Route == routeName {
+			if amendment != nil {
+				t.Fatalf("Phase371 ledger has duplicate %s/%s/%s rows", corpus, path, routeName)
+			}
+			amendment = entry
+		}
+	}
+	if ledger.Schema != "phase371.compatibility-amendments/1" || amendment == nil {
+		t.Fatalf("frozen Phase371 ledger lacks the exact %s/%s/%s amendment", corpus, path, routeName)
+	}
+	if amendment.SourceSHA256 != sourceSHA || amendment.CoreSHA256 != coreSHA || amendment.OldCSHA256 != oldCSHA || amendment.NewCSHA256 != phase30ControlNativeCSuccessorSHA || len(amendment.Edits) != 1 {
+		t.Fatalf("Phase371 control_native_c amendment bindings changed: %+v", *amendment)
+	}
+	edit := amendment.Edits[0]
+	before, beforeErr := base64.StdEncoding.DecodeString(edit.BeforeBase64)
+	after, afterErr := base64.StdEncoding.DecodeString(edit.AfterBase64)
+	anchor, anchorErr := base64.StdEncoding.DecodeString(edit.AnchorBase64)
+	if beforeErr != nil || afterErr != nil || anchorErr != nil || edit.Offset != editOffset || edit.AnchorOffset != 2 || edit.AnchorCount != 1 || len(before) != 60 || len(after) != 1397 || len(anchor) != 81 || phase30Hash(anchor) != anchorSHA || bytes.Equal(before, after) {
+		t.Fatal("Phase371 control_native_c exact byte edit metadata changed")
+	}
+
+	censusRaw, err := os.ReadFile(testsupport.ProjectPath("testdata", "phase371", "pre-emitter-census.json"))
+	if err != nil {
+		t.Fatalf("read frozen Phase371 pre-emitter census: %v", err)
+	}
+	if phase30Hash(censusRaw) != phase30Phase371CensusSHA {
+		t.Fatalf("Phase371 pre-emitter census bytes changed: sha256=%s", phase30Hash(censusRaw))
+	}
+	var census struct {
+		Entries []phase30CensusEntry `json:"entries"`
+	}
+	if err := json.Unmarshal(censusRaw, &census); err != nil {
+		t.Fatalf("decode frozen Phase371 pre-emitter census: %v", err)
+	}
+	var censusEntry *phase30CensusEntry
+	for i := range census.Entries {
+		entry := &census.Entries[i]
+		if entry.Corpus == corpus && entry.Path == path {
+			if censusEntry != nil {
+				t.Fatalf("Phase371 census has duplicate %s/%s rows", corpus, path)
+			}
+			censusEntry = entry
+		}
+	}
+	if censusEntry == nil || censusEntry.SourceSHA != sourceSHA || censusEntry.CoreSHA != coreSHA {
+		t.Fatal("Phase371 census source/core binding for sum_to_n changed")
+	}
+	oldC, err := base64.StdEncoding.DecodeString(censusEntryRoute(t, *censusEntry, routeName).CBase64)
+	if err != nil {
+		t.Fatalf("decode frozen Phase371 control_native_c bytes: %v", err)
+	}
+	route := censusEntryRoute(t, *censusEntry, routeName)
+	if route.Outcome != "emitted" || route.FrozenOutcome != "emitted" || route.CBytes != len(oldC) || route.FrozenCBytes != len(oldC) || route.CSHA256 != oldCSHA || route.FrozenCSHA256 != oldCSHA || phase30Hash(oldC) != oldCSHA {
+		t.Fatal("Phase371 census no longer binds the old control_native_c bytes")
+	}
+	frozenC, err := base64.StdEncoding.DecodeString(route.FrozenCBase64)
+	if err != nil || !bytes.Equal(frozenC, oldC) {
+		t.Fatal("Phase371 frozen control_native_c bytes differ from the old route bytes")
+	}
+	if bytes.Count(oldC, anchor) != 1 || edit.Offset < 0 || edit.Offset > len(oldC)-len(before) || edit.Offset-edit.AnchorOffset < 0 || !bytes.Equal(oldC[edit.Offset-edit.AnchorOffset:edit.Offset-edit.AnchorOffset+len(anchor)], anchor) || !bytes.Equal(oldC[edit.Offset:edit.Offset+len(before)], before) {
+		t.Fatal("Phase371 control_native_c before bytes do not match the unique recorded anchor")
+	}
+	expectedC := append(append(append([]byte(nil), oldC[:edit.Offset]...), after...), oldC[edit.Offset+len(before):]...)
+	if phase30Hash(expectedC) != phase30ControlNativeCSuccessorSHA {
+		t.Fatal("Phase371 exact recorded control_native_c edit does not produce its expected successor hash")
+	}
+
+	source, err := os.ReadFile(testsupport.ProjectPath(filepath.FromSlash(path)))
+	if err != nil || phase30Hash(source) != sourceSHA {
+		t.Fatalf("current sum_to_n source does not match Phase371 binding: %v", err)
+	}
+	checked := session.Check(source)
+	if len(checked.Diagnostics) != 0 {
+		t.Fatalf("current sum_to_n check returned diagnostics: %v", checked.Diagnostics)
+	}
+	coreBytes, err := json.Marshal(checked.Program)
+	if err != nil || phase30Hash(coreBytes) != coreSHA {
+		t.Fatalf("current sum_to_n core does not match Phase371 binding: %v", err)
+	}
+	currentC, err := session.Phase16ControlNativeC(checked.Program, "phase34-prechange")
+	if err != nil || !bytes.Equal([]byte(currentC), expectedC) {
+		t.Fatalf("current sum_to_n control_native_c bytes do not match the recorded edit: %v", err)
+	}
+
+	var frozenRow, observedRow *phase30PreChangeEntry
+	for i := range golden.Entries {
+		if golden.Entries[i].Path == path {
+			if frozenRow != nil {
+				t.Fatal("Phase30 golden has duplicate sum_to_n rows")
+			}
+			frozenRow = &golden.Entries[i]
+		}
+	}
+	for i := range observed {
+		if observed[i].Path == path {
+			if observedRow != nil {
+				t.Fatal("Phase30 observation has duplicate sum_to_n rows")
+			}
+			observedRow = &observed[i]
+		}
+	}
+	if frozenRow == nil || frozenRow.ControlNativeC != oldCSHA || observedRow == nil || observedRow.ControlNativeC != phase30ControlNativeCSuccessorSHA {
+		t.Fatal("Phase30 sum_to_n control_native_c fields do not match the reused Phase371 old/new binding")
+	}
+}
+
+func censusEntryRoute(t *testing.T, entry phase30CensusEntry, name string) phase30CensusRoute {
+	t.Helper()
+	var found *phase30CensusRoute
+	for i := range entry.Routes {
+		if entry.Routes[i].Name == name {
+			if found != nil {
+				t.Fatalf("Phase371 census has duplicate %s routes for %s", name, entry.Path)
+			}
+			found = &entry.Routes[i]
+		}
+	}
+	if found == nil {
+		t.Fatalf("Phase371 census route %s is missing for %s", name, entry.Path)
+	}
+	return *found
+}
+
 // phase30Compare reports every difference between the golden and the observed
 // entries. An empty result means byte identity holds.
 func phase30Compare(golden phase30PreChangeGolden, observed []phase30PreChangeEntry) []string {
-	var problems []string
+	problems := phase30DiagnosticSuccessorProblems(golden, observed, phase30DiagnosticSuccessors)
+	diagnosticSuccessors := map[string]string{}
+	for _, successor := range phase30DiagnosticSuccessors {
+		for _, field := range successor.Fields {
+			diagnosticSuccessors[successor.Path+"\x00"+field.Field] = field.NewValue
+		}
+	}
 	byPath := map[string]phase30PreChangeEntry{}
 	for _, entry := range observed {
 		byPath[entry.Path] = entry
@@ -279,6 +661,12 @@ func phase30Compare(golden phase30PreChangeGolden, observed []phase30PreChangeEn
 			{"format_sha256", got.FormatSHA256, want.FormatSHA256},
 		}
 		for _, field := range fields {
+			if successor, ok := diagnosticSuccessors[want.Path+"\x00"+field.name]; ok {
+				field.want = successor
+			}
+			if want.Path == "examples/sum_to_n.schway" && field.name == "control_native_c" {
+				field.want = phase30ControlNativeCSuccessorSHA
+			}
 			if field.name == "format_sha256" {
 				if changed, ok := phase30FormatChanges[want.Path]; ok {
 					if changed == want.FormatSHA256 {
@@ -348,6 +736,7 @@ func TestPhase30PreChangeGolden(t *testing.T) {
 	if len(golden.Entries) < phase30PreChangeMinCorpus {
 		t.Fatalf("golden has %d entries, want at least %d", len(golden.Entries), phase30PreChangeMinCorpus)
 	}
+	phase30ValidateControlNativeCSuccessor(t, golden, observed)
 	for _, problem := range phase30Compare(golden, observed) {
 		t.Error(problem)
 	}
@@ -359,6 +748,7 @@ func TestPhase30PreChangeGoldenIsNotInert(t *testing.T) {
 		t.Fatal("golden has no entries")
 	}
 	observed := phase30Observe(t)
+	phase30ValidateControlNativeCSuccessor(t, golden, observed)
 	if problems := phase30Compare(golden, observed); len(problems) != 0 {
 		t.Fatalf("baseline comparison must be clean before the control: %v", problems)
 	}
@@ -381,6 +771,70 @@ func TestPhase30PreChangeGoldenIsNotInert(t *testing.T) {
 	if problems := phase30Compare(mutated, observed); len(problems) == 0 {
 		t.Fatal("flipping one recorded hash was not reported: the golden comparison is inert")
 	}
+	t.Run("diagnostic-successor-bindings", func(t *testing.T) {
+		clone := func(source []phase30DiagnosticSuccessor) []phase30DiagnosticSuccessor {
+			copyRows := make([]phase30DiagnosticSuccessor, len(source))
+			for i, row := range source {
+				copyRows[i] = row
+				copyRows[i].Fields = append([]phase30DiagnosticFieldDelta(nil), row.Fields...)
+			}
+			return copyRows
+		}
+		check := func(name, expected string, mutate func([]phase30DiagnosticSuccessor) []phase30DiagnosticSuccessor) {
+			t.Run(name, func(t *testing.T) {
+				saved := phase30DiagnosticSuccessors
+				phase30DiagnosticSuccessors = mutate(clone(saved))
+				t.Cleanup(func() { phase30DiagnosticSuccessors = saved })
+				for _, problem := range phase30Compare(golden, observed) {
+					if strings.Contains(problem, expected) {
+						return
+					}
+				}
+				t.Fatalf("successor mutation %q was not rejected with %q", name, expected)
+			})
+		}
+		check("wrong-path", "unauthorized path", func(rows []phase30DiagnosticSuccessor) []phase30DiagnosticSuccessor {
+			rows[0].Path = "testdata/phase1/not-the-recorded-file.schway"
+			return rows
+		})
+		check("wrong-field", "unauthorized diagnostic field", func(rows []phase30DiagnosticSuccessor) []phase30DiagnosticSuccessor {
+			rows[0].Fields[0].Field = "core_sha256"
+			return rows
+		})
+		check("wrong-source", "diagnostic source bytes changed", func(rows []phase30DiagnosticSuccessor) []phase30DiagnosticSuccessor {
+			rows[0].SourceSHA256 = strings.Repeat("0", 64)
+			return rows
+		})
+		check("wrong-old-value", "old value is not the frozen golden value", func(rows []phase30DiagnosticSuccessor) []phase30DiagnosticSuccessor {
+			rows[0].Fields[0].OldValue = strings.Repeat("0", 64)
+			return rows
+		})
+		check("wrong-new-value", "new value is not the observed value", func(rows []phase30DiagnosticSuccessor) []phase30DiagnosticSuccessor {
+			rows[0].Fields[0].NewValue = strings.Repeat("0", 64)
+			return rows
+		})
+		check("removed-successor", "diagnostic successor table has 3 paths", func(rows []phase30DiagnosticSuccessor) []phase30DiagnosticSuccessor {
+			return rows[1:]
+		})
+		check("duplicate-successor", "duplicate diagnostic successor path", func(rows []phase30DiagnosticSuccessor) []phase30DiagnosticSuccessor {
+			return append(rows, rows[0])
+		})
+	})
+	t.Run("unrelated-field-remains-pinned", func(t *testing.T) {
+		changed := append([]phase30PreChangeEntry(nil), observed...)
+		for i := range changed {
+			if changed[i].Path == "examples/sum_to_n.schway" {
+				changed[i].CoreSHA256 = strings.Repeat("0", 64)
+				break
+			}
+		}
+		for _, problem := range phase30Compare(golden, changed) {
+			if strings.Contains(problem, "core_sha256 changed") {
+				return
+			}
+		}
+		t.Fatal("an unrelated core hash change was accepted by the narrow diagnostic and C successors")
+	})
 
 	t.Run("format-change-stale", func(t *testing.T) {
 		saved := phase30FormatChanges
