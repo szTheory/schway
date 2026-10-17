@@ -52,9 +52,11 @@ const FIXTURE_MANIFEST = {
     "internal/compiler/session/session_phase34_prechange_test.go",
     "internal/compiler/session/session_phase35_peer_mutation_test.go",
     "internal/compiler/session/session_phase35_prechange_test.go",
+    "internal/compiler/session/session_phase35_admission_mutation_test.go",
     "internal/compiler/session/session_phase36_calls_test.go",
     "internal/compiler/session/session_phase36_peer_mutation_test.go",
     "internal/compiler/session/session_phase36_prechange_test.go",
+    "internal/compiler/session/session_phase36_byteview_test.go",
     "internal/compiler/session/session_phase371_compatibility_test.go",
     "internal/compiler/session/session_phase38_receipts_test.go",
     "internal/compiler/session/session_phase7_export_test.go",
@@ -223,13 +225,14 @@ const FIXTURE_MANIFEST = {
     },
     "02-loader": {
       "package": "./internal/compiler/session",
-      "selector": "^TestPhase30CheckFileThroughLoader$/^no-import-bytes-identical$",
+      "selector": "^TestPhase30CheckFileThroughLoader$/^(no-import-bytes-identical|semantic-field-change-is-detected)$",
       "inputs": [
         "internal/compiler/session/session_phase30_modules_test.go"
       ],
       "names": [
         "TestPhase30CheckFileThroughLoader",
-        "TestPhase30CheckFileThroughLoader/no-import-bytes-identical"
+        "TestPhase30CheckFileThroughLoader/no-import-bytes-identical",
+        "TestPhase30CheckFileThroughLoader/semantic-field-change-is-detected"
       ]
     },
     "02-census": {
@@ -516,7 +519,7 @@ const FIXTURE_MANIFEST = {
   },
   "roots": {
     "TestAcyclicChainsStillValidateUnderCycleGuard": [
-      "04",
+      "02.1",
       "internal/compiler/corevalidate/corevalidate_test.go",
       "02-core",
       "full",
@@ -578,7 +581,7 @@ const FIXTURE_MANIFEST = {
       "02-core",
       "full",
       [
-        "TestAcyclicChainsStillValidateUnderCycleGuard"
+        "TestCyclicOkEdgeChainRefusedNotHung"
       ]
     ],
     "TestGeneratedBranchBodiesRoundTrip": [
@@ -652,7 +655,8 @@ const FIXTURE_MANIFEST = {
       "02-loader",
       "partial-loader",
       [
-        "TestPhase30CheckFileThroughLoader/no-import-bytes-identical"
+        "TestPhase30CheckFileThroughLoader/no-import-bytes-identical",
+        "TestPhase30CheckFileThroughLoader/semantic-field-change-is-detected"
       ]
     ],
     "TestPhase30ErrorsNeverLeakAbsolutePaths": [
@@ -777,27 +781,35 @@ const FIXTURE_MANIFEST = {
     "partial-final": "TestPhase38FinalCandidateControls/missing-ingest-base, malformed-ingest-base, wrong-hosted-head, dirty-source, uncommitted-readme, staged-readme, untracked-readme, committed-readme, committed-readme-change-then-revert, merge-only-readme-create-and-remove, ingest-base-not-ancestor-of-candidate, ingest-base-before-freeze"
   },
   "threats": [
-    "T-372-01",
-    "T-372-02",
-    "T-372-03",
-    "T-372-04",
-    "T-372-05",
-    "T-372-06",
-    "T-372-07",
-    "T-372-08",
-    "T-372-09",
-    "T-372-10",
-    "T-372-11",
-    "T-372-12",
-    "T-372-13",
-    "T-372-14",
-    "T-372-15",
-    "T-372-16",
-    "T-372-17",
-    "T-372-18",
-    "T-372-SC"
+    { "id": "T-372-01", "severity": "high", "disposition": "mitigate", "status": "CLOSED" },
+    { "id": "T-372-02", "severity": "high", "disposition": "mitigate", "status": "CLOSED" },
+    { "id": "T-372-03", "severity": "medium", "disposition": "mitigate", "status": "CLOSED" },
+    { "id": "T-372-04", "severity": "high", "disposition": "mitigate", "status": "CLOSED" },
+    { "id": "T-372-05", "severity": "high", "disposition": "mitigate", "status": "CLOSED" },
+    { "id": "T-372-06", "severity": "high", "disposition": "mitigate", "status": "CLOSED" },
+    { "id": "T-372-07", "severity": "medium", "disposition": "mitigate", "status": "CLOSED" },
+    { "id": "T-372-08", "severity": "high", "disposition": "mitigate", "status": "CLOSED" },
+    { "id": "T-372-09", "severity": "high", "disposition": "mitigate", "status": "CLOSED" },
+    { "id": "T-372-10", "severity": "high", "disposition": "mitigate", "status": "CLOSED" },
+    { "id": "T-372-11", "severity": "high", "disposition": "mitigate", "status": "CLOSED" },
+    { "id": "T-372-12", "severity": "high", "disposition": "mitigate", "status": "CLOSED" },
+    { "id": "T-372-13", "severity": "high", "disposition": "mitigate", "status": "CLOSED" },
+    { "id": "T-372-14", "severity": "high", "disposition": "mitigate", "status": "CLOSED" },
+    { "id": "T-372-15", "severity": "high", "disposition": "mitigate", "status": "CLOSED" },
+    { "id": "T-372-16", "severity": "high", "disposition": "mitigate", "status": "CLOSED" },
+    { "id": "T-372-17", "severity": "high", "disposition": "mitigate", "status": "CLOSED" },
+    { "id": "T-372-18", "severity": "high", "disposition": "mitigate", "status": "CLOSED" },
+    { "id": "T-372-SC", "severity": "high", "disposition": "accept", "status": "CLOSED" }
   ]
 };
+
+const FIXTURE_SESSION_BUILD_INPUTS = [
+  "internal/compiler/session/session_phase35_admission_mutation_test.go",
+  "internal/compiler/session/session_phase36_byteview_test.go"
+];
+for (const spec of Object.values(FIXTURE_MANIFEST.captures)) {
+  if (spec.package === "./internal/compiler/session") spec.inputs.push(...FIXTURE_SESSION_BUILD_INPUTS);
+}
 
 const REPO_ROOT = path.resolve(__dirname, '../../..');
 const PHASE_DIR = '.planning/phases/37.2-close-gap-hosted-m007-regression-contracts/';
@@ -856,7 +868,7 @@ function writeAcceptanceReports(root, sourceSha, codedigest) {
     source_sha: sourceSha, codedigest, producer: 'gsd-secure-phase independent fixture',
     open_findings: [], expected_pending_requirements: [], asvs_level: 1, block_on: 'high',
     scope_inputs: scopeInputs,
-    threats: FIXTURE_MANIFEST.threats.map(id => ({ id, disposition: 'mitigate' }))
+    threats: FIXTURE_MANIFEST.threats.map(row => ({ ...row }))
   };
   const audit = {
     schema: 'phase372.acceptance/1', kind: 'audit', status: 'ready_for_phase38',
@@ -867,7 +879,12 @@ function writeAcceptanceReports(root, sourceSha, codedigest) {
     [PHASE_DIR + '37.2-REVIEW.md', 'review', review,
       '# Review fixture\n\nVerdict: PASS\nOpen findings: 0\n\n'],
     [PHASE_DIR + '37.2-SECURITY.md', 'security', security,
-      '# Security fixture\n\nVerdict: SECURED\nUnresolved high/critical findings: 0\n\n'],
+      '---\nstatus: secured\nasvs_level: 1\nblock_on: high\nthreats_total: 19\nthreats_closed: 19\nthreats_open: 0\n---\n\n' +
+      '# Security fixture\n\n' +
+      '| Threat | Component | Severity | Disposition | Status |\n|---|---|---|---|---|\n' +
+      FIXTURE_MANIFEST.threats.map(row => `| ${row.id} | Fixture | ${row.severity} | ${row.disposition} | ${row.status} |`).join('\n') +
+      '\n\n## Accepted risks log\n\nT-372-SC — Accepted: no dependency or package installation is planned or present; the repair uses standard libraries and existing test support.\n\n' +
+      '## Security Audit\n\nVerdict: SECURED\nUnresolved high/critical findings: 0\n\n'],
     ['.planning/M007-MILESTONE-AUDIT.md', 'audit', audit,
       '# Audit fixture\n\nVerdict: READY_FOR_PHASE38\ngaps_found: 18/19\nOnly pending requirement: EVD-17\n\n']
   ];
@@ -975,7 +992,7 @@ function assertRefusal(fixture, ledger, code) {
   return result;
 }
 
-test('finite valid fixture closes the exact roots (synthetic consistency only)', t => {
+test('planning-only report descendant keeps source binding valid (synthetic consistency only)', t => {
   const fixture = createFixture(t);
   const result = validateClosure({ repoRoot: fixture.repoRoot, ledgerPath: LEDGER_PATH });
   assert.deepEqual(result, { valid: true, problems: [] });
@@ -1008,6 +1025,14 @@ test('isolated tampering receives its exact refusal class', async t => {
     change(data);
     const updated = Buffer.from(text.replace(match[0],
       '```phase372-acceptance\n' + JSON.stringify(data, null, 2) + '\n```'));
+    fs.writeFileSync(file, updated);
+    ledger.records.find(record => record.path === relative).sha256 = sha256(updated);
+    return () => fs.writeFileSync(file, original);
+  };
+  const reportTextMutation = (ledger, relative, change) => {
+    const file = path.join(fixture.repoRoot, relative);
+    const original = fs.readFileSync(file);
+    const updated = Buffer.from(change(original.toString('utf8')));
     fs.writeFileSync(file, updated);
     ledger.records.find(record => record.path === relative).sha256 = sha256(updated);
     return () => fs.writeFileSync(file, original);
@@ -1096,6 +1121,51 @@ test('isolated tampering receives its exact refusal class', async t => {
     const restore = reportMutation(ledger, fixture.records[0].path, data => { data.open_findings = ['invented blocker']; });
     try { assertRefusal(fixture, ledger, 'acceptance_record_mismatch'); } finally { restore(); }
   });
+  await runCase('security OPEN threat status is refused even with a clean top-level record', 'acceptance_record_mismatch', ledger => {
+    const relative = fixture.records.find(record => record.kind === 'security').path;
+    const restore = reportMutation(ledger, relative, data => { data.threats[7].status = 'OPEN'; });
+    try { assertRefusal(fixture, ledger, 'acceptance_record_mismatch'); } finally { restore(); }
+  });
+  await runCase('security missing threat status is refused', 'acceptance_record_mismatch', ledger => {
+    const relative = fixture.records.find(record => record.kind === 'security').path;
+    const restore = reportMutation(ledger, relative, data => { delete data.threats[7].status; });
+    try { assertRefusal(fixture, ledger, 'acceptance_record_mismatch'); } finally { restore(); }
+  });
+  await runCase('security unknown threat status is refused', 'acceptance_record_mismatch', ledger => {
+    const relative = fixture.records.find(record => record.kind === 'security').path;
+    const restore = reportMutation(ledger, relative, data => { data.threats[7].status = 'RESOLVED'; });
+    try { assertRefusal(fixture, ledger, 'acceptance_record_mismatch'); } finally { restore(); }
+  });
+  await runCase('security authored severity mismatch is refused', 'acceptance_record_mismatch', ledger => {
+    const relative = fixture.records.find(record => record.kind === 'security').path;
+    const restore = reportMutation(ledger, relative, data => { data.threats[2].severity = 'high'; });
+    try { assertRefusal(fixture, ledger, 'acceptance_record_mismatch'); } finally { restore(); }
+  });
+  await runCase('security authored disposition mismatch is refused', 'acceptance_record_mismatch', ledger => {
+    const relative = fixture.records.find(record => record.kind === 'security').path;
+    const restore = reportMutation(ledger, relative, data => { data.threats[18].disposition = 'mitigate'; });
+    try { assertRefusal(fixture, ledger, 'acceptance_record_mismatch'); } finally { restore(); }
+  });
+  await runCase('security missing threat row is refused', 'acceptance_record_mismatch', ledger => {
+    const relative = fixture.records.find(record => record.kind === 'security').path;
+    const restore = reportMutation(ledger, relative, data => { data.threats.splice(7, 1); });
+    try { assertRefusal(fixture, ledger, 'acceptance_record_mismatch'); } finally { restore(); }
+  });
+  await runCase('security table status contradiction is refused', 'acceptance_record_mismatch', ledger => {
+    const relative = fixture.records.find(record => record.kind === 'security').path;
+    const restore = reportTextMutation(ledger, relative, text => text.replace('| T-372-08 | Fixture | high | mitigate | CLOSED |', '| T-372-08 | Fixture | high | mitigate | OPEN |'));
+    try { assertRefusal(fixture, ledger, 'acceptance_record_mismatch'); } finally { restore(); }
+  });
+  await runCase('security frontmatter count contradiction is refused', 'acceptance_record_mismatch', ledger => {
+    const relative = fixture.records.find(record => record.kind === 'security').path;
+    const restore = reportTextMutation(ledger, relative, text => text.replace('threats_open: 0', 'threats_open: 1'));
+    try { assertRefusal(fixture, ledger, 'acceptance_record_mismatch'); } finally { restore(); }
+  });
+  await runCase('security accepted-risk log is required', 'acceptance_record_mismatch', ledger => {
+    const relative = fixture.records.find(record => record.kind === 'security').path;
+    const restore = reportTextMutation(ledger, relative, text => text.replace(/T-372-SC — Accepted[^\n]*/, 'T-372-SC — Reviewed risk'));
+    try { assertRefusal(fixture, ledger, 'acceptance_record_mismatch'); } finally { restore(); }
+  });
   await runCase('acceptance narrative mismatch is refused', 'acceptance_record_mismatch', ledger => {
     const relative = fixture.records[0].path;
     const file = path.join(fixture.repoRoot, relative);
@@ -1128,6 +1198,58 @@ test('actual fixed-input byte edits are refused', t => {
   fs.writeFileSync(file, Buffer.concat([original, Buffer.from('changed')]));
   const result = validateClosure({ repoRoot: fixture.repoRoot, ledgerPath: LEDGER_PATH });
   assert.equal(result.problems[0].code, 'input_bytes_mismatch', JSON.stringify(result));
+});
+
+test('both added CLIResult callers are required fixed evidence and capture inputs', async t => {
+  const fixture = createFixture(t);
+  assert.equal(FIXTURE_MANIFEST.fixed.length, 54);
+  for (const relative of FIXTURE_SESSION_BUILD_INPUTS) {
+    await t.test(`${relative}: missing evidence row is refused`, () => {
+      const ledger = clone(fixture.ledger);
+      ledger.evidence_inputs = ledger.evidence_inputs.filter(row => row.path !== relative);
+      assertRefusal(fixture, ledger, 'input_bytes_mismatch');
+    });
+    await t.test(`${relative}: changed actual bytes retain original hash and are refused`, () => {
+      const file = path.join(fixture.repoRoot, relative);
+      const original = fs.readFileSync(file);
+      fs.writeFileSync(file, Buffer.concat([original, Buffer.from('\nactual-byte-tamper') ]));
+      const result = validateClosure({ repoRoot: fixture.repoRoot, ledgerPath: LEDGER_PATH });
+      assert.equal(result.problems[0].code, 'input_bytes_mismatch', JSON.stringify(result));
+    });
+  }
+  for (const [id, spec] of Object.entries(FIXTURE_MANIFEST.captures)) {
+    if (spec.package !== './internal/compiler/session') continue;
+    for (const relative of FIXTURE_SESSION_BUILD_INPUTS) {
+      assert.ok(spec.inputs.includes(relative), `${id} capture input set omits ${relative}`);
+    }
+  }
+});
+
+test('capture-source code change/revert is refused while planning-only descendants remain valid', t => {
+  const fixture = createFixture(t);
+  const relative = 'internal/compiler/check/check_blame_test.go';
+  const file = path.join(fixture.repoRoot, relative);
+  const original = fs.readFileSync(file);
+  fs.writeFileSync(file, Buffer.concat([original, Buffer.from('\n// temporary source-history mutation\n')]));
+  git(fixture.repoRoot, ['add', relative]);
+  git(fixture.repoRoot, ['commit', '--quiet', '-m', 'temporary code change']);
+  fs.writeFileSync(file, original);
+  git(fixture.repoRoot, ['add', relative]);
+  git(fixture.repoRoot, ['commit', '--quiet', '-m', 'revert code change']);
+  const revertedSource = gitText(fixture.repoRoot, ['rev-parse', 'HEAD']);
+  assert.equal(fixtureCodeDigest(fixture.repoRoot, revertedSource), fixture.codedigest);
+
+  fixture.ledger.source_sha = revertedSource;
+  fixture.sourceSha = revertedSource;
+  fixture.records = writeAcceptanceReports(fixture.repoRoot, revertedSource, fixture.codedigest);
+  git(fixture.repoRoot, ['add', ...fixture.records.map(record => record.path)]);
+  git(fixture.repoRoot, ['commit', '--quiet', '-m', 'planning-only report descendant']);
+  fixture.ledger.records = fixture.records;
+  saveLedger(fixture, fixture.ledger);
+
+  const result = validateClosure({ repoRoot: fixture.repoRoot, ledgerPath: LEDGER_PATH });
+  assert.equal(result.valid, false, JSON.stringify(result));
+  assert.equal(result.problems[0].code, 'source_binding_mismatch', JSON.stringify(result));
 });
 
 test('actual acceptance-report byte edits are refused', t => {

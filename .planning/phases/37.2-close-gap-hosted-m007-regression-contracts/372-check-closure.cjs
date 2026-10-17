@@ -52,8 +52,14 @@ const SOURCE_FILES = [
   'internal/compiler/session/session_phase38_receipts_test.go', 'internal/compiler/syntax/parser_phase35_baseline_test.go',
   'internal/compiler/native/native_phase31_controls_test.go', 'internal/compiler/session/session_phase28_manifest_test.go',
   'internal/compiler/session/session_phase30_prechange_test.go', 'internal/compiler/session/session_phase31_move_test.go',
+  'internal/compiler/session/session_phase35_admission_mutation_test.go',
+  'internal/compiler/session/session_phase36_byteview_test.go',
   'internal/compiler/native/native_phase37_filebytes_test.go', 'internal/compiler/testsupport/crc32_oracle.go',
   'internal/compiler/session/session_test.go'
+];
+const SESSION_BUILD_INPUTS = [
+  'internal/compiler/session/session_phase35_admission_mutation_test.go',
+  'internal/compiler/session/session_phase36_byteview_test.go'
 ];
 const SUPPORT_INPUTS = ['internal/compiler/native/native_test.go', 'internal/compiler/session/witness_registry_test.go'];
 const CONDITIONAL_SOURCE_FILES = [
@@ -131,17 +137,17 @@ TestPhase36RawCallRefusalRemovalControls/target_freshness/prior_mutable_store
 TestCoreValidationWorkSeries
 TestCyclicOkEdgeChainRefusedNotHung
 TestAcyclicChainsStillValidateUnderCycleGuard`) },
-  '02-r1b': { package: './internal/compiler/session', selector: '^TestPhase272R1bScalarFirstLetThenCallCharacterization$', inputs: ['internal/compiler/session/session_phase272_scalar_test.go'], names: testNames(`
+  '02-r1b': { package: './internal/compiler/session', selector: '^TestPhase272R1bScalarFirstLetThenCallCharacterization$', inputs: ['internal/compiler/session/session_phase272_scalar_test.go', ...SESSION_BUILD_INPUTS], names: testNames(`
 TestPhase272R1bScalarFirstLetThenCallCharacterization
 TestPhase272R1bScalarFirstLetThenCallCharacterization/scalar-first-then-call
 TestPhase272R1bScalarFirstLetThenCallCharacterization/u64-argument-bool-result
 TestPhase272R1bScalarFirstLetThenCallCharacterization/nearest-two-argument-refusal`) },
-  '02-peer': { package: './internal/compiler/session', selector: '^TestCheckCommandPeerConsultMutationKilled$/^(core-skipped-mutated-program-is-unsafe-pass|core-enabled-mutated-program-is-core-operation-order-refusal|restored-source-clean-pass)$', inputs: ['internal/compiler/session/session_peer_gate_test.go'], names: testNames(`
+  '02-peer': { package: './internal/compiler/session', selector: '^TestCheckCommandPeerConsultMutationKilled$/^(core-skipped-mutated-program-is-unsafe-pass|core-enabled-mutated-program-is-core-operation-order-refusal|restored-source-clean-pass)$', inputs: ['internal/compiler/session/session_peer_gate_test.go', ...SESSION_BUILD_INPUTS], names: testNames(`
 TestCheckCommandPeerConsultMutationKilled
 TestCheckCommandPeerConsultMutationKilled/core-skipped-mutated-program-is-unsafe-pass
 TestCheckCommandPeerConsultMutationKilled/core-enabled-mutated-program-is-core-operation-order-refusal
 TestCheckCommandPeerConsultMutationKilled/restored-source-clean-pass`) },
-  '02-modules': { package: './internal/compiler/session', selector: '^(TestPhase30GateUnitConsumerInventory|TestPhase30ErrorsNeverLeakAbsolutePaths|TestPhase34ImportedDiagnosticPresentation|TestPhase34PresentationUsesCapturedSource)$', inputs: ['internal/compiler/session/session_phase30_gate_test.go', 'internal/compiler/session/session_phase30_modules_test.go'], names: testNames(`
+  '02-modules': { package: './internal/compiler/session', selector: '^(TestPhase30GateUnitConsumerInventory|TestPhase30ErrorsNeverLeakAbsolutePaths|TestPhase34ImportedDiagnosticPresentation|TestPhase34PresentationUsesCapturedSource)$', inputs: ['internal/compiler/session/session_phase30_gate_test.go', 'internal/compiler/session/session_phase30_modules_test.go', ...SESSION_BUILD_INPUTS], names: testNames(`
 TestPhase30GateUnitConsumerInventory
 TestPhase30GateUnitConsumerInventory/negative-control
 TestPhase30ErrorsNeverLeakAbsolutePaths
@@ -154,10 +160,11 @@ TestPhase34ImportedDiagnosticPresentation
 TestPhase34PresentationUsesCapturedSource
 TestPhase34PresentationUsesCapturedSource/path_mismatch_and_nested_effective_units
 TestPhase34PresentationUsesCapturedSource/origin_peer_and_synthetic_nested_spans`) },
-  '02-loader': { package: './internal/compiler/session', selector: '^TestPhase30CheckFileThroughLoader$/^no-import-bytes-identical$', inputs: ['internal/compiler/session/session_phase30_modules_test.go'], names: testNames(`
+  '02-loader': { package: './internal/compiler/session', selector: '^TestPhase30CheckFileThroughLoader$/^(no-import-bytes-identical|semantic-field-change-is-detected)$', inputs: ['internal/compiler/session/session_phase30_modules_test.go', ...SESSION_BUILD_INPUTS], names: testNames(`
 TestPhase30CheckFileThroughLoader
-TestPhase30CheckFileThroughLoader/no-import-bytes-identical`) },
-  '02-census': { package: './internal/compiler/session', selector: '^TestPhase30SameBareNameTwoModules$/^census-pathoracle$', inputs: ['internal/compiler/session/session_phase30_modules_test.go'], names: testNames(`
+TestPhase30CheckFileThroughLoader/no-import-bytes-identical
+TestPhase30CheckFileThroughLoader/semantic-field-change-is-detected`) },
+  '02-census': { package: './internal/compiler/session', selector: '^TestPhase30SameBareNameTwoModules$/^census-pathoracle$', inputs: ['internal/compiler/session/session_phase30_modules_test.go', ...SESSION_BUILD_INPUTS], names: testNames(`
 TestPhase30SameBareNameTwoModules
 TestPhase30SameBareNameTwoModules/census-pathoracle`) },
   '03-guide': { package: './cmd/schway', selector: '^TestPhase37GuideParserNegativeControls$/^untracked-helper-is-excluded$', inputs: ['cmd/schway/main_phase37_guide_test.go'], names: testNames(`
@@ -167,7 +174,7 @@ TestPhase37GuideParserNegativeControls/untracked-helper-is-excluded`) },
 TestPhase35NumericPolicyBaseline`) },
   '03-parser': { package: './internal/compiler/syntax', selector: '^TestPhase35NestedIndexBaseline$', inputs: ['internal/compiler/syntax/parser_phase35_baseline_test.go'], names: testNames(`
 TestPhase35NestedIndexBaseline`) },
-  '03-session': { package: './internal/compiler/session', selector: '^(TestPhase371CompatibilityAmendmentControls|TestPhase38WorkflowFailureControls)$', inputs: ['internal/compiler/session/session_phase371_compatibility_test.go', 'internal/compiler/session/session_phase38_receipts_test.go'], names: testNames(`
+  '03-session': { package: './internal/compiler/session', selector: '^(TestPhase371CompatibilityAmendmentControls|TestPhase38WorkflowFailureControls)$', inputs: ['internal/compiler/session/session_phase371_compatibility_test.go', 'internal/compiler/session/session_phase38_receipts_test.go', ...SESSION_BUILD_INPUTS], names: testNames(`
 TestPhase371CompatibilityAmendmentControls
 TestPhase371CompatibilityAmendmentControls/missing
 TestPhase371CompatibilityAmendmentControls/duplicate
@@ -201,7 +208,7 @@ TestPhase36CallSourceIntentControls/result`) },
   '04-native': { package: './internal/compiler/native', selector: '^TestPhase31ControlInventory$', inputs: ['internal/compiler/native/native_phase31_controls_test.go'], names: testNames(`
 TestPhase31ControlInventory
 TestPhase31ControlInventory/armed`) },
-  '04-session': { package: './internal/compiler/session', selector: '^TestPhase31MovedLibraryIdentity$', inputs: ['internal/compiler/session/session_phase31_move_test.go', 'examples/checksum/adler32.schway'], names: testNames(`
+  '04-session': { package: './internal/compiler/session', selector: '^TestPhase31MovedLibraryIdentity$', inputs: ['internal/compiler/session/session_phase31_move_test.go', 'examples/checksum/adler32.schway', ...SESSION_BUILD_INPUTS], names: testNames(`
 TestPhase31MovedLibraryIdentity
 TestPhase31MovedLibraryIdentity/non-inert
 TestPhase31MovedLibraryIdentity/source-successor-negative-controls
@@ -210,7 +217,7 @@ TestPhase31MovedLibraryIdentity/source-successor-negative-controls/wrong-shift-1
 TestPhase31MovedLibraryIdentity/source-successor-negative-controls/unrelated-byte
 TestPhase31MovedLibraryIdentity/source-successor-negative-controls/ambiguous-old-anchor
 TestPhase31MovedLibraryIdentity/source-successor-negative-controls/missing-old-anchor`) },
-  '04-phase28': { package: './internal/compiler/session', selector: '^(TestPhase28EntryExitClassManifest|TestPhase28EntryExitClassManifestIsNotInert)$', inputs: ['internal/compiler/session/session_phase28_manifest_test.go', 'testdata/phase28/entry-exit-class-manifest.json', '.planning/milestones/M006-REQUIREMENTS.md', `${PHASE}37.2-04-PLAN.md`], names: testNames(`
+  '04-phase28': { package: './internal/compiler/session', selector: '^(TestPhase28EntryExitClassManifest|TestPhase28EntryExitClassManifestIsNotInert)$', inputs: ['internal/compiler/session/session_phase28_manifest_test.go', 'testdata/phase28/entry-exit-class-manifest.json', '.planning/milestones/M006-REQUIREMENTS.md', `${PHASE}37.2-04-PLAN.md`, ...SESSION_BUILD_INPUTS], names: testNames(`
 TestPhase28EntryExitClassManifest
 TestPhase28EntryExitClassManifestIsNotInert
 TestPhase28EntryExitClassManifestIsNotInert/mutated-class
@@ -222,7 +229,7 @@ TestPhase28EntryExitClassManifestIsNotInert/new-entry-class-corruption
 TestPhase28EntryExitClassManifestIsNotInert/new-entry-shape-corruption
 TestPhase28EntryExitClassManifestIsNotInert/class-successor-class-corruption
 TestPhase28EntryExitClassManifestIsNotInert/class-successor-shape-corruption`) },
-  '04-phase30': { package: './internal/compiler/session', selector: '^(TestPhase30PreChangeGolden|TestPhase30PreChangeGoldenIsNotInert|TestPhase371CompatibilityAmendmentControls)$', inputs: ['internal/compiler/session/session_phase30_prechange_test.go', 'internal/compiler/session/session_phase371_compatibility_test.go', 'testdata/phase30/prechange-corpus.json', 'testdata/phase371/compatibility-amendments.json', 'testdata/phase371/pre-emitter-census.json', `${PHASE}37.2-04-PLAN.md`, '.planning/phases/35-bitwise-operators-literal-shifts-and-hex-literals/35-08-SUMMARY.md'], names: testNames(`
+  '04-phase30': { package: './internal/compiler/session', selector: '^(TestPhase30PreChangeGolden|TestPhase30PreChangeGoldenIsNotInert|TestPhase371CompatibilityAmendmentControls)$', inputs: ['internal/compiler/session/session_phase30_prechange_test.go', 'internal/compiler/session/session_phase371_compatibility_test.go', 'testdata/phase30/prechange-corpus.json', 'testdata/phase371/compatibility-amendments.json', 'testdata/phase371/pre-emitter-census.json', `${PHASE}37.2-04-PLAN.md`, '.planning/phases/35-bitwise-operators-literal-shifts-and-hex-literals/35-08-SUMMARY.md', ...SESSION_BUILD_INPUTS], names: testNames(`
 TestPhase371CompatibilityAmendmentControls
 TestPhase371CompatibilityAmendmentControls/missing
 TestPhase371CompatibilityAmendmentControls/duplicate
@@ -252,25 +259,25 @@ TestPhase30PreChangeGoldenIsNotInert/diagnostic-successor-bindings/duplicate-suc
 TestPhase30PreChangeGoldenIsNotInert/unrelated-field-remains-pinned
 TestPhase30PreChangeGoldenIsNotInert/format-change-stale
 TestPhase30PreChangeGoldenIsNotInert/retired-observed-again`) },
-  '05-producer': { package: './internal/compiler/session', selector: '^TestPhase38ProducerInventoryControls$/^(go-unavailable|go-available)$', inputs: ['internal/compiler/session/session_phase38_receipts_test.go'], names: testNames(`
+  '05-producer': { package: './internal/compiler/session', selector: '^TestPhase38ProducerInventoryControls$/^(go-unavailable|go-available)$', inputs: ['internal/compiler/session/session_phase38_receipts_test.go', ...SESSION_BUILD_INPUTS], names: testNames(`
 TestPhase38ProducerInventoryControls
 TestPhase38ProducerInventoryControls/go-unavailable
 TestPhase38ProducerInventoryControls/go-available`) },
-  '05-final': { package: './internal/compiler/session', selector: '^TestPhase38FinalCandidateControls$/^(workspace-config-commit-and-restore|planning-descendant-reports-actual-candidate)$', inputs: ['internal/compiler/session/session_phase38_receipts_test.go'], names: testNames(`
+  '05-final': { package: './internal/compiler/session', selector: '^TestPhase38FinalCandidateControls$/^(workspace-config-commit-and-restore|planning-descendant-reports-actual-candidate)$', inputs: ['internal/compiler/session/session_phase38_receipts_test.go', ...SESSION_BUILD_INPUTS], names: testNames(`
 TestPhase38FinalCandidateControls
 TestPhase38FinalCandidateControls/planning-descendant-reports-actual-candidate
 TestPhase38FinalCandidateControls/workspace-config-commit-and-restore`) },
-  '05-freeze': { package: './internal/compiler/session', selector: '^TestPhase38FreezeCommitConfigControls$', inputs: ['internal/compiler/session/session_phase38_receipts_test.go'], names: testNames(`
+  '05-freeze': { package: './internal/compiler/session', selector: '^TestPhase38FreezeCommitConfigControls$', inputs: ['internal/compiler/session/session_phase38_receipts_test.go', ...SESSION_BUILD_INPUTS], names: testNames(`
 TestPhase38FreezeCommitConfigControls
 TestPhase38FreezeCommitConfigControls/unchanged-history
 TestPhase38FreezeCommitConfigControls/planning-only-merge
 TestPhase38FreezeCommitConfigControls/ordinary-freeze-commit
 TestPhase38FreezeCommitConfigControls/merge-freeze-commit`) },
-  '05-worktree': { package: './internal/compiler/session', selector: '^TestPhase38FreezeWorktreeControls$/^(workspace-config-baselines-and-controls|clean-source-and-planning-descendant)$', inputs: ['internal/compiler/session/session_phase38_receipts_test.go'], names: testNames(`
+  '05-worktree': { package: './internal/compiler/session', selector: '^TestPhase38FreezeWorktreeControls$/^(workspace-config-baselines-and-controls|clean-source-and-planning-descendant)$', inputs: ['internal/compiler/session/session_phase38_receipts_test.go', ...SESSION_BUILD_INPUTS], names: testNames(`
 TestPhase38FreezeWorktreeControls
 TestPhase38FreezeWorktreeControls/clean-source-and-planning-descendant
 TestPhase38FreezeWorktreeControls/workspace-config-baselines-and-controls`) },
-  '05-suppression': { package: './internal/compiler/session', selector: '^(TestNoSuppressionOutlivesItsWitness|TestSuppressionWitnessGuardIsNotInert|TestSuppressionWitnessOnlyInStringLiteralIsFound|TestDebtRegisterWitnessGrammarIsClosed)$', inputs: ['internal/compiler/session/session_test.go', 'internal/compiler/session/witness_registry_test.go', 'internal/compiler/native/native_phase37_filebytes_test.go', 'internal/compiler/testsupport/crc32_oracle.go'], names: testNames(`
+  '05-suppression': { package: './internal/compiler/session', selector: '^(TestNoSuppressionOutlivesItsWitness|TestSuppressionWitnessGuardIsNotInert|TestSuppressionWitnessOnlyInStringLiteralIsFound|TestDebtRegisterWitnessGrammarIsClosed)$', inputs: ['internal/compiler/session/session_test.go', 'internal/compiler/session/witness_registry_test.go', 'internal/compiler/native/native_phase37_filebytes_test.go', 'internal/compiler/testsupport/crc32_oracle.go', ...SESSION_BUILD_INPUTS], names: testNames(`
 TestNoSuppressionOutlivesItsWitness
 TestSuppressionWitnessGuardIsNotInert
 TestSuppressionWitnessGuardIsNotInert/reason-free_skip_in_a_copied_package
@@ -301,13 +308,13 @@ TestDebtRegisterWitnessGrammarIsClosed/DEFINED_is_the_no-claim_floor_and_needs_n
 // Each row binds a historical failed root to an exact source owner, selector,
 // scope class, and any named refusal/control events required for this lane.
 const ROOT_SPECS = {
-  TestAcyclicChainsStillValidateUnderCycleGuard: ['04', 'internal/compiler/corevalidate/corevalidate_test.go', '02-core', 'full', ['TestCyclicOkEdgeChainRefusedNotHung']],
+  TestAcyclicChainsStillValidateUnderCycleGuard: ['02.1', 'internal/compiler/corevalidate/corevalidate_test.go', '02-core', 'full', ['TestCyclicOkEdgeChainRefusedNotHung']],
   TestAppVerifySourceRefusalExitsInvalid: ['01.1', 'cmd/schway/main_exitcode_test.go', '01-cli', 'full', ['TestAppVerifySourceRefusalExitsInvalid/corevalidate', 'TestAppVerifySourceRefusalExitsInvalid/entry_ambiguous']],
   TestBlameMovesNoPrimarySpanToday: ['01.1', 'internal/compiler/check/check_blame_test.go', '01-check', 'full', ['TestInterproceduralDiagnosticOrderingStability/successor_discriminates']],
   TestCheckCommandPeerConsultMutationKilled: ['02.2', 'internal/compiler/session/session_peer_gate_test.go', '02-peer', 'full', ['TestCheckCommandPeerConsultMutationKilled/core-skipped-mutated-program-is-unsafe-pass', 'TestCheckCommandPeerConsultMutationKilled/core-enabled-mutated-program-is-core-operation-order-refusal', 'TestCheckCommandPeerConsultMutationKilled/restored-source-clean-pass']],
   TestConsumeCallArgumentConsumesNonCopyableFromOwnShape: ['02.1', 'internal/compiler/corevalidate/corevalidate_call_argument_consume_internal_test.go', '02-core', 'full', ['TestConsumeCallArgumentRefusesWhenSourceTypeDivergesFromOperationType/targetless-cross-type-call']],
   TestConsumeCallArgumentDerivesFromOwnShapeNotRecordedAbilities: ['02.1', 'internal/compiler/corevalidate/corevalidate_call_argument_consume_internal_test.go', '02-core', 'full', ['TestConsumeCallArgumentDerivesFromOwnShapeNotRecordedAbilities/U64-to-Bool-result']],
-  TestCoreValidationWorkSeries: ['02.1', 'internal/compiler/corevalidate/corevalidate_test.go', '02-core', 'full', ['TestAcyclicChainsStillValidateUnderCycleGuard']],
+  TestCoreValidationWorkSeries: ['02.1', 'internal/compiler/corevalidate/corevalidate_test.go', '02-core', 'full', ['TestCyclicOkEdgeChainRefusedNotHung']],
   TestGeneratedBranchBodiesRoundTrip: ['01.2', 'internal/compiler/syntax/syntax_test.go', '01-syntax', 'full', ['TestPhase372SemanticProjectionDiscriminatesOrder/arm_order']],
   TestGeneratedLinearRoundTrips: ['01.2', 'internal/compiler/syntax/syntax_test.go', '01-syntax', 'full', ['TestPhase372SemanticProjectionDiscriminatesOrder/binding_order']],
   TestInterproceduralDiagnosticOrderingStability: ['01.1', 'internal/compiler/check/check_ordering_stability_test.go', '01-check', 'full', ['TestInterproceduralDiagnosticOrderingStability/successor_discriminates']],
@@ -315,7 +322,7 @@ const ROOT_SPECS = {
   TestPhase272R1bScalarFirstLetThenCallCharacterization: ['02.1', 'internal/compiler/session/session_phase272_scalar_test.go', '02-r1b', 'full', ['TestPhase272R1bScalarFirstLetThenCallCharacterization/nearest-two-argument-refusal']],
   TestPhase28EntryExitClassManifest: ['04.2', 'internal/compiler/session/session_phase28_manifest_test.go', '04-phase28', 'full', ['TestPhase28EntryExitClassManifestIsNotInert/mutated-class']],
   TestPhase28EntryExitClassManifestIsNotInert: ['04.2', 'internal/compiler/session/session_phase28_manifest_test.go', '04-phase28', 'full', ['TestPhase28EntryExitClassManifestIsNotInert/mutated-class', 'TestPhase28EntryExitClassManifestIsNotInert/class-successor-shape-corruption']],
-  TestPhase30CheckFileThroughLoader: ['02.3', 'internal/compiler/session/session_phase30_modules_test.go', '02-loader', 'partial-loader', ['TestPhase30CheckFileThroughLoader/no-import-bytes-identical']],
+  TestPhase30CheckFileThroughLoader: ['02.3', 'internal/compiler/session/session_phase30_modules_test.go', '02-loader', 'partial-loader', ['TestPhase30CheckFileThroughLoader/no-import-bytes-identical', 'TestPhase30CheckFileThroughLoader/semantic-field-change-is-detected']],
   TestPhase30ErrorsNeverLeakAbsolutePaths: ['02.3', 'internal/compiler/session/session_phase30_modules_test.go', '02-modules', 'full', ['TestPhase30ErrorsNeverLeakAbsolutePaths/control-format-error-text']],
   TestPhase30GateUnitConsumerInventory: ['02.3', 'internal/compiler/session/session_phase30_gate_test.go', '02-modules', 'full', ['TestPhase30GateUnitConsumerInventory/negative-control']],
   TestPhase30ImportPathSyntaxRefused: ['01.2', 'internal/compiler/syntax/syntax_phase30_internal_test.go', '01-syntax', 'full', ['TestPhase30ImportPathSyntaxRefused/a_form_admits_only_its_own_shape']],
@@ -342,7 +349,27 @@ const RECORD_SPECS = [
   { path: `${PHASE}37.2-SECURITY.md`, kind: 'security', status: 'secured' },
   { path: '.planning/M007-MILESTONE-AUDIT.md', kind: 'audit', status: 'ready_for_phase38' }
 ];
-const EXPECTED_THREATS = [...Array.from({ length: 18 }, (_, i) => `T-372-${String(i + 1).padStart(2, '0')}`), 'T-372-SC'];
+const EXPECTED_THREATS = [
+  { id: 'T-372-01', severity: 'high', disposition: 'mitigate', status: 'CLOSED' },
+  { id: 'T-372-02', severity: 'high', disposition: 'mitigate', status: 'CLOSED' },
+  { id: 'T-372-03', severity: 'medium', disposition: 'mitigate', status: 'CLOSED' },
+  { id: 'T-372-04', severity: 'high', disposition: 'mitigate', status: 'CLOSED' },
+  { id: 'T-372-05', severity: 'high', disposition: 'mitigate', status: 'CLOSED' },
+  { id: 'T-372-06', severity: 'high', disposition: 'mitigate', status: 'CLOSED' },
+  { id: 'T-372-07', severity: 'medium', disposition: 'mitigate', status: 'CLOSED' },
+  { id: 'T-372-08', severity: 'high', disposition: 'mitigate', status: 'CLOSED' },
+  { id: 'T-372-09', severity: 'high', disposition: 'mitigate', status: 'CLOSED' },
+  { id: 'T-372-10', severity: 'high', disposition: 'mitigate', status: 'CLOSED' },
+  { id: 'T-372-11', severity: 'high', disposition: 'mitigate', status: 'CLOSED' },
+  { id: 'T-372-12', severity: 'high', disposition: 'mitigate', status: 'CLOSED' },
+  { id: 'T-372-13', severity: 'high', disposition: 'mitigate', status: 'CLOSED' },
+  { id: 'T-372-14', severity: 'high', disposition: 'mitigate', status: 'CLOSED' },
+  { id: 'T-372-15', severity: 'high', disposition: 'mitigate', status: 'CLOSED' },
+  { id: 'T-372-16', severity: 'high', disposition: 'mitigate', status: 'CLOSED' },
+  { id: 'T-372-17', severity: 'high', disposition: 'mitigate', status: 'CLOSED' },
+  { id: 'T-372-18', severity: 'high', disposition: 'mitigate', status: 'CLOSED' },
+  { id: 'T-372-SC', severity: 'high', disposition: 'accept', status: 'CLOSED' }
+];
 
 class Refusal extends Error {
   constructor(code, detail) { super(detail); this.code = code; }
@@ -391,6 +418,21 @@ const digestAt = (repoRoot, rev) => {
   const filtered = listing.split('\n').filter(line => line && !line.endsWith('.md'));
   if (!filtered.length) refuse('source_binding_mismatch', `empty codedigest listing for ${rev}`);
   return sha256(Buffer.from(filtered.join('\n') + '\n'));
+};
+const assertNoCodeHistory = (repoRoot, source, head, cache) => {
+  if (cache.has(source)) {
+    if (cache.get(source)) refuse('source_binding_mismatch', `code path changed between source commit and HEAD for ${source}`);
+    return;
+  }
+  const history = git(repoRoot, ['-c', 'core.quotePath=false', 'log', '--format=', '--name-only', '--no-renames', '-m', '-z', `${source}..${head}`, '--', ...CODE_PATHS]);
+  if (history.status !== 0) refuse('source_binding_mismatch', 'fixed all-parent source history query failed');
+  const finalDiff = git(repoRoot, ['-c', 'core.quotePath=false', 'diff', '--name-only', '--no-renames', '-z', source, head, '--', ...CODE_PATHS]);
+  if (finalDiff.status !== 0) refuse('source_binding_mismatch', 'fixed source-to-HEAD diff query failed');
+  const changedPaths = [...history.stdout.toString('utf8').split('\0'), ...finalDiff.stdout.toString('utf8').split('\0')]
+    .filter(name => name && !name.endsWith('.md'));
+  const hasCodeChanges = changedPaths.length > 0;
+  cache.set(source, hasCodeChanges);
+  if (hasCodeChanges) refuse('source_binding_mismatch', `code path changed between source commit and HEAD for ${source}`);
 };
 const safeRepoPath = value => typeof value === 'string' && value.length > 0 && !value.startsWith('/') && !value.includes('\\') && value.split('/').every(part => part && part !== '.' && part !== '..');
 const fileBytes = (repoRoot, relative, limit = MAX_LEDGER, code = 'input_bytes_mismatch') => {
@@ -487,9 +529,25 @@ const parseAcceptance = (report, record, ledger, repoRoot, inputsByPath) => {
     if (!/gsd-secure-phase|security-review/i.test(String(data.producer)) || data.open_findings.length !== 0 || data.expected_pending_requirements.length !== 0 || data.asvs_level !== 1 || data.block_on !== 'high') refuse('acceptance_record_mismatch', 'security report lacks ASVS1/high clean disposition');
     verifyReportScope(data, inputsByPath);
     const threats = Array.isArray(data.threats) ? data.threats : [];
-    const ids = threats.map(x => x && x.id).sort();
-    if (JSON.stringify(ids) !== JSON.stringify([...EXPECTED_THREATS].sort()) || threats.some(x => !['mitigate', 'accept'].includes(x.disposition))) refuse('acceptance_record_mismatch', 'security report must dispose every fixed T-372 threat and SC');
-    if (!/^Verdict:\s*SECURED\s*$/im.test(text) || !/^Unresolved high\/critical findings:\s*0\s*$/im.test(text) || /\b(unresolved\s+(?!high\/critical findings:\s*0)|critical finding|high finding|OPEN THREAT)\b/i.test(text)) refuse('acceptance_record_mismatch', 'security narrative must show SECURED and zero unresolved high/critical findings');
+    const threatRows = threats.map(row => {
+      if (!hasExactKeys(row, ['id', 'severity', 'disposition', 'status'])) return null;
+      return { id: row.id, severity: row.severity, disposition: row.disposition, status: row.status };
+    }).sort((a, b) => (a?.id || '').localeCompare(b?.id || ''));
+    const expectedRows = [...EXPECTED_THREATS].sort((a, b) => a.id.localeCompare(b.id));
+    if (JSON.stringify(threatRows) !== JSON.stringify(expectedRows)) refuse('acceptance_record_mismatch', 'security report threat rows must match exact authored id/severity/disposition/CLOSED fields');
+    const frontmatter = text.match(/^---\s*\r?\n([\s\S]*?)\r?\n---\s*$/m);
+    if (!frontmatter || !/^status:\s*["']?secured["']?\s*$/m.test(frontmatter[1]) || !/^threats_total:\s*19\s*$/m.test(frontmatter[1]) || !/^threats_closed:\s*19\s*$/m.test(frontmatter[1]) || !/^threats_open:\s*0\s*$/m.test(frontmatter[1])) refuse('acceptance_record_mismatch', 'security frontmatter must report secured with exactly 19 closed and zero open threats');
+    const tableRows = text.split(/\r?\n/).filter(line => /^\s*\|\s*T-372-/.test(line)).map(line => {
+      const cells = line.split('|').map(cell => cell.trim());
+      if (cells.length !== 7 || cells[0] !== '' || cells[6] !== '') return null;
+      return { id: cells[1], severity: cells[3], disposition: cells[4], status: cells[5] };
+    }).filter(Boolean).sort((a, b) => a.id.localeCompare(b.id));
+    if (JSON.stringify(tableRows) !== JSON.stringify(expectedRows.map(({ id, severity, disposition, status }) => ({ id, severity, disposition, status })))) refuse('acceptance_record_mismatch', 'security threat register table contradicts the exact authored threat rows');
+    const acceptedRisk = text.match(/^## Accepted risks log\s*\r?\n([\s\S]*?)(?=^## |\s*```|$)/im);
+    if (!acceptedRisk || !/T-372-SC\s+[—-]\s+Accepted/i.test(acceptedRisk[1])) refuse('acceptance_record_mismatch', 'security report lacks the authored T-372-SC accepted-risk rationale');
+    const verdicts = [...text.matchAll(/^Verdict:\s*(.*?)\s*$/gim)].map(match => match[1]);
+    const unresolved = [...text.matchAll(/^Unresolved high\/critical findings:\s*(\d+)\s*$/gim)].map(match => Number(match[1]));
+    if (verdicts.at(-1) !== 'SECURED' || unresolved.at(-1) !== 0) refuse('acceptance_record_mismatch', 'security narrative must end with SECURED and zero unresolved high/critical findings');
   } else {
     if (!/gsd-audit-milestone/i.test(String(data.producer)) || data.status !== 'ready_for_phase38' || JSON.stringify(data.expected_pending_requirements) !== JSON.stringify(['EVD-17']) || data.open_findings.length !== 0) refuse('acceptance_record_mismatch', 'audit must leave only EVD-17 pending and no implementation blocker');
     if (!/^Verdict:\s*READY_FOR_PHASE38\s*$/im.test(text) || !/gaps_found\s*[:= ]\s*18\s*(?:\/|of)\s*19/i.test(text) || !/^Only pending requirement:\s*EVD-17\s*$/im.test(text)) refuse('acceptance_record_mismatch', 'audit narrative must show ready-for-Phase38, 18/19 gaps, and only EVD-17 pending');
@@ -531,9 +589,8 @@ function validateClosure({ repoRoot, ledgerPath }) {
     const sourceDigest = digestAt(repoRoot, ledger.source_sha);
     const headDigest = digestAt(repoRoot, head);
     if (sourceDigest !== ledger.codedigest || headDigest !== ledger.codedigest) refuse('capture_digest_mismatch', 'source/head codedigest does not match ledger');
-    const history = gitText(repoRoot, ['-c', 'core.quotePath=false', 'log', '--format=', '--name-only', `${ledger.source_sha}..${head}`, '--', ...CODE_PATHS]);
-    const changed = history.split('\n').filter(x => x && !x.endsWith('.md'));
-    if (changed.length) refuse('source_binding_mismatch', 'code path changed between source commit and HEAD');
+    const historyCache = new Map();
+    assertNoCodeHistory(repoRoot, ledger.source_sha, head, historyCache);
     const status = gitText(repoRoot, ['status', '--porcelain', '--untracked-files=all', '--', ...CODE_PATHS]);
     const dirtyCodePaths = status.split('\n').filter(Boolean).filter(line => !line.slice(3).replace(/^.* -> /, '').endsWith('.md'));
     if (dirtyCodePaths.length) refuse('source_binding_mismatch', 'non-Markdown code paths are dirty, staged, or untracked');
@@ -559,6 +616,7 @@ function validateClosure({ repoRoot, ledgerPath }) {
       const exists = git(repoRoot, ['cat-file', '-e', `${capture.source_sha}^{commit}`]);
       const isAncestor = git(repoRoot, ['merge-base', '--is-ancestor', capture.source_sha, head]);
       if (exists.status !== 0 || isAncestor.status !== 0 || digestAt(repoRoot, capture.source_sha) !== ledger.codedigest) refuse('source_binding_mismatch', `capture source is stale or non-ancestor: ${capture.id}`);
+      assertNoCodeHistory(repoRoot, capture.source_sha, head, historyCache);
       const names = spec.inputs;
       const expectedHash = expectedInputHash(repoRoot, names, evidence);
       if (capture.input_sha256 !== expectedHash) refuse('input_bytes_mismatch', `capture input binding differs for ${capture.id}`);

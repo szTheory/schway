@@ -327,9 +327,11 @@ func TestPhase38ProducerInventoryControls(t *testing.T) {
 			t.Fatalf("install private sh: %v", err)
 		}
 		privateEnv := []string{"PATH=" + privateBin}
-		probe := exec.Command("sh", "-c", "command -v go")
-		probe.Env = privateEnv
-		if err := probe.Run(); err == nil {
+		probe, err := testsupport.RunCLIErr(context.Background(), shPath, privateEnv, "-c", "command -v go")
+		if err != nil {
+			t.Fatalf("bounded command-v go probe infrastructure failed: %v", err)
+		}
+		if probe.Exit == 0 {
 			t.Fatal("private PATH unexpectedly resolves go")
 		}
 		got := phase33RunAtEnv(t, testsupport.ProjectPath(), "scripts/verify-phase32.sh", privateEnv, "--milestone", "M007", "--probe", "crc32/check")

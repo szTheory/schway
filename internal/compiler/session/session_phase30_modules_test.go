@@ -147,16 +147,9 @@ func TestPhase30CheckFileThroughLoader(t *testing.T) {
 	})
 
 	t.Run("no-import-bytes-identical", func(t *testing.T) {
-		source, err := os.ReadFile(filepath.Join("..", "..", "..", "examples", "phase22", "identity.schway"))
-		if err != nil {
-			t.Fatal(err)
-		}
-		path := writeModuleFixture(t, map[string]string{"main.schway": string(source)})
-		fromFile, err := session.CheckFile(path)
-		if err != nil {
-			t.Fatal(err)
-		}
-		fromBytes := session.Check(source)
+		path, source, fromFile, fromBytes := phase30NoImportCheckResults(t)
+		phase30RequireCoreAdmission(t, "CheckFile", fromFile)
+		phase30RequireCoreAdmission(t, "Check(bytes)", fromBytes)
 		if fromFile.Presentation == nil {
 			t.Fatal("CheckFile must retain the caller-supplied source presentation")
 		}
@@ -167,16 +160,73 @@ func TestPhase30CheckFileThroughLoader(t *testing.T) {
 		if fromBytes.Presentation != nil {
 			t.Fatal("Check(bytes) must not invent a file presentation label")
 		}
-		fileSemantic, bytesSemantic := fromFile, fromBytes
-		fileSemantic.Presentation = nil
-		bytesSemantic.Presentation = nil
-		if !reflect.DeepEqual(fileSemantic, bytesSemantic) {
+		if !phase30AdmissionSemanticsEqual(fromFile, fromBytes) {
+			fileSemantic, bytesSemantic := fromFile, fromBytes
+			fileSemantic.Presentation = nil
+			bytesSemantic.Presentation = nil
 			t.Fatalf("after clearing only Presentation, CheckFile differs semantically from Check(bytes):\nfile=%+v\nbytes=%+v", fileSemantic, bytesSemantic)
 		}
-		if fromFile.UnitTrees != nil {
-			t.Fatal("a no-import program must carry no UnitTrees")
+		if fromFile.UnitTrees != nil || fromBytes.UnitTrees != nil {
+			t.Fatalf("a no-import program must carry no UnitTrees: CheckFile=%v Check(bytes)=%v", fromFile.UnitTrees, fromBytes.UnitTrees)
 		}
 	})
+
+	t.Run("semantic-field-change-is-detected", func(t *testing.T) {
+		_, _, fromFile, fromBytes := phase30NoImportCheckResults(t)
+		phase30RequireCoreAdmission(t, "CheckFile", fromFile)
+		phase30RequireCoreAdmission(t, "Check(bytes)", fromBytes)
+		if phase30AdmissionSemanticsEqual(fromFile, fromBytes) != true {
+			t.Fatal("independent successful no-import results should agree before corruption")
+		}
+		encoded, err := json.Marshal(fromFile.Program)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var corruptedProgram core.Program
+		if err := json.Unmarshal(encoded, &corruptedProgram); err != nil {
+			t.Fatal(err)
+		}
+		corrupted := fromFile
+		corrupted.Program = corruptedProgram
+		corrupted.Program.Module = "corrupted.semantic.module"
+		if phase30AdmissionSemanticsEqual(corrupted, fromBytes) {
+			t.Fatal("the same presentation-only comparison accepted a semantic Program.Module corruption")
+		}
+	})
+}
+
+func phase30NoImportCheckResults(t *testing.T) (string, []byte, session.CheckResult, session.CheckResult) {
+	t.Helper()
+	source, err := os.ReadFile(filepath.Join("..", "..", "..", "examples", "phase22", "identity.schway"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	path := writeModuleFixture(t, map[string]string{"main.schway": string(source)})
+	fromFile, err := session.CheckFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	fromBytes := session.Check(source)
+	return path, source, fromFile, fromBytes
+}
+
+func phase30RequireCoreAdmission(t *testing.T, label string, result session.CheckResult) {
+	t.Helper()
+	if len(result.Diagnostics) != 0 {
+		t.Fatalf("%s diagnostics: %+v", label, result.Diagnostics)
+	}
+	if result.Work <= 0 || len(result.Program.Functions) == 0 {
+		t.Fatalf("%s lacks admitted core facts: work=%d functions=%d", label, result.Work, len(result.Program.Functions))
+	}
+	if validated := corevalidate.Validate(result.Program); !validated.Valid {
+		t.Fatalf("%s core admission is invalid: %+v", label, validated.Problems)
+	}
+}
+
+func phase30AdmissionSemanticsEqual(left, right session.CheckResult) bool {
+	left.Presentation = nil
+	right.Presentation = nil
+	return reflect.DeepEqual(left, right)
 }
 
 func phase30RequireClang(t *testing.T) {
