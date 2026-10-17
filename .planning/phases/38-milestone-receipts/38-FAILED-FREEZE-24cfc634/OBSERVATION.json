@@ -5,22 +5,22 @@
   "head_branch": "phase26-validation",
   "event": "workflow_dispatch",
   "path": ".github/workflows/ci.yml",
-  "status": "in_progress",
-  "conclusion": null,
+  "status": "completed",
+  "conclusion": "failure",
   "created_at": "2026-10-17T01:40:56Z",
-  "updated_at": "2026-10-17T01:41:07Z",
+  "updated_at": "2026-10-17T01:54:24Z",
   "html_url": "https://github.com/szTheory/schway/actions/runs/38991888297",
   "workflow_id": 369735719,
-  "observed_at": "2026-10-17T01:44:02.599164+00:00",
+  "observed_at": "2026-10-17T02:00:46.970649+00:00",
   "jobs": [
     {
       "id": 117275868053,
       "name": "checks (ubuntu-latest)",
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "failure",
       "head_sha": "24cfc63461f9438a275e405c264688d7cb032dd8",
       "started_at": "2026-10-17T01:40:59Z",
-      "completed_at": null,
+      "completed_at": "2026-10-17T01:50:38Z",
       "steps": [
         {
           "name": "Set up job",
@@ -59,28 +59,33 @@
         },
         {
           "name": "Run go test ./...",
-          "status": "in_progress",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "failure"
         },
         {
           "name": "Run go test -race -timeout=20m ./...",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "skipped"
         },
         {
           "name": "spike 008 strict budget",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "skipped"
         },
         {
           "name": "Post Run actions/setup-go@v5",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "skipped"
         },
         {
           "name": "Post Run actions/checkout@v4",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success"
         }
       ]
     },
@@ -309,11 +314,11 @@
     {
       "id": 117275868299,
       "name": "checks (macos-latest)",
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "failure",
       "head_sha": "24cfc63461f9438a275e405c264688d7cb032dd8",
       "started_at": "2026-10-17T01:41:05Z",
-      "completed_at": null,
+      "completed_at": "2026-10-17T01:54:23Z",
       "steps": [
         {
           "name": "Set up job",
@@ -352,28 +357,33 @@
         },
         {
           "name": "Run go test ./...",
-          "status": "in_progress",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "failure"
         },
         {
           "name": "Run go test -race -timeout=20m ./...",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "skipped"
         },
         {
           "name": "spike 008 strict budget",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "skipped"
         },
         {
           "name": "Post Run actions/setup-go@v5",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "skipped"
         },
         {
           "name": "Post Run actions/checkout@v4",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success"
         }
       ]
     },

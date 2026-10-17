@@ -25,3 +25,11 @@ Both aggregate jobs failed at scripts/verify-phase32.sh M007. Each real job log 
 Both exact M007 failure artifacts were downloaded by authenticated ID, each archive SHA256 independently matched the API digest, and each contained exactly the expected one log member. Raw failed logs and bounded artifact/run/job projections are retained in38-FAILED-FREEZE-24cfc634. They are failure history and cannot satisfy EVD-17 or mix with future attempts. Other check-job outcomes remain labeled by the observation timestamp until terminal. No final run schema or final binding was manufactured.
 
 Plan01 preparation is reopened for the finite event-inventory correction and a real legacy-root parser regression. Source changes invalidate this freeze for future use and require refreshed review/security/freshness/audit and a new actual-commit remote checkpoint. The user's approval remains valid only for the already executed24cfc634 scope. EVD-17 stays unchecked/Pending.
+
+## Terminal full-suite result and closure routing
+
+The attempt is completed/failure. Both checks jobs failed go test ./...; their race steps did not execute. There are27 distinct failing test roots (27Linux,25macOS). FAILURE-INDEX.json retains exact relevant failure blocks and raw-job-log hashes; OBSERVATION.json records terminal job/step outcomes. These failures span diagnostic/recovery expectations, core-call fixtures/work accounting, historical census/compatibility expectations, generated syntax properties, subprocess bounds, suppression witnesses and clean-checkout Phase38 fixtures. Their classification is not assumed to be test drift; production versus fixture causes require source-grounded triage.
+
+The bounded Phase38 manifest repair is committed in292b592b/2e04ba8d: all17root inventories are accounted,693 exact events, with106process cases and39inherited rows preserved. The focused consumer/producer controls pass in17.5s. It does not resolve the27full-suite failures, and no new freeze is ready.
+
+Phase37.2 is inserted for these prerequisite regression contracts. It owns diagnosis and bounded repairs; canonical requirement ownership and Phase38's locked three-plan receipt sequence remain unchanged. EVD-17 stays Pending, no retry has been used, and approval of24cfc634 cannot authorize a later source SHA.

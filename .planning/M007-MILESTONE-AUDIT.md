@@ -22,7 +22,11 @@ gaps:
       evidence: Same-freeze Ubuntu/macOS hosted receipts and final planning-only retained-byte ingest remain pending.
   integration: []
   flows: []
-new_blocking_regressions: []
+new_blocking_regressions:
+  - owner: "37.2"
+    evidence: hosted run38991888297/attempt1
+    distinct_failed_roots: 27
+    status: source_grounded_closure_required
 manual_joins_resolved: [CALL-01, CALL-02, DX-24]
 unintended_implemented_requirement_orphans: []
 nyquist:
@@ -86,3 +90,7 @@ Select the actual freeze only after committing reconciled preparation metadata, 
 ## Actual freeze source-equivalence binding — 2026-10-16
 
 The preparation marker binds actual freeze `24cfc63461f9438a275e405c264688d7cb032dd8` to the inspected source `06e72dda0addd2744106e22ef35fec539337999b`. The intervening commit changes only planning metadata, excludes config, and has identical codedigest `f21194d7244778ac073269734e0103a6e1e0f6c59335e84305176401b465aadf`. The freeze tree includes the reconciled validated document. This is a checked source-equivalence binding; inspections and executions above retain their real revision and were not rerun or relabeled at the metadata freeze. Original preparation bytes remain in the preceding committed tree.
+
+## Hosted failure amendment —2026-10-16
+
+The earlier18/19pre-freeze score and source-only integration verdict remain historical at06e72dda/24cfc634. Authorized hosted run38991888297/attempt1completed/failure on both full-test and aggregate jobs; race steps did not run.27distinct full-test roots require the now-inserted37.2closure. The source-only audit did not establish full-suite compatibility and its no-additional-blocker statement no longer describes current runtime evidence. EVD-17 remains Pending; no old receipt is reused as a passing current receipt. The Phase38event inventory itself is repaired to693events in2e04ba8d, but no replacement freeze is ready. Three37.2triage reports classify every root with concrete repair/negative-control owners. No inference of new compiler semantics or indiscriminate requirement reversal is made. A fresh audit follows actual closure.

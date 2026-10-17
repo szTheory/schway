@@ -343,11 +343,40 @@ Plans:
 
 **Completion amendment — 2026-10-16:** Phase 37.1 is complete: independent 22/22 verification, five fresh passed predecessor reports, and a fresh M007 audit close CR-03/04/06 with no new blocking regression. WR-02's comment was corrected in the necessary core semantic edit. Original probes and decisions remain historical. EVD-17 remains unchecked/Pending under Phase 38; no hosted receipt or freeze is bound. The Phase 37.1 transition table records current next capabilities and dormant seeds.
 
+### Phase 37.2: Close gap: hosted M007 regression contracts (INSERTED)
+
+**Goal:** Restore the27 named hosted M007 regression contracts with source-grounded fixture/compatibility amendments and bounded subprocesses, preserving independent validators, original goldens and all ratified language behavior before the receipt freeze.
+**Requirements**: None
+
+**Audit closure:** Hosted run38991888297/attempt1 has27 distinct full-suite failing roots; Phase37.2 owns those finite prerequisites. Canonical DX/CALL/QLT ownership stays unchanged; EVD-17 remains exclusively Phase38 Pending. No new language requirement.
+**Depends on:** Phase37.1 and the failed Phase38 freeze audit
+**Success Criteria:**
+1. All27named roots have explicit old/current source-grounded dispositions and bounded passing checks, with actual regression/mutation discrimination preserved.
+2. Fourteen reported process sites use deadline and independent output bounds; spawn/suppression guards stay armed, and clean-host Go/config negatives prove their intended faults.
+3. Original Phase28/30/31goldens and approved37.1amendments stay unchanged; successor rows are path/field/source/old/new bound and reject unrelated changes.
+4. Independent review/security and affected verification refresh pass; a fresh milestone audit precedes any resumed38freeze. EVD-17 remains Pending and no37.2remote write occurs.
+
+**Plans:** 5 plans
+
+Plans:
+**Wave 1**
+- [ ] 37.2-01-PLAN.md — Diagnostic ownership and semantic formatter projection
+- [ ] 37.2-02-PLAN.md — Core/module contracts and independent peer witness
+- [ ] 37.2-03-PLAN.md — Bound fourteen reported subprocess consumers
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [ ] 37.2-04-PLAN.md — Source-bound historical compatibility amendments
+
+**Wave 3** *(blocked on Wave 2 completion)*
+- [ ] 37.2-05-PLAN.md — Clean-host controls, citations and checked closure evidence
+
+**Scope disposition — 2026-10-16:** Independent recheck resolved the acceptance-gate blocker. Plans03/05 exceed the ten-file advisory threshold because they cover fourteen named subprocess consumers and the finite closure consumer respectively; tasks remain partitioned5/5/4 and3/3/5, with no concrete split risk identified. Execute sequentially in this checkout, preserve bounded selectors and partial-host residuals; no new requirement or Phase38 approval is implied.
+
 ### Phase 38: Milestone Receipts
 
 **Goal**: Every native claim made in M007 and earlier milestones is bound to hosted ubuntu and macOS receipts at the final M007 source, taken once after the milestone audit so no later fix silently invalidates them.
 
-**Depends on**: Phase 37.1 and a fresh `/gsd-audit-milestone` run after closure
+**Depends on**: Phase37.2 hosted-regression closure and a fresh `/gsd-audit-milestone` run after closure
 
 **Requirements**: EVD-17
 
@@ -373,7 +402,7 @@ Plans:
 
 ## Progress
 
-**Execution order:** 33 → 34 → 35 → 36 → 37 → initial audit (`gaps_found`) → 37.1 → `/gsd-audit-milestone` → 38
+**Execution order:** 33 → 34 → 35 → 36 → 37 → initial audit (`gaps_found`) → 37.1 → initial38attempt(failed) →37.2 → `/gsd-audit-milestone` → resumed38
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|

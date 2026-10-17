@@ -1,0 +1,127 @@
+{
+  "schema": "phase372.edge-probe/1",
+  "source": "CONTEXT/triage-source-derived",
+  "requirement_ids": [],
+  "deterministic_requirement_probe": {
+    "skipped": true,
+    "reason": "phase has no requirement IDs; visible skip per specless-probe-fallback protocol"
+  },
+  "items": [
+    {
+      "id": "E-372-01",
+      "source": "D-02/D-04",
+      "status": "resolved",
+      "verification": "explicit",
+      "plan": "37.2-01",
+      "statement": "Parser-owned157:158 has expected_fat_arrow while independent lexer159:160 and161:162 survive with frozen/successor byte identity."
+    },
+    {
+      "id": "E-372-02",
+      "source": "D-03",
+      "status": "resolved",
+      "verification": "explicit",
+      "plan": "37.2-01",
+      "statement": "Presentation ResultSpan differences compare equal while actual semantic order mutation compares unequal over unchanged1000+500populations."
+    },
+    {
+      "id": "E-372-03",
+      "source": "D-06",
+      "status": "resolved",
+      "verification": "explicit",
+      "plan": "37.2-02",
+      "statement": "All peers inspect the same forged copied core; only skipped core yields unsafe pass, restored core gives named refusal and original clean source passes."
+    },
+    {
+      "id": "E-372-04",
+      "source": "D-08",
+      "status": "resolved",
+      "verification": "explicit",
+      "plan": "37.2-03",
+      "statement": "Every14-file reported site distinguishes bounded child Exit from infrastructure/timeout/stream failure and preserves exact bytes/markers."
+    },
+    {
+      "id": "E-372-05",
+      "source": "D-09/D-10/D-12",
+      "status": "resolved",
+      "verification": "explicit",
+      "plan": "37.2-04/37.2-05",
+      "statement": "Only exact source/path/field/old/new/route provenance or actual config-history changes reach their expected successor/refusal; finite gate recomputes actual committed source/input/raw-GoJSON bytes, exact lifecycle/control names, partial-scope residuals and current review/security/audit record bindings. Ledger argv is never executed; local residuals remain explicit."
+    }
+  ],
+  "coverage": {
+    "applicable": 5,
+    "resolved": 5,
+    "unresolved": 0,
+    "byVerification": {
+      "explicit": 5,
+      "backstop": 0
+    }
+  },
+  "prohibition_precision": {
+    "requirement_scope": "empty; supplemental recall over closure goal/context",
+    "raw_candidates": [
+      {
+        "candidate": "silently regenerate goldens",
+        "disposition": "already explicit D-09; task/edge ownership"
+      },
+      {
+        "candidate": "weaken independent peers",
+        "disposition": "already explicit D-06; task/edge ownership"
+      },
+      {
+        "candidate": "inject verdicts",
+        "disposition": "already explicit D-06; task/edge ownership"
+      },
+      {
+        "candidate": "remove skip/spawn guards",
+        "disposition": "already explicit D-08/D-11; task/edge ownership"
+      },
+      {
+        "candidate": "permit unbounded child output",
+        "disposition": "routine boundedness; edge E-372-04"
+      },
+      {
+        "candidate": "hide provenance mismatch",
+        "disposition": "routine provenance correctness; edge E-372-05"
+      },
+      {
+        "candidate": "leak host paths",
+        "disposition": "canon privacy/security; T-372-06 and independent security review"
+      },
+      {
+        "candidate": "claim hosted success from local checks",
+        "disposition": "already explicit D-01/D-12; ledger/audit"
+      },
+      {
+        "candidate": "reuse remote approval on new source",
+        "disposition": "already explicit D-14; owner38checkpoint"
+      },
+      {
+        "candidate": "invent human readability/latency gain",
+        "disposition": "already explicit D-13; transition evidence limits"
+      }
+    ],
+    "kept": [],
+    "projection": [],
+    "serializer": "projectProhibitions([]) from installed probe-core.cjs returned []",
+    "notes": "Zero new bespoke prohibitions after precision; all explicit prohibitions remain enforced in tasks/context. No descriptor fabricated, no surfaced kept item dismissed or silently dropped."
+  },
+  "hook_dispositions": {
+    "api": {
+      "detected": false,
+      "source": "parent actual probes; normal exit1 false"
+    },
+    "assumption_delta": {
+      "detected": false
+    },
+    "ui": {
+      "frontend": false,
+      "block": false
+    },
+    "codebase_drift": "skip: no STRUCTURE map",
+    "context_drift": "not stale",
+    "schema": "no ORM/database schema scope",
+    "ai": "no AI integration scope"
+  },
+  "planning_evidence": "No implementation tests executed; edges are acceptance contracts, not green receipts."
+}

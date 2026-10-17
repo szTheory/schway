@@ -2,21 +2,21 @@
 gsd_state_version: "1.0"
 milestone: M007
 milestone_name: Bitwise Checksum and Composable Scalar Helpers
-current_phase: 38
-current_phase_name: Milestone Receipts
-current_plan: 2
+current_phase: "37.2"
+current_phase_name: "Close gap: hosted M007 regression contracts"
+current_plan: Not started
 status: executing
-stopped_at: Phase38 approved freeze failed M007 route-audit inventory; Plan01 preparation reopened before new freeze
-last_updated: "2026-10-17T01:44:05.773Z"
+stopped_at: Phase38 hosted attempt failed deterministically; Phase37.2 inserted for 27-root prerequisite triage
+last_updated: "2026-10-17T02:35:58.099Z"
 last_activity: 2026-10-16
 last_activity_desc: Phase 38 execution started
-state_head: ea9ad0a0f6e62eeaa924ae511856c670f31f67b8
+state_head: 2e04ba8dfa9e732f119431f67ca1debc9312298e
 progress:
-  total_phases: 7
+  total_phases: 8
   completed_phases: 6
-  total_plans: 45
+  total_plans: 50
   completed_plans: 43
-  percent: 86
+  percent: 75
 ---
 
 <!-- schway-current:start -->
@@ -125,13 +125,13 @@ plans.
 
 ## Current Position
 
-Phase: 38 (Milestone Receipts) — EXECUTING
-Current Plan: 2
-Total Plans in Phase: 3
+Phase: 37.2 (Close gap: hosted M007 regression contracts) — READY TO EXECUTE
+Current Plan: Not started
+Total Plans in Phase: 5
 Status: Ready to execute
 Last activity: 2026-10-16 — Phase 38 execution started
 
-Progress: [█████████░] 86%
+Progress: [████████░░] 75%
 
 Implementation: 38/38 authored plans complete; Phases 37.1 and 38 remain unplanned.
 Current verification: phases 33/34/35/36/37 passed; Phases 37.1 and 38 unplanned.
@@ -1149,6 +1149,7 @@ still has. Grade requirements against the tree, not the wiring diagram.
 - M007 roadmap (2026-10-13): Phases 33–38 from research/M007/SUMMARY.md order; EVD-17 split into its own post-audit Phase 38.
 - Phase 36 changed: Phase 36 discussion clarifies CALL-01/02 through 36-CONTEXT D-18 and dated REQUIREMENTS amendment: U64/Bool callee overflow/remainder, existing ByteView-callee bounds regression, peer-specific source/IR/value/causal evidence. Original roadmap wording preserved.
 - Phase 37.1 inserted after Phase 37: Close gap: legacy terminal outcomes; owns M007 audit CR-03/04/06 closure before Phase 38; plan 37.1, then audit again (URGENT)
+- Phase 37.2 inserted after Phase 37: Close gap: hosted M007 regression contracts; 27 failed full-suite roots block Phase38 receipt freeze (URGENT)
 
 ### Quick Tasks Completed
 
@@ -1213,9 +1214,9 @@ still has. Grade requirements against the tree, not the wiring diagram.
 
 ## Session Continuity
 
-Last session: 2026-10-17T01:44:05.585Z
-Stopped at: Phase38 approved freeze failed M007 route-audit inventory; Plan01 preparation reopened before new freeze
-Resume file: .planning/phases/38-milestone-receipts/38-01-PLAN.md
+Last session: 2026-10-17T02:01:11.208Z
+Stopped at: Phase38 hosted attempt failed deterministically; Phase37.2 inserted for 27-root prerequisite triage
+Resume file: .planning/phases/37.2-close-gap-hosted-m007-regression-contracts/37.2-HOSTED-FAILURE-INPUT.json
 Next action: `$gsd-plan-phase 37.1`; zero plans exist, so the generic missing-verification execute hint is not the next step. Close CR-03/04/06 and rerun the milestone audit before Phase 38.
 
 Routing resolution — 2026-10-10 (historical; superseded by the M006 line above): the Phase 27 routing notes below describe M005 and are complete.
