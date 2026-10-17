@@ -310,88 +310,137 @@ func TestPhase38ProducerInventoryControls(t *testing.T) {
 		}
 	})
 
-	fixture := phase38NewBindingFixture(t)
-	valid := phase38RunBinding(t, fixture, fixture.run, fixture.linuxLog, fixture.macosLog)
-	if valid.exit != 0 || !strings.Contains(valid.stdout, "phase38 binding: status=pass") {
-		t.Fatalf("complete synthetic event inventory was refused: %#v", valid)
-	}
-	for _, tc := range []struct {
-		name, events, reason string
-	}{
-		{name: "skipped-required-root", events: string(phase38SyntheticEvents("skip")), reason: "control_test_skipped"},
-		{name: "truncated-before-pass", events: string(phase38SyntheticEvents("run")), reason: "control_event_incomplete"},
-		{name: "missing-required-name", events: string(phase38SyntheticEvents("run", "pass", "extra")), reason: "control_event_inventory"},
-		{name: "duplicate-run-event", events: string(phase38SyntheticEvents("run", "run", "pass")), reason: "control_event_inventory"},
-	} {
-		t.Run(tc.name, func(t *testing.T) {
-			mutated := bytes.Replace(fixture.linuxLog,
-				[]byte(hex.EncodeToString(phase38SyntheticEvents("run", "output", "pass"))),
-				[]byte(hex.EncodeToString([]byte(tc.events))), 1)
-			got := phase38RunBinding(t, fixture, fixture.run, mutated, fixture.macosLog)
-			phase38RequireRefusal(t, got, tc.reason)
-		})
-	}
-
-	badSelector := phase33RunAtEnv(t, testsupport.ProjectPath(), "scripts/verify-phase32.sh", os.Environ(), "--milestone", "M007", "--probe", "crc32/not-a-case")
-	if badSelector.exit == 0 || !strings.Contains(badSelector.stdout+badSelector.stderr, "invalid_selector") {
-		t.Fatalf("producer accepted an empty or unrecognized probe selector: %#v", badSelector)
-	}
-	missingGo := phase33RunAtEnv(t, testsupport.ProjectPath(), "scripts/verify-phase32.sh", envWith("PATH", "/usr/bin:/bin"), "--milestone", "M007", "--probe", "crc32/check")
-	if missingGo.exit == 0 || !strings.Contains(missingGo.stdout+missingGo.stderr, "unavailable_tool_go") {
-		t.Fatalf("producer did not fail closed when Go is unavailable: %#v", missingGo)
-	}
-	countEnv := phase38EnvWith(os.Environ(), "PHASE38_TEST_CASE_COUNT_CONTROL", "positive")
-	positiveCount := phase33RunAtEnv(t, testsupport.ProjectPath(), "scripts/verify-phase32.sh", countEnv, "--milestone", "M007")
-	if positiveCount.exit != 0 || !strings.Contains(positiveCount.stdout, "phase38 case-count-control actual=106 expected=106 status=pass") {
-		t.Fatalf("producer did not accept its complete distinct M007 case count: %#v", positiveCount)
-	}
-	countEnv = phase38EnvWith(os.Environ(), "PHASE38_TEST_CASE_COUNT_CONTROL", "negative")
-	negativeCount := phase33RunAtEnv(t, testsupport.ProjectPath(), "scripts/verify-phase32.sh", countEnv, "--milestone", "M007")
-	if negativeCount.exit == 0 || !strings.Contains(negativeCount.stdout+negativeCount.stderr, "incomplete_cases") {
-		t.Fatalf("producer accepted a short M007 case count: %#v", negativeCount)
-	}
-	for _, tc := range []struct{ key, value string }{{"PHASE38_RUN_ID", "0"}, {"PHASE38_RUN_ATTEMPT", "1.0"}} {
-		invalidEnv := phase38EnvWith(os.Environ(), "PHASE38_RUN_ID", "9001")
-		invalidEnv = phase38EnvWith(invalidEnv, "PHASE38_RUN_ATTEMPT", "1")
-		invalidEnv = phase38EnvWith(invalidEnv, tc.key, tc.value)
-		invalid := phase33RunAtEnv(t, testsupport.ProjectPath(), "scripts/verify-phase32.sh", invalidEnv, "--milestone", "M007")
-		if invalid.exit == 0 || !strings.Contains(invalid.stdout+invalid.stderr, "invalid_host_run_identity") {
-			t.Fatalf("producer accepted invalid host identity %s=%q: %#v", tc.key, tc.value, invalid)
+	t.Run("go-unavailable", func(t *testing.T) {
+		shPath, err := exec.LookPath("sh")
+		if err != nil {
+			t.Fatalf("resolve sh for private PATH: %v", err)
 		}
-	}
+		shPath, err = filepath.EvalSymlinks(shPath)
+		if err != nil {
+			t.Fatalf("resolve sh target: %v", err)
+		}
+		privateBin := filepath.Join(t.TempDir(), "bin")
+		if err := os.Mkdir(privateBin, 0o700); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.Symlink(shPath, filepath.Join(privateBin, "sh")); err != nil {
+			t.Fatalf("install private sh: %v", err)
+		}
+		privateEnv := []string{"PATH=" + privateBin}
+		probe := exec.Command("sh", "-c", "command -v go")
+		probe.Env = privateEnv
+		if err := probe.Run(); err == nil {
+			t.Fatal("private PATH unexpectedly resolves go")
+		}
+		got := phase33RunAtEnv(t, testsupport.ProjectPath(), "scripts/verify-phase32.sh", privateEnv, "--milestone", "M007", "--probe", "crc32/check")
+		if got.exit == 0 || !strings.Contains(got.stdout+got.stderr, "unavailable_tool_go") || strings.Contains(got.stdout+got.stderr, "unavailable_tool_sh") {
+			t.Fatalf("sh-only PATH did not reach the unavailable-Go refusal: exit=%d stdout=%q stderr=%q", got.exit, got.stdout, got.stderr)
+		}
+	})
 
-	t.Run("actual-producer-json-capture", func(t *testing.T) {
+	t.Run("go-available", func(t *testing.T) {
+		goPath, err := exec.LookPath("go")
+		if err != nil {
+			t.Fatalf("resolve real go executable: %v", err)
+		}
+		goPath, err = filepath.EvalSymlinks(goPath)
+		if err != nil {
+			t.Fatalf("resolve real go target: %v", err)
+		}
+		if info, err := os.Stat(goPath); err != nil || !info.Mode().IsRegular() || info.Mode()&0o111 == 0 {
+			t.Fatalf("resolved go is not an executable regular file: path=%q info=%v err=%v", goPath, info, err)
+		}
 		env := phase38EnvWith(os.Environ(), "GOCACHE", "/tmp/ai-lang-verification-gocache")
-		env = phase38EnvWith(env, "PHASE38_TEST_CONTROL_CAPTURE", "codedigest")
-		env = phase38EnvWith(env, "PHASE38_RUN_ID", "9001")
-		env = phase38EnvWith(env, "PHASE38_RUN_ATTEMPT", "1")
-		got := phase33RunAtEnv(t, testsupport.ProjectPath(), "scripts/verify-phase32.sh", env, "--milestone", "M007")
-		if got.exit != 0 || !strings.Contains(got.stdout, "phase38 control name=codedigest package=./internal/compiler/session tests=TestPhase32CodeDigest status=pass") {
-			t.Fatalf("producer's bounded real JSON capture failed: exit=%d stdout=%q stderr=%q", got.exit, got.stdout, got.stderr)
+		got := phase33RunAtEnv(t, testsupport.ProjectPath(), "scripts/verify-phase32.sh", env, "--milestone", "M007", "--probe", "crc32/check")
+		if got.exit != 0 || !strings.Contains(got.stdout, "phase38 probe result status=pass") || strings.Contains(got.stdout+got.stderr, "unavailable_tool_go") {
+			t.Fatalf("real-Go bounded probe did not reach success: exit=%d stdout=%q stderr=%q", got.exit, got.stdout, got.stderr)
 		}
-		if !strings.Contains(got.stdout, "host=macOS run_id=9001 attempt=1 ") {
-			t.Fatalf("producer omitted the selected host run identity: %q", got.stdout)
+	})
+
+	t.Run("inventory-protocol-controls", func(t *testing.T) {
+		fixture := phase38NewBindingFixture(t)
+		valid := phase38RunBinding(t, fixture, fixture.run, fixture.linuxLog, fixture.macosLog)
+		if valid.exit != 0 || !strings.Contains(valid.stdout, "phase38 binding: status=pass") {
+			t.Fatalf("complete synthetic event inventory was refused: %#v", valid)
 		}
-		if strings.Contains(got.stdout, "phase38 host result") {
-			t.Fatalf("one-control diagnostic claimed a complete host receipt: %q", got.stdout)
-		}
-		_, names := phase38CaptureProducerOutput(t, got.stdout, "codedigest")
-		realJSON, actualNames := phase38CaptureGoJSON(t, "./internal/compiler/session", "^TestPhase32CodeDigest$")
-		if !reflect.DeepEqual(names, actualNames) {
-			t.Fatalf("producer and actual go test event names differ: producer=%v actual=%v", names, actualNames)
+		for _, tc := range []struct {
+			name, events, reason string
+		}{
+			{name: "skipped-required-root", events: string(phase38SyntheticEvents("skip")), reason: "control_test_skipped"},
+			{name: "truncated-before-pass", events: string(phase38SyntheticEvents("run")), reason: "control_event_incomplete"},
+			{name: "missing-required-name", events: string(phase38SyntheticEvents("run", "pass", "extra")), reason: "control_event_inventory"},
+			{name: "duplicate-run-event", events: string(phase38SyntheticEvents("run", "run", "pass")), reason: "control_event_inventory"},
+		} {
+			t.Run(tc.name, func(t *testing.T) {
+				mutated := bytes.Replace(fixture.linuxLog,
+					[]byte(hex.EncodeToString(phase38SyntheticEvents("run", "output", "pass"))),
+					[]byte(hex.EncodeToString([]byte(tc.events))), 1)
+				got := phase38RunBinding(t, fixture, fixture.run, mutated, fixture.macosLog)
+				phase38RequireRefusal(t, got, tc.reason)
+			})
 		}
 
-		wrongPackage := phase38MutateGoJSONPackage(t, realJSON, actualNames)
-		wrongEnv := phase38ProducerJSONMutationEnv(t, wrongPackage)
-		wrongEnv = phase38EnvWith(wrongEnv, "PHASE38_TEST_CONTROL_CAPTURE", "codedigest")
-		wrongEnv = phase38EnvWith(wrongEnv, "PHASE38_RUN_ID", "9001")
-		wrongEnv = phase38EnvWith(wrongEnv, "PHASE38_RUN_ATTEMPT", "1")
-		wrong := phase33RunAtEnv(t, testsupport.ProjectPath(), "scripts/verify-phase32.sh", wrongEnv, "--milestone", "M007")
-		if wrong.exit == 0 || !strings.Contains(wrong.stdout+wrong.stderr, "malformed JSON event: codedigest") ||
-			!strings.Contains(wrong.stdout+wrong.stderr, "control_inventory_failed") ||
-			strings.Contains(wrong.stdout, "phase38 control name=codedigest") {
-			t.Fatalf("producer parser accepted real Go JSON with a wrong Package field: exit=%d stdout=%q stderr=%q", wrong.exit, wrong.stdout, wrong.stderr)
+		badSelector := phase33RunAtEnv(t, testsupport.ProjectPath(), "scripts/verify-phase32.sh", os.Environ(), "--milestone", "M007", "--probe", "crc32/not-a-case")
+		if badSelector.exit == 0 || !strings.Contains(badSelector.stdout+badSelector.stderr, "invalid_selector") {
+			t.Fatalf("producer accepted an empty or unrecognized probe selector: %#v", badSelector)
 		}
+		missingGo := phase33RunAtEnv(t, testsupport.ProjectPath(), "scripts/verify-phase32.sh", envWith("PATH", "/usr/bin:/bin"), "--milestone", "M007", "--probe", "crc32/check")
+		if missingGo.exit == 0 || !strings.Contains(missingGo.stdout+missingGo.stderr, "unavailable_tool_go") {
+			t.Fatalf("producer did not fail closed when Go is unavailable: %#v", missingGo)
+		}
+		countEnv := phase38EnvWith(os.Environ(), "PHASE38_TEST_CASE_COUNT_CONTROL", "positive")
+		positiveCount := phase33RunAtEnv(t, testsupport.ProjectPath(), "scripts/verify-phase32.sh", countEnv, "--milestone", "M007")
+		if positiveCount.exit != 0 || !strings.Contains(positiveCount.stdout, "phase38 case-count-control actual=106 expected=106 status=pass") {
+			t.Fatalf("producer did not accept its complete distinct M007 case count: %#v", positiveCount)
+		}
+		countEnv = phase38EnvWith(os.Environ(), "PHASE38_TEST_CASE_COUNT_CONTROL", "negative")
+		negativeCount := phase33RunAtEnv(t, testsupport.ProjectPath(), "scripts/verify-phase32.sh", countEnv, "--milestone", "M007")
+		if negativeCount.exit == 0 || !strings.Contains(negativeCount.stdout+negativeCount.stderr, "incomplete_cases") {
+			t.Fatalf("producer accepted a short M007 case count: %#v", negativeCount)
+		}
+		for _, tc := range []struct{ key, value string }{{"PHASE38_RUN_ID", "0"}, {"PHASE38_RUN_ATTEMPT", "1.0"}} {
+			invalidEnv := phase38EnvWith(os.Environ(), "PHASE38_RUN_ID", "9001")
+			invalidEnv = phase38EnvWith(invalidEnv, "PHASE38_RUN_ATTEMPT", "1")
+			invalidEnv = phase38EnvWith(invalidEnv, tc.key, tc.value)
+			invalid := phase33RunAtEnv(t, testsupport.ProjectPath(), "scripts/verify-phase32.sh", invalidEnv, "--milestone", "M007")
+			if invalid.exit == 0 || !strings.Contains(invalid.stdout+invalid.stderr, "invalid_host_run_identity") {
+				t.Fatalf("producer accepted invalid host identity %s=%q: %#v", tc.key, tc.value, invalid)
+			}
+		}
+
+		t.Run("actual-producer-json-capture", func(t *testing.T) {
+			env := phase38EnvWith(os.Environ(), "GOCACHE", "/tmp/ai-lang-verification-gocache")
+			env = phase38EnvWith(env, "PHASE38_TEST_CONTROL_CAPTURE", "codedigest")
+			env = phase38EnvWith(env, "PHASE38_RUN_ID", "9001")
+			env = phase38EnvWith(env, "PHASE38_RUN_ATTEMPT", "1")
+			got := phase33RunAtEnv(t, testsupport.ProjectPath(), "scripts/verify-phase32.sh", env, "--milestone", "M007")
+			if got.exit != 0 || !strings.Contains(got.stdout, "phase38 control name=codedigest package=./internal/compiler/session tests=TestPhase32CodeDigest status=pass") {
+				t.Fatalf("producer's bounded real JSON capture failed: exit=%d stdout=%q stderr=%q", got.exit, got.stdout, got.stderr)
+			}
+			if !strings.Contains(got.stdout, "host=macOS run_id=9001 attempt=1 ") {
+				t.Fatalf("producer omitted the selected host run identity: %q", got.stdout)
+			}
+			if strings.Contains(got.stdout, "phase38 host result") {
+				t.Fatalf("one-control diagnostic claimed a complete host receipt: %q", got.stdout)
+			}
+			_, names := phase38CaptureProducerOutput(t, got.stdout, "codedigest")
+			realJSON, actualNames := phase38CaptureGoJSON(t, "./internal/compiler/session", "^TestPhase32CodeDigest$")
+			if !reflect.DeepEqual(names, actualNames) {
+				t.Fatalf("producer and actual go test event names differ: producer=%v actual=%v", names, actualNames)
+			}
+
+			wrongPackage := phase38MutateGoJSONPackage(t, realJSON, actualNames)
+			wrongEnv := phase38ProducerJSONMutationEnv(t, wrongPackage)
+			wrongEnv = phase38EnvWith(wrongEnv, "PHASE38_TEST_CONTROL_CAPTURE", "codedigest")
+			wrongEnv = phase38EnvWith(wrongEnv, "PHASE38_RUN_ID", "9001")
+			wrongEnv = phase38EnvWith(wrongEnv, "PHASE38_RUN_ATTEMPT", "1")
+			wrong := phase33RunAtEnv(t, testsupport.ProjectPath(), "scripts/verify-phase32.sh", wrongEnv, "--milestone", "M007")
+			if wrong.exit == 0 || !strings.Contains(wrong.stdout+wrong.stderr, "malformed JSON event: codedigest") ||
+				!strings.Contains(wrong.stdout+wrong.stderr, "control_inventory_failed") ||
+				strings.Contains(wrong.stdout, "phase38 control name=codedigest") {
+				t.Fatalf("producer parser accepted real Go JSON with a wrong Package field: exit=%d stdout=%q stderr=%q", wrong.exit, wrong.stdout, wrong.stderr)
+			}
+		})
 	})
 }
 
@@ -641,20 +690,19 @@ func TestPhase38FreezeWorktreeControls(t *testing.T) {
 
 	t.Run("workspace-config-baselines-and-controls", func(t *testing.T) {
 		fixture := phase38NewBindingFixture(t)
-		config := mustRead(t, testsupport.ProjectPath(".planning", "config.json"))
-		phase38Write(t, fixture.root, fixture.freeze.WorkspaceConfig.Path, config)
+		config := phase38GitBytes(t, fixture.root, "show", fixture.freeze.FreezeSHA+":"+fixture.freeze.WorkspaceConfig.Path)
 		fixture.freeze.WorkspaceConfig.SHA256 = phase38SHA256(config)
 		valid := phase38RunFreeze(t, fixture, fixture.freeze)
 		if valid.exit != 0 || !strings.Contains(valid.stdout, "phase38 freeze-preflight: status=pass") {
 			t.Fatalf("current workspace config baseline invalidated freeze: %#v", valid)
 		}
-		changed := bytes.Clone(config)
-		changed[0] ^= 1
+		changed := phase38DistinctConfigBytes(t, config)
 		phase38Write(t, fixture.root, fixture.freeze.WorkspaceConfig.Path, changed)
 		phase38RequireFreezeRefusal(t, phase38RunFreeze(t, fixture, fixture.freeze), "config_changed")
 
 		stagedFixture := phase38NewBindingFixture(t)
-		stagedConfig := append(bytes.Clone(config), '\n')
+		stagedBaseline := phase38GitBytes(t, stagedFixture.root, "show", stagedFixture.freeze.FreezeSHA+":"+stagedFixture.freeze.WorkspaceConfig.Path)
+		stagedConfig := phase38DistinctConfigBytes(t, stagedBaseline)
 		phase38Write(t, stagedFixture.root, stagedFixture.freeze.WorkspaceConfig.Path, stagedConfig)
 		stagedFixture.freeze.WorkspaceConfig.SHA256 = phase38SHA256(stagedConfig)
 		phase32Git(t, stagedFixture.root, "add", stagedFixture.freeze.WorkspaceConfig.Path)
@@ -740,15 +788,21 @@ func TestPhase38FinalCandidateControls(t *testing.T) {
 
 	t.Run("workspace-config-commit-and-restore", func(t *testing.T) {
 		fixture := phase38NewBindingFixture(t)
-		workspaceConfig := mustRead(t, testsupport.ProjectPath(".planning", "config.json"))
-		fixture.freeze.WorkspaceConfig.SHA256 = phase38SHA256(workspaceConfig)
 		baseline := phase38GitBytes(t, fixture.root, "show", fixture.freeze.FreezeSHA+":.planning/config.json")
+		workspaceConfig := phase38DistinctConfigBytes(t, baseline)
+		fixture.freeze.WorkspaceConfig.SHA256 = phase38SHA256(workspaceConfig)
 		phase38Write(t, fixture.root, fixture.freeze.WorkspaceConfig.Path, workspaceConfig)
 		phase32Git(t, fixture.root, "add", fixture.freeze.WorkspaceConfig.Path)
 		phase32Git(t, fixture.root, "commit", "-qm", "persist workspace config bytes")
+		if diff := phase38GitOutput(t, fixture.root, "diff-tree", "--no-commit-id", "--name-only", "-r", "HEAD^", "HEAD", "--", fixture.freeze.WorkspaceConfig.Path); diff != fixture.freeze.WorkspaceConfig.Path {
+			t.Fatalf("changed config commit has no tracked path diff: %q", diff)
+		}
 		phase38Write(t, fixture.root, fixture.freeze.WorkspaceConfig.Path, baseline)
 		phase32Git(t, fixture.root, "add", fixture.freeze.WorkspaceConfig.Path)
 		phase32Git(t, fixture.root, "commit", "-qm", "restore tracked config")
+		if diff := phase38GitOutput(t, fixture.root, "diff-tree", "--no-commit-id", "--name-only", "-r", "HEAD^", "HEAD", "--", fixture.freeze.WorkspaceConfig.Path); diff != fixture.freeze.WorkspaceConfig.Path {
+			t.Fatalf("restore config commit has no tracked path diff: %q", diff)
+		}
 		phase38Write(t, fixture.root, fixture.freeze.WorkspaceConfig.Path, workspaceConfig)
 		run := fixture.run
 		run.IngestBaseSHA = fixture.freeze.FreezeSHA
@@ -777,6 +831,49 @@ func TestPhase38FinalCandidateControls(t *testing.T) {
 }
 
 func TestPhase38FreezeCommitConfigControls(t *testing.T) {
+	t.Run("unchanged-history", func(t *testing.T) {
+		fixture := phase38NewBindingFixture(t)
+		freeze := phase38RunFreeze(t, fixture, fixture.freeze)
+		if freeze.exit != 0 || !strings.Contains(freeze.stdout, "phase38 freeze-preflight: status=pass") {
+			t.Fatalf("unchanged fixture config should pass freeze: exit=%d stdout=%q stderr=%q", freeze.exit, freeze.stdout, freeze.stderr)
+		}
+		run := fixture.run
+		run.IngestBaseSHA = fixture.freeze.FreezeSHA
+		final := phase38RunFinal(t, fixture, run)
+		if final.exit != 0 || !strings.Contains(final.stdout, "phase38 receipt gate: status=pass") {
+			t.Fatalf("unchanged fixture config should pass hosted validation: exit=%d stdout=%q stderr=%q", final.exit, final.stdout, final.stderr)
+		}
+	})
+
+	t.Run("planning-only-merge", func(t *testing.T) {
+		fixture := phase38NewBindingFixture(t)
+		mainBranch := phase38GitOutput(t, fixture.root, "branch", "--show-current")
+		configPath := fixture.freeze.WorkspaceConfig.Path
+		configBefore := phase38GitBytes(t, fixture.root, "show", fixture.freeze.FreezeSHA+":"+configPath)
+		phase32Git(t, fixture.root, "checkout", "-b", "phase38-planning-side")
+		phase38Write(t, fixture.root, ".planning/planning-side.md", []byte("planning-only side parent\n"))
+		phase32Git(t, fixture.root, "add", ".planning/planning-side.md")
+		phase32Git(t, fixture.root, "commit", "-qm", "planning-only side parent")
+		phase32Git(t, fixture.root, "checkout", mainBranch)
+		phase32Git(t, fixture.root, "merge", "--no-ff", "-m", "planning-only merge", "phase38-planning-side")
+		parents := strings.Fields(phase38GitOutput(t, fixture.root, "show", "-s", "--format=%P", "HEAD"))
+		if len(parents) != 2 {
+			t.Fatalf("planning-only fixture has %d parents, want 2", len(parents))
+		}
+		current := phase38GitBytes(t, fixture.root, "show", "HEAD:"+configPath)
+		for _, parent := range parents {
+			parentConfig := phase38GitBytes(t, fixture.root, "show", parent+":"+configPath)
+			if !bytes.Equal(current, parentConfig) || !bytes.Equal(configBefore, parentConfig) {
+				t.Fatalf("planning-only merge changed config relative to parent %s", parent)
+			}
+		}
+		phase38BindFixtureAtHead(t, &fixture)
+		freeze := phase38RunFreeze(t, fixture, fixture.freeze)
+		if freeze.exit != 0 || !strings.Contains(freeze.stdout, "phase38 freeze-preflight: status=pass") {
+			t.Fatalf("planning-only merge should pass freeze: exit=%d stdout=%q stderr=%q", freeze.exit, freeze.stdout, freeze.stderr)
+		}
+	})
+
 	for _, mergeFreeze := range []bool{false, true} {
 		name := "ordinary-freeze-commit"
 		if mergeFreeze {
@@ -785,6 +882,9 @@ func TestPhase38FreezeCommitConfigControls(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			fixture := phase38NewBindingFixture(t)
 			mainBranch := phase38GitOutput(t, fixture.root, "branch", "--show-current")
+			configPath := fixture.freeze.WorkspaceConfig.Path
+			baseline := phase38GitBytes(t, fixture.root, "show", fixture.freeze.FreezeSHA+":"+configPath)
+			changed := phase38DistinctConfigBytes(t, baseline)
 			if mergeFreeze {
 				phase32Git(t, fixture.root, "checkout", "-b", "phase38-freeze-config-side")
 				phase38Write(t, fixture.root, ".planning/freeze-side.md", []byte("planning-only side parent\n"))
@@ -794,14 +894,31 @@ func TestPhase38FreezeCommitConfigControls(t *testing.T) {
 				phase32Git(t, fixture.root, "merge", "--no-ff", "--no-commit", "phase38-freeze-config-side")
 			}
 
-			workspaceConfig := mustRead(t, testsupport.ProjectPath(".planning", "config.json"))
-			phase38Write(t, fixture.root, fixture.freeze.WorkspaceConfig.Path, workspaceConfig)
+			phase38Write(t, fixture.root, configPath, changed)
 			phase32Git(t, fixture.root, "add", fixture.freeze.WorkspaceConfig.Path)
 			message := "freeze commit records workspace config"
 			if mergeFreeze {
 				message = "merge freeze commit records workspace config"
 			}
 			phase32Git(t, fixture.root, "commit", "-qm", message)
+			parents := strings.Fields(phase38GitOutput(t, fixture.root, "show", "-s", "--format=%P", "HEAD"))
+			wantParents := 1
+			if mergeFreeze {
+				wantParents = 2
+			}
+			if len(parents) != wantParents {
+				t.Fatalf("config history fixture has %d parents, want %d", len(parents), wantParents)
+			}
+			current := phase38GitBytes(t, fixture.root, "show", "HEAD:"+configPath)
+			for _, parent := range parents {
+				parentConfig := phase38GitBytes(t, fixture.root, "show", parent+":"+configPath)
+				if bytes.Equal(current, parentConfig) {
+					t.Fatalf("config history commit is not byte-different from parent %s", parent)
+				}
+			}
+			if diff := phase38GitOutput(t, fixture.root, "diff-tree", "--no-commit-id", "--name-only", "-r", "HEAD^", "HEAD", "--", configPath); diff != configPath {
+				t.Fatalf("config history commit lacks expected parent diff: %q", diff)
+			}
 			phase38BindFixtureAtHead(t, &fixture)
 			if status := phase38GitOutput(t, fixture.root, "status", "--porcelain", "--", fixture.freeze.WorkspaceConfig.Path); status != "" {
 				t.Fatalf("freeze config control is not clean: %q", status)
@@ -962,6 +1079,24 @@ func phase38EnvWith(env []string, key, value string) []string {
 		}
 	}
 	return append(out, prefix+value)
+}
+
+func phase38DistinctConfigBytes(t *testing.T, baseline []byte) []byte {
+	t.Helper()
+	var config map[string]any
+	if err := json.Unmarshal(baseline, &config); err != nil || config == nil {
+		t.Fatalf("fixture baseline config is not a JSON object: err=%v", err)
+	}
+	config["phase38_fixture_only_mutation"] = true
+	changed, err := json.MarshalIndent(config, "", "  ")
+	if err != nil {
+		t.Fatalf("marshal fixture-only config mutation: %v", err)
+	}
+	changed = append(changed, '\n')
+	if !json.Valid(changed) || bytes.Equal(changed, baseline) || phase38SHA256(changed) == phase38SHA256(baseline) {
+		t.Fatal("fixture config mutation must be valid JSON with distinct bytes and digest")
+	}
+	return changed
 }
 
 func phase38ManifestField(value string) string {
