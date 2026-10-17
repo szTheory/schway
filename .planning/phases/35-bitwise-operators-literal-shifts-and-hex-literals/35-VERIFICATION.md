@@ -1,6 +1,6 @@
 ---
 phase: 35-bitwise-operators-literal-shifts-and-hex-literals
-verified: 2026-10-17T04:55:13Z
+verified: 2026-10-17T05:05:10Z
 status: passed
 score: "38/38 truths verified"
 covered_files:
@@ -128,7 +128,7 @@ covered_files:
   - "testdata/phase35/value-vectors.json"
   - "testdata/phase371/compatibility-amendments.json"
   - "testdata/phase371/pre-emitter-census.json"
-covered_digest: "v3:sha256:cb0e9a389a83d48646c39eee52c5ebd5458f3cf7d015d0bc3ea5e8e1249ae07d"
+covered_digest: "v3:sha256:3d6ad9bf207d331f5fe436f44620afea43cf3f23560a70bc90bbcce548c1a2f4"
 behavior_unverified: 0
 overrides_applied: 0
 decision_coverage:
@@ -141,7 +141,7 @@ human_verification: []
 # Phase 35: Bitwise Operators, Literal Shifts, and Hex Literals Verification Report
 
 **Phase Goal:** Ordinary Schway scalar code can use U64 `^`, `&`, `|`, literal-amount `<<` and `>>`, and hex literals, with one defined meaning on every engine and optimization level, no C17 shift undefined behavior, and no new defect path.
-**Verified:** 2026-10-17T04:55:13Z
+**Verified:** 2026-10-17T05:05:10Z
 **Status:** passed
 **Re-verification:** No — the prior passed report had no gaps; must-haves were re-established from the roadmap and eight plans.
 **Prior report:** Passed 38/38 with no `gaps:` section, but became stale after the Phase 37.1 source-delta refresh.

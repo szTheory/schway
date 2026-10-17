@@ -1,0 +1,197 @@
+# M007 Integration Audit — Phase 37.2 closure input
+
+## Scope and evidence boundary
+
+This report traces requirement-facing connections across Phases 33–38 and the
+Phase 37.1 compatibility boundary. The audited checkout is HEAD
+`ef04cae707ca6bda8f23f650ebb3cafad2b190bd`; the executable source identity
+bound by the current Phase 37.2 evidence is `bcfc6c69db4f1bd9f47d37c80b4c2a5a80f7d094`,
+with code digest
+`1d58d24bc7ca388d1be73c0661f59fdfdbc273834ab1499d95308aa92eb36e41`.
+The current planning refreshes are treated as audit inputs and do not change
+that declared executable-source identity.
+
+The check used the active M007 requirements and roadmap, the provided audit
+snapshots and 47-summary extraction, phase summaries/plans/verification records,
+Phase 37.2 context/research/triage/review/security/validation/closure ledger/
+handoff, and targeted source tracing. No tests, gates, producers, full suites,
+native optimization matrices, or hosted actions were run for this report. Source
+links below establish wiring; prior phase verification and the current bounded
+captures remain separately labeled evidence.
+
+## Integration result
+
+**Product source flows:** no broken cross-phase source connection found in the
+traced M007 paths. The command-line application routes connect checked Schway
+source through module loading and independent admission to interpreter or native
+execution, and CRC/helper operations reach both execution engines.
+
+**Audit lifecycle:** one required closure connection is currently **BROKEN**:
+the Phase 37.2 evidence gate cannot yet join its captured evidence to the fresh
+milestone audit. Its only recorded refusal is
+`acceptance_record_mismatch`: `.planning/M007-MILESTONE-AUDIT.md` must contain
+exactly one `phase372-acceptance` block. The checked-in audit is still the
+historical pre-closure audit and has no such block. This is a blocker for
+finishing the Phase 37.2 audit/ledger/goal-verification sequence, not evidence of
+an unrepaired compiler or user-program defect. The parent-owned fresh audit,
+ledger rebind, gate, and goal verification remain outstanding.
+
+**M007 requirement state:** the 18 non-hosted requirements have owner-verified
+source/consumer joins; EVD-17 remains **PARTIAL/PENDING** until current-source
+hosted Ubuntu and macOS receipts are bound to the final M007 digest after the
+milestone audit. No current successful hosted freeze or authorization was
+found. The old `24cfc634…` attempt is historical failed evidence (four required
+jobs failed; race did not run) and is not reused as approval or completion.
+
+**Connection counts in this scope:** six product phase seams are WIRED; no
+required consumer of the traced phase exports is orphaned; one audit-closure
+acceptance seam is BROKEN; and the Phase 38 hosted delivery seam is pending.
+Eighteen source-facing requirements are WIRED and one requirement (EVD-17) is
+PARTIAL. This is a scoped audit of M007's declared seams, not an exhaustive
+repository-wide export census.
+
+### Wiring summary
+
+| Expected seam | Status | Evidence and boundary |
+|---|---|---|
+| Phase 33 generic freeze/receipt interfaces → later milestone consumer | WIRED | The generic scripts take a milestone program manifest and codedigest; Phase 38's driver and receipt-plan consume them. EVD-17's actual hosted receipt production/binding is still pending. |
+| Phase 34 diagnostics/recovery/surface refusal → CLI and Phase 35 shift refusal | WIRED | Parser diagnostics and named unsupported-surface codes reach command results; the dynamic-shift refusal is registered in the versioned surface manifest and exercised by the Phase 35 owner evidence. |
+| Phase 35 bitwise/shift/hex operations → checker, core, validators, interpreter, C emitter | WIRED | Parser/checker lower operations to core; independent core/origin validation and both execution paths handle them. Static shift bounds are checked before emission. |
+| Phase 36 scalar-call lowering → imported helper and both execution engines | WIRED | Checked `OpCall` flows through core/origin validation, interpreter, C emission, and execution-peer causal validation. Imported-helper examples and Phase 37 consumers use this path. |
+| Phase 37 CRC module → two source consumers | WIRED | `examples/crc32/crc32.schway` and `crc_low.schway` both import `lib.crc32`; the implementation contains the CRC loop and uses Phase 35 bitwise operations plus Phase 36 helper calls. |
+| Phase 37 file application → CLI interpreter/native routes | WIRED | CLI dispatch reaches source/module check and admission, then interpreter host reading or native build/run. Native file-owner programs require their explicit binding manifest. Phase 37 tests/verification own parity, missing/unreadable, empty, limit, and oversize cases; they were not rerun here. |
+| Phase 37.1 legacy terminal defect closure → Phase 37.2 compatibility evidence | WIRED | Checked foreign-failure attribution reaches the caller's `OpFail`/error outcome and active-frame drain; Phase 37.2 retains this as a compatibility root. Current local evidence is bounded to the named root, not a full-suite rerun. |
+| Phase 37.2 captured evidence → fresh audit acceptance/ledger/goal verification | BROKEN (closure lifecycle only) | Current gate accepts the source/digest, 54 fixed inputs, raw capture/event lifecycle, 27 roots/control/scope rows, and current review/security; it refuses only the missing single `phase372-acceptance` block in the current milestone audit. |
+| Phase 38 hosted producer/freeze → EVD-17 final receipts | BROKEN / PENDING | No current successful hosted run, freeze, or final receipt bind exists. This is the explicitly pending requirement, not an unexpected orphan. |
+
+There are no HTTP/API routes or authentication-protected web pages in this
+compiler milestone. CLI command entrypoints are the relevant user-facing
+routes; web API coverage and web auth checks are therefore not applicable.
+
+### End-to-end program flows
+
+1. **Interpret a CRC file application.** `schway run --engine=interpreter
+   examples/crc32/crc32.schway -- PATH` parses the CLI contract, calls
+   `CheckCommandFile`, loads the source's imported module closure, and performs
+   the independent `corevalidate` → `originvalidate` → `pathoracle` admission
+   sequence before entry resolution. `RunInterpreterFileApplication`
+   rechecks/admit the closure, validates the `PathToken` owner path, resolves
+   the entry, and runs it through the interpreter's `FileBytes` host adapter.
+   The adapter opens a regular file and reads at most 65,537 bytes for the
+   65,536-byte capability limit. The source acquires/views/releases the file
+   owner, calls imported `crc32`, and returns the decimal result. Typed
+   `FileTooLarge`/`FileUnavailable` failures remain visible as a refusal with
+   the CLI's failure status. Empty and fixed-vector expectations are owned by
+   Phase 37; this audit did not rerun them.
+
+2. **Run the same source natively.** `--engine=native` routes the same source
+   through `BuildApplicationFile`, the same independent admission and entry
+   checks, binding-manifest validation, `cgen.EmitApplication`, native build,
+   and `native.RunApplication`. The CLI propagates process output and exit
+   outcome. Phase 37's parity checks join stdout/stderr/exit status for pinned
+   file-input cases. The full optimization/host matrix remains outside the
+   current local evidence scope.
+
+3. **Compose scalar helpers and bitwise operations.** CRC's imported
+   `crc32`/`crc_byte` helpers exercise the Phase 36 `OpCall` path, while the
+   loop uses Phase 35 shifts, AND, XOR, and hexadecimal constants. The second
+   `crc_low` consumer imports the same module rather than copying it.
+   `adler32.schway` provides the separate `b << 16` checksum witness. The
+   checker, core/origin peers, interpreter, and C emitter all contain handling
+   for the relevant operations. Executionpeer establishes causal structure,
+   not scalar numeric replay; pinned literal answers and independently
+   authored expected values are the numeric controls.
+
+4. **Refuse unsupported shift inputs.** Dynamic, negative, or out-of-range
+   shifts are rejected with the named surface refusal before engine
+   execution; the refusal is represented in the surface manifest. The Phase
+   35 acceptance evidence covers check/core/origin refusal and guards against
+   unguarded generated C. This connection is why DX-22 remains Phase 34-owned
+   while BIT-02 supplies the later dynamic-shift case.
+
+5. **Preserve legacy terminal failure semantics.** The checked foreign
+   failure is attributed to the checked call, lowered as the caller's failure
+   edge, and closes active frames on the abrupt exit. Phase 37.1's named
+   positive and controls are retained as Phase 37.2 compatibility evidence;
+   their status is not inferred from unrelated CRC success.
+
+6. **Close the milestone evidence flow.** Phase 37.2 currently has 24 fresh,
+   sequential bounded Go JSON captures: all 24 exited zero, with 198 named
+   test events and 958 total JSON events, over 54 fixed inputs. The fixed 27
+   root ledger records 23 `local_pass` roots and four
+   `bounded_partial_host_pending` roots. Its current review is clean (zero
+   findings), and its security record closes 19/19 threats. The four partial
+   roots retain Phase 38-owned hosted residuals. The validator joins these
+   bytes and records correctly but still refuses the missing audit acceptance
+   block described above. Phase 37.2 validation remains draft; there is not yet
+   a final Phase 37.2 verification/summary or completed final gate join.
+
+### Findings
+
+#### BLOCKER — INT-01: Phase 37.2 closure cannot join to the fresh milestone audit
+
+The current closure gate requires exactly one machine-readable
+`phase372-acceptance` block in `.planning/M007-MILESTONE-AUDIT.md`; the current
+historical audit has none, so validation returns
+`acceptance_record_mismatch`. The captured source/evidence joins are accepted,
+but audit acceptance, ledger rebind, final gate, and phase-goal verification
+are not complete. This blocks the audit lifecycle only. Keep Phase 37.2 and
+Phase 38 in progress until the parent-owned fresh audit and final joins exist.
+
+Affected requirement: EVD-17's final evidence lifecycle is downstream and
+remains pending; INT-01 itself is not a new M007 source requirement.
+
+#### WARNING — INT-W-01: three summary requirement joins need manual owner evidence
+
+The archived summaries omit `CALL-01`, `CALL-02`, and `DX-24` from their
+historical requirement metadata. Their consumer/source connections and owner
+verification exist and are mapped below manually. Preserve these joins in the
+audit; do not rewrite the archived summaries or infer completion from metadata
+alone. No program-flow break was found for these requirements.
+
+### Requirements Integration Map
+
+| Requirement | Integration path | Status | Issue / scope |
+|---|---|---|---|
+| QLT-13 | Phase 33 bounded capture reader → native app capture-file boundary and seeded unbounded-read control | WIRED | Self-contained safety boundary; no separate later-phase consumer. |
+| QLT-14 | Phase 33 shared abort-like reason predicate and generic freeze-gate corrections → interpreter/execution-peer and Phase 38 gate consumers | WIRED | Owner evidence covers changed seams; no source gap found. |
+| QLT-15 | Phase 33 Phase 29 debt dispositions and Phase 28 validation/security records | WIRED | Self-contained planning/evidence requirement, with no runtime cross-phase consumer. |
+| EVD-16 | Phase 33 milestone-agnostic freeze/receipt scripts → Phase 38 M007 manifest/producer | WIRED | Interface consumer exists; current hosted production is EVD-17. |
+| DX-20 | Phase 34 span presentation → checker/command diagnostic output | WIRED | Text and JSON presentation retain source offsets plus line/column. |
+| DX-21 | Phase 34 parser recovery → command/module diagnostics and later source consumers | WIRED | Single-recovery diagnostics remain on the common parser route. |
+| DX-22 | Phase 34 refusal catalog/manifest ← Phase 35 dynamic-shift refusal | WIRED | Intentionally split ownership; shift rejection is consumed by the manifest. |
+| DX-23 | Phase 34 surface manifest → `schway surface --json` and manifest completeness tests | WIRED | CLI is the consumer; no HTTP API surface. |
+| BIT-01 | Phase 35 bitwise parser/check/core/origin ops → interpreter and C emitter | WIRED | Numeric expected answers belong to engines; executionpeer checks event-free causal admission only. |
+| BIT-02 | Phase 35 literal-shift parser/check/core/origin rules → interpreter/C generation and surface refusal catalog | WIRED | Dynamic/nonliteral and out-of-range shifts refuse before execution. |
+| BIT-03 | Phase 35 hex literal parser/checker/formatter → checksum source and both engines | WIRED | CRC and checksum fixtures consume hex constants; malformed/overflow controls remain owner evidence. |
+| BIT-04 | Phase 35 `adler32` `b << 16` → checksum and `adler_low` outputs on both engines | WIRED | Source witness and expected outputs are connected. |
+| CALL-01 | Phase 36 scalar `OpCall` → imported Phase 37 CRC helper → interpreter/native results and typed callee failures | WIRED | Manual owner/consumer join; see INT-W-01. |
+| CALL-02 | Phase 36 checker/core/origin call checks and executionpeer causal checks → imported helper and defect controls | WIRED | Manual owner/consumer join. Executionpeer does not establish the scalar numeric answer; engine answers do. |
+| APP-13 | Phase 37 CRC source → `FileBytes` input boundary → imported CRC module → decimal output/failure outcome | WIRED | Phase 37 owns pinned cases and zlib comparison; not rerun here. |
+| MOD-07 | Phase 37 `crc_low` → the same `lib.crc32` module as the primary consumer | WIRED | No copied CRC implementation in the second consumer. |
+| APP-14 | Phase 37 `run --engine=interpreter` and native manifest route → matching file-app outputs and exit outcomes | WIRED | CLI integration is present; Phase 37 owns parity cases. |
+| DX-24 | Phase 37 clean-checkout README commands → CLI programs and guide test | WIRED | Manual owner/consumer join; see INT-W-01. |
+| EVD-17 | Phase 38 manifest/producer → hosted Ubuntu/macOS receipts bound after audit to final digest | PARTIAL | No current successful hosted freeze or receipt binding; sole expected milestone requirement gap. Old failed attempt is history only. |
+
+**Requirements with no cross-phase wiring:** QLT-13 is a bounded local input
+boundary/control, and QLT-15 is a planning-debt/validation-record requirement.
+Both are intentionally self-contained owner requirements. Their lack of a
+separate phase consumer is not an orphaned interface.
+
+### API coverage and auth
+
+M007's user-facing surface is a compiler CLI and native/interpreted program
+runner; it defines no HTTP API routes, browser pages, accounts, or auth-gated
+areas. API-consumer counts and web auth-protection counts are therefore not
+applicable. The relevant CLI consumers and interpreter/native route branches
+are traced above.
+
+### Suggested canonical audit disposition
+
+Record 18/19 milestone requirements as owner-verified and EVD-17 as the only
+pending requirement, subject to completing INT-01's current audit acceptance,
+ledger rebind, final gate, and Phase 37.2 goal-verification sequence. Then keep
+the milestone open until Phase 38 produces and binds successful current-digest
+Ubuntu and macOS receipts for every required pinned program. Do not use the old
+failed freeze as authority. The integration report does not mark Phase 37.2 or
+Phase 38 complete.

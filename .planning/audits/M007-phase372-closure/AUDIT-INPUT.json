@@ -1,0 +1,9 @@
+{
+  "source_sha": "bcfc6c69db4f1bd9f47d37c80b4c2a5a80f7d094",
+  "codedigest": "1d58d24bc7ca388d1be73c0661f59fdfdbc273834ab1499d95308aa92eb36e41",
+  "previous_audit_sha256": "fc78d3bdd374eed3515c2f5b9e4f16f175dbed0cd5bfd673034f7d169efba469",
+  "requirements_sha256": "775ded6def4941b7b028c9b688ac8ac35305deacb14c249647401d5b99ff0281",
+  "summary_count": 47,
+  "closure_phase_final_join_in_progress": true,
+  "phase38_hosted_evd17_pending": true
+}

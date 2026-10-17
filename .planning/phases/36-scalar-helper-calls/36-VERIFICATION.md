@@ -1,6 +1,6 @@
 ---
 phase: 36-scalar-helper-calls
-verified: 2026-10-17T04:55:13Z
+verified: 2026-10-17T05:05:10Z
 status: passed
 score: "32/32 must-haves verified"
 covered_files:
@@ -136,7 +136,7 @@ covered_files:
   - "testdata/phase36/surface-census.json"
   - "testdata/phase36/surface-witnesses.json"
   - "testdata/phase371/compatibility-amendments.json"
-covered_digest: "v3:sha256:46b02c1f0e6bef3cbb285fe545d67d7192e7d9984670ac658a39c7629b4eadc8"
+covered_digest: "v3:sha256:6e896cddecca89d427c7c7c6245158b2594ed3621500322f83e0c2f8c512aee1"
 behavior_unverified: 0
 overrides_applied: 0
 re_verification:
@@ -155,7 +155,7 @@ decision_coverage:
 
 **Phase Goal:** A scalar function calls another scalar function with one U64 or Bool argument and uses its result, including imported modules, with the same defect behavior on both engines and independent call derivation by every peer.
 
-**Verified:** 2026-10-17T04:55:13Z
+**Verified:** 2026-10-17T05:05:10Z
 **Status:** passed
 **Verification mode:** Initial-mode refresh. The previous report had no gaps section, so all roadmap and plan truths were re-established rather than presumed.
 
@@ -328,5 +328,5 @@ No Phase 36 must-have gaps remain. Local and imported U64/Bool helper calls use 
 
 ---
 
-Verified: 2026-10-17T04:55:13Z
+Verified: 2026-10-17T05:05:10Z
 Verifier: gsd-verifier

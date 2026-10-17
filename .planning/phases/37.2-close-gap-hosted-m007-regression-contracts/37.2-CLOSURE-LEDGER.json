@@ -1239,7 +1239,7 @@
           "test_name": "TestPhase30SameBareNameTwoModules/census-pathoracle"
         }
       ],
-      "source_cause": "The called helper’s forged Foreign result is rejected earlier by scalar-call authority at lib.run, before the intended local-owner census attribution.",
+      "source_cause": "The called helper\u2019s forged Foreign result is rejected earlier by scalar-call authority at lib.run, before the intended local-owner census attribution.",
       "old_contract": "The census should identify the forged helper-owner shape while preserving same-bare-name module identity.",
       "current_contract": "The selected census-pathoracle child checks the current exact authority/refusal path; unselected native parent routes and sibling children remain pending as the fixed partial residual.",
       "owner_file": "internal/compiler/session/session_phase30_modules_test.go",
@@ -1285,7 +1285,7 @@
           "test_name": "TestPhase31MovedLibraryIdentity/source-successor-negative-controls/unrelated-byte"
         }
       ],
-      "source_cause": "The historical source pin predates Phase 35-08’s semantics-preserving replacement of sixteen doublings by a shift.",
+      "source_cause": "The historical source pin predates Phase 35-08\u2019s semantics-preserving replacement of sixteen doublings by a shift.",
       "old_contract": "The original source hash alone was expected to equal the moved library bytes.",
       "current_contract": "The original pin is preserved with a one-match, exact old-to-new source successor and wrong-shift/unrelated/ambiguous/missing-anchor controls.",
       "owner_file": "internal/compiler/session/session_phase31_move_test.go",
@@ -1405,7 +1405,7 @@
     },
     {
       "path": ".planning/M007-MILESTONE-AUDIT.md",
-      "sha256": "fc78d3bdd374eed3515c2f5b9e4f16f175dbed0cd5bfd673034f7d169efba469",
+      "sha256": "f4cb9caee9c7d43a21268136750e0f3e9ce004c9f5bd03c5192d096e551528e7",
       "kind": "audit"
     }
   ]

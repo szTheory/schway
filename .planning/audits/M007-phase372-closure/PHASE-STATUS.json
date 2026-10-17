@@ -1,0 +1,74 @@
+[
+  {
+    "phase": "33",
+    "directory": ".planning/phases/33-carried-debt-bounded-capture-read-and-generic-freeze-gate",
+    "exit_code": 0,
+    "status": "passed",
+    "route": "",
+    "covered_digest": null,
+    "current_digest": null
+  },
+  {
+    "phase": "34",
+    "directory": ".planning/phases/34-agent-diagnostics-floor-and-surface-manifest",
+    "exit_code": 0,
+    "status": "passed",
+    "route": "",
+    "covered_digest": null,
+    "current_digest": null
+  },
+  {
+    "phase": "35",
+    "directory": ".planning/phases/35-bitwise-operators-literal-shifts-and-hex-literals",
+    "exit_code": 0,
+    "status": "passed",
+    "route": "",
+    "covered_digest": null,
+    "current_digest": null
+  },
+  {
+    "phase": "36",
+    "directory": ".planning/phases/36-scalar-helper-calls",
+    "exit_code": 0,
+    "status": "passed",
+    "route": "",
+    "covered_digest": null,
+    "current_digest": null
+  },
+  {
+    "phase": "37",
+    "directory": ".planning/phases/37-crc-32-consumer-interpreter-file-route-and-guide",
+    "exit_code": 0,
+    "status": "passed",
+    "route": "",
+    "covered_digest": null,
+    "current_digest": null
+  },
+  {
+    "phase": "37.1",
+    "directory": ".planning/phases/37.1-close-gap-legacy-terminal-outcomes",
+    "exit_code": 0,
+    "status": "passed",
+    "route": "",
+    "covered_digest": null,
+    "current_digest": null
+  },
+  {
+    "phase": "37.2",
+    "directory": ".planning/phases/37.2-close-gap-hosted-m007-regression-contracts",
+    "exit_code": 0,
+    "status": "missing",
+    "route": "execute-phase",
+    "covered_digest": null,
+    "current_digest": null
+  },
+  {
+    "phase": "38",
+    "directory": ".planning/phases/38-milestone-receipts",
+    "exit_code": 0,
+    "status": "missing",
+    "route": "execute-phase",
+    "covered_digest": null,
+    "current_digest": null
+  }
+]
