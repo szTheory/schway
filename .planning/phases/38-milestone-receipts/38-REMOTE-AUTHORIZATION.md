@@ -2,51 +2,47 @@
 phase: 38-milestone-receipts
 plan: "02"
 checkpoint: blocking-human
-authorization: approved
-approval_recorded_at: "2026-10-17T01:40:37.076702+00:00"
-freeze_sha: 24cfc63461f9438a275e405c264688d7cb032dd8
-codedigest: f21194d7244778ac073269734e0103a6e1e0f6c59335e84305176401b465aadf
+authorization: pending
+observed_at: "2026-10-17T08:11:59.227541+00:00"
+freeze_sha: cdd959fd77ce285c5770172c51e1530ead9968de
+codedigest: 9cb9896984d35ec6f8d44029de8e8b8b30fb7147795970f3be731fe4b96b1ff3
 repository: szTheory/schway
 destination_ref: refs/heads/phase26-validation
 ---
 
-# Actual freeze remote authorization proposal
+# Replacement actual-freeze remote proposal
 
-The user explicitly approved the displayed exact scope by replying "yes" in the immediately following turn. No remote write had occurred at approval; authorization is not inferred from discussion delegation or auto_advance. This is the concrete proposal required by38-02-01 and CONTEXT D-10. Approval must identify this freeze and scope; source or destination drift requires reinspection and a revised checkpoint.
+No approval or remote action exists for this replacement. The old user response “yes” authorized24cfc634 only; that push/dispatch was executed and run38991888297/1 failed. Its consumed approval and exact original records remain in38-FAILED-FREEZE-24cfc634. Discussion delegation and auto-advance do not authorize this new SHA.
 
 | Field | Exact proposed value |
-| --- | --- |
-| Repository / remote URL | szTheory/schway / https://github.com/szTheory/schway.git |
-| Old live remote tip | 9f8f878fc5328f953eac6ed04a716478ae986fab |
-| New tip: actual freeze | 24cfc63461f9438a275e405c264688d7cb032dd8 |
-| Codedigest | f21194d7244778ac073269734e0103a6e1e0f6c59335e84305176401b465aadf |
+|---|---|
+| Repository / remote | szTheory/schway / https://github.com/szTheory/schway.git |
+| Live old remote tip | 24cfc63461f9438a275e405c264688d7cb032dd8 |
+| New tip / actual freeze | cdd959fd77ce285c5770172c51e1530ead9968de |
+| Codedigest | 9cb9896984d35ec6f8d44029de8e8b8b30fb7147795970f3be731fe4b96b1ff3 |
 | Destination | refs/heads/phase26-validation |
-| Push scope | Non-force fast-forward;515 newly reachable commits relative to that branch tip;1238 all-parent changed paths,1226 net paths; no main/tag/merge/history rewrite |
-| Workflow | .github/workflows/ci.yml; active id369735719 |
-| Dispatch inputs | record_validation_corpus=false;phase26_focused=false;spike008_strict=false |
-| Retry scope | At most one retry only for a diagnosed transient infrastructure failure at the identical freeze; deterministic failure ends the attempt and code fixes require a new audit/freeze/approval |
+| Push scope | Non-force fast-forward;47 newly reachable commits;106 all-parent changed paths;106 net paths |
+| Workflow | .github/workflows/ci.yml; active ID369735719 |
+| Inputs | record_validation_corpus=false; phase26_focused=false; spike008_strict=false |
+| Retry | At most one diagnosed transient infrastructure retry at this identical freeze; no deterministic-failure retry |
 
-The complete ordered commit IDs, all-parent and net path lists, source-equivalence proof and read-only observation timestamp are in [38-PUSH-SCOPE.json](38-PUSH-SCOPE.json). The actual repository identity and workflow were read through authenticated gh metadata; destination was read with git ls-remote. The old tip is an ancestor of the freeze, so no force push is needed. Proposed history paths remain within this repository; none selects a private sibling checkout or credential-file path. This is a scoped path observation, not a new secret-scanner or authentication attestation.
+Complete ordered commit IDs, all-parent/net path lists, live read-only observation timestamp and source-equivalence proof are in [38-PUSH-SCOPE.json](38-PUSH-SCOPE.json). GitHub repository/workflow metadata was read through authenticated gh; the branch tip was read with git ls-remote. The committed protected config is unchanged throughout the new history and is byte-identical to the old remote tree. Current uncommitted config, lock/cache, private sibling and planning descendants after the freeze are excluded from the push. These are scoped path/source observations, not a new secret-scanner attestation.
 
-The source is the fixed freeze SHA, never current HEAD. Current planning-only descendants contain the freeze record and checkpoint documentation and are excluded from this proposed push. Original uncommitted user config bytes (SHA148ccc4c56db8516788c264216ae277d9860d43e00b92de299d8ccff2fd59521), the active local milestone lock and research cache are excluded. The committed config already in the freeze tree is unchanged by preparation and differs from the user's local baseline by design.
+The actual freeze contains validated preparation and current verification reports. Its code equals inspected/executed ca5f78a4; planning-only descendants bind exact preparation markers/hashes. The producer inventory is693events/17roots/106cases, preserving39M006rows. Current bounded closure and independent gates pass; four partial parent scopes and expensive/full/race/producer lanes remain hosted. EVD-17 stays Pending until one successful complete same-attempt two-host run and final copied-byte/actual-descendant binding.
 
-## Commands covered by approval
+## Proposed commands
 
 ```sh
-git push origin 24cfc63461f9438a275e405c264688d7cb032dd8:refs/heads/phase26-validation
+git push origin cdd959fd77ce285c5770172c51e1530ead9968de:refs/heads/phase26-validation
 gh workflow run ci.yml --repo szTheory/schway --ref phase26-validation -f record_validation_corpus=false -f phase26_focused=false -f spike008_strict=false
 ```
 
-Before either write, rerun freeze preflight and live remote inspection; refuse if source/config/preparation or approved push scope has changed. After push require the selected ref equals the exact full freeze SHA before dispatch. Correlate the new run against a pre-dispatch run-ID snapshot and verify authenticated actual head_sha equals freeze. Observe all four required jobs, both checks full/race steps and both exact attempt artifacts. Retain bounded raw staged logs and provenance; run the binding gate. The final planning-only38-03 plan separately copies/rechecks bytes and the actual descendant before completing EVD-17.
+After explicit approval, recheck freeze preflight, protected config, live old tip and unchanged scope before pushing. Immediately before dispatch require the selected ref equals the full freeze SHA. Correlate one new authenticated workflow_dispatch run using workflow/ref/head/time and a prior run-ID snapshot; reject ambiguous selection. Observe all four required jobs, both full/race check steps and the two same-attempt artifact IDs/archive digests/log identities. A deterministic failure ends the attempt and source fixes require fresh audit/freeze/approval. One wholly complete successful attempt is required; never mix hosts/jobs across attempts.
+
+## Authority boundary
+
+38-02-PLAN.md declares gate="blocking-human" and says “This gate cannot be auto-approved.” The gsd-execute-phase SKILL.md requires “Preserve all workflow gates (wave execution, checkpoint handling, verification, state updates, routing).” The proposal is concrete and reviewable before approval. No subjective test or command execution is delegated to the user. Silence, readiness checks, prior discussion and consumed approval do not grant this replacement action.
 
 ## Approval record
 
-Approved by the user response: "yes". Recorded at 2026-10-17T01:40:37.076702+00:00 (agent recording time; no separate message timestamp was provided). This approves the exact515-commit non-force push, named workflow/false inputs, and at most one diagnosed transient infrastructure retry at the identical freeze. Live remote tip and freeze preflight were rechecked unchanged before execution. Readiness checks alone did not grant approval. EVD-17 remains Pending until final hosted-byte binding.
-
-## Why this checkpoint stops auto-advance
-
-38-02-PLAN.md declares gate="blocking-human" and explicitly says discussion delegation, prior plans, auto_advance, automated readiness and silence are not approval. The gsd-execute-phase skill requires preserving workflow gates, including checkpoint handling. All preparation is complete and reviewable before this question; no subjective behavior check is being delegated to the user.
-
-## Approved execution started
-
-The exact non-force push completed successfully. The remote tip was rechecked equal to the freeze immediately before the approved dispatch command. That command returned run38991888297/attempt1 at2026-10-17T01:40:56Z. No retry has been used; no remote ref except refs/heads/phase26-validation was changed. The current observation is38-HOST-OBSERVATION.md.
+Pending. No response or timestamp is inferred. Only an actual user response to this precise proposal may authorize the writes.
