@@ -316,6 +316,17 @@ var phase28ClassChanges = map[string]phase28ManifestEntry{
 		EntryShape:     "single-root",
 		Entry:          "exclusive_copy",
 	},
+	// 2026-10-16 (Phase 37.2 Plan01, D-09): parser recovery owns the stray
+	// semicolon at its exact source span; only this fixture's first diagnostic
+	// code advances from syntax.unexpected_byte to syntax.expected_declaration.
+	"testdata/distinctness/stray_semicolon.schway": {
+		Path:           "testdata/distinctness/stray_semicolon.schway",
+		Check:          phase28Class{Exit: 2, Code: "syntax.expected_declaration"},
+		Build:          phase28Class{Exit: 2, Code: "syntax.expected_declaration"},
+		InterpreterRun: phase28Class{Exit: 2, Code: "syntax.expected_declaration"},
+		NativeRun:      phase28Class{Exit: 2, Code: "syntax.expected_declaration"},
+		EntryShape:     "unchecked",
+	},
 }
 
 // phase28NewlyAddedEntries lists the only paths allowed to be absent from the
@@ -428,6 +439,69 @@ var phase28NewlyAddedEntries = map[string]phase28ManifestEntry{
 		Build:          phase28Class{Exit: 3, Code: "native.build_failed"},
 		InterpreterRun: phase28Class{Exit: 64, Code: "tool.run_input_required"},
 		NativeRun:      phase28Class{Exit: 64, Code: "tool.run_input_required"},
+		EntryShape:     "unchecked",
+	},
+	// 2026-10-14 (Phase 35, plan 35-05): public bitwise runtime witness.
+	"examples/bitwise.schway": {
+		Path:           "examples/bitwise.schway",
+		Check:          phase28Class{},
+		Build:          phase28Class{Exit: 3, Code: "native.build_failed"},
+		InterpreterRun: phase28Class{},
+		NativeRun:      phase28Class{Exit: 3, Code: "native.tool_missing"},
+		EntryShape:     "single-root",
+		Entry:          "main",
+	},
+	// 2026-10-16 (Phase 37, plan 37-01): CRC32 source inventory and low-byte
+	// library witnesses. These are manifest-less walker route outcomes only.
+	"examples/crc32/crc32.schway": {
+		Path:           "examples/crc32/crc32.schway",
+		Check:          phase28Class{},
+		Build:          phase28Class{Exit: 3, Code: "native.build_failed"},
+		InterpreterRun: phase28Class{Exit: 64, Code: "tool.run_input_required"},
+		NativeRun:      phase28Class{Exit: 64, Code: "tool.run_input_required"},
+		EntryShape:     "unchecked",
+	},
+	"examples/crc32/crc_low.schway": {
+		Path:           "examples/crc32/crc_low.schway",
+		Check:          phase28Class{},
+		Build:          phase28Class{Exit: 3, Code: "native.build_failed"},
+		InterpreterRun: phase28Class{Exit: 64, Code: "tool.run_input_required"},
+		NativeRun:      phase28Class{Exit: 64, Code: "tool.run_input_required"},
+		EntryShape:     "unchecked",
+	},
+	"examples/crc32/lib/crc32.schway": {
+		Path:           "examples/crc32/lib/crc32.schway",
+		Check:          phase28Class{},
+		Build:          phase28Class{Exit: 3, Code: "native.build_failed"},
+		InterpreterRun: phase28Class{Exit: 64, Code: "tool.run_input_required"},
+		NativeRun:      phase28Class{Exit: 64, Code: "tool.run_input_required"},
+		EntryShape:     "single-root",
+		Entry:          "crc32",
+	},
+	// 2026-10-14 (Phase 36, plan 36-06): repeated helper-call route witnesses.
+	"examples/helper_calls/crc_step.schway": {
+		Path:           "examples/helper_calls/crc_step.schway",
+		Check:          phase28Class{},
+		Build:          phase28Class{Exit: 3, Code: "native.tool_missing"},
+		InterpreterRun: phase28Class{Exit: 64, Code: "tool.run_input_required"},
+		NativeRun:      phase28Class{Exit: 64, Code: "tool.run_input_required"},
+		EntryShape:     "single-root",
+		Entry:          "main",
+	},
+	"examples/helper_calls/importer.schway": {
+		Path:           "examples/helper_calls/importer.schway",
+		Check:          phase28Class{},
+		Build:          phase28Class{Exit: 3, Code: "native.tool_missing"},
+		InterpreterRun: phase28Class{Exit: 64, Code: "tool.run_input_required"},
+		NativeRun:      phase28Class{Exit: 64, Code: "tool.run_input_required"},
+		EntryShape:     "unchecked",
+	},
+	"examples/helper_calls/public.schway": {
+		Path:           "examples/helper_calls/public.schway",
+		Check:          phase28Class{},
+		Build:          phase28Class{Exit: 3, Code: "native.build_failed"},
+		InterpreterRun: phase28Class{},
+		NativeRun:      phase28Class{Exit: 3, Code: "native.tool_missing"},
 		EntryShape:     "unchecked",
 	},
 }
@@ -785,6 +859,74 @@ func TestPhase28EntryExitClassManifestIsNotInert(t *testing.T) {
 		}
 		if problems := phase28Compare(golden, missing); !hasProblem(problems, "no longer observed") {
 			t.Fatalf("a missing non-retired golden path was not reported: %v", problems)
+		}
+	})
+	t.Run("new-entry-amendment-removal", func(t *testing.T) {
+		path := "examples/bitwise.schway"
+		entry, ok := phase28NewlyAddedEntries[path]
+		if !ok {
+			t.Fatalf("required new-entry amendment %q is absent", path)
+		}
+		delete(phase28NewlyAddedEntries, path)
+		t.Cleanup(func() { phase28NewlyAddedEntries[path] = entry })
+		if problems := phase28Compare(golden, observed); !hasProblem(problems, "not in phase28NewlyAddedEntries") {
+			t.Fatalf("removing a new-entry amendment was not rejected: %v", problems)
+		}
+	})
+	t.Run("class-successor-amendment-removal", func(t *testing.T) {
+		path := "testdata/distinctness/stray_semicolon.schway"
+		entry, ok := phase28ClassChanges[path]
+		if !ok {
+			t.Fatalf("required class-change amendment %q is absent", path)
+		}
+		delete(phase28ClassChanges, path)
+		t.Cleanup(func() { phase28ClassChanges[path] = entry })
+		if problems := phase28Compare(golden, observed); !hasProblem(problems, "class changed without allow-list") {
+			t.Fatalf("removing the class-change amendment was not rejected: %v", problems)
+		}
+	})
+	t.Run("new-entry-class-corruption", func(t *testing.T) {
+		path := "examples/bitwise.schway"
+		original := phase28NewlyAddedEntries[path]
+		corrupted := original
+		corrupted.Build = phase28Class{Exit: 2, Code: "control.wrong-class"}
+		phase28NewlyAddedEntries[path] = corrupted
+		t.Cleanup(func() { phase28NewlyAddedEntries[path] = original })
+		if problems := phase28Compare(golden, observed); !hasProblem(problems, "newly added entry differs from allow-list") {
+			t.Fatalf("corrupting a new-entry route class was not rejected: %v", problems)
+		}
+	})
+	t.Run("new-entry-shape-corruption", func(t *testing.T) {
+		path := "examples/bitwise.schway"
+		original := phase28NewlyAddedEntries[path]
+		corrupted := original
+		corrupted.EntryShape = "unchecked"
+		phase28NewlyAddedEntries[path] = corrupted
+		t.Cleanup(func() { phase28NewlyAddedEntries[path] = original })
+		if problems := phase28Compare(golden, observed); !hasProblem(problems, "newly added entry differs from allow-list") {
+			t.Fatalf("corrupting a new-entry shape was not rejected: %v", problems)
+		}
+	})
+	t.Run("class-successor-class-corruption", func(t *testing.T) {
+		path := "testdata/distinctness/stray_semicolon.schway"
+		original := phase28ClassChanges[path]
+		corrupted := original
+		corrupted.Check = phase28Class{Exit: 3, Code: "control.wrong-class"}
+		phase28ClassChanges[path] = corrupted
+		t.Cleanup(func() { phase28ClassChanges[path] = original })
+		if problems := phase28Compare(golden, observed); !hasProblem(problems, "observed differs from phase28ClassChanges") {
+			t.Fatalf("corrupting the parser-code successor was not rejected: %v", problems)
+		}
+	})
+	t.Run("class-successor-shape-corruption", func(t *testing.T) {
+		path := "testdata/distinctness/stray_semicolon.schway"
+		original := phase28ClassChanges[path]
+		corrupted := original
+		corrupted.EntryShape = "single-root"
+		phase28ClassChanges[path] = corrupted
+		t.Cleanup(func() { phase28ClassChanges[path] = original })
+		if problems := phase28Compare(golden, observed); !hasProblem(problems, "observed differs from phase28ClassChanges") {
+			t.Fatalf("corrupting the parser-code successor shape was not rejected: %v", problems)
 		}
 	})
 }
