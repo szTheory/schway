@@ -356,13 +356,13 @@ Plans:
 3. Original Phase28/30/31goldens and approved37.1amendments stay unchanged; successor rows are path/field/source/old/new bound and reject unrelated changes.
 4. Independent review/security and affected verification refresh pass; a fresh milestone audit precedes any resumed38freeze. EVD-17 remains Pending and no37.2remote write occurs.
 
-**Plans:** 2/5 plans executed
+**Plans:** 3/5 plans executed
 
 Plans:
 **Wave 1**
 - [x] 37.2-01-PLAN.md — Diagnostic ownership and semantic formatter projection
 - [x] 37.2-02-PLAN.md — Core/module contracts and independent peer witness
-- [ ] 37.2-03-PLAN.md — Bound fourteen reported subprocess consumers
+- [x] 37.2-03-PLAN.md — Bound fourteen reported subprocess consumers
 
 **Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 37.2-04-PLAN.md — Source-bound historical compatibility amendments
