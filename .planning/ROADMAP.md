@@ -390,7 +390,7 @@ Plans:
 
 **Research flag**: Standard. Hosted runs need explicit user approval for push and dispatch (one human checkpoint line naming the freeze commit); everything else is automated. Hosted runs take about 15–22 minutes and have failed transiently, so the plan allows one re-dispatch at the same freeze commit before treating a failure as real.
 
-**Plans**: Not planned (expected 3: freeze, push-and-dispatch checkpoint, `.planning`-only ingest; planning follows the M007 audit)
+**Plans**: 3 planned; Plan01 preparation is being refreshed after the failed freeze. Plan02 requires new actual-SHA approval; Plan03 binds retained bytes under `.planning` only.
 **Wave 1**
 - [x] 38-01-PLAN.md
 

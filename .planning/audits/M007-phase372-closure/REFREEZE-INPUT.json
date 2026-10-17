@@ -1,0 +1,14 @@
+{
+  "source_sha": "ca5f78a40eb7640b016a8f0a040044f3c1377171",
+  "codedigest": "9cb9896984d35ec6f8d44029de8e8b8b30fb7147795970f3be731fe4b96b1ff3",
+  "previous_audit_sha256": "f4cb9caee9c7d43a21268136750e0f3e9ce004c9f5bd03c5192d096e551528e7",
+  "requirements_sha256": "775ded6def4941b7b028c9b688ac8ac35305deacb14c249647401d5b99ff0281",
+  "summary_extractions": 48,
+  "requirements_satisfied": 18,
+  "requirements_total": 19,
+  "expected_pending": [
+    "EVD-17"
+  ],
+  "phase372_sdk_completion_commit": "50f761658deb3569f101c70cc0883b764e3fe245",
+  "current_canonical_fingerprint_reconciliation": "follows final metadata join"
+}

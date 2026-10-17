@@ -6,7 +6,7 @@ nyquist_compliant: false
 wave_0_complete: true
 created: "2026-10-16"
 ---
-<!-- phase38-preparation/1 kind=validation source_sha=24cfc63461f9438a275e405c264688d7cb032dd8 codedigest=f21194d7244778ac073269734e0103a6e1e0f6c59335e84305176401b465aadf disposition=focused -->
+<!-- phase38-preparation/1 kind=validation source_sha=ca5f78a40eb7640b016a8f0a040044f3c1377171 codedigest=9cb9896984d35ec6f8d44029de8e8b8b30fb7147795970f3be731fe4b96b1ff3 disposition=focused -->
 
 # Phase 38 — Validation Strategy
 
@@ -158,3 +158,15 @@ The new pre-freeze milestone audit at06e72dda joins18/19 requirements with EVD-1
 ## Actual freeze source-equivalence binding — 2026-10-16
 
 The preparation marker binds actual freeze `24cfc63461f9438a275e405c264688d7cb032dd8` to the inspected source `06e72dda0addd2744106e22ef35fec539337999b`. The intervening commit changes only planning metadata, excludes config, and has identical codedigest `f21194d7244778ac073269734e0103a6e1e0f6c59335e84305176401b465aadf`. The freeze tree includes the reconciled validated document. This is a checked source-equivalence binding; inspections and executions above retain their real revision and were not rerun or relabeled at the metadata freeze. Original preparation bytes remain in the preceding committed tree.
+
+## Replacement-freeze portability preparation — 2026-10-17
+
+The first actual freeze24cfc634/run38991888297/1 failed; its prior preparation and hosted observations remain historical. Manifest repair2e04ba8d adds213 previously omitted events:693 total across17roots, preserving106process rows and39inheritedM006rows. Phase37.2 closes its finite27-root bounded prerequisites with independent26/26 goal verification and explicit hosted parent residuals. EVD-17 is still Pending.
+
+Pre-freeze review atbcfc found an old `/usr/bin:/bin` missing-Go assumption still reached by the broader protocol child. Correction `ca5f78a40eb7640b016a8f0a040044f3c1377171` removes that duplicate (the private sh-only unavailable-Go control remains) and replaces the real capture's macOS-only expected label with the actual supported host identity. Newly executed exact command: `GOCACHE=/tmp/ai-lang-verification-gocache go test ./internal/compiler/session -run '^TestPhase38ProducerInventoryControls$/(go-unavailable|go-available|inventory-protocol-controls)$' -count=1 -json -timeout=120s`. It passed9selected root/subtest names,40JSONevents,0fail/skip,stderr0bytes; Go package elapsed4.170s. Raw bytes: `/tmp/schway-phase38-protocol-fix.jsonl` and `.stderr`. This is bounded protocol/probe evidence on the current local host, not a full M007 producer or Linux execution.
+
+All24 fixed Phase37.2 captures were also re-executed at the new code digest9cb9896984d35ec6f8d44029de8e8b8b30fb7147795970f3be731fe4b96b1ff3:198 selected run/pass observations,958JSONevents, all exit0 with no skips/fails/stderr,25,474ms summed child elapsed (not a wall-clock/cold-warm benchmark). Exact bytes and hashes are in the current closure ledger and its validation amendment. Four parent scopes and expensive native/mutation/full/race/producer checks remain hosted obligations. Independent incremental reviews/security and the fresh source-bound audit precede actual replacement freeze selection.
+
+This document remains status:validated for executed preparation; nyquist_compliant:false until hosted authority and final retained-byte binding. Actual new freeze SHA and preparation marker will be rebound only after these committed facts exist. Old actual-SHA approval was consumed and cannot authorize the replacement.
+
+Current-source independent code review is clear; preparation security closes7/7 and closure security retains19/19. The fresh18/19audit has no implementation blocker. After rebinding actual report/audit bytes, the real closure gate returned `{"valid":true,"problems":[]}`, exit0. Canonical freshness and actual freeze preflight follow the committed preparation.

@@ -195,3 +195,71 @@ the milestone open until Phase 38 produces and binds successful current-digest
 Ubuntu and macOS receipts for every required pinned program. Do not use the old
 failed freeze as authority. The integration report does not mark Phase 37.2 or
 Phase 38 complete.
+
+## Incremental integration review — 2026-10-17, source ca5f78a
+
+### Delta inspected
+
+The current source identity is `ca5f78a40eb7640b016a8f0a040044f3c1377171`,
+code digest
+`9cb9896984d35ec6f8d44029de8e8b8b30fb7147795970f3be731fe4b96b1ff3`.
+Inspection of the source diff from the previously audited `bcfc6c69` found one
+changed file: `internal/compiler/session/session_phase38_receipts_test.go`.
+That test-only change removes a duplicate Go-unavailable probe whose
+`/usr/bin:/bin` PATH assumption could still find Go on some runners, retains
+the isolated unavailable-Go control, and derives the exact expected receipt
+label from `runtime.GOOS` (`darwin` → `macOS`, `linux` → `Linux`), refusing
+unsupported hosts. It does not alter the producer, manifest, CLI, checker,
+interpreter, C emitter, CRC/helper implementation, or earlier source-facing
+requirements. The prior seven wired source connections and five product flows
+therefore carry forward unchanged. The six-versus-seven count sentence in the
+earlier summary paragraph was a counting typo; the table and canonical audit
+trace seven WIRED source connections.
+
+### Current evidence and attribution
+
+The current Phase 37.2 closure ledger names source `ca5f78a` and the digest
+above, contains 24 captures over 54 evidence inputs, and keeps the 27-root
+partition at 23 `local_pass` and four `bounded_partial_host_pending`. Its
+validation amendment attributes 24 fresh captures to the parent: 198 selected
+run/pass observations, 958 Go JSON events, zero capture failures/skips/stderr,
+and 25,474 ms summed child elapsed. The Phase 37.2 review is clean across 39
+files, the Phase 37.2 security record closes 19/19 threats, the Phase 38
+pre-freeze review is clean across five files, and Phase 38 security reports
+7/7 threats closed. These are inspection of owner records; this integration
+review did not execute Go, Node, the closure gate, or any producer.
+
+The review/security records also attribute the 46-test closure suite and the
+focused Phase 38 producer selector (9 names, 40 JSON events) to parent
+execution. I did not rerun them. Phase 37.2's 26/26 goal verification and the
+recorded `phase.complete` lifecycle predate this last narrow test-wrapper
+change, so they are historical at their recorded source. The parent reports
+that the six predecessor and Phase 37.2 freshness fingerprints will be
+reconciled after the final audit and Phase 38 preparation-marker bytes settle.
+
+### Finding and requirement status
+
+The earlier `INT-01` acceptance-block refusal is now historical: the fresh
+M007 audit supplied its acceptance block at the prior `bcfc6c69` source, and
+the Phase 37.2 verification records a successful ledger gate at that identity.
+It was a closure-lifecycle issue, never a compiler-flow defect. At the current
+`ca5f78a` identity, the final audit/report binding is still in progress. The
+ledger's audit record hash matches the current audit bytes, but that audit
+still declares `bcfc6c69`/`1d58d24…`; the ledger's recorded review and security
+hashes also differ from the current on-disk report bytes. No current-source
+final gate pass is claimed. These metadata joins must be refreshed together;
+they do not create a new implementation or user-flow blocker.
+
+The 19-row requirement map remains valid for the inspected code delta: 18
+source-facing requirements remain satisfied, including the manually joined
+`CALL-01`, `CALL-02`, and `DX-24`; EVD-17 remains the only pending M007
+requirement. Phase 38's validation and independent review/security support
+preparation, while the replacement freeze, exact-source remote authorization,
+successful hosted receipts, and final retained-byte/descendant binding remain
+pending. No freeze or remote action is authorized or claimed by this review.
+
+**Incremental disposition:** ready for Phase 38 preparation after the current
+source-bound audit/report hashes and affected freshness fingerprints are
+reconciled. There is no new source-flow blocker or orphan. EVD-17 is the
+expected remaining requirement gap; do not treat this disposition as a
+replacement freeze, hosted success, or current closure-gate pass.
