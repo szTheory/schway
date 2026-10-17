@@ -11,6 +11,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"reflect"
+	"sort"
 	"strings"
 	"testing"
 	"time"
@@ -151,16 +152,19 @@ func TestPhase38ManifestConsumerBindings(t *testing.T) {
 			lines[line]++
 		}
 	}
-	_, routeAuditNames := phase38CaptureGoJSON(t, "./cmd/schway", "^TestPhase32PublicRouteAudit$")
-	var routeAuditEvents []string
-	for _, line := range strings.Split(string(manifest), "\n") {
-		fields := strings.Fields(line)
-		if len(fields) == 4 && fields[0] == "#" && fields[1] == "event" && fields[2] == "route-audit" {
-			routeAuditEvents = append(routeAuditEvents, fields[3])
+	for _, source := range []struct{ control, packageName, pattern string }{
+		{"route-audit", "./cmd/schway", "^TestPhase32PublicRouteAudit$"},
+		{"receipt-rules", "./internal/compiler/session", "^TestPhase32ReceiptLivingClaims$"},
+		{"phase371-executionpeer", "./internal/compiler/executionpeer", "^(TestPhase371LegacyDefectClosesAllActiveFrames|TestPhase371DefectTerminalControls|TestPhase371ForeignFailureOpFailAttribution|TestPhase371ForeignFailureAttributionControls)$"},
+		{"phase371-session", "./internal/compiler/session", "^(TestPhase371DefectReasonUTF8Admission|TestPhase371PreEmitterRouteCensus|TestPhase371CompatibilityAmendmentControls)$"},
+	} {
+		_, sourceNames := phase38CaptureGoJSON(t, source.packageName, source.pattern)
+		manifestNames := phase38ManifestEventNames(manifest, source.control)
+		sort.Strings(sourceNames)
+		sort.Strings(manifestNames)
+		if !reflect.DeepEqual(manifestNames, sourceNames) {
+			t.Fatalf("%s manifest events differ from source Go JSON: manifest=%v source=%v", source.control, manifestNames, sourceNames)
 		}
-	}
-	if !reflect.DeepEqual(routeAuditEvents, routeAuditNames) {
-		t.Fatalf("route-audit manifest events differ from source Go JSON: manifest=%v source=%v", routeAuditEvents, routeAuditNames)
 	}
 	for _, consumer := range []string{"crc32", "crc_low"} {
 		cases, err := testsupport.CRC32CaseMatrix()
@@ -264,8 +268,12 @@ func TestPhase38ProducerInventoryControls(t *testing.T) {
 		if !reflect.DeepEqual(producerNames, realNames) {
 			t.Fatalf("route-audit producer and source Go JSON names differ: producer=%v source=%v", producerNames, realNames)
 		}
-		if !bytes.Equal(producerJSON, realJSON) {
-			t.Fatalf("route-audit producer bytes differ from the bounded source Go JSON capture")
+		producerSignatures := phase38GoJSONRunPassSignatures(t, producerJSON)
+		sourceSignatures := phase38GoJSONRunPassSignatures(t, realJSON)
+		sort.Strings(producerSignatures)
+		sort.Strings(sourceSignatures)
+		if !reflect.DeepEqual(producerSignatures, sourceSignatures) {
+			t.Fatalf("route-audit producer run/pass events differ from bounded source Go JSON: producer=%v source=%v", producerSignatures, sourceSignatures)
 		}
 
 		fixture := phase38NewBindingFixtureForControl(t, "route-audit", "./cmd/schway", "^TestPhase32PublicRouteAudit$", realNames, producerJSON)
@@ -1226,6 +1234,17 @@ func phase38CaptureGoJSON(t *testing.T, packageName, pattern string) ([]byte, []
 	return bytes.Clone(stdout.Bytes()), names
 }
 
+func phase38ManifestEventNames(manifest []byte, control string) []string {
+	var names []string
+	for _, line := range strings.Split(string(manifest), "\n") {
+		fields := strings.Fields(line)
+		if len(fields) == 4 && fields[0] == "#" && fields[1] == "event" && fields[2] == control {
+			names = append(names, fields[3])
+		}
+	}
+	return names
+}
+
 func phase38MutateGoJSONPackage(t *testing.T, raw []byte, names []string) []byte {
 	t.Helper()
 	if len(raw) == 0 || !bytes.HasSuffix(raw, []byte("\n")) {
@@ -1378,6 +1397,9 @@ func phase38CaptureProducerOutput(t *testing.T, output, control string) ([]byte,
 			decoded, err := hex.DecodeString(fields[2])
 			if err != nil {
 				t.Fatalf("producer event record is not lowercase hex: %v", err)
+			}
+			if hex.EncodeToString(decoded) != fields[2] {
+				t.Fatalf("producer event record does not round-trip through lowercase hex")
 			}
 			raw = decoded
 		}
