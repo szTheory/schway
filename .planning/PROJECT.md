@@ -1082,4 +1082,10 @@ z1g/trz/z1s dormant are recorded in
 
 Independent verification passes 22/22. The fresh M007 audit closes CR-03/04/06 with no new blocking regression. Next capabilities and seed dispositions are in the Phase 37.1 transition artifact and living roadmaps. No Active canonical requirement was moved or added by this closure.
 
-*Last updated: 2026-10-16 after Phase 37.1 terminal-outcome closeout*
+## Phase 37.2 regression-closure decisions — 2026-10-17
+
+Source-grounded successor expectations preserve original goldens and the five approved terminal-evidence amendments. Fourteen subprocess consumers now separate infrastructure errors from process outcomes and bound time plus each output stream. The finite standard-library closure gate checks source, retained capture bytes, exact reached events, negative controls and independent acceptance records; it establishes consistency rather than authentication. No language requirement or dependency was added.
+
+Independent goal verification passes26/26 and all four roadmap criteria. Twenty-four bounded captures cover27 original failed roots; four parent scopes and expensive native/mutation/full/race/producer checks remain hosted Phase38 obligations. EVD-17 stays Pending. The current capability ranking and dormant seed dispositions are in the Phase37.2 transition and living roadmaps. Resume the existing Phase38 plans with a new source-bound freeze and exact-commit remote checkpoint; the failed24cfc634 approval is consumed.
+
+*Last updated: 2026-10-17 after Phase 37.2 regression closure*

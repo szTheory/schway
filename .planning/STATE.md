@@ -4,19 +4,19 @@ milestone: M007
 milestone_name: Bitwise Checksum and Composable Scalar Helpers
 current_phase: 38
 current_phase_name: Milestone Receipts
-current_plan: Not started
-status: planning
+current_plan: 1
+status: executing
 stopped_at: Phase 37.2 complete, ready to plan Phase 38
-last_updated: "2026-10-17T07:49:54.908Z"
+last_updated: "2026-10-17T07:50:31.615Z"
 last_activity: 2026-10-17
-last_activity_desc: Phase 37.2 complete, transitioned to Phase 38
-state_head: 5362a4ed4f554927000d56c35b978f7ae444f195
+last_activity_desc: Phase 38 execution started
+state_head: 50f761658deb3569f101c70cc0883b764e3fe245
 progress:
   total_phases: 8
   completed_phases: 7
   total_plans: 50
   completed_plans: 48
-  percent: 86
+  percent: 88
 ---
 
 <!-- schway-current:start -->
@@ -52,12 +52,12 @@ control list is parsed. Do not run project suites locally.
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-10-16)
+See: .planning/PROJECT.md (updated 2026-10-17)
 
 **Core value:** Give AI agents and human reviewers the shortest reliable path
 from intent to sound, reproducible evidence without wasting iteration time or
 hiding runtime costs.
-**Current focus:** Phase 37.2 — Close gap: hosted M007 regression contracts
+**Current focus:** Phase 38 — Milestone Receipts
 
 Phase 33 binds no hosted receipt. M006 receipts are historical; current hosted evidence resumes in Phase 38.
 
@@ -125,13 +125,13 @@ plans.
 
 ## Current Position
 
-Phase: 38 — Milestone Receipts
-Current Plan: Not started
-Total Plans in Phase: 5
-Status: Ready to plan
-Last activity: 2026-10-17 — Phase 37.2 complete, transitioned to Phase 38
+Phase: 38 (Milestone Receipts) — EXECUTING
+Current Plan: 1
+Total Plans in Phase: 3
+Status: Executing Phase 38
+Last activity: 2026-10-17 — Phase 38 execution started
 
-Progress: [█████████░] 86%
+Progress: [█████████░] 88%
 
 Implementation: 38/38 authored plans complete; Phases 37.1 and 38 remain unplanned.
 Current verification: phases 33/34/35/36/37 passed; Phases 37.1 and 38 unplanned.
@@ -968,7 +968,9 @@ Carried into M003 as cheap, unowned cleanup:
 
 ### Blockers/Concerns
 
-**Current — M007 pre-receipt audit (2026-10-16):** The audit is `gaps_found`:
+**Current — Phase 37.2 completion (2026-10-17):** Independent goal verification passes 26/26, all four roadmap criteria and the actual closure ledger gate. All seven implemented phase verifications pass. The 27 failed-host roots have source-bound dispositions; four parent scopes and expensive native/mutation/full/race/producer checks remain hosted Phase38 obligations. EVD-17 is the sole pending requirement. Resume the existing Phase38 preparation, refresh its source-bound review/security/audit, then present a new exact-freeze remote checkpoint. The consumed24cfc634 approval cannot authorize a different source.
+
+**Historical — M007 pre-receipt audit (2026-10-16):** The audit is `gaps_found`:
 18/19 requirements satisfied, all five implemented phase verifications fresh,
 three carried critical terminal flows reproduced. CR-03/04 belong to the
 execution-peer owner; CR-06 belongs to the emitter owner and requires an
@@ -1221,10 +1223,10 @@ still has. Grade requirements against the tree, not the wiring diagram.
 
 ## Session Continuity
 
-Last session: 2026-10-17T02:01:11.208Z
-Stopped at: Phase 37.2 complete, ready to plan Phase 38
-Resume file: .planning/phases/37.2-close-gap-hosted-m007-regression-contracts/37.2-HOSTED-FAILURE-INPUT.json
-Next action: `$gsd-plan-phase 37.1`; zero plans exist, so the generic missing-verification execute hint is not the next step. Close CR-03/04/06 and rerun the milestone audit before Phase 38.
+Last session: 2026-10-17
+Stopped at: Phase 37.2 complete; resuming existing Phase38 preparation before a new freeze checkpoint
+Resume file: None
+Next action: Refresh Phase38 preparation review/security/audit and exact source freeze; obtain its concrete commit-specific remote approval. EVD-17 remains Pending.
 
 Routing resolution — 2026-10-10 (historical; superseded by the M006 line above): the Phase 27 routing notes below describe M005 and are complete.
 Routing resolution — 2026-10-03 (current): Phase 27 has eight of ten plans
