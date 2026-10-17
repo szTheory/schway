@@ -308,7 +308,7 @@ var phase31ControlInventory = []phase31ControlEntry{
 // phase31ControlEvd14Bullets reads the eight bullets under **EVD-14**.
 func phase31ControlEvd14Bullets(t *testing.T) []string {
 	t.Helper()
-	data, err := os.ReadFile(testsupport.ProjectPath(".planning", "REQUIREMENTS.md"))
+	data, err := os.ReadFile(testsupport.ProjectPath(".planning", "milestones", "M006-REQUIREMENTS.md"))
 	if err != nil {
 		t.Fatal(err)
 	}
