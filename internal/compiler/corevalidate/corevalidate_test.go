@@ -538,7 +538,7 @@ func TestUnvalidatedCoreCannotExecute(t *testing.T) {
 }
 
 func TestCoreValidationWorkSeries(t *testing.T) {
-	for _, facts := range []int{101, 1001, 10001} {
+	for _, facts := range []int{1, 2, 101, 1001, 10001} {
 		program := scaleProgram(facts)
 		result := corevalidate.Validate(program)
 		if !result.Valid {
@@ -1876,9 +1876,11 @@ func TestAcyclicChainsStillValidateUnderCycleGuard(t *testing.T) {
 	// inside derivePeerSignature): acquire_three_success.schway declares
 	// exactly one function, moving the pin a final time to 426+1=427.
 	//
-	// Phase 17 preserves the single TypeFact representation for same-type
-	// functions and adds one terminal return-contract check.
-	const acquireThreeSuccessChecks = 428
+	// Phase 17's terminal return-contract check remains part of the fixed work
+	// count. Phase 36 CALL-01 removed one unconditional replay check for each of
+	// this fixture's 13 operations (the generic source/result TypeID equality
+	// guard), so the current count is 428-13=415.
+	const acquireThreeSuccessChecks = 415
 
 	result := corevalidate.Validate(resourceLifecycleProgram(t, "acquire_three_success.schway"))
 	if !result.Valid {

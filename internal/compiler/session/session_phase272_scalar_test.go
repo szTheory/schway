@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"testing"
 
+	"github.com/szTheory/schway/internal/compiler/core"
 	"github.com/szTheory/schway/internal/compiler/corevalidate"
 	"github.com/szTheory/schway/internal/compiler/execution"
 	"github.com/szTheory/schway/internal/compiler/executionpeer"
@@ -170,14 +171,128 @@ func TestPhase272NegativeControls(t *testing.T) {
 	})
 }
 
-// TestPhase272R1bScalarFirstLetThenCallCharacterization pins KNOWN DEBT R1b
-// (D-27.2-12): a671308 routes the body to the scalar parser on the first let
-// only, so a scalar-first let followed by a call let is refused. This records
-// current behavior, not desired behavior.
+// TestPhase272R1bScalarFirstLetThenCallCharacterization keeps the historical
+// root name while proving that a scalar-first let followed by a call let is
+// admitted, validated, and interpreted. It also pins the nearest same-name
+// two-argument refusal so the newly admitted path remains bounded.
 func TestPhase272R1bScalarFirstLetThenCallCharacterization(t *testing.T) {
-	source := []byte("module t.r1b\n\nexport {\n  fn main\n}\n\nfn helper(x: U64) -> U64 {\n  x\n}\n\nfn main(n: U64) -> U64 {\n  let a = n\n  let b = helper(a)\n  b\n}\n")
-	checked := session.Check(source)
-	if len(checked.Diagnostics) == 0 || checked.Diagnostics[0].Code != "syntax.expected_linear_result" {
-		t.Fatalf("diagnostics=%+v, want first code syntax.expected_linear_result (debt R1b characterization)", checked.Diagnostics)
+	t.Run("scalar-first-then-call", func(t *testing.T) {
+		source := []byte("module t.r1b\n\nexport {\n  fn main\n}\n\nfn helper(x: U64) -> U64 {\n  x\n}\n\nfn main(n: U64) -> U64 {\n  let a = n\n  let b = helper(a)\n  b\n}\n")
+		checked := session.Check(source)
+		if len(checked.Diagnostics) != 0 {
+			t.Fatalf("checker diagnostics=%+v, want admission", checked.Diagnostics)
+		}
+		if result := corevalidate.Validate(checked.Program); !result.Valid {
+			t.Fatalf("corevalidate refused admitted scalar-first call: %+v", result.Problems)
+		}
+		phase272AssertCallWitness(t, checked, "helper", "U64", "U64")
+		interpreted, diagnostics, err := session.RunInterpreterApplication(source, "7")
+		if err != nil || len(diagnostics) != 0 || interpreted.Execution.Outcome.Kind != execution.OutcomeReturned || interpreted.Execution.Outcome.Value != "7" || string(interpreted.Output) != "7\n" {
+			t.Fatalf("interpreter outcome=%+v output=%q diagnostics=%+v err=%v, want return 7 and output 7\\n", interpreted.Execution.Outcome, interpreted.Output, diagnostics, err)
+		}
+	})
+	t.Run("u64-argument-bool-result", func(t *testing.T) {
+		source := []byte(`module t.r1b_cross
+
+export {
+  fn main
+}
+
+fn below_eight(x: U64) -> Bool {
+  let yes = x < 8
+  yes
+}
+
+fn bool_to_number(value: Bool) -> U64 {
+  var result = 11
+  if value {
+    result = 7
+  } else {
+    result = 11
+  }
+  result
+}
+
+fn main(n: U64) -> U64 {
+  let answer = bool_to_number(below_eight(n))
+  answer
+}
+`)
+		checked := session.Check(source)
+		if len(checked.Diagnostics) != 0 {
+			t.Fatalf("checker diagnostics=%+v, want admission", checked.Diagnostics)
+		}
+		if result := corevalidate.Validate(checked.Program); !result.Valid {
+			t.Fatalf("corevalidate refused U64-to-Bool call: %+v", result.Problems)
+		}
+		phase272AssertCallWitness(t, checked, "below_eight", "U64", "Bool")
+		interpreted, diagnostics, err := session.RunInterpreterApplication(source, "3")
+		if err != nil || len(diagnostics) != 0 || interpreted.Execution.Outcome.Kind != execution.OutcomeReturned || interpreted.Execution.Outcome.Value != "7" || string(interpreted.Output) != "7\n" {
+			t.Fatalf("interpreter outcome=%+v output=%q diagnostics=%+v err=%v, want return 7 and output 7\\n", interpreted.Execution.Outcome, interpreted.Output, diagnostics, err)
+		}
+	})
+	t.Run("nearest-two-argument-refusal", func(t *testing.T) {
+		source := []byte(`module t.r1b_arity
+
+export {
+  fn main
+}
+
+fn identity(value: U64) -> U64 {
+  value
+}
+
+fn main(n: U64) -> U64 {
+  let answer = identity(n, n)
+  answer
+}
+`)
+		checked := session.Check(source)
+		t.Logf("observed nearest two-argument refusal: %+v", checked.Diagnostics)
+		if len(checked.Diagnostics) == 0 || checked.Diagnostics[0].Code != "check.call_arity_unsupported" {
+			t.Fatalf("nearest two-argument call diagnostics=%+v, want first code check.call_arity_unsupported", checked.Diagnostics)
+		}
+	})
+}
+
+func phase272AssertCallWitness(t *testing.T, checked session.CheckResult, calleeName, sourceShape, resultShape string) {
+	t.Helper()
+	var callee, main *core.Function
+	for i := range checked.Program.Functions {
+		function := &checked.Program.Functions[i]
+		switch function.Name {
+		case calleeName:
+			callee = function
+		case "main":
+			main = function
+		}
 	}
+	if callee == nil || main == nil || main.Linear == nil {
+		t.Fatalf("call witness functions missing: callee=%v main=%v", callee != nil, main != nil)
+	}
+	places := make(map[string]core.Place, len(main.Linear.Places))
+	for _, place := range main.Linear.Places {
+		places[place.ID] = place
+	}
+	types := make(map[string]core.TypeFact, len(main.Linear.Types))
+	for _, fact := range main.Linear.Types {
+		types[fact.ID] = fact
+	}
+	for _, operation := range main.Linear.Operations {
+		if operation.Kind != core.OpCall || operation.CalleeID != callee.ID {
+			continue
+		}
+		source, sourceOK := places[operation.SourceID]
+		target, targetOK := places[operation.TargetID]
+		if operation.SourceID == "" || operation.TargetID == "" || operation.SourceID == operation.TargetID || !sourceOK || !targetOK {
+			t.Fatalf("call source/target relationship is not represented distinctly: %+v", operation)
+		}
+		sourceType, sourceTypeOK := types[source.TypeID]
+		targetType, targetTypeOK := types[target.TypeID]
+		if !sourceTypeOK || !targetTypeOK || sourceType.Shape.Constructor != sourceShape || targetType.Shape.Constructor != resultShape || operation.TypeID != target.TypeID {
+			t.Fatalf("call type facts source=%+v target=%+v op=%+v, want %s argument and %s result", sourceType, targetType, operation, sourceShape, resultShape)
+		}
+		return
+	}
+	t.Fatalf("main has no OpCall to %q", calleeName)
 }

@@ -64,7 +64,13 @@ const KnownEscape = "escape:coordinated-source-core-lie"
 // The +1*facts over the pre-Phase-07 formula (16*facts+14) is D-07-29's
 // CalleeID kind-exclusivity check: one new v.check per operation, run
 // unconditionally regardless of kind, confirming a non-OpCall operation
-// (every operation in this scale shape) leaves CalleeID empty.
+// (every operation in this scale shape) leaves CalleeID empty. Phase 36
+// CALL-01 later removed one separate unconditional replay v.check per
+// operation: the generic source/result TypeID equality guard. It was counted
+// even for non-call operations in this scale family, where its predicate was
+// a no-op. The call-specific parameter and return contracts now establish
+// those facts without that equality rule, so the scale coefficient returns
+// from 17 to 16 while the fixed +17 work remains unchanged.
 //
 // The +1 flat term (from 17*facts+14 to 17*facts+15) is 07-07's own
 // whole-program cycle peer (checkCallGraphAcyclic): it runs exactly ONCE
@@ -80,7 +86,7 @@ const KnownEscape = "escape:coordinated-source-core-lie"
 // function), never once per fact/operation -- the identical "constant
 // addition, not a per-operation change" reasoning as 07-07's own entry
 // immediately above.
-func LinearWorkLimit(facts int) int { return 17*facts + 17 }
+func LinearWorkLimit(facts int) int { return 16*facts + 17 }
 
 type Problem struct {
 	Code   string `json:"code"`

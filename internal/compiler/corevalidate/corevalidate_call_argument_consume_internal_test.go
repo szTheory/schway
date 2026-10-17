@@ -36,7 +36,10 @@ func TestConsumeCallArgumentDerivesFromOwnShapeNotRecordedAbilities(t *testing.T
 		},
 	}
 	initialized := map[string]bool{sourceID: true}
-	operation := core.LinearOperation{ID: "s1:test:fn:caller:op:0", SourceID: sourceID, TypeID: typeID}
+	operation := core.LinearOperation{
+		ID: "s1:test:fn:caller:op:0", Kind: core.OpCall, SourceID: sourceID,
+		TargetID: "s1:test:fn:caller:place:1", TypeID: typeID,
+	}
 
 	if !v.consumeCallArgument(operation, typeID, types, initialized) {
 		t.Fatalf("expected consumeCallArgument to succeed, got problems %+v", v.problems)
@@ -44,6 +47,28 @@ func TestConsumeCallArgumentDerivesFromOwnShapeNotRecordedAbilities(t *testing.T
 	if !initialized[sourceID] {
 		t.Fatal("expected a Byte argument to stay initialized (copied, not consumed) based on its OWN Shape-derived ability, ignoring the recorded Abilities list")
 	}
+
+	t.Run("U64-to-Bool-result", func(t *testing.T) {
+		v := &validator{}
+		sourceID := "s1:test:fn:cross:place:0"
+		sourceTypeID := "s1:test:fn:cross:type:u64"
+		resultTypeID := "s1:test:fn:cross:type:bool"
+		types := map[string]core.TypeFact{
+			sourceTypeID: {ID: sourceTypeID, Shape: core.TypeRef{Constructor: "U64"}, Abilities: []core.Ability{core.AbilityCopy}},
+			resultTypeID: {ID: resultTypeID, Shape: core.TypeRef{Constructor: "Bool"}, Abilities: []core.Ability{core.AbilityCopy}},
+		}
+		initialized := map[string]bool{sourceID: true}
+		operation := core.LinearOperation{
+			ID: "s1:test:fn:cross:op:0", Kind: core.OpCall, SourceID: sourceID,
+			TargetID: "s1:test:fn:cross:place:1", TypeID: resultTypeID,
+		}
+		if !v.consumeCallArgument(operation, sourceTypeID, types, initialized) {
+			t.Fatalf("U64 argument to Bool result was refused: %+v", v.problems)
+		}
+		if !initialized[sourceID] {
+			t.Fatal("expected the copyable U64 source to remain initialized for a Bool result")
+		}
+	})
 }
 
 // TestConsumeCallArgumentConsumesNonCopyableFromOwnShape is the
@@ -63,7 +88,10 @@ func TestConsumeCallArgumentConsumesNonCopyableFromOwnShape(t *testing.T) {
 		},
 	}
 	initialized := map[string]bool{sourceID: true}
-	operation := core.LinearOperation{ID: "s1:test:fn:caller:op:0", SourceID: sourceID, TypeID: typeID}
+	operation := core.LinearOperation{
+		ID: "s1:test:fn:caller:op:0", Kind: core.OpCall, SourceID: sourceID,
+		TargetID: "s1:test:fn:caller:place:1", TypeID: typeID,
+	}
 
 	if !v.consumeCallArgument(operation, typeID, types, initialized) {
 		t.Fatalf("expected consumeCallArgument to succeed, got problems %+v", v.problems)
@@ -73,35 +101,53 @@ func TestConsumeCallArgumentConsumesNonCopyableFromOwnShape(t *testing.T) {
 	}
 }
 
-// TestConsumeCallArgumentRefusesWhenSourceTypeDivergesFromOperationType is
-// WR-01 (07-REVIEW): consumeCallArgument derives its copy decision from
-// operation.TypeID (an OpCall's declared RETURN type on the producer
-// side), which only equals the argument's own SourceID type because of
-// facts checked elsewhere (the generic source.TypeID == operation.TypeID
-// law, plus D-07-09). This function must not silently trust that
-// elsewhere-checked equivalence -- it takes sourceTypeID as an explicit
-// argument and asserts it against operation.TypeID itself, so a caller
-// that ever passes a diverging sourceTypeID (whether by a future bug in
-// one of the two replay sites, or by a relaxed D-07-09 constraint letting
-// operation.TypeID and the argument's own type disagree) is refused here,
-// fail-closed, rather than silently deriving copyability from the wrong
-// type.
+// TestConsumeCallArgumentRefusesWhenSourceTypeDivergesFromOperationType keeps
+// the historical root name while pinning the current fail-closed boundary:
+// a targetless OpCall is refused even when its source/result types differ.
+// Unknown source facts are refused separately below. Positive cross-type
+// calls are covered by the sibling U64-to-Bool subtest above.
 func TestConsumeCallArgumentRefusesWhenSourceTypeDivergesFromOperationType(t *testing.T) {
-	v := &validator{}
-	sourceID := "s1:test:fn:caller:place:0"
-	operationTypeID := "s1:test:fn:caller:type:0"
-	sourceTypeID := "s1:test:fn:caller:type:1"
-	types := map[string]core.TypeFact{
-		operationTypeID: {ID: operationTypeID, Shape: core.TypeRef{Constructor: "Byte"}, Abilities: []core.Ability{core.AbilityCopy}},
-		sourceTypeID:    {ID: sourceTypeID, Shape: core.TypeRef{Constructor: "Buffer"}},
-	}
-	initialized := map[string]bool{sourceID: true}
-	operation := core.LinearOperation{ID: "s1:test:fn:caller:op:0", SourceID: sourceID, TypeID: operationTypeID}
-
-	if v.consumeCallArgument(operation, sourceTypeID, types, initialized) {
-		t.Fatal("expected consumeCallArgument to refuse a diverging sourceTypeID, not silently derive from operation.TypeID")
-	}
-	if !initialized[sourceID] {
-		t.Fatal("expected the refused call to leave initialized untouched (fail-closed, not a silent consume)")
-	}
+	t.Run("targetless-cross-type-call", func(t *testing.T) {
+		v := &validator{}
+		sourceID := "s1:test:fn:caller:place:0"
+		sourceTypeID := "s1:test:fn:caller:type:source"
+		resultTypeID := "s1:test:fn:caller:type:result"
+		types := map[string]core.TypeFact{
+			sourceTypeID: {ID: sourceTypeID, Shape: core.TypeRef{Constructor: "U64"}, Abilities: []core.Ability{core.AbilityCopy}},
+			resultTypeID: {ID: resultTypeID, Shape: core.TypeRef{Constructor: "Bool"}, Abilities: []core.Ability{core.AbilityCopy}},
+		}
+		initialized := map[string]bool{sourceID: true}
+		operation := core.LinearOperation{
+			ID: "s1:test:fn:caller:op:0", Kind: core.OpCall, SourceID: sourceID,
+			TypeID: resultTypeID,
+		}
+		if v.consumeCallArgument(operation, sourceTypeID, types, initialized) {
+			t.Fatal("expected targetless OpCall to be refused")
+		}
+		if len(v.problems) == 0 || v.problems[0].Code != "core.type_mismatch" {
+			t.Fatalf("targetless OpCall problems=%+v, want core.type_mismatch", v.problems)
+		}
+		if !initialized[sourceID] {
+			t.Fatal("expected refused targetless call to leave initialization untouched")
+		}
+	})
+	t.Run("unknown-source", func(t *testing.T) {
+		v := &validator{}
+		sourceID := "s1:test:fn:caller:place:0"
+		resultTypeID := "s1:test:fn:caller:type:result"
+		types := map[string]core.TypeFact{
+			resultTypeID: {ID: resultTypeID, Shape: core.TypeRef{Constructor: "Bool"}, Abilities: []core.Ability{core.AbilityCopy}},
+		}
+		initialized := map[string]bool{sourceID: true}
+		operation := core.LinearOperation{
+			ID: "s1:test:fn:caller:op:0", Kind: core.OpCall, SourceID: sourceID,
+			TargetID: "s1:test:fn:caller:place:1", TypeID: resultTypeID,
+		}
+		if v.consumeCallArgument(operation, "s1:test:fn:caller:type:missing", types, initialized) {
+			t.Fatal("expected call with an unknown source type to be refused")
+		}
+		if !initialized[sourceID] {
+			t.Fatal("expected refused unknown-source call to leave initialization untouched")
+		}
+	})
 }
