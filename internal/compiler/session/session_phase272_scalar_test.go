@@ -174,7 +174,10 @@ func TestPhase272NegativeControls(t *testing.T) {
 // TestPhase272R1bScalarFirstLetThenCallCharacterization keeps the historical
 // root name while proving that a scalar-first let followed by a call let is
 // admitted, validated, and interpreted. It also pins the nearest same-name
-// two-argument refusal so the newly admitted path remains bounded.
+// two-argument refusal so the newly admitted path remains bounded. Debt
+// closure reference (2026-10-15): Phase 36 completed CALL-01; see
+// .planning/phases/36-scalar-helper-calls/36-TRANSITION-CHECK.md. The
+// historical root name remains as the Phase 27.2 regression witness.
 func TestPhase272R1bScalarFirstLetThenCallCharacterization(t *testing.T) {
 	t.Run("scalar-first-then-call", func(t *testing.T) {
 		source := []byte("module t.r1b\n\nexport {\n  fn main\n}\n\nfn helper(x: U64) -> U64 {\n  x\n}\n\nfn main(n: U64) -> U64 {\n  let a = n\n  let b = helper(a)\n  b\n}\n")
