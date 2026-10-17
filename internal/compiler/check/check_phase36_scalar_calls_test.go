@@ -2,16 +2,21 @@ package check_test
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
+	"errors"
+	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/szTheory/schway/internal/compiler/core"
 	"github.com/szTheory/schway/internal/compiler/session"
 	"github.com/szTheory/schway/internal/compiler/syntax"
+	"github.com/szTheory/schway/internal/compiler/testsupport"
 )
 
 func TestPhase36ScalarCallLoweringAndTypePairs(t *testing.T) {
@@ -536,22 +541,75 @@ func phase36RunSourceIntentChild(t *testing.T, mode string, replacement []byte, 
 		args = append(args, "-overlay", overlayPath)
 	}
 	args = append(args, ".", "-run", "^TestPhase36CallSourceIntentChild$", "-count=1", "-v", "-timeout=600s")
-	cmd := exec.Command("go", args...)
-	cmd.Env = append(os.Environ(), "GOCACHE=/tmp/ai-lang-verification-gocache", "PHASE36_CALL_INTENT_MODE="+mode)
-	var output bytes.Buffer
-	cmd.Stdout, cmd.Stderr = &output, &output
-	err := cmd.Run()
-	text := output.String()
+	result, runErr := phase36RunSourceIntentCommand(args, append(os.Environ(), "GOCACHE=/tmp/ai-lang-verification-gocache", "PHASE36_CALL_INTENT_MODE="+mode))
+	if runErr != nil {
+		t.Fatalf("%s source-intent child infrastructure failed: %v\nstdout=%q\nstderr=%q", mode, runErr, result.Stdout, result.Stderr)
+	}
+	text := string(result.Stdout) + string(result.Stderr)
 	if wantFailure {
-		if err == nil || !strings.Contains(text, "--- FAIL: TestPhase36CallSourceIntentChild") {
-			t.Fatalf("%s mutant did not fail its child test: err=%v\n%s", mode, err, text)
+		if result.Exit == 0 || !strings.Contains(text, "=== RUN   TestPhase36CallSourceIntentChild") || !strings.Contains(text, "--- FAIL: TestPhase36CallSourceIntentChild") {
+			t.Fatalf("%s mutant did not fail its child test: exit=%d\nstdout=%q\nstderr=%q", mode, result.Exit, result.Stdout, result.Stderr)
 		}
-		if marker != "" && (!strings.Contains(text, marker) || strings.Contains(text, "[build failed]")) {
-			t.Fatalf("%s mutant did not reach named assertion %s: err=%v\n%s", mode, marker, err, text)
+		if marker != "" && (!strings.Contains(text, marker) || strings.Contains(text, "[build failed]") || strings.Contains(text, "setup failed")) {
+			t.Fatalf("%s mutant did not reach named assertion %s: exit=%d\nstdout=%q\nstderr=%q", mode, marker, result.Exit, result.Stdout, result.Stderr)
 		}
 		return
 	}
-	if err != nil || !strings.Contains(text, "=== RUN   TestPhase36CallSourceIntentChild") || !strings.Contains(text, "--- PASS: TestPhase36CallSourceIntentChild") {
-		t.Fatalf("%s clean/no-op/restored source-intent child failed: err=%v\n%s", mode, err, text)
+	if result.Exit != 0 || !strings.Contains(text, "=== RUN   TestPhase36CallSourceIntentChild") || !strings.Contains(text, "--- PASS: TestPhase36CallSourceIntentChild") {
+		t.Fatalf("%s clean/no-op/restored source-intent child failed: exit=%d\nstdout=%q\nstderr=%q", mode, result.Exit, result.Stdout, result.Stderr)
 	}
+}
+
+// The child test retains its existing 600-second Go test budget. Keep a
+// slightly longer process deadline so go test can report its own timeout, with
+// the same independent 1 MiB stream ceiling as the shared runner.
+func phase36RunSourceIntentCommand(args, environment []string) (testsupport.CLIResult, error) {
+	ctx, cancel := context.WithTimeout(context.Background(), 610*time.Second)
+	defer cancel()
+	command := exec.CommandContext(ctx, "go", args...)
+	command.Env = environment
+	var stdout, stderr phase36SourceIntentWriter
+	command.Stdout, command.Stderr = &stdout, &stderr
+	runErr := command.Run()
+	result := testsupport.CLIResult{Stdout: stdout.bytes(), Stderr: stderr.bytes()}
+	if errors.Is(ctx.Err(), context.DeadlineExceeded) {
+		return result, &testsupport.CLIError{Code: "testsupport.run_timeout", Err: ctx.Err()}
+	}
+	if stdout.overflowed() {
+		return result, fmt.Errorf("source-intent child stdout exceeded %d bytes", testsupport.MaxCLIStreamBytes)
+	}
+	if stderr.overflowed() {
+		return result, fmt.Errorf("source-intent child stderr exceeded %d bytes", testsupport.MaxCLIStreamBytes)
+	}
+	if runErr != nil {
+		var exitError *exec.ExitError
+		if !errors.As(runErr, &exitError) || exitError.ExitCode() < 0 {
+			return result, fmt.Errorf("start or reap source-intent child: %w", runErr)
+		}
+		result.Exit = exitError.ExitCode()
+	}
+	return result, nil
+}
+
+type phase36SourceIntentWriter struct {
+	buffer bytes.Buffer
+	total  int
+}
+
+func (writer *phase36SourceIntentWriter) Write(data []byte) (int, error) {
+	writer.total += len(data)
+	remaining := testsupport.MaxCLIStreamBytes + 1 - writer.buffer.Len()
+	if remaining > len(data) {
+		remaining = len(data)
+	}
+	if remaining > 0 {
+		_, _ = writer.buffer.Write(data[:remaining])
+	}
+	return len(data), nil
+}
+
+func (writer *phase36SourceIntentWriter) bytes() []byte { return bytes.Clone(writer.buffer.Bytes()) }
+
+func (writer *phase36SourceIntentWriter) overflowed() bool {
+	return writer.total > testsupport.MaxCLIStreamBytes
 }

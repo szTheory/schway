@@ -764,31 +764,22 @@ func TestPhase36LegacyByteViewCalleeBounds(t *testing.T) {
 				compileArgs = append(compileArgs, "-flto")
 			}
 			compileArgs = append(compileArgs, generatedPath, filepath.Join(dir, "adapter.c"), "-o", binaryPath)
-			compileCmd := exec.CommandContext(context.Background(), clangPath, compileArgs...)
-			var compileStdout, compileStderr bytes.Buffer
-			compileCmd.Stdout, compileCmd.Stderr = &compileStdout, &compileStderr
-			if err := compileCmd.Run(); err != nil {
-				t.Fatalf("compile native %s application with %v: %v stdout=%q stderr=%q", lane.name, compileArgs, err, compileStdout.String(), compileStderr.String())
+			compileResult, compileErr := testsupport.RunCLIErr(context.Background(), clangPath, nil, compileArgs...)
+			if compileErr != nil {
+				t.Fatalf("native %s compile infrastructure failed with %v: %v stdout=%q stderr=%q", lane.name, compileArgs, compileErr, compileResult.Stdout, compileResult.Stderr)
+			}
+			if compileResult.Exit != 0 {
+				t.Fatalf("compile native %s application with %v: exit=%d stdout=%q stderr=%q", lane.name, compileArgs, compileResult.Exit, compileResult.Stdout, compileResult.Stderr)
 			}
 			if lane.lto && (!phase36HasArgument(compileArgs, "-O3") || !phase36HasArgument(compileArgs, "-flto")) {
 				t.Fatalf("native O3-LTO command lacks required flags: %v", compileArgs)
 			}
-			cmd := exec.Command(binaryPath, fileInput)
-			var stdout, stderr bytes.Buffer
-			cmd.Stdout, cmd.Stderr = &stdout, &stderr
-			runErr := cmd.Run()
-			exitCode := -1
+			runResult, runErr := testsupport.RunCLIErr(context.Background(), binaryPath, nil, fileInput)
 			if runErr != nil {
-				var exitErr *exec.ExitError
-				if !errors.As(runErr, &exitErr) {
-					t.Fatalf("run %s application binary: %v", lane.name, runErr)
-				}
-				exitCode = exitErr.ExitCode()
-			} else {
-				exitCode = 0
+				t.Fatalf("run %s application infrastructure failed: %v stdout=%q stderr=%q", lane.name, runErr, runResult.Stdout, runResult.Stderr)
 			}
-			if exitCode != 65 || stdout.Len() != 0 || stderr.String() != "schway: byte index out of bounds\n" {
-				t.Fatalf("native %s application exit=%d stdout=%q stderr=%q, want exit 65 and exact bounds reason", lane.name, exitCode, stdout.String(), stderr.String())
+			if runResult.Exit != 65 || len(runResult.Stdout) != 0 || string(runResult.Stderr) != "schway: byte index out of bounds\n" {
+				t.Fatalf("native %s application exit=%d stdout=%q stderr=%q, want exit 65 and exact bounds reason", lane.name, runResult.Exit, runResult.Stdout, runResult.Stderr)
 			}
 		})
 	}

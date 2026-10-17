@@ -1,14 +1,17 @@
 package session_test
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/szTheory/schway/internal/compiler/callgraph"
 	"github.com/szTheory/schway/internal/compiler/cgen"
@@ -46,21 +49,24 @@ func TestPhase36EngineCallMutationControls(t *testing.T) {
 
 			before, beforeErr := phase36RunEngineMutationChild(t, root, implementationPath, original, mutation.selector, mutation.childEnv)
 			if beforeErr != nil {
-				t.Fatalf("fresh no-op overlay failed before %s: %v\n%s", mutation.name, beforeErr, before)
+				t.Fatalf("fresh no-op overlay infrastructure failed before %s: %v\nstdout=%q\nstderr=%q", mutation.name, beforeErr, before.Stdout, before.Stderr)
 			}
 			phase36RequireEngineMutationChild(t, before, mutation.targetTest, "PASS", "")
 
 			mutantEnv := append(append([]string(nil), mutation.childEnv...), mutation.mutantEnv...)
-			output, runErr := phase36RunEngineMutationChild(t, root, implementationPath, []byte(mutated), mutation.selector, mutantEnv)
-			if runErr == nil {
-				t.Fatalf("%s mutant survived its named engine assertion\n%s", mutation.name, output)
+			mutant, runErr := phase36RunEngineMutationChild(t, root, implementationPath, []byte(mutated), mutation.selector, mutantEnv)
+			if runErr != nil {
+				t.Fatalf("%s mutant child infrastructure failed (not a mutant kill): %v\nstdout=%q\nstderr=%q", mutation.name, runErr, mutant.Stdout, mutant.Stderr)
 			}
-			phase36RequireEngineMutationChild(t, output, mutation.targetTest, "FAIL", mutation.failureText)
+			if mutant.Exit == 0 {
+				t.Fatalf("%s mutant survived its named engine assertion\nstdout=%q\nstderr=%q", mutation.name, mutant.Stdout, mutant.Stderr)
+			}
+			phase36RequireEngineMutationChild(t, mutant, mutation.targetTest, "FAIL", mutation.failureText)
 			t.Logf("mutant killed engine=%s claim=%q target=%s matched=%v assertion=%q", mutation.engine, mutation.claim, mutation.targetTest, counts, mutation.failureText)
 
 			restored, restoredErr := phase36RunEngineMutationChild(t, root, implementationPath, original, mutation.selector, mutation.childEnv)
 			if restoredErr != nil {
-				t.Fatalf("restored positive failed after %s: %v\n%s", mutation.name, restoredErr, restored)
+				t.Fatalf("restored positive infrastructure failed after %s: %v\nstdout=%q\nstderr=%q", mutation.name, restoredErr, restored.Stdout, restored.Stderr)
 			}
 			phase36RequireEngineMutationChild(t, restored, mutation.targetTest, "PASS", "")
 		})
@@ -168,28 +174,72 @@ func phase36ApplyEngineMutation(source string, edits []phase36EngineMutationEdit
 	return mutated, counts
 }
 
-func phase36RunEngineMutationChild(t *testing.T, root, implementationPath string, source []byte, selector string, testEnv []string) (string, error) {
+func phase36RunEngineMutationChild(t *testing.T, root, implementationPath string, source []byte, selector string, testEnv []string) (testsupport.CLIResult, error) {
 	t.Helper()
 	overlayDir := t.TempDir()
 	overlaySource := filepath.Join(overlayDir, filepath.Base(implementationPath))
 	if err := os.WriteFile(overlaySource, source, 0o600); err != nil {
-		return "", fmt.Errorf("write engine source overlay: %w", err)
+		return testsupport.CLIResult{}, fmt.Errorf("write engine source overlay: %w", err)
 	}
 	overlayPath := filepath.Join(overlayDir, "overlay.json")
 	encoded, err := json.Marshal(struct {
 		Replace map[string]string `json:"Replace"`
 	}{Replace: map[string]string{implementationPath: overlaySource}})
 	if err != nil {
-		return "", fmt.Errorf("encode engine source overlay: %w", err)
+		return testsupport.CLIResult{}, fmt.Errorf("encode engine source overlay: %w", err)
 	}
 	if err := os.WriteFile(overlayPath, encoded, 0o600); err != nil {
-		return "", fmt.Errorf("write engine source overlay: %w", err)
+		return testsupport.CLIResult{}, fmt.Errorf("write engine source overlay: %w", err)
 	}
-	command := exec.Command("go", "test", "-overlay="+overlayPath, "./internal/compiler/session", "-run="+selector, "-count=1", "-v", "-timeout=600s")
+	ctx, cancel := context.WithTimeout(context.Background(), 610*time.Second)
+	defer cancel()
+	command := exec.CommandContext(ctx, "go", "test", "-overlay="+overlayPath, "./internal/compiler/session", "-run="+selector, "-count=1", "-v", "-timeout=600s")
 	command.Dir = root
 	command.Env = phase36EngineMutationGoEnv(os.Environ(), testEnv)
-	output, runErr := command.CombinedOutput()
-	return string(output), runErr
+	var stdout, stderr phase36EngineMutationWriter
+	command.Stdout, command.Stderr = &stdout, &stderr
+	runErr := command.Run()
+	result := testsupport.CLIResult{Stdout: stdout.bytes(), Stderr: stderr.bytes()}
+	if ctx.Err() != nil {
+		return result, fmt.Errorf("Phase36 engine mutation child timed out: %w", ctx.Err())
+	}
+	if stdout.overflowed() {
+		return result, fmt.Errorf("Phase36 engine mutation child stdout exceeded %d bytes", testsupport.MaxCLIStreamBytes)
+	}
+	if stderr.overflowed() {
+		return result, fmt.Errorf("Phase36 engine mutation child stderr exceeded %d bytes", testsupport.MaxCLIStreamBytes)
+	}
+	if runErr != nil {
+		var exitError *exec.ExitError
+		if !errors.As(runErr, &exitError) || exitError.ExitCode() < 0 {
+			return result, fmt.Errorf("start or reap Phase36 engine mutation child: %w", runErr)
+		}
+		result.Exit = exitError.ExitCode()
+	}
+	return result, nil
+}
+
+type phase36EngineMutationWriter struct {
+	buffer bytes.Buffer
+	total  int
+}
+
+func (writer *phase36EngineMutationWriter) Write(data []byte) (int, error) {
+	writer.total += len(data)
+	remaining := testsupport.MaxCLIStreamBytes + 1 - writer.buffer.Len()
+	if remaining > len(data) {
+		remaining = len(data)
+	}
+	if remaining > 0 {
+		_, _ = writer.buffer.Write(data[:remaining])
+	}
+	return len(data), nil
+}
+
+func (writer *phase36EngineMutationWriter) bytes() []byte { return bytes.Clone(writer.buffer.Bytes()) }
+
+func (writer *phase36EngineMutationWriter) overflowed() bool {
+	return writer.total > testsupport.MaxCLIStreamBytes
 }
 
 func phase36EngineMutationGoEnv(environment, testEnv []string) []string {
@@ -203,13 +253,24 @@ func phase36EngineMutationGoEnv(environment, testEnv []string) []string {
 	return append(filtered, testEnv...)
 }
 
-func phase36RequireEngineMutationChild(t *testing.T, output, targetTest, status, assertion string) {
+func phase36RequireEngineMutationChild(t *testing.T, result testsupport.CLIResult, targetTest, status, assertion string) {
 	t.Helper()
+	output := string(result.Stdout) + string(result.Stderr)
+	wantExit := 0
+	if status == "FAIL" {
+		wantExit = -1
+	}
+	if (wantExit == 0 && result.Exit != 0) || (wantExit != 0 && result.Exit == 0) {
+		t.Fatalf("child exit=%d, want status %s\nstdout=%q\nstderr=%q", result.Exit, status, result.Stdout, result.Stderr)
+	}
 	if !strings.Contains(output, "=== RUN   "+targetTest) || !strings.Contains(output, "--- "+status+": "+targetTest) {
-		t.Fatalf("child output did not prove target %q ran and ended %s:\n%s", targetTest, status, output)
+		t.Fatalf("child output did not prove target %q ran and ended %s:\nstdout=%q\nstderr=%q", targetTest, status, result.Stdout, result.Stderr)
 	}
 	if assertion != "" && !strings.Contains(output, assertion) {
-		t.Fatalf("child %s for %q missed intended assertion %q:\n%s", status, targetTest, assertion, output)
+		t.Fatalf("child %s for %q missed intended assertion %q:\nstdout=%q\nstderr=%q", status, targetTest, assertion, result.Stdout, result.Stderr)
+	}
+	if assertion != "" && (strings.Contains(output, "[build failed]") || strings.Contains(output, "setup failed") || strings.Contains(output, "cannot find package")) {
+		t.Fatalf("child reached a build/setup failure instead of the intended assertion %q:\nstdout=%q\nstderr=%q", assertion, result.Stdout, result.Stderr)
 	}
 }
 
