@@ -1,11 +1,9 @@
 ---
 phase: 35-bitwise-operators-literal-shifts-and-hex-literals
-verified: 2026-10-16T21:27:37Z
+verified: 2026-10-17T04:55:13Z
 status: passed
 score: "38/38 truths verified"
 covered_files:
-  - ".planning/phases/33-carried-debt-bounded-capture-read-and-generic-freeze-gate/33-REVIEW-DISPOSITION.md"
-  - ".planning/phases/33-carried-debt-bounded-capture-read-and-generic-freeze-gate/33-REVIEW.md"
   - ".planning/phases/35-bitwise-operators-literal-shifts-and-hex-literals/35-01-PLAN.md"
   - ".planning/phases/35-bitwise-operators-literal-shifts-and-hex-literals/35-01-SUMMARY.md"
   - ".planning/phases/35-bitwise-operators-literal-shifts-and-hex-literals/35-02-PLAN.md"
@@ -35,20 +33,34 @@ covered_files:
   - ".planning/phases/35-bitwise-operators-literal-shifts-and-hex-literals/35-REFRESH3-VALIDATION.json"
   - ".planning/phases/35-bitwise-operators-literal-shifts-and-hex-literals/35-REVIEW-DISPOSITION.md"
   - ".planning/phases/35-bitwise-operators-literal-shifts-and-hex-literals/35-SECURITY.md"
-  - ".planning/phases/36-scalar-helper-calls/36-REFRESH2-GATES.md"
+  - ".planning/phases/37-crc-32-consumer-interpreter-file-route-and-guide/37-REFRESH-REGRESSION.json"
+  - ".planning/phases/37.1-close-gap-legacy-terminal-outcomes/37.1-371-REFRESH-REGRESSION-01.jsonl"
+  - ".planning/phases/37.1-close-gap-legacy-terminal-outcomes/37.1-371-REFRESH-REGRESSION-02.jsonl"
   - ".planning/phases/37.1-close-gap-legacy-terminal-outcomes/37.1-371-REFRESH-REGRESSION-03.jsonl"
   - ".planning/phases/37.1-close-gap-legacy-terminal-outcomes/37.1-371-REFRESH-REGRESSION-04.jsonl"
   - ".planning/phases/37.1-close-gap-legacy-terminal-outcomes/37.1-371-REFRESH-REGRESSION-05.jsonl"
   - ".planning/phases/37.1-close-gap-legacy-terminal-outcomes/37.1-371-REFRESH-REGRESSION-06.jsonl"
   - ".planning/phases/37.1-close-gap-legacy-terminal-outcomes/37.1-371-REFRESH-REGRESSION-07.jsonl"
+  - ".planning/phases/37.1-close-gap-legacy-terminal-outcomes/37.1-371-REFRESH-REGRESSION-08.jsonl"
   - ".planning/phases/37.1-close-gap-legacy-terminal-outcomes/37.1-371-REFRESH-REGRESSION-09.jsonl"
   - ".planning/phases/37.1-close-gap-legacy-terminal-outcomes/37.1-371-REFRESH-REGRESSION-10.jsonl"
+  - ".planning/phases/37.1-close-gap-legacy-terminal-outcomes/37.1-371-REFRESH-REGRESSION-11.jsonl"
   - ".planning/phases/37.1-close-gap-legacy-terminal-outcomes/37.1-371-REFRESH-REGRESSION-12.jsonl"
   - ".planning/phases/37.1-close-gap-legacy-terminal-outcomes/37.1-371-REFRESH-REGRESSION-13.jsonl"
+  - ".planning/phases/37.1-close-gap-legacy-terminal-outcomes/37.1-371-REFRESH-REGRESSION-14.jsonl"
   - ".planning/phases/37.1-close-gap-legacy-terminal-outcomes/37.1-371-REFRESH-REGRESSION-15.jsonl"
+  - ".planning/phases/37.1-close-gap-legacy-terminal-outcomes/37.1-371-REFRESH-REGRESSION.json"
   - ".planning/phases/37.1-close-gap-legacy-terminal-outcomes/371-REFRESH-COMPLETION-2026-10-16.json"
-  - ".planning/phases/37.1-close-gap-legacy-terminal-outcomes/371-REFRESH-DISPOSITION-AMENDMENT-2026-10-16.md"
-  - ".planning/phases/37.1-close-gap-legacy-terminal-outcomes/371-REFRESH-SYNTAX-20261016.jsonl"
+  - ".planning/phases/37.2-close-gap-hosted-m007-regression-contracts/37.2-01-SUMMARY.md"
+  - ".planning/phases/37.2-close-gap-hosted-m007-regression-contracts/37.2-02-SUMMARY.md"
+  - ".planning/phases/37.2-close-gap-hosted-m007-regression-contracts/37.2-03-SUMMARY.md"
+  - ".planning/phases/37.2-close-gap-hosted-m007-regression-contracts/37.2-04-SUMMARY.md"
+  - ".planning/phases/37.2-close-gap-hosted-m007-regression-contracts/37.2-05-HANDOFF.md"
+  - ".planning/phases/37.2-close-gap-hosted-m007-regression-contracts/37.2-05-PLAN.md"
+  - ".planning/phases/37.2-close-gap-hosted-m007-regression-contracts/37.2-CONTEXT.md"
+  - ".planning/phases/37.2-close-gap-hosted-m007-regression-contracts/37.2-REVIEW.md"
+  - ".planning/phases/37.2-close-gap-hosted-m007-regression-contracts/37.2-SECURITY.md"
+  - ".planning/phases/37.2-close-gap-hosted-m007-regression-contracts/37.2-VALIDATION.md"
   - "cmd/schway/main_phase35_test.go"
   - "docs/agent-surface.md"
   - "examples/bitwise.schway"
@@ -116,7 +128,7 @@ covered_files:
   - "testdata/phase35/value-vectors.json"
   - "testdata/phase371/compatibility-amendments.json"
   - "testdata/phase371/pre-emitter-census.json"
-covered_digest: "v3:sha256:533112f30cd6b2885619e81d5efdcd405bddfdd9fe7cc3d8b3a69b30d2ed3c64"
+covered_digest: "v3:sha256:cb0e9a389a83d48646c39eee52c5ebd5458f3cf7d015d0bc3ea5e8e1249ae07d"
 behavior_unverified: 0
 overrides_applied: 0
 decision_coverage:
@@ -129,7 +141,7 @@ human_verification: []
 # Phase 35: Bitwise Operators, Literal Shifts, and Hex Literals Verification Report
 
 **Phase Goal:** Ordinary Schway scalar code can use U64 `^`, `&`, `|`, literal-amount `<<` and `>>`, and hex literals, with one defined meaning on every engine and optimization level, no C17 shift undefined behavior, and no new defect path.
-**Verified:** 2026-10-16T21:27:37Z
+**Verified:** 2026-10-17T04:55:13Z
 **Status:** passed
 **Re-verification:** No — the prior passed report had no gaps; must-haves were re-established from the roadmap and eight plans.
 **Prior report:** Passed 38/38 with no `gaps:` section, but became stale after the Phase 37.1 source-delta refresh.
@@ -183,15 +195,15 @@ The contract is the five roadmap success criteria plus the 34 unique plan truths
 
 **Score:** 38/38 truths verified (0 present, behavior-unverified).
 
-### Current source delta and evidence
+### Prior Phase 37.1 source delta and evidence (historical after Phase 37.2)
 
 The original report bytes are preserved in `35-371-REFRESH-2026-10-16-VERIFICATION-HISTORY.md` (SHA-256 `ecaeaa79f187f1f90ecbea3c63a1d2d6abf06b42fe13d369ecf77439f9e05787`). Its five Phase 35-covered production paths were rechecked against the Phase 37.1 delta: `cgen_program.go`, `corevalidate.go`, `executionpeer.go`, `syntax/parser.go`, and the adjacent Phase 33 terminal test. The code changes validate defect-reason UTF-8/provenance and terminal serialization; the Phase 35 scalar transfer, shift-width, and lexer/Pratt behavior remains unchanged. The five pure operations remain in `eventFreeOperationKinds`; the current causal test exercises normal event-free admission and fabricated-event rejection.
 
-Current source HEAD is `6572cd0ccf8d9f778d2ea22e4d6e498891c64f32`. The Phase 37.1 source delta ends at `20a519468839a0698e2c4e93fc51300509c6abbf`; `20a519..6572cd` adds no Go, C, or Schway source changes. The new compatibility tests and fixtures are included in the fingerprint below.
+At the prior 37.1 refresh, source HEAD was `6572cd0ccf8d9f778d2ea22e4d6e498891c64f32`. The Phase 37.1 source delta ends at `20a519468839a0698e2c4e93fc51300509c6abbf`; `20a519..6572cd` adds no Go, C, or Schway source changes. The new compatibility tests and fixtures are included in the fingerprint below.
 
 The parent-produced bounded regression receipt at `.planning/phases/37.1-close-gap-legacy-terminal-outcomes/371-REFRESH-COMPLETION-2026-10-16.json` records 250 package/test selectors, 251 root events, 240 distinct names, and zero missing, failed, or skipped roots. It reused 220 unchanged green roots with their original source basis, reran five formerly failing roots, and ran 26 previously unrun roots; the pressure selector was excluded. I inspected the current Phase 35 receipt logs and independently ran the focused checks listed below. This is bounded evidence, not a full workspace or two-host run.
 
-| Current raw log slice | SHA-256 | Phase 35 evidence |
+| Historical raw log slice from the prior refresh | SHA-256 | Phase 35 evidence |
 |---|---|---|
 | `371-REFRESH-SYNTAX-20261016.jsonl` | `ff45e01c6fb34463137cde721db26c3f6e19b95ac5ecb03aaee872b5b91a9b77` | Lexer/parser and numeric ownership roots. |
 | `37.1-371-REFRESH-REGRESSION-03.jsonl` / `-04.jsonl` | `b3e09bace8c936ed185d3eb0f051f9f98a5df6ea41c885b3abfb0cd5697026ed` / `fc9196be67943a5c437a9143a376c0c3e860f8f19d6354725e5774b690e7a957` | Native tracer, unsigned shift sites, and emitter controls. |
@@ -205,6 +217,16 @@ Current regression/security/review gates are recorded in `35-371-REFRESH-GATES.m
 The C emitter shifts an `unsigned long long` operand by a checked decimal literal in 0..63 and casts the result to `uint64_t`. The count stays below the operand width and unsigned left shift supplies low-64-bit behavior after the cast. The interpreter computes on `uint64`; these pure operations add no defect events, terminal reasons, or optimizer facts. Existing Phase 33 audit obligations for unrelated legacy defect paths remain separate and are not closed by this Phase 35 result.
 
 **Verification boundary:** The fingerprint covers the Phase 35 plan/summaries automatically, the original Phase 35 must-have sources/tests/fixtures, current changed test/data files, and the current receipts/raw logs. Planning-root roadmaps are inert inputs and are not fingerprinted.
+
+### Phase 37.2 evidence refresh — 2026-10-17
+
+**Verdict remains passed, 38/38.** Source inspection against final code commit `bcfc6c69db4f1bd9f47d37c80b4c2a5a80f7d094` (code digest `1d58d24bc7ca388d1be73c0661f59fdfdbc273834ab1499d95308aa92eb36e41`) confirms the Phase 35 bitwise, literal-shift, hex-literal, interpreter, and C-emission laws remain present. The intervening `corevalidate.go` change is the Phase 36 call-argument derivation/work-limit correction plus UTF-8 defect validation; no bitwise transfer case or C shift emission rule changed. The added `session.go` copied-program mutation hook is nil by default and test-only. The Go/C/Schway worktree is clean. No test was run by this verifier turn.
+
+The current-input Phase 37.2 focused captures are limited compatibility baselines: `TestPhase35NumericPolicyBaseline` passed in 1.097s and `TestPhase35NestedIndexBaseline` passed in 0.557s, each with exact Go JSON package/test lifecycles and input SHA-256 values matching the final checkout. These do not execute the Phase 35 bitwise/native optimization matrix or UBSan cases.
+
+The 37.1 raw receipts and the Phase 37 `37-REFRESH-REGRESSION.json` remain historical evidence. The 37.2-03 summary explicitly labels the expensive mutation/native parents as not newly green after bounded-runner migration. In particular, `TestPhase35AdmissionRefusalMutationControls`, `TestPhase35PeerTransferMutationControls`, `TestPhase35ExistingAdlerAnswers`, and `TestPhase35AdlerWrongShiftControl` were not rerun in the current local refresh. Source inspection and the current independent review/security gates verify that the migrated harness preserves child `CLIResult.Exit`, named assertion controls, and no-op/restored checks; that review is not a new runtime pass. Phase 37.2-04 assigns the Adler/admission native work to Phase 38 hosted verification. EVD-17 remains Pending and owned exclusively by Phase 38; no hosted or two-host result is claimed. These are automated hosted residuals, not outstanding human UAT items.
+
+This report's prior `Current source delta and evidence` section and its 37.1 raw-log wording describe the 2026-10-16 verification point. The refresh above is the current boundary. The covered-input fingerprint includes this phase's own plan/summary/evidence, current Phase 35 source/tests/fixtures, immutable 37/37.1 receipt files, and the Phase 37.2 context, summaries, Plan05 handoff, current review/security and validation. It deliberately excludes other agents' canonical verification reports; planning-root ROADMAP/REQUIREMENTS remain inert inputs.
 
 ### Required artifacts
 

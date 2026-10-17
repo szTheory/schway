@@ -1,16 +1,9 @@
 ---
 phase: 36-scalar-helper-calls
-verified: 2026-10-16T21:21:58Z
+verified: 2026-10-17T04:55:13Z
 status: passed
 score: "32/32 must-haves verified"
 covered_files:
-  - ".planning/LANGUAGE-MATURITY.md"
-  - ".planning/PRODUCT-ROADMAP.md"
-  - ".planning/REQUIREMENTS.md"
-  - ".planning/ROADMAP.md"
-  - ".planning/phases/33-carried-debt-bounded-capture-read-and-generic-freeze-gate/33-REFRESH3-FIX.md"
-  - ".planning/phases/33-carried-debt-bounded-capture-read-and-generic-freeze-gate/33-REVIEW-DISPOSITION.md"
-  - ".planning/phases/33-carried-debt-bounded-capture-read-and-generic-freeze-gate/33-REVIEW.md"
   - ".planning/phases/36-scalar-helper-calls/36-01-PLAN.md"
   - ".planning/phases/36-scalar-helper-calls/36-01-SUMMARY.md"
   - ".planning/phases/36-scalar-helper-calls/36-02-PLAN.md"
@@ -47,12 +40,34 @@ covered_files:
   - ".planning/phases/36-scalar-helper-calls/prohibition-causal-violation.json"
   - ".planning/phases/36-scalar-helper-calls/prohibition-clean.json"
   - ".planning/phases/36-scalar-helper-calls/prohibition-outcome-violation.json"
+  - ".planning/phases/37-crc-32-consumer-interpreter-file-route-and-guide/37-REFRESH-REGRESSION.json"
+  - ".planning/phases/37.1-close-gap-legacy-terminal-outcomes/37.1-371-REFRESH-REGRESSION-01.jsonl"
+  - ".planning/phases/37.1-close-gap-legacy-terminal-outcomes/37.1-371-REFRESH-REGRESSION-02.jsonl"
+  - ".planning/phases/37.1-close-gap-legacy-terminal-outcomes/37.1-371-REFRESH-REGRESSION-03.jsonl"
+  - ".planning/phases/37.1-close-gap-legacy-terminal-outcomes/37.1-371-REFRESH-REGRESSION-04.jsonl"
+  - ".planning/phases/37.1-close-gap-legacy-terminal-outcomes/37.1-371-REFRESH-REGRESSION-05.jsonl"
+  - ".planning/phases/37.1-close-gap-legacy-terminal-outcomes/37.1-371-REFRESH-REGRESSION-06.jsonl"
+  - ".planning/phases/37.1-close-gap-legacy-terminal-outcomes/37.1-371-REFRESH-REGRESSION-07.jsonl"
+  - ".planning/phases/37.1-close-gap-legacy-terminal-outcomes/37.1-371-REFRESH-REGRESSION-08.jsonl"
+  - ".planning/phases/37.1-close-gap-legacy-terminal-outcomes/37.1-371-REFRESH-REGRESSION-09.jsonl"
+  - ".planning/phases/37.1-close-gap-legacy-terminal-outcomes/37.1-371-REFRESH-REGRESSION-10.jsonl"
+  - ".planning/phases/37.1-close-gap-legacy-terminal-outcomes/37.1-371-REFRESH-REGRESSION-11.jsonl"
+  - ".planning/phases/37.1-close-gap-legacy-terminal-outcomes/37.1-371-REFRESH-REGRESSION-12.jsonl"
+  - ".planning/phases/37.1-close-gap-legacy-terminal-outcomes/37.1-371-REFRESH-REGRESSION-13.jsonl"
+  - ".planning/phases/37.1-close-gap-legacy-terminal-outcomes/37.1-371-REFRESH-REGRESSION-14.jsonl"
+  - ".planning/phases/37.1-close-gap-legacy-terminal-outcomes/37.1-371-REFRESH-REGRESSION-15.jsonl"
   - ".planning/phases/37.1-close-gap-legacy-terminal-outcomes/37.1-371-REFRESH-REGRESSION.json"
-  - ".planning/phases/37.1-close-gap-legacy-terminal-outcomes/37.1-REVIEW.md"
-  - ".planning/phases/37.1-close-gap-legacy-terminal-outcomes/37.1-SECURITY.md"
-  - ".planning/phases/37.1-close-gap-legacy-terminal-outcomes/37.1-VALIDATION.md"
   - ".planning/phases/37.1-close-gap-legacy-terminal-outcomes/371-REFRESH-COMPLETION-2026-10-16.json"
-  - ".planning/phases/37.1-close-gap-legacy-terminal-outcomes/371-REFRESH-DISPOSITION-AMENDMENT-2026-10-16.md"
+  - ".planning/phases/37.2-close-gap-hosted-m007-regression-contracts/37.2-01-SUMMARY.md"
+  - ".planning/phases/37.2-close-gap-hosted-m007-regression-contracts/37.2-02-SUMMARY.md"
+  - ".planning/phases/37.2-close-gap-hosted-m007-regression-contracts/37.2-03-SUMMARY.md"
+  - ".planning/phases/37.2-close-gap-hosted-m007-regression-contracts/37.2-04-SUMMARY.md"
+  - ".planning/phases/37.2-close-gap-hosted-m007-regression-contracts/37.2-05-HANDOFF.md"
+  - ".planning/phases/37.2-close-gap-hosted-m007-regression-contracts/37.2-05-PLAN.md"
+  - ".planning/phases/37.2-close-gap-hosted-m007-regression-contracts/37.2-CONTEXT.md"
+  - ".planning/phases/37.2-close-gap-hosted-m007-regression-contracts/37.2-REVIEW.md"
+  - ".planning/phases/37.2-close-gap-hosted-m007-regression-contracts/37.2-SECURITY.md"
+  - ".planning/phases/37.2-close-gap-hosted-m007-regression-contracts/37.2-VALIDATION.md"
   - "cmd/schway/main.go"
   - "cmd/schway/main_phase36_test.go"
   - "examples/helper_calls/crc_step.schway"
@@ -121,7 +136,7 @@ covered_files:
   - "testdata/phase36/surface-census.json"
   - "testdata/phase36/surface-witnesses.json"
   - "testdata/phase371/compatibility-amendments.json"
-covered_digest: "v3:sha256:407593878a8526430b8ea914cfbe52f56abb68d1905e15df666c361f380c5dcb"
+covered_digest: "v3:sha256:46b02c1f0e6bef3cbb285fe545d67d7192e7d9984670ac658a39c7629b4eadc8"
 behavior_unverified: 0
 overrides_applied: 0
 re_verification:
@@ -140,7 +155,7 @@ decision_coverage:
 
 **Phase Goal:** A scalar function calls another scalar function with one U64 or Bool argument and uses its result, including imported modules, with the same defect behavior on both engines and independent call derivation by every peer.
 
-**Verified:** 2026-10-16T21:21:58Z
+**Verified:** 2026-10-17T04:55:13Z
 **Status:** passed
 **Verification mode:** Initial-mode refresh. The previous report had no gaps section, so all roadmap and plan truths were re-established rather than presumed.
 
@@ -148,9 +163,9 @@ decision_coverage:
 
 The source path is present from direct scalar-call syntax through checking, typed core, independent validation, interpreter execution, native emission, and execution-peer attribution. Local and imported helper programs consume returned values. The scalar fixture pins its expected result independently. Dynamic callee defects retain their exact reason on both engines; the application routes exit 65. Every peer derives its own portion of call safety and causality; execution-peer acceptance is not used as evidence of numeric correctness or source intent.
 
-The previous report is preserved byte-for-byte at 36-371-REFRESH-2026-10-16-VERIFICATION-HISTORY.md. The current Phase 37.1 source delta intersecting Phase 36 was reviewed directly: cgen_program.go, corevalidate.go, executionpeer.go, parser.go, executionpeer_phase33_terminal_test.go, session_phase36_prechange_test.go, and the test-only cgen_exit_literals_test.go. The native defect shell now emits a structured terminal defect for conformance capture while the application shell preserves the defect reason and exit 65. Raw UTF-8 defect reasons are validated before clone normalization. The strict compatibility comparator continues to compare exact emitted bytes and does not normalize them or add fixture-ledger rows.
+The previous report is preserved byte-for-byte at 36-371-REFRESH-2026-10-16-VERIFICATION-HISTORY.md. The source delta reviewed in the prior Phase 37.1 refresh intersected Phase 36 in cgen_program.go, corevalidate.go, executionpeer.go, parser.go, executionpeer_phase33_terminal_test.go, session_phase36_prechange_test.go, and the test-only cgen_exit_literals_test.go. The native defect shell now emits a structured terminal defect for conformance capture while the application shell preserves the defect reason and exit 65. Raw UTF-8 defect reasons are validated before clone normalization. The strict compatibility comparator continues to compare exact emitted bytes and does not normalize them or add fixture-ledger rows.
 
-The eight Phase 36 plans are complete. The fresh current-gate receipts report a bounded 250-selector registry across 16 groups, 251 root events, 240 distinct names, and zero missing, failing, or skipped roots. They also report five formerly failing selectors and 26 previously unrun selectors passing, with unchanged green roots reused against their recorded basis. A separate source-bound D18 receipt records four green unflagged proof subjects and a 19-root union with 254 subtests and no skips. The explicit capture-pressure root remains excluded. These scoped receipts are not a full acceptance inventory or a package/workspace suite.
+The eight Phase 36 plans are complete. At the 2026-10-16 refresh, bounded receipts reported a 250-selector registry across 16 groups, 251 root events, 240 distinct names, and zero missing, failing, or skipped roots. They also reported five formerly failing selectors and 26 previously unrun selectors passing, with unchanged green roots reused against their recorded basis. A separate source-bound D18 receipt recorded four green unflagged proof subjects and a 19-root union with 254 subtests and no skips. The explicit capture-pressure root remained excluded. These scoped receipts are not a full acceptance inventory or a package/workspace suite.
 
 | # | Observable truth | Status | Evidence |
 |---:|---|---|---|
@@ -188,6 +203,16 @@ The eight Phase 36 plans are complete. The fresh current-gate receipts report a 
 | 32 | Causal-peer acceptance does not prove scalar arithmetic or source argument/result intent. | ✓ VERIFIED | Canonical causal prohibition producer and controls; numeric and source-intent tests own those separate claims. |
 
 **Score:** 32/32 truths verified; behavior-unverified: 0.
+
+## Phase 37.2 Evidence Refresh — 2026-10-17
+
+**Verdict remains passed, 32/32.** Final code identity is `bcfc6c69db4f1bd9f47d37c80b4c2a5a80f7d094`, code digest `1d58d24bc7ca388d1be73c0661f59fdfdbc273834ab1499d95308aa92eb36e41`. Current source inspection confirms the Phase 36 scalar-call path remains wired through checker lowering, independent core/origin validation, interpreter, native emitter, and execution-peer attribution. The current call-specific core change derives argument ownership from the source `TypeFact` and retains separate callee-parameter/result checks. The nil-by-default `session.go` copied-program mutation hook is test-only. The Go/C/Schway worktree is clean. No test was run by this verifier turn.
+
+The Phase 37.2 current-input `fix-02-core` capture passed these eight exact selectors at source `78a5fa2b797c8f16b674f3968bdca1d87666cab7`, whose code digest matches final: `TestConsumeCallArgumentDerivesFromOwnShapeNotRecordedAbilities`, `TestConsumeCallArgumentConsumesNonCopyableFromOwnShape`, `TestConsumeCallArgumentRefusesWhenSourceTypeDivergesFromOperationType`, `TestCoreValidationWorkSeries`, `TestAcyclicChainsStillValidateUnderCycleGuard`, `TestCyclicOkEdgeChainRefusedNotHung`, `TestPhase36RawCallShapeAndFreshness`, and `TestPhase36RawCallRefusalRemovalControls`. Exit was 0 in 3.102s. The three captured `corevalidate` source/test inputs match current SHA-256 values. A separate current-input `TestPhase36CallSourceIntentControls` capture passed in 3.821s; all nine recorded inputs also match the final checkout. These named checks directly cover the current source-type ownership correction and raw/source-intent contracts.
+
+The 37.1 engine/defect/mutation receipts and Phase 37 `37-REFRESH-REGRESSION.json` remain historical evidence. The changed process parents are not newly green: `TestPhase36EngineCallMutationControls`, `TestPhase36HelperOptimizationMatrix`, `TestPhase36LegacyByteViewCalleeBounds`, and `TestPhase36NativeByteViewCallerArgumentBoundary` were not rerun after harness migration. The 37.2-03 source summary and current clean review/security gates confirm preserved child exit handling, named assertions, native optimization flags, and no-op/restored controls, but do not replace those executions. Phase 38 owns the remaining hosted native/mutation verification and EVD-17; EVD-17 stays Pending. No hosted or two-host result is claimed, and these automated residuals do not create a human UAT item.
+
+The preceding report's “current” 37.1 receipts and test descriptions refer to their recorded 2026-10-16 input/source basis; this amendment supersedes any implication that those parent selectors were freshly executed on Phase 37.2. The covered-input fingerprint includes this phase's plans/summaries/evidence, its implementation/test/fixture files, immutable 37/37.1 receipts, and Phase 37.2 context, summaries, Plan05 handoff, current review/security and validation. It excludes other agents' canonical verification reports; planning-root ROADMAP/REQUIREMENTS are inert inputs.
 
 ## Required Artifacts
 
@@ -303,5 +328,5 @@ No Phase 36 must-have gaps remain. Local and imported U64/Bool helper calls use 
 
 ---
 
-Verified: 2026-10-16T21:21:58Z
+Verified: 2026-10-17T04:55:13Z
 Verifier: gsd-verifier

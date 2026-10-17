@@ -1,6 +1,6 @@
 ---
 phase: 33-carried-debt-bounded-capture-read-and-generic-freeze-gate
-verified: 2026-10-17T00:31:36Z
+verified: 2026-10-17T04:45:48Z
 status: passed
 score: 60/60 must-haves verified
 covered_files:
@@ -284,7 +284,7 @@ covered_files:
   - testdata/phase37/surface-witnesses.json
   - testdata/receipts/M006.manifest
   - testdata/receipts/M007.manifest
-covered_digest: "v3:sha256:2a98572600537ac49b37a2d5ae4ab808859e3cc5484bb9f5c60797bf6d6b5310"
+covered_digest: "v3:sha256:a5caeed7e5b2c392022e523988633b23dbbca94025acc4aa4c0263cc343342cc"
 behavior_unverified: 0
 overrides_applied: 0
 re_verification:
@@ -298,9 +298,9 @@ re_verification:
 # Phase 33: Carried Debt, Bounded Capture Read, and Generic Freeze Gate Verification Report
 
 **Phase Goal:** The carried M006 debt is paid before any feature work: a child-written capture file can no longer force an unbounded host allocation, the open review warnings are closed or recorded with reasons, Phase 28 has its missing validation and security records, and later milestones reuse one freeze/receipt gate instead of copying phase-specific scripts.
-**Verified:** 2026-10-17T00:31:36Z
+**Verified:** 2026-10-17T04:45:48Z
 **Status:** passed
-**Re-verification:** No — the previous report was passed 60/60 and had no `gaps:` section, so this refresh used initial-mode verification rather than gap-closure credit.
+**Re-verification:** Initial-mode refresh — the previous report passed 60/60 without a frontmatter `gaps:` key; no gap-closure credit is claimed.
 
 ## Goal Achievement
 
@@ -422,4 +422,19 @@ No Phase 33 truth failed, no declared artifact is missing or stubbed, and all ke
 ---
 
 _Verified: 2026-10-17T00:31:36Z_
+_Verifier: the agent (gsd-verifier)_
+
+## Current source refresh — 2026-10-17T04:45:48Z
+
+The prior report was stale because covered inputs changed after its 2026-10-17T00:31:36Z fingerprint. I rechecked the four roadmap success criteria and the 60 plan truths against the source at code commit `bcfc6c69db4f1bd9f47d37c80b4c2a5a80f7d094` (code digest `1d58d24bc7ca388d1be73c0661f59fdfdbc273834ab1499d95308aa92eb36e41`); the planning-only descendant is `3a523ef304dd325b8fa7575fb962315101174426`.
+
+Current source inspection confirms the Phase 33 capture path still opens the child-written file and reads only through `io.LimitReader(file, int64(limit)+1)` before deciding capacity. The exact-owner predicate still requires a defect terminal, the corresponding operation and function, the exact per-kind reason, and the single live owner. `scripts/check-freeze.sh` and `scripts/check-receipts.sh` remain the generic manifest-driven gates; the retired Phase 32 scripts remain absent. The related implementation paths and Phase 28 records have no change in this source delta. The prior exact-limit/limit+1/mutant, predicate/mutant, gate differential, archived-M006, and documentation-guard receipts remain historical evidence; this refresh did not rerun them.
+
+The covered-set source delta includes later-phase inputs: the Phase 36 `LinearWorkLimit` coefficient change, Phase 37.2's nil-by-default test mutation seam in `session.go`, and related successor tests and M007 manifest. These do not change the Phase 33 reader, predicate, generic gates, or carried-debt records. The current Phase 37.2 work/review has EVD-17 hosted receipt binding pending its Phase 38 owner; this report makes no hosted or two-host claim. The canonical artifact query remains 22/22 declared occurrences and the current decision-coverage query reports 22/22 honored.
+
+This was a source-inspection refresh. No Go selector, pressure test, full package/workspace suite, M007 producer, or hosted run was executed, and no prior receipt is relabeled as newly green. There are no failed truths, missing artifacts, unresolved debt markers, or human-verification items; the score remains **60/60**.
+
+---
+
+_Verified: 2026-10-17T04:45:48Z_
 _Verifier: the agent (gsd-verifier)_

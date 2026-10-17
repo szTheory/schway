@@ -1,6 +1,6 @@
 ---
 phase: 34-agent-diagnostics-floor-and-surface-manifest
-verified: 2026-10-16T21:37:48Z
+verified: 2026-10-17T04:45:48Z
 status: passed
 score: 38/38 must-haves verified
 covered_files:
@@ -103,7 +103,7 @@ covered_files:
   - "testdata/phase37/surface-witnesses.json"
   - "testdata/phase371/compatibility-amendments.json"
   - "testdata/phase371/pre-emitter-census.json"
-covered_digest: "v3:sha256:d1e0db6f377c637ab4ca269f1cfe661b01d1d7a18f4815fddbfaaa576e6bf39b"
+covered_digest: "v3:sha256:4315244995d7182442ae4b1dc3b62b27fac70be5f630d33530e982e4458dc1fb"
 behavior_unverified: 0
 overrides_applied: 0
 decision_coverage:
@@ -116,15 +116,15 @@ re_verification:
   gaps_closed: []
   gaps_remaining: []
   regressions: []
-  scope: "Stale-report refresh after the Phase 37.1 source delta, followed by the scoped user-delegated disposition of the one CLI-copy clarity item; all Phase 34 truths remain verified against current source and receipts."
+  scope: "Initial-mode source refresh after the Phase 37.2 covered-input delta; prior truth evidence and the scoped user-delegated CLI-copy disposition are preserved, with no gap-closure credit."
 ---
 
 # Phase 34: Agent Diagnostics Floor and Surface Manifest Verification Report
 
 **Phase Goal:** An agent drafting Schway gets one precise, locatable diagnostic per real cause and can ask the toolchain what surface is admitted, instead of guessing from cascading, offset-only or misleading errors.
-**Verified:** 2026-10-16T21:37:48Z
+**Verified:** 2026-10-17T04:45:48Z
 **Status:** passed
-**Re-verification:** Yes — stale-report refresh after the Phase 37.1 source delta, with a later scoped disposition of the pending copy item; the previous report passed without gaps.
+**Re-verification:** Initial-mode refresh — the prior report passed 38/38 without a frontmatter `gaps:` key; the completed copy-UAT disposition is carried forward without a new human check.
 
 The dated initial verification and successor amendments below are preserved as history. The latest 2026-10-16 refresh and disposition sections are authoritative for the current source check and terminal status.
 
@@ -442,4 +442,19 @@ The existing CLI diagnostic identifies the exact `&&` operator and says `Logical
 ---
 
 _Verified: 2026-10-16T21:37:48Z_
+_Verifier: the agent (gsd-verifier)_
+
+## Current source refresh — 2026-10-17T04:45:48Z
+
+The previous fingerprint became stale after covered Phase 34 and successor inputs changed. I rechecked the Phase 34 goal, all four roadmap success criteria, and the 38 plan truths against code commit `bcfc6c69db4f1bd9f47d37c80b4c2a5a80f7d094` (code digest `1d58d24bc7ca388d1be73c0661f59fdfdbc273834ab1499d95308aa92eb36e41`); the planning-only descendant is `3a523ef304dd325b8fa7575fb962315101174426`.
+
+The diagnostic coordinate/presentation path, parser recovery and refusal catalog, source-free surface route, manifest generation, and Phase 34 production checks remain unchanged across the inspected source delta. The Phase 34 test helper changed only from raw `exec.Command("git", ...)` to `testsupport.RunCLI` with an explicit repository path for `git ls-files`; that current harness edit is not claimed as newly green. `session.go` gained a nil-by-default test-only program mutator used after successful checking and before admission; when unset it leaves the Phase 34 request path unchanged. The Phase 36 `LinearWorkLimit` formula changed from `17*facts+17` to `16*facts+17`; the Phase 34 manifest's `scalar.analysis_work` remains the independent fixed `check.ScalarAnalysisWorkLimit` of 65536.
+
+The Phase 34 exact diagnostic, recovery, refusal, identity, pre-change, manifest, and mutation-control receipts remain dated historical evidence. This refresh did not replay completed plans or rerun the changed test helper. The canonical artifact query remains 57/57 declared occurrences; the descriptive-origin key links remain manually traced as documented. The current decision-coverage query reports 26/26 honored, and DX-20 through DX-23 remain satisfied with no additional Phase 34 requirement orphaned from the plans.
+
+The already-completed `34-UAT.md` remains in the fingerprint and retains the user-delegated choice “what do u rec? do that”, its accepted recommendation, and 1/1 completion. No readability measurement beyond that scoped delegated disposition is claimed, and no new human-verification item is open. No full Go suite, broad package run, hosted receipt, or full producer was executed for this refresh. The score remains **38/38**, with zero behavior-unverified truths and no gaps.
+
+---
+
+_Verified: 2026-10-17T04:45:48Z_
 _Verifier: the agent (gsd-verifier)_

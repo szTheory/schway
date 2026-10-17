@@ -1,6 +1,6 @@
 ---
 phase: 37-crc-32-consumer-interpreter-file-route-and-guide
-verified: 2026-10-16T21:20:20Z
+verified: 2026-10-17T04:48:40Z
 status: passed
 score: 14/14 must-haves verified
 covered_files:
@@ -22,20 +22,6 @@ covered_files:
   - ".planning/phases/37-crc-32-consumer-interpreter-file-route-and-guide/37-08-SUMMARY.md"
   - ".planning/phases/37-crc-32-consumer-interpreter-file-route-and-guide/37-09-PLAN.md"
   - ".planning/phases/37-crc-32-consumer-interpreter-file-route-and-guide/37-09-SUMMARY.md"
-  - ".planning/phases/37-crc-32-consumer-interpreter-file-route-and-guide/37-371-REFRESH-2026-10-16-VERIFICATION-HISTORY.md"
-  - ".planning/phases/37-crc-32-consumer-interpreter-file-route-and-guide/37-371-REFRESH-GATES.md"
-  - ".planning/phases/37-crc-32-consumer-interpreter-file-route-and-guide/37-371-REFRESH-RUN.json"
-  - ".planning/phases/37-crc-32-consumer-interpreter-file-route-and-guide/37-REFRESH-CLOSEOUT.md"
-  - ".planning/phases/37-crc-32-consumer-interpreter-file-route-and-guide/37-REFRESH-COMPLETION.json"
-  - ".planning/phases/37-crc-32-consumer-interpreter-file-route-and-guide/37-REFRESH-REGRESSION.json"
-  - ".planning/phases/37.1-close-gap-legacy-terminal-outcomes/37.1-371-REFRESH-REGRESSION-03.jsonl"
-  - ".planning/phases/37.1-close-gap-legacy-terminal-outcomes/37.1-371-REFRESH-REGRESSION-04.jsonl"
-  - ".planning/phases/37.1-close-gap-legacy-terminal-outcomes/37.1-371-REFRESH-REGRESSION-09.jsonl"
-  - ".planning/phases/37.1-close-gap-legacy-terminal-outcomes/37.1-REVIEW.md"
-  - ".planning/phases/37.1-close-gap-legacy-terminal-outcomes/37.1-SECURITY.md"
-  - ".planning/phases/37.1-close-gap-legacy-terminal-outcomes/371-REFRESH-COMPLETION-2026-10-16.json"
-  - ".planning/phases/37.1-close-gap-legacy-terminal-outcomes/371-REFRESH-DISPOSITION-AMENDMENT-2026-10-16.md"
-  - ".planning/phases/37.1-close-gap-legacy-terminal-outcomes/371-REFRESH-DOC-GUARDS-20261016.jsonl"
   - "cmd/schway/main.go"
   - "cmd/schway/main_phase37_crc32_controls_test.go"
   - "cmd/schway/main_phase37_file_run_test.go"
@@ -49,35 +35,21 @@ covered_files:
   - "examples/crc32/crc_low.schway"
   - "examples/crc32/file_bytes.bindings.json"
   - "examples/crc32/lib/crc32.schway"
-  - "internal/compiler/cgen/cgen_exit_literals_test.go"
-  - "internal/compiler/cgen/cgen_phase33_scalar_defect_test.go"
-  - "internal/compiler/cgen/cgen_phase371_legacy_defect_test.go"
-  - "internal/compiler/cgen/cgen_program.go"
-  - "internal/compiler/corevalidate/corevalidate.go"
-  - "internal/compiler/executionpeer/executionpeer.go"
-  - "internal/compiler/executionpeer/executionpeer_phase33_terminal_test.go"
-  - "internal/compiler/executionpeer/executionpeer_phase36_test.go"
-  - "internal/compiler/executionpeer/executionpeer_phase371_test.go"
   - "internal/compiler/interp/filebytes_reader.go"
   - "internal/compiler/interp/filebytes_reader_test.go"
+  - "internal/compiler/interp/interp_phase37_test.go"
   - "internal/compiler/native/native_phase37_filebytes_test.go"
   - "internal/compiler/session/session_file_application.go"
-  - "internal/compiler/session/session_phase24_model_test.go"
-  - "internal/compiler/session/session_phase34_prechange_test.go"
-  - "internal/compiler/session/session_phase36_prechange_test.go"
-  - "internal/compiler/session/session_phase371_compatibility_test.go"
-  - "internal/compiler/session/session_phase371_defect_reason_test.go"
   - "internal/compiler/session/session_phase37_crc32_test.go"
   - "internal/compiler/session/session_phase37_file_application_test.go"
   - "internal/compiler/testsupport/crc32_oracle.go"
-  - "internal/compiler/testsupport/crc32_oracle_test.go"
-  - "testdata/phase16/public-emitter-consumers.json"
-covered_digest: "v3:sha256:5baea201f9941cffbd390e82c2aed01595fc1446c9322fd1c9c53c6fd1cbd8b4"
+  - "internal/compiler/testsupport/testsupport.go"
+covered_digest: "v3:sha256:8fc8c7dcfe9f02413fe6f1b34a44cbb70ac926d16b9ff7ab311651b555a61885"
 behavior_unverified: 0
 overrides_applied: 0
 re_verification:
   previous_status: passed
-  previous_score: 14/14
+  previous_score: "14/14"
   gaps_closed: []
   gaps_remaining: []
   regressions: []
@@ -91,38 +63,44 @@ decision_coverage:
 
 **Phase Goal:** A developer can run `crc32` on one file and get exact CRC-32/ISO-HDLC from an ordinary-source module using bitwise operations and helper calls; a second app imports that module unchanged; both public CLI engines run file-bytes programs with identical results; and a clean checkout reproduces the workflow from the guide.
 
-**Verified:** 2026-10-16T21:20:20Z
+**Verified:** 2026-10-17T04:48:40Z
 **Status:** passed
-**Verification mode:** Initial-mode goal-backward refresh. A previous passed report existed without a `gaps:` section, so this is not a gap-closure pass. All nine plans are complete. Existing completed UAT and disposition records were preserved; no human readability approval is claimed.
+**Verification mode:** Goal-backward refresh from the prior passed report. It had no gaps section, so this is initial-mode evidence renewal, not gap closure. The nine plans and prior completed UAT remain untouched.
 
-**Evidence revision:** current checkout `20a519468839a0698e2c4e93fc51300509c6abbf` (Darwin arm64). The previous exact public matrix and guide receipts were recorded at `9258a7360222ff17a3267e1ccb873a0dfae79346`; their Phase 37 implementation and test inputs are unchanged. This refresh separately exercised current CLI, helper, emitter, and peer paths and records the limits below.
+**Evidence boundary:** The direct Phase 37 test receipts below were executed on 2026-10-16 at source snapshot 20a519468839a0698e2c4e93fc51300509c6abbf; the full public matrix and clean-checkout guide receipts are historical at 9258a7360222ff17a3267e1ccb873a0dfae79346. The inspected checkout is bcfc6c69db4f1bd9f47d37c80b4c2a5a80f7d094 with code digest 1d58d24bc7ca388d1be73c0661f59fdfdbc273834ab1499d95308aa92eb36e41. The recorded 2026-10-16 bounded runs are not claimed as new 2026-10-17 executions. Any inherited “current” labels in the historical evidence below refer to that 2026-10-16 snapshot; only the separately identified source inspection and SDK fingerprint are current for this refresh.
 
 ## Goal Achievement
 
-The four roadmap success criteria, all nine plans' must-haves, and the four mapped requirements were checked against source, named tests, and current gate receipts. Repeated plan details are merged into 14 observable truths. Previous summaries were treated as pointers; current source and preserved exact test evidence determine the verdict.
+### 2026-10-17 refresh source inspection
+
+Direct comparison of the Phase 37 implementation paths from 20a5194 to bcfc6c6 found no changes to CLI routing, the CRC module and consumers, FileBytes application admission, or the bounded interpreter reader. The changes in Phase 37 test files are harness/process-result migrations and sanitizer skip-label cleanup; the CRC oracle changes only environment-skip token spelling. The separate corevalidate work-limit coefficient adjustment belongs to Phase 36 call-validation accounting. The Phase 37 guide parser negative-control file has a migrated Git helper, while the clean-checkout test body is unchanged.
+
+No Phase 37 Go test, matrix, pressure, sanitizer matrix, or clean-checkout test was rerun for this refresh. The pass relies on source-equivalent production paths and the preserved named behavior receipts above. This is local Darwin arm64 evidence only.
+
+The four roadmap success criteria, all nine plans' must-haves, and the four mapped requirements were checked against current source inspection, preserved named test receipts, and current artifact-query results. Repeated plan details are merged into 14 observable truths. Summaries were treated as pointers, not proof.
 
 ### Observable Truths
 
 | # | Truth | Status | Evidence |
 |---|---|---|---|
-| 1 | The shared ordinary-source module implements reflected CRC-32/ISO-HDLC with the required initial/final XOR, one byte loop, and one private `crc_byte` call per byte; the helper performs eight bitwise rounds. | VERIFIED | `examples/crc32/lib/crc32.schway`; current `TestPhase37CRC32ByteHelperCalls` observes one helper activation per input byte. |
+| 1 | The shared ordinary-source module implements reflected CRC-32/ISO-HDLC with the required initial/final XOR, one byte loop, and one private crc_byte call per byte; the helper performs eight bitwise rounds. | VERIFIED | The 2026-10-16 TestPhase37CRC32ByteHelperCalls receipt observes one helper activation per input byte; the source and named test body are unchanged in the current source delta. |
 | 2 | The pinned answers are exact, unsigned, and independently generated, including the empty, single-zero, canonical text, and 65,536-byte cases; 65,537 bytes is refused. | VERIFIED | `crc32.expected.json` records Python 3.14.4/zlib 1.2.12 provenance and recipes; Go IEEE cross-check is separate. Exact values: 0, 3523407757, 3421780262, and 3735780942. The prior public matrix covered the boundary and independent drift controls. |
-| 3 | A second application imports the shared module unchanged and uses the same adapter/binding triple without copying the CRC algorithm. | VERIFIED | Both `.schway` consumers import `lib.crc32`; current `TestPhase37CRC32Consumers` checks the exact source census and byte-identical adapter, header, and manifest, and runs the native consumer. |
-| 4 | Interpreter and native public CLI routes produce the same pinned file result and exact exit/stdout/stderr tuples for the declared cases. | VERIFIED | Current `TestPhase37PublicFileRunTracer` returns `3421780262\n` with empty stderr in both engines; current `TestPhase37FileRunOutcomes` checks typed failures and terminal exits. The full expected-first matrix passed in the preserved prior receipt; it was not rerun because its named root took 35.6 seconds. |
-| 5 | Interpreter routing avoids Clang and native routing requires the manifest and uses a private one-shot build. | VERIFIED | Current CLI tracer uses a Clang-unavailable sentinel for interpreter mode and checks native temporary-build cleanup; `cmd/schway/main.go` dispatch and previous grammar/manifest controls agree. |
+| 3 | A second application imports the shared module unchanged and uses the same adapter/binding triple without copying the CRC algorithm. | VERIFIED | Both current consumers import lib.crc32; the 2026-10-16 TestPhase37CRC32Consumers receipt checks source census and byte-identical adapter/header/manifest, and runs the native consumer. Production paths are unchanged in the current source delta. |
+| 4 | Interpreter and native public CLI routes produce the same pinned file result and exact exit/stdout/stderr tuples for the declared cases. | VERIFIED | The 2026-10-16 TestPhase37PublicFileRunTracer and TestPhase37FileRunOutcomes receipts cover the canonical output, interpreter Clang avoidance, typed failures, and terminal exits. The full expected-first matrix is a preserved 9258a736 receipt, not a current rerun. |
+| 5 | Interpreter routing avoids Clang and native routing requires the manifest and uses a private one-shot build. | VERIFIED | The 2026-10-16 CLI tracer covers the Clang-unavailable sentinel and native temporary-build cleanup; current main.go routing inspection agrees. |
 | 6 | The interpreter admits the full module closure and only the declared FileBytes owner path before executing file input. | VERIFIED | `session_file_application.go` validates policy, ABI, owner, and module closure before entry execution; named Phase 37 authority and file-application tests are preserved and source is unchanged. |
 | 7 | Interpreter input is read from one opened regular descriptor with a 65,537-byte actual-read limit, stable identity, and once-only close/error handling. | VERIFIED | `filebytes_reader.go` enforces the cap-plus-one bound and error ordering. Prior named reader fault, bound, and mutation controls passed; this reader and its tests are unchanged in the refreshed source delta. |
 | 8 | Capture-disabled execution retains real output while preventing evidence growth and preserving output order. | VERIFIED | Previous named capture-retention and capture-disabled outcome tests exercised the recorders, events, invocations, segments, and ordinal controls. The source paths are unchanged by the current delta. |
-| 9 | Native cleanup is physically observed on CRC consumers with focused sanitizer evidence and host limits stated. | VERIFIED | Previous named CRC physical-cleanup, bound, and sanitizer tests observe the actual adapter resources. Current evidence remains local Darwin-specific and does not claim Darwin leak detection. |
+| 9 | Native cleanup is physically observed on CRC consumers with focused sanitizer evidence and host limits stated. | VERIFIED | Historical named CRC physical-cleanup, bound, and sanitizer receipts observe the actual adapter resources. The current source delta did not touch the production adapter path; evidence is local Darwin-specific and does not claim Darwin leak detection. |
 | 10 | Algorithm mutations and library-only edits are causal on both consumers; module identity invalidation is checked separately. | VERIFIED | Previous named algorithm-mutant, single-copy/identity, and library dual-flip tests passed. Expected values remain independent literals rather than values derived from the implementation. |
-| 11 | CLI grammar, opaque paths, route inventory, exit classes, and surface facts agree with the public contract. | VERIFIED | Current CLI outcome roots and the refreshed emitter/peer roots pass. `cgen` exit literals now include the tested terminal class 74; the initial test-only stale expectation was corrected and the named test rerun green. |
+| 11 | CLI grammar, opaque paths, route inventory, exit classes, and surface facts agree with the public contract. | VERIFIED | Historical named CLI and emitter/peer receipts cover route behavior and exit classes; current source inspection confirms the Phase 37 dispatch path is unchanged. |
 | 12 | The guide runs real commands from a clean tracked-file copy and checks the documented results and errors. | VERIFIED | `TestPhase37GuideCleanCheckout` previously passed, copying `git ls-files` content and comparing 78 tuples across two consumers and three routes. The guide, source, and test are unchanged. |
 | 13 | Test-tier prohibitions have canonical bad, clean, and default evidence, with numeric and causal claims kept distinct. | VERIFIED | The Phase 37 canonical producer and current Phase 37.1 supplemental controls retain green bad/clean/default subjects, with no flagged prohibition; the refreshed security gate reports 13/13 supplemental controls closed and zero open threats. |
-| 14 | Current evidence distinguishes fresh executions from historical receipts and preserves transition dispositions. | VERIFIED | Current gate receipts bind source/test inputs and raw logs. The existing transition disposition is retained; this report does not relabel deferred CR-03/04/06 or WR-02 obligations as resolved by Phase 37. |
+| 14 | Verification evidence distinguishes new source inspection from historical receipts and preserves transition dispositions. | VERIFIED | This refresh labels current source inspection separately from 2026-10-16 test receipts and the 9258a736 matrix/guide anchor. The existing transition disposition is retained; no deferred CR-03/04/06 or WR-02 obligation is credited to Phase 37. |
 
 **Score:** 14/14 truths verified; 0 behavior-unverified.
 
-### Current Source Delta and Gate Evidence
+### 2026-10-16 source delta and gate evidence (historical receipts)
 
 The refreshed comparison began at `9258a736` and ends at `20a5194`. Paths shared with the prior report include the C emitter, execution peer, and Phase 34/36 prechange comparators. The changed emitter and peer paths have current named regression owners; no scalar payload, numeric outcome-value, or CFG-branch wire-authentication theorem is inferred from them.
 
@@ -130,17 +108,17 @@ The final bounded predecessor registry reports 250 package/test selectors, 251 r
 
 The initial exit-literal run failed only because its test expected `[0 65 69]` while current source correctly emitted `[0 65 69 74]`. The test expectation was updated and the named test passed on rerun. Both raw runs remain in the receipt; the initial red was not hidden or treated as a product defect.
 
-Current bounded behavior checks run for this refresh:
+The following bounded Phase 37 behavior checks were run in the 2026-10-16 refresh; they were not rerun in this 2026-10-17 refresh:
 
 - `GOCACHE=/tmp/ai-lang-verification-gocache-count1-v120 go test ./cmd/schway -run '^(TestPhase37PublicFileRunTracer|TestPhase37FileRunOutcomes)$' -count=1 -json -timeout=10s` — PASS, 2 roots; 1.267s. Both engines return the canonical result, interpreter avoids Clang, and typed file failures preserve their exit and stream contract.
 - `GOCACHE=/tmp/ai-lang-verification-gocache-count1-v120 go test ./internal/compiler/session -run '^(TestPhase37CRC32Consumers|TestPhase37CRC32ByteHelperCalls)$' -count=1 -json -timeout=10s` — PASS, 2 roots; 0.565s. The second native consumer uses the shared source/bindings, and the helper is called once per byte.
-- Current cgen and executionpeer regression log groups passed `TestEmittedCExitLiteralsMatchTable`, `TestPhase33ScalarExplicitDefectShells`, and `TestPhase36CallCausalAttributionControls` (12 controls). Exact logs and hashes are in the current 37.1 completion receipt.
+- The 2026-10-16 cgen and executionpeer regression log groups
 
 The prior full file matrix passed at the previous source revision and the Phase 37 application, reader, oracle, and matrix-test inputs remain unchanged. The full matrix and clean-checkout guide root were not rerun in this refresh: their recorded named-root durations were 35.6 and 15.0 seconds, respectively. Their existing receipts are preserved and not presented as newly executed checks.
 
 ## Required Artifacts
 
-All nine Phase 37 plan artifact queries passed: 27/27 declarations. The substantive source files, module imports, binding ownership, named tests, fixture, and guide are connected as expected.
+Current artifact queries for all nine Phase 37 plans passed: 27/27 declarations.
 
 | Artifact | Expected | Status | Evidence |
 |---|---|---|---|
@@ -216,7 +194,7 @@ The canonical decision-coverage query returned 24 honored out of 24 trackable de
 
 ## Test Quality Audit
 
-The expected CRC values are independent literals generated by Python/zlib and cross-checked using Go's IEEE implementation. The public matrix compares each engine to expected tuples before comparing the engines. Mutation controls exercise wrong polynomial/recurrence/final XOR/bound behavior, and the shared-library change is checked against both consumers. The test scan found no disabled requirement-linked tests or circular expected-value path. Current gate logs retain the initial exit-literal assertion failure and its test-only correction; the rerun passed. The Phase 37 commands are split into individually executed roots with raw log bindings above. The named groundedness owner check passed with R1/R2/R3 empty and all remaining R2b findings owner-bound; the prior aggregate receipt is not presented as proof that every documentation guard ran green individually in this refresh.
+The expected CRC values are independent literals generated by Python/zlib and cross-checked using Go's IEEE implementation. The preserved public matrix compares each engine to expected tuples before comparing engines. Historical mutation controls exercise wrong polynomial/recurrence/final XOR/bound behavior. The test scan found no disabled requirement-linked tests or circular expected-value path. All named Phase 37 test commands and raw logs below are historical at source 20a5194; no Phase 37 behavior root was rerun in this 2026-10-17 refresh.
 
 ## Anti-Patterns Found
 
@@ -244,5 +222,5 @@ Phase 33 CR-03/CR-04/CR-06 and Phase 36 WR-02 remain separate disposition obliga
 
 ---
 
-Verified: 2026-10-16T21:20:20Z
+Verified: 2026-10-17T04:48:40Z
 Verifier: the agent (gsd-verifier)
