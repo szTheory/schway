@@ -135,15 +135,12 @@ func TestPhase36ByteViewArgumentOrderMutationControls(t *testing.T) {
 				{"fresh-no-op", original, false}, {"early-helper", []byte(mutated), true}, {"restored", original, false},
 			} {
 				output, childErr := phase36RunEngineMutationChild(t, root, implementation, control.source, selector, nil)
+				if childErr != nil {
+					t.Fatalf("%s %s child infrastructure failed: %v\nstdout=%q\nstderr=%q", lane, control.name, childErr, output.Stdout, output.Stderr)
+				}
 				if control.fail {
-					if childErr == nil {
-						t.Fatal("early-helper argument-order mutant survived")
-					}
 					phase36RequireEngineMutationChild(t, output, target, "FAIL", "native helper invocation events=1 want 0")
 				} else {
-					if childErr != nil {
-						t.Fatalf("%s %s: %v\n%s", lane, control.name, childErr, output)
-					}
 					phase36RequireEngineMutationChild(t, output, target, "PASS", "")
 				}
 				t.Logf("%s %s reached native helper-entry assertion", lane, control.name)

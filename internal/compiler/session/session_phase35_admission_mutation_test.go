@@ -305,7 +305,7 @@ func TestPhase35AdmissionRefusalMutationControls(t *testing.T) {
 			t.Run("no-op-overlay-first", func(t *testing.T) {
 				output, runErr := phase35RunTransferChild(t, root, phase35TransferPeer{name: peer.name, packagePath: peer.packagePath}, implementationPath, original, peer.selector)
 				if runErr != nil {
-					t.Fatalf("no-op overlay failed before mutation peer=%s selector=%s: %v\n%s", peer.name, peer.selector, runErr, output)
+					t.Fatalf("no-op overlay failed before mutation peer=%s selector=%s: %v\nstdout=%q\nstderr=%q", peer.name, peer.selector, runErr, output.Stdout, output.Stderr)
 				}
 				phase35RequireAdmissionPass(t, output, peer.noOpTests, peer.noOpSubtests)
 				t.Logf("NO_OP_PASS peer=%s source_sha256=%s selector=%s subtests=%d", peer.name, sourceHash, peer.selector, len(peer.noOpSubtests))
@@ -322,8 +322,8 @@ func TestPhase35AdmissionRefusalMutationControls(t *testing.T) {
 						t.Fatalf("%s mutant did not change any guarded source", mutation.name)
 					}
 					output, runErr := phase35RunTransferChild(t, root, phase35TransferPeer{name: peer.name, packagePath: peer.packagePath}, implementationPath, []byte(mutated), mutation.selector)
-					if runErr == nil {
-						t.Fatalf("%s mutant survived selector %s\n%s", mutation.name, mutation.selector, output)
+					if runErr != nil {
+						t.Fatalf("%s mutant child infrastructure failed selector=%s: %v\nstdout=%q\nstderr=%q", mutation.name, mutation.selector, runErr, output.Stdout, output.Stderr)
 					}
 					phase35RequireAdmissionFailure(t, output, mutation.expected)
 					live, readErr := os.ReadFile(implementationPath)
@@ -344,7 +344,7 @@ func TestPhase35AdmissionRefusalMutationControls(t *testing.T) {
 				}
 				output, runErr := phase35RunTransferChild(t, root, phase35TransferPeer{name: peer.name, packagePath: peer.packagePath}, implementationPath, original, peer.selector)
 				if runErr != nil {
-					t.Fatalf("restored source overlay failed peer=%s: %v\n%s", peer.name, runErr, output)
+					t.Fatalf("restored source overlay failed peer=%s: %v\nstdout=%q\nstderr=%q", peer.name, runErr, output.Stdout, output.Stderr)
 				}
 				phase35RequireAdmissionPass(t, output, peer.noOpTests, peer.noOpSubtests)
 				t.Logf("RESTORED_PASS peer=%s source_sha256=%s selector=%s", peer.name, sourceHash, peer.selector)
@@ -465,8 +465,12 @@ func phase35ApplyAdmissionEdits(source string, edits []phase35AdmissionEdit) (st
 	return source, totalSites, nil
 }
 
-func phase35RequireAdmissionPass(t *testing.T, output string, tests, subtests []string) {
+func phase35RequireAdmissionPass(t *testing.T, result testsupport.CLIResult, tests, subtests []string) {
 	t.Helper()
+	if result.Exit != 0 {
+		t.Fatalf("no-op/restored child exit=%d, want 0\nstdout=%q\nstderr=%q", result.Exit, result.Stdout, result.Stderr)
+	}
+	output := phase35TransferChildOutput(result)
 	for _, test := range tests {
 		if !strings.Contains(output, "=== RUN   "+test) || !strings.Contains(output, "--- PASS: "+test) {
 			t.Fatalf("no-op/restored child did not run and pass %q:\n%s", test, output)
@@ -479,8 +483,12 @@ func phase35RequireAdmissionPass(t *testing.T, output string, tests, subtests []
 	}
 }
 
-func phase35RequireAdmissionFailure(t *testing.T, output string, expected []phase35AdmissionFailure) {
+func phase35RequireAdmissionFailure(t *testing.T, result testsupport.CLIResult, expected []phase35AdmissionFailure) {
 	t.Helper()
+	if result.Exit == 0 {
+		t.Fatalf("mutant survived the selected child tests\nstdout=%q\nstderr=%q", result.Stdout, result.Stderr)
+	}
+	output := phase35TransferChildOutput(result)
 	// Children run serially. Attribute an exact marker token to the last RUN
 	// row, so SOURCE_ADMISSION_ACCEPTED cannot also count as ADMISSION_ACCEPTED
 	// and a marker from another child cannot satisfy the intended assertion.
