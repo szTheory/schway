@@ -9,7 +9,7 @@ source_sha: 06e72dda0addd2744106e22ef35fec539337999b
 codedigest: f21194d7244778ac073269734e0103a6e1e0f6c59335e84305176401b465aadf
 created: "2026-10-16"
 ---
-<!-- phase38-preparation/1 kind=security source_sha=06e72dda0addd2744106e22ef35fec539337999b codedigest=f21194d7244778ac073269734e0103a6e1e0f6c59335e84305176401b465aadf disposition=secured -->
+<!-- phase38-preparation/1 kind=security source_sha=24cfc63461f9438a275e405c264688d7cb032dd8 codedigest=f21194d7244778ac073269734e0103a6e1e0f6c59335e84305176401b465aadf disposition=secured -->
 
 # Phase 38 — Pre-freeze Security
 
@@ -30,3 +30,7 @@ Fresh independent execution: `GOCACHE=/tmp/ai-lang-verification-gocache go test 
 Historical independent checks: 02cfd716 eight-root union 17.156s and CRC probe; 0d5d5144 wrong-package controls 5.059s; efff39f9 freeze/final union 7.824s; 991abac4 freeze/final union 12.709s with 28 children. The efff/991 verdicts were superseded for newly identified history and freeze-boundary defects, now repaired and independently rechecked. These earlier executions were not rerun or relabeled current. Original reports remain in named history artifacts. The auditor wrote no files; parent persists this structured verdict under the single-writer contract.
 
 No unregistered flags within scope. Actual freeze selection, authenticated hosted evidence, retained-byte final execution and EVD-17 remain pending.
+
+## Actual freeze source-equivalence binding — 2026-10-16
+
+The preparation marker binds actual freeze `24cfc63461f9438a275e405c264688d7cb032dd8` to the inspected source `06e72dda0addd2744106e22ef35fec539337999b`. The intervening commit changes only planning metadata, excludes config, and has identical codedigest `f21194d7244778ac073269734e0103a6e1e0f6c59335e84305176401b465aadf`. The freeze tree includes the reconciled validated document. This is a checked source-equivalence binding; inspections and executions above retain their real revision and were not rerun or relabeled at the metadata freeze. Original preparation bytes remain in the preceding committed tree.

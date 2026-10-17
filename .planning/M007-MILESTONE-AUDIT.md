@@ -29,7 +29,7 @@ nyquist:
   compliant_phases: ["33", "34", "35", "36", "37", "37.1"]
   partial_phases: ["38"]
 ---
-<!-- phase38-preparation/1 kind=audit source_sha=06e72dda0addd2744106e22ef35fec539337999b codedigest=f21194d7244778ac073269734e0103a6e1e0f6c59335e84305176401b465aadf disposition=EVD-17-pending -->
+<!-- phase38-preparation/1 kind=audit source_sha=24cfc63461f9438a275e405c264688d7cb032dd8 codedigest=f21194d7244778ac073269734e0103a6e1e0f6c59335e84305176401b465aadf disposition=EVD-17-pending -->
 
 # M007 pre-freeze milestone audit
 
@@ -82,3 +82,7 @@ z1g retains dormant on QueryCommandFile/source-search and the CRC-helper review 
 ## Required next action
 
 Select the actual freeze only after committing reconciled preparation metadata, including status:validated for38-VALIDATION.md so the hosted full-suite checkout sees it. Explicitly bind the source-equivalent review/security/validation/audit records to that full SHA while retaining their actual inspected/executed source in prose. Write/check the actual freeze. Then present the exact repository/ref/workflow/inputs/push scope under Plan02's blocking-human checkpoint. No push/dispatch is authorized by this audit; EVD-17 remains unchecked/Pending until38-03 retained-byte and final-descendant gates pass.
+
+## Actual freeze source-equivalence binding — 2026-10-16
+
+The preparation marker binds actual freeze `24cfc63461f9438a275e405c264688d7cb032dd8` to the inspected source `06e72dda0addd2744106e22ef35fec539337999b`. The intervening commit changes only planning metadata, excludes config, and has identical codedigest `f21194d7244778ac073269734e0103a6e1e0f6c59335e84305176401b465aadf`. The freeze tree includes the reconciled validated document. This is a checked source-equivalence binding; inspections and executions above retain their real revision and were not rerun or relabeled at the metadata freeze. Original preparation bytes remain in the preceding committed tree.

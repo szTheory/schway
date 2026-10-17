@@ -6,7 +6,7 @@ nyquist_compliant: false
 wave_0_complete: true
 created: "2026-10-16"
 ---
-<!-- phase38-preparation/1 kind=validation source_sha=06e72dda0addd2744106e22ef35fec539337999b codedigest=f21194d7244778ac073269734e0103a6e1e0f6c59335e84305176401b465aadf disposition=focused -->
+<!-- phase38-preparation/1 kind=validation source_sha=24cfc63461f9438a275e405c264688d7cb032dd8 codedigest=f21194d7244778ac073269734e0103a6e1e0f6c59335e84305176401b465aadf disposition=focused -->
 
 # Phase 38 — Validation Strategy
 
@@ -154,3 +154,7 @@ Reached regression controls first reproduced, then rejected: hardcoded config ba
 The manifest remains 106 cases, 17 control roots and 480 event names. Actual milestone audit and freeze selection remain the next preparation gates; hosted authority/results and final copied-byte acceptance remain pending.
 
 The new pre-freeze milestone audit at06e72dda joins18/19 requirements with EVD-17 alone pending; no additional implementation blocker. See M007-MILESTONE-AUDIT.md and its bounded integration/three-source inputs. Actual freeze preflight results belong to38-01-SUMMARY.md after the metadata commit.
+
+## Actual freeze source-equivalence binding — 2026-10-16
+
+The preparation marker binds actual freeze `24cfc63461f9438a275e405c264688d7cb032dd8` to the inspected source `06e72dda0addd2744106e22ef35fec539337999b`. The intervening commit changes only planning metadata, excludes config, and has identical codedigest `f21194d7244778ac073269734e0103a6e1e0f6c59335e84305176401b465aadf`. The freeze tree includes the reconciled validated document. This is a checked source-equivalence binding; inspections and executions above retain their real revision and were not rerun or relabeled at the metadata freeze. Original preparation bytes remain in the preceding committed tree.

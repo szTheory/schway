@@ -24,7 +24,7 @@ findings:
   total: 0
 status: clean
 ---
-<!-- phase38-preparation/1 kind=review source_sha=06e72dda0addd2744106e22ef35fec539337999b codedigest=f21194d7244778ac073269734e0103a6e1e0f6c59335e84305176401b465aadf disposition=clear -->
+<!-- phase38-preparation/1 kind=review source_sha=24cfc63461f9438a275e405c264688d7cb032dd8 codedigest=f21194d7244778ac073269734e0103a6e1e0f6c59335e84305176401b465aadf disposition=clear -->
 
 # Phase 38: Pre-freeze Code Review
 
@@ -48,3 +48,7 @@ No actionable findings in this delta.
 _Reviewed: 2026-10-17T00:29:42Z_
 _Reviewer: the agent (gsd-code-reviewer)_
 _Depth: standard_
+
+## Actual freeze source-equivalence binding — 2026-10-16
+
+The preparation marker binds actual freeze `24cfc63461f9438a275e405c264688d7cb032dd8` to the inspected source `06e72dda0addd2744106e22ef35fec539337999b`. The intervening commit changes only planning metadata, excludes config, and has identical codedigest `f21194d7244778ac073269734e0103a6e1e0f6c59335e84305176401b465aadf`. The freeze tree includes the reconciled validated document. This is a checked source-equivalence binding; inspections and executions above retain their real revision and were not rerun or relabeled at the metadata freeze. Original preparation bytes remain in the preceding committed tree.

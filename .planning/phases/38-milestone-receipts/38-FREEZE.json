@@ -1,0 +1,51 @@
+{
+  "schema": "schway.m007-freeze/1",
+  "freeze_sha": "24cfc63461f9438a275e405c264688d7cb032dd8",
+  "codedigest": "f21194d7244778ac073269734e0103a6e1e0f6c59335e84305176401b465aadf",
+  "manifest": {
+    "path": "testdata/receipts/M007.manifest",
+    "sha256": "7fcfeeab05e89d9253006e2a333ac9b7e670fb2412d57a55a252b0041d515985"
+  },
+  "repository": "szTheory/schway",
+  "destination_ref": "refs/heads/phase26-validation",
+  "workflow_path": ".github/workflows/ci.yml",
+  "inputs": {
+    "record_validation_corpus": false,
+    "phase26_focused": false,
+    "spike008_strict": false
+  },
+  "workspace_config": {
+    "path": ".planning/config.json",
+    "sha256": "148ccc4c56db8516788c264216ae277d9860d43e00b92de299d8ccff2fd59521"
+  },
+  "preparation": {
+    "review": {
+      "path": ".planning/phases/38-milestone-receipts/38-PRE-FREEZE-REVIEW.md",
+      "sha256": "bd56c725adcdaafbd2a33ce5d97c4fa78e732f534a3714adebee251fd32bd25e",
+      "source_sha": "24cfc63461f9438a275e405c264688d7cb032dd8",
+      "codedigest": "f21194d7244778ac073269734e0103a6e1e0f6c59335e84305176401b465aadf",
+      "disposition": "clear"
+    },
+    "security": {
+      "path": ".planning/phases/38-milestone-receipts/38-PRE-FREEZE-SECURITY.md",
+      "sha256": "ce423a11b2938a41380943dcea39ac83e0ce4fa1f62f75c1180b1093bcfa8cd4",
+      "source_sha": "24cfc63461f9438a275e405c264688d7cb032dd8",
+      "codedigest": "f21194d7244778ac073269734e0103a6e1e0f6c59335e84305176401b465aadf",
+      "disposition": "secured"
+    },
+    "validation": {
+      "path": ".planning/phases/38-milestone-receipts/38-VALIDATION.md",
+      "sha256": "2c39ea5148007c13c05833103e4d5173658650894bf65357b8b0dcc6ffa0a8a4",
+      "source_sha": "24cfc63461f9438a275e405c264688d7cb032dd8",
+      "codedigest": "f21194d7244778ac073269734e0103a6e1e0f6c59335e84305176401b465aadf",
+      "disposition": "focused"
+    },
+    "audit": {
+      "path": ".planning/M007-MILESTONE-AUDIT.md",
+      "sha256": "2e5ca19a770f491b26f73ba021ba96e4276a8bb068fa12c3a96fba4a58f85ac8",
+      "source_sha": "24cfc63461f9438a275e405c264688d7cb032dd8",
+      "codedigest": "f21194d7244778ac073269734e0103a6e1e0f6c59335e84305176401b465aadf",
+      "disposition": "EVD-17-pending"
+    }
+  }
+}
