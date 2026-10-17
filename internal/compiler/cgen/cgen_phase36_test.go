@@ -6,7 +6,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"os/exec"
 	"path/filepath"
 	"regexp"
 	"sort"
@@ -18,6 +17,7 @@ import (
 	"github.com/szTheory/schway/internal/compiler/execution"
 	"github.com/szTheory/schway/internal/compiler/native"
 	"github.com/szTheory/schway/internal/compiler/session"
+	"github.com/szTheory/schway/internal/compiler/testsupport"
 )
 
 const phase36NativeDynamicInvocationSource = `module phase36.native_dynamic_invocation
@@ -913,16 +913,13 @@ func TestPhase36EmitterCallInventoryControls(t *testing.T) {
 			t.Fatalf("installed Clang compile for unsafe stack-path mutant: %v", compileErr)
 		}
 		defer cleanup()
-		command := exec.Command(binaryPath, "3")
-		var stdout, stderr bytes.Buffer
-		command.Stdout = &stdout
-		command.Stderr = &stderr
-		if runErr := command.Run(); runErr != nil {
-			t.Fatalf("compiled stack-path mutant native run failed: %v stderr=%q", runErr, stderr.String())
+		result := testsupport.RunCLI(t, binaryPath, nil, "3")
+		if result.Exit != 0 {
+			t.Fatalf("compiled stack-path mutant native run failed: exit=%d stdout=%q stderr=%q", result.Exit, result.Stdout, result.Stderr)
 		}
 		var raw execution.Execution
-		if err := json.Unmarshal(stdout.Bytes(), &raw); err != nil {
-			t.Fatalf("compiled stack-path mutant did not emit a parseable execution document: %v stdout=%q", err, stdout.String())
+		if err := json.Unmarshal(result.Stdout, &raw); err != nil {
+			t.Fatalf("compiled stack-path mutant did not emit a parseable execution document: %v stdout=%q", err, result.Stdout)
 		}
 		return phase36NativeControlRun{value: raw.Outcome.Value, kind: raw.Outcome.Kind, events: raw.Events}
 	}

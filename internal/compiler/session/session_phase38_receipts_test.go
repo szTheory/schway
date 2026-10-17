@@ -895,13 +895,14 @@ func TestPhase38WorkflowFailureControls(t *testing.T) {
 	if err := os.MkdirAll(temp, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	cmd := exec.Command("/bin/bash", "-c", script)
-	cmd.Dir = work
-	cmd.Env = phase38EnvWith(os.Environ(), "PATH", fakeBin+":"+os.Getenv("PATH"))
-	cmd.Env = phase38EnvWith(cmd.Env, "RUNNER_TEMP", temp)
-	output, err := cmd.CombinedOutput()
-	if err == nil || !strings.Contains(string(output), "synthetic producer failure") {
-		t.Fatalf("CI pipe masked producer failure: err=%v output=%q script=%q", err, output, script)
+	environment := phase38EnvWith(os.Environ(), "PATH", fakeBin+":"+os.Getenv("PATH"))
+	environment = phase38EnvWith(environment, "RUNNER_TEMP", temp)
+	result, err := testsupport.RunCLIErr(context.Background(), "/bin/bash", environment, "-c", `cd "$0" && `+script, work)
+	if err != nil {
+		t.Fatalf("CI workflow subprocess infrastructure failed: %v stdout=%q stderr=%q script=%q", err, result.Stdout, result.Stderr, script)
+	}
+	if result.Exit == 0 || !strings.Contains(string(result.Stdout), "synthetic producer failure") {
+		t.Fatalf("CI pipe masked producer failure: exit=%d stdout=%q stderr=%q script=%q", result.Exit, result.Stdout, result.Stderr, script)
 	}
 	receipt := filepath.Join(temp, "phase38", "receipt-Linux-9001-1.log")
 	if data, readErr := os.ReadFile(receipt); readErr != nil || !strings.Contains(string(data), "synthetic producer failure") {
@@ -1209,16 +1210,15 @@ func phase38SHA256(data []byte) string {
 
 func phase38CaptureGoJSON(t *testing.T, packageName, pattern string) ([]byte, []string) {
 	t.Helper()
-	cmd := exec.Command("go", "test", "-json", "-count=1", "-run", pattern, packageName)
-	cmd.Dir = testsupport.ProjectPath()
-	cmd.Env = phase38EnvWith(os.Environ(), "GOCACHE", "/tmp/ai-lang-verification-gocache")
-	var stdout, stderr bytes.Buffer
-	cmd.Stdout, cmd.Stderr = &stdout, &stderr
-	if err := cmd.Run(); err != nil {
-		t.Fatalf("bounded real go test JSON capture failed: %v; stderr=%q", err, stderr.String())
+	result, err := testsupport.RunCLIErr(context.Background(), "go", phase38EnvWith(os.Environ(), "GOCACHE", "/tmp/ai-lang-verification-gocache"), "-C", testsupport.ProjectPath(), "test", "-json", "-count=1", "-timeout=75s", "-run", pattern, packageName)
+	if err != nil {
+		t.Fatalf("bounded real go test JSON capture infrastructure failed: %v; stdout=%q stderr=%q", err, result.Stdout, result.Stderr)
+	}
+	if result.Exit != 0 {
+		t.Fatalf("bounded real go test JSON capture failed: exit=%d stdout=%q stderr=%q", result.Exit, result.Stdout, result.Stderr)
 	}
 	var names []string
-	for _, line := range bytes.Split(bytes.TrimSuffix(stdout.Bytes(), []byte("\n")), []byte("\n")) {
+	for _, line := range bytes.Split(bytes.TrimSuffix(result.Stdout, []byte("\n")), []byte("\n")) {
 		var item struct {
 			Action  string `json:"Action"`
 			Test    string `json:"Test"`
@@ -1231,7 +1231,7 @@ func phase38CaptureGoJSON(t *testing.T, packageName, pattern string) ([]byte, []
 			names = append(names, item.Test)
 		}
 	}
-	return bytes.Clone(stdout.Bytes()), names
+	return bytes.Clone(result.Stdout), names
 }
 
 func phase38ManifestEventNames(manifest []byte, control string) []string {
@@ -1493,15 +1493,11 @@ func phase38Write(t *testing.T, root, name string, data []byte) {
 func phase38GitBytes(t *testing.T, root string, arguments ...string) []byte {
 	t.Helper()
 	full := append([]string{"-C", root}, arguments...)
-	cmd := exec.Command("git", full...)
-	output, err := cmd.Output()
-	if err != nil {
-		if exit, ok := err.(*exec.ExitError); ok {
-			t.Fatalf("git %v: %v; stderr=%s", arguments, err, exit.Stderr)
-		}
-		t.Fatalf("git %v: %v", arguments, err)
+	result := testsupport.RunCLI(t, "git", nil, full...)
+	if result.Exit != 0 {
+		t.Fatalf("git %v: exit=%d stdout=%q stderr=%q", arguments, result.Exit, result.Stdout, result.Stderr)
 	}
-	return output
+	return result.Stdout
 }
 
 func phase38GitOutput(t *testing.T, root string, arguments ...string) string {

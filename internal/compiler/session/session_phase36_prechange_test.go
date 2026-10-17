@@ -7,7 +7,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"reflect"
 	"sort"
@@ -350,14 +349,12 @@ func phase36ObservePreChangeCorpus(t *testing.T, corpus phase36PreChangeCorpus) 
 
 func phase36VerifyRevision(t *testing.T, root string, corpus phase36PreChangeCorpus) {
 	t.Helper()
-	tree := exec.Command("git", "ls-tree", "-r", "-z", "--name-only", corpus.Revision)
-	tree.Dir = root
-	pathsOutput, err := tree.Output()
-	if err != nil {
-		t.Fatalf("git ls-tree frozen revision %s: %v", corpus.Revision, err)
+	treeResult := testsupport.RunCLI(t, "git", nil, "-C", root, "ls-tree", "-r", "-z", "--name-only", corpus.Revision)
+	if treeResult.Exit != 0 {
+		t.Fatalf("git ls-tree frozen revision %s: exit=%d stdout=%s stderr=%s", corpus.Revision, treeResult.Exit, treeResult.Stdout, treeResult.Stderr)
 	}
 	var paths []string
-	for _, path := range bytes.Split(pathsOutput, []byte{0}) {
+	for _, path := range bytes.Split(treeResult.Stdout, []byte{0}) {
 		if len(path) != 0 && strings.HasSuffix(string(path), ".schway") {
 			paths = append(paths, filepath.ToSlash(string(path)))
 		}
@@ -371,13 +368,11 @@ func phase36VerifyRevision(t *testing.T, root string, corpus phase36PreChangeCor
 		t.Fatalf("fixture inventory does not equal .schway inventory at %s: revision=%d fixture=%d", corpus.Revision, len(paths), len(fixturePaths))
 	}
 	for _, entry := range corpus.Entries {
-		cmd := exec.Command("git", "show", corpus.Revision+":"+entry.Path)
-		cmd.Dir = root
-		source, err := cmd.Output()
-		if err != nil {
-			t.Fatalf("read frozen source %s at %s: %v", entry.Path, corpus.Revision, err)
+		result := testsupport.RunCLI(t, "git", nil, "-C", root, "show", corpus.Revision+":"+entry.Path)
+		if result.Exit != 0 {
+			t.Fatalf("read frozen source %s at %s: exit=%d stdout=%s stderr=%s", entry.Path, corpus.Revision, result.Exit, result.Stdout, result.Stderr)
 		}
-		if !bytes.Equal(source, []byte(entry.Source)) || phase36Digest(source) != entry.SourceSHA {
+		if !bytes.Equal(result.Stdout, []byte(entry.Source)) || phase36Digest(result.Stdout) != entry.SourceSHA {
 			t.Fatalf("fixture source bytes/hash differ from frozen revision for %s", entry.Path)
 		}
 	}
@@ -385,14 +380,12 @@ func phase36VerifyRevision(t *testing.T, root string, corpus phase36PreChangeCor
 
 func phase36TrackedSources(t *testing.T) []string {
 	t.Helper()
-	cmd := exec.Command("git", "ls-files", "-z", "--", "*.schway")
-	cmd.Dir = testsupport.ProjectPath(".")
-	output, err := cmd.Output()
-	if err != nil {
-		t.Fatalf("list current tracked Schway sources: %v", err)
+	result := testsupport.RunCLI(t, "git", nil, "-C", testsupport.ProjectPath(), "ls-files", "-z", "--", "*.schway")
+	if result.Exit != 0 {
+		t.Fatalf("list current tracked Schway sources: exit=%d stdout=%s stderr=%s", result.Exit, result.Stdout, result.Stderr)
 	}
 	var paths []string
-	for _, path := range bytes.Split(output, []byte{0}) {
+	for _, path := range bytes.Split(result.Stdout, []byte{0}) {
 		if len(path) != 0 {
 			paths = append(paths, filepath.ToSlash(string(path)))
 		}

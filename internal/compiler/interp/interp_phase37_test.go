@@ -11,6 +11,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/szTheory/schway/internal/compiler/testsupport"
 )
 
 func TestPhase37CaptureRetentionControls(t *testing.T) {
@@ -265,24 +267,25 @@ func phase37RunMutationOverlay(t *testing.T, sourceName, mutantSource, childTest
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 90*time.Second)
 	defer cancel()
-	command := exec.CommandContext(ctx, "go", "test", "./internal/compiler/interp", "-run", "^"+childTest+"$", "-count=1", "-v", "-timeout=75s", "-overlay="+overlayPath)
-	command.Dir = root
-	command.Env = phase37MutationEnvironment(root, mode)
-	output, runErr := command.CombinedOutput()
+	result, runErr := testsupport.RunCLIErr(ctx, "go", phase37MutationEnvironment(root, mode), "-C", root, "test", "./internal/compiler/interp", "-run", "^"+childTest+"$", "-count=1", "-v", "-timeout=75s", "-overlay="+overlayPath)
 	if ctx.Err() != nil {
-		t.Fatalf("overlay child timed out for %s: %v\n%s", mode, ctx.Err(), output)
+		t.Fatalf("overlay child timed out for %s: %v\nstdout=%s\nstderr=%s", mode, ctx.Err(), result.Stdout, result.Stderr)
 	}
-	text := string(output)
-	if runErr == nil {
-		t.Fatalf("overlay mutant %s survived; child passed\n%s", mode, text)
+	if runErr != nil {
+		t.Fatalf("overlay child infrastructure failed for %s: %v\nstdout=%s\nstderr=%s", mode, runErr, result.Stdout, result.Stderr)
 	}
-	if !strings.Contains(text, "=== RUN   "+childTest) || !strings.Contains(text, "PHASE37_CHILD_ROOT="+root) || !strings.Contains(text, expectedAssertion) {
-		t.Fatalf("overlay mutant %s did not reach its semantic assertion (err=%v):\n%s", mode, runErr, text)
+	stdout, stderr := string(result.Stdout), string(result.Stderr)
+	output := stdout + stderr
+	if result.Exit == 0 {
+		t.Fatalf("overlay mutant %s survived; child passed\nstdout=%s\nstderr=%s", mode, stdout, stderr)
 	}
-	if strings.Contains(text, "[build failed]") || strings.Contains(text, "setup failed") || strings.Contains(text, "cannot find package") {
-		t.Fatalf("overlay mutant %s failed before its semantic assertion:\n%s", mode, text)
+	if !strings.Contains(output, "=== RUN   "+childTest) || !strings.Contains(output, "PHASE37_CHILD_ROOT="+root) || !strings.Contains(output, expectedAssertion) {
+		t.Fatalf("overlay mutant %s did not reach its semantic assertion (exit=%d):\nstdout=%s\nstderr=%s", mode, result.Exit, stdout, stderr)
 	}
-	t.Logf("reached %s mutant and named semantic assertion in child root %s: %s", mode, root, phase37MutationAssertionLine(text, expectedAssertion))
+	if strings.Contains(output, "[build failed]") || strings.Contains(output, "setup failed") || strings.Contains(output, "cannot find package") {
+		t.Fatalf("overlay mutant %s failed before its semantic assertion:\nstdout=%s\nstderr=%s", mode, stdout, stderr)
+	}
+	t.Logf("reached %s mutant and named semantic assertion in child root %s: %s", mode, root, phase37MutationAssertionLine(output, expectedAssertion))
 }
 
 func phase37MutationAssertionLine(output, marker string) string {

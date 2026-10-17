@@ -2,12 +2,12 @@ package session
 
 import (
 	"bytes"
+	"context"
 	"crypto/sha256"
 	"encoding/base64"
 	"encoding/json"
 	"fmt"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"reflect"
 	"sort"
@@ -211,9 +211,15 @@ func phase371CensusProblems(census phase371Census) []string {
 	if census.Schema != phase371CensusSchema {
 		problems = append(problems, "census schema changed")
 	}
-	if census.CapturedRevision == "" || !phase371GitObjectExists(census.CapturedRevision) {
+	if census.CapturedRevision == "" {
 		problems = append(problems, "census captured revision is missing or unavailable")
-	} else if !phase371IsAncestor(census.CapturedRevision, "HEAD") {
+	} else if exists, err := phase371GitObjectExists(census.CapturedRevision); err != nil {
+		problems = append(problems, "census captured revision could not be checked: "+err.Error())
+	} else if !exists {
+		problems = append(problems, "census captured revision is missing or unavailable")
+	} else if ancestor, err := phase371IsAncestor(census.CapturedRevision, "HEAD"); err != nil {
+		problems = append(problems, "census captured revision ancestry could not be checked: "+err.Error())
+	} else if !ancestor {
 		problems = append(problems, "census captured revision is not an ancestor of HEAD")
 	}
 	if len(census.Corpora) != 2 || census.Corpora[0].Name != "phase34" || census.Corpora[1].Name != "phase36" {
@@ -259,8 +265,8 @@ func phase371CensusProblems(census phase371Census) []string {
 			continue
 		}
 		fileSet[binding.Path] = true
-		captured, err := phase371GitShow(census.CapturedRevision, binding.Path)
-		if (binding.PresentAtRevision && (err != nil || phase371Digest(captured) != binding.SHA256)) || (!binding.PresentAtRevision && err == nil) {
+		captured, present, err := phase371GitShow(census.CapturedRevision, binding.Path)
+		if err != nil || present != binding.PresentAtRevision || (present && phase371Digest(captured) != binding.SHA256) {
 			problems = append(problems, binding.Path+": captured source hash does not match the recorded revision")
 		}
 	}
@@ -488,22 +494,52 @@ func phase371Phase35Projection(path, route string) (int, string, int, string, bo
 	}
 }
 
-func phase371GitObjectExists(revision string) bool {
-	cmd := exec.Command("git", "cat-file", "-e", revision+"^{commit}")
-	cmd.Dir = testsupport.ProjectPath(".")
-	return cmd.Run() == nil
+func phase371GitObjectExists(revision string) (bool, error) {
+	spec := revision + "^{commit}"
+	result, err := testsupport.RunCLIErr(context.Background(), "git", nil, "-C", testsupport.ProjectPath(), "cat-file", "-e", spec)
+	if err != nil {
+		return false, fmt.Errorf("git cat-file -e %s: %w", spec, err)
+	}
+	if result.Exit == 0 {
+		return true, nil
+	}
+	missingObject := "fatal: Not a valid object name " + spec
+	if result.Exit == 128 && strings.Contains(string(result.Stderr), missingObject) {
+		return false, nil
+	}
+	return false, fmt.Errorf("git cat-file -e %s: exit=%d stdout=%q stderr=%q", spec, result.Exit, result.Stdout, result.Stderr)
 }
 
-func phase371IsAncestor(older, newer string) bool {
-	cmd := exec.Command("git", "merge-base", "--is-ancestor", older, newer)
-	cmd.Dir = testsupport.ProjectPath(".")
-	return cmd.Run() == nil
+func phase371IsAncestor(older, newer string) (bool, error) {
+	result, err := testsupport.RunCLIErr(context.Background(), "git", nil, "-C", testsupport.ProjectPath(), "merge-base", "--is-ancestor", older, newer)
+	if err != nil {
+		return false, fmt.Errorf("git merge-base --is-ancestor %s %s: %w", older, newer, err)
+	}
+	switch result.Exit {
+	case 0:
+		return true, nil
+	case 1:
+		return false, nil
+	default:
+		return false, fmt.Errorf("git merge-base --is-ancestor %s %s: exit=%d stdout=%q stderr=%q", older, newer, result.Exit, result.Stdout, result.Stderr)
+	}
 }
 
-func phase371GitShow(revision, path string) ([]byte, error) {
-	cmd := exec.Command("git", "show", revision+":"+path)
-	cmd.Dir = testsupport.ProjectPath(".")
-	return cmd.Output()
+func phase371GitShow(revision, path string) ([]byte, bool, error) {
+	spec := revision + ":" + path
+	result, err := testsupport.RunCLIErr(context.Background(), "git", nil, "-C", testsupport.ProjectPath(), "show", spec)
+	if err != nil {
+		return nil, false, fmt.Errorf("git show %s: %w", spec, err)
+	}
+	if result.Exit == 0 {
+		return result.Stdout, true, nil
+	}
+	missingPath := "fatal: path '" + path + "' does not exist in '" + revision + "'"
+	pathExistsOutsideRevision := "fatal: path '" + path + "' exists on disk, but not in '" + revision + "'"
+	if result.Exit == 128 && (strings.Contains(string(result.Stderr), missingPath) || strings.Contains(string(result.Stderr), pathExistsOutsideRevision)) {
+		return nil, false, nil
+	}
+	return nil, false, fmt.Errorf("git show %s: exit=%d stdout=%q stderr=%q", spec, result.Exit, result.Stdout, result.Stderr)
 }
 
 func phase371ObserveComparison(problems *[]string, corpus, path, route, sourceSHA, coreSHA string, observed phase371ObservedRoute) bool {
@@ -669,11 +705,11 @@ func phase371Observed36(result phase36Emission) phase371ObservedRoute {
 
 func phase371CaptureCensus(t *testing.T) phase371Census {
 	t.Helper()
-	revisionOutput, err := exec.Command("git", "rev-parse", "HEAD").Output()
-	if err != nil {
-		t.Fatalf("capture current git revision: %v", err)
+	revisionResult := testsupport.RunCLI(t, "git", nil, "-C", testsupport.ProjectPath(), "rev-parse", "HEAD")
+	if revisionResult.Exit != 0 {
+		t.Fatalf("capture current git revision: exit=%d stdout=%s stderr=%s", revisionResult.Exit, revisionResult.Stdout, revisionResult.Stderr)
 	}
-	revision := strings.TrimSpace(string(revisionOutput))
+	revision := strings.TrimSpace(string(revisionResult.Stdout))
 	census := phase371Census{Schema: phase371CensusSchema, CapturedRevision: revision}
 	for _, path := range []string{
 		"internal/compiler/cgen/cgen_program.go",
@@ -686,12 +722,14 @@ func phase371CaptureCensus(t *testing.T) phase371Census {
 		if readErr != nil {
 			t.Fatalf("read pre-emitter captured file %s: %v", path, readErr)
 		}
-		captured, showErr := phase371GitShow(revision, path)
-		present := showErr == nil
-		if !present && path != "internal/compiler/session/session_phase371_compatibility_test.go" {
+		captured, present, showErr := phase371GitShow(revision, path)
+		if showErr != nil {
 			t.Fatalf("read source at captured revision %s: %v", path, showErr)
 		}
-		if strings.Contains(path, "/cgen/") && !bytes.Equal(current, captured) {
+		if !present && path != "internal/compiler/session/session_phase371_compatibility_test.go" {
+			t.Fatalf("source is unexpectedly absent at captured revision: %s", path)
+		}
+		if strings.Contains(path, "/cgen/") && present && !bytes.Equal(current, captured) {
 			t.Fatalf("cgen source changed before route census: %s", path)
 		}
 		binding := phase371FileBinding{Path: path, PresentAtRevision: present, WorkingSHA: phase371Digest(current)}
