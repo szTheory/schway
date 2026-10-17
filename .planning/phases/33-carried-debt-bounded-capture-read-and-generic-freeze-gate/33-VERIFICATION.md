@@ -1,6 +1,6 @@
 ---
 phase: 33-carried-debt-bounded-capture-read-and-generic-freeze-gate
-verified: 2026-10-17T04:45:48Z
+verified: 2026-10-17T08:05:50Z
 status: passed
 score: 60/60 must-haves verified
 covered_files:
@@ -284,7 +284,7 @@ covered_files:
   - testdata/phase37/surface-witnesses.json
   - testdata/receipts/M006.manifest
   - testdata/receipts/M007.manifest
-covered_digest: "v3:sha256:a5caeed7e5b2c392022e523988633b23dbbca94025acc4aa4c0263cc343342cc"
+covered_digest: "v3:sha256:4ed26a7e86925f25364c00cf416595567261f4d68f2e5945701164a920341320"
 behavior_unverified: 0
 overrides_applied: 0
 re_verification:
@@ -298,7 +298,7 @@ re_verification:
 # Phase 33: Carried Debt, Bounded Capture Read, and Generic Freeze Gate Verification Report
 
 **Phase Goal:** The carried M006 debt is paid before any feature work: a child-written capture file can no longer force an unbounded host allocation, the open review warnings are closed or recorded with reasons, Phase 28 has its missing validation and security records, and later milestones reuse one freeze/receipt gate instead of copying phase-specific scripts.
-**Verified:** 2026-10-17T04:45:48Z
+**Verified:** 2026-10-17T08:05:50Z
 **Status:** passed
 **Re-verification:** Initial-mode refresh — the previous report passed 60/60 without a frontmatter `gaps:` key; no gap-closure credit is claimed.
 
@@ -437,4 +437,19 @@ This was a source-inspection refresh. No Go selector, pressure test, full packag
 ---
 
 _Verified: 2026-10-17T04:45:48Z_
+_Verifier: the agent (gsd-verifier)_
+
+## Current covered-source refresh — 2026-10-17T08:05:50Z
+
+The previous fingerprint became stale on one covered input. The only code change from `bcfc6c69db4f1bd9f47d37c80b4c2a5a80f7d094` to `ca5f78a40eb7640b016a8f0a040044f3c1377171` is `internal/compiler/session/session_phase38_receipts_test.go`: `TestPhase38ProducerInventoryControls` no longer uses the duplicate `PATH=/usr/bin:/bin` Go-unavailable assertion; the private `sh`-only unavailable-Go control remains. The test now derives the expected producer host label from `runtime.GOOS` for supported Linux/macOS and refuses unsupported labels. This changes a Phase 38 receipt-test wrapper, not a Phase 33 contract.
+
+The Phase 33 implementation and behavior-test inputs are unchanged: `readApplicationCapture` remains an opened-handle `limit+1` read, `isAbortLikeDefect` retains the exact reason/operation/single-owner predicate, and the generic freeze/receipt scripts remain manifest-driven. The current code digest is `9cb9896984d35ec6f8d44029de8e8b8b30fb7147795970f3be731fe4b96b1ff3`; planning HEAD is `a3bd0626f359505f9658819fb512acef9fa80887`. Prior Phase 33 named test receipts remain historical and source-equivalent; this refresh did not rerun them or the capture-pressure selector.
+
+Current successor evidence is partitioned from the Phase 33 proof. The Phase 37.2 owner records 24 bounded current-source captures, 198 named run/pass observations, 958 Go JSON events, 54 bound inputs, 23 fully selected roots and four exact Phase 38 residuals. The real ledger gate passes after the audit/report rebind; its 46 Node controls pass. The Phase 38 producer-protocol selector has an owner-recorded local-host result of 9 selected names and 40 JSON events in 4.170 seconds. These receipts support the current successor lifecycle and test-wrapper contract, not new Phase 33 runtime evidence or a Linux-host claim. The fresh audit leaves EVD-17 as the only pending requirement under Phase 38.
+
+The goal remains achieved at **60/60**. No broad package/workspace, race, producer, native matrix, capture-pressure, hosted, or other test execution was performed for this source-only refresh.
+
+---
+
+_Verified: 2026-10-17T08:05:50Z_
 _Verifier: the agent (gsd-verifier)_

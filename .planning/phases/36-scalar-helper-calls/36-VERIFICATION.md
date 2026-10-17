@@ -1,6 +1,6 @@
 ---
 phase: 36-scalar-helper-calls
-verified: 2026-10-17T07:37:26Z
+verified: 2026-10-17T08:06:31Z
 status: passed
 score: "32/32 must-haves verified"
 covered_files:
@@ -136,7 +136,7 @@ covered_files:
   - "testdata/phase36/surface-census.json"
   - "testdata/phase36/surface-witnesses.json"
   - "testdata/phase371/compatibility-amendments.json"
-covered_digest: "v3:sha256:8ad42764ccc8f404682e72279c867e8d905b02d6ab8558a254db81c4515fa688"
+covered_digest: "v3:sha256:5e8a6a0c89d0c31acdce08b45d72efe9b204edd83d2b28d34849b0abf65a831b"
 behavior_unverified: 0
 overrides_applied: 0
 re_verification:
@@ -155,7 +155,7 @@ decision_coverage:
 
 **Phase Goal:** A scalar function calls another scalar function with one U64 or Bool argument and uses its result, including imported modules, with the same defect behavior on both engines and independent call derivation by every peer.
 
-**Verified:** 2026-10-17T07:37:26Z
+**Verified:** 2026-10-17T08:06:31Z
 **Status:** passed
 **Verification mode:** Initial-mode refresh. The previous report had no gaps section, so all roadmap and plan truths were re-established rather than presumed.
 
@@ -215,6 +215,12 @@ The 37.1 engine/defect/mutation receipts and Phase 37 `37-REFRESH-REGRESSION.jso
 The preceding report's “current” 37.1 receipts and test descriptions refer to their recorded 2026-10-16 input/source basis; this amendment supersedes any implication that those parent selectors were freshly executed on Phase 37.2. The covered-input fingerprint includes this phase's plans/summaries/evidence, its implementation/test/fixture files, immutable 37/37.1 receipts, and Phase 37.2 context, summaries, Plan05 handoff, current review/security and validation. It excludes other agents' canonical verification reports; planning-root ROADMAP/REQUIREMENTS are inert inputs.
 
 The final Phase 37.2 closure record now passes its actual ledger gate after the fresh M007 audit join: 24 bounded captures produced 198 named test events and 958 Go JSON events; 23 of 27 root rows are full selected-scope local passes and four parent rows remain explicitly partial for Phase 38. The current audit has EVD-17 as its only pending requirement. This confirms the bounded acceptance/evidence partition, not fresh execution of the expensive Phase 36 native/mutation parents or hosted residuals. EVD-17 and the retained hosted automation remain Phase 38 work; no human UAT item is introduced.
+
+### Phase 38 source refresh — 2026-10-17
+
+The current code identity is `ca5f78a40eb7640b016a8f0a040044f3c1377171`, with code digest `9cb9896984d35ec6f8d44029de8e8b8b30fb7147795970f3be731fe4b96b1ff3`. Inspection of the only code delta since `bcfc6c69db4f1bd9f47d37c80b4c2a5a80f7d094` found it confined to `internal/compiler/session/session_phase38_receipts_test.go`: the Phase 38 producer control drops a duplicate `/usr/bin:/bin` Go-absence assumption while retaining the private sh-only unavailable-Go control, and derives the expected host label from the supported runtime OS. No Phase 36 scalar-call implementation, feature test, or native behavior changed.
+
+Current Phase 37.2 validation records all 24 fixed bounded captures re-executed at this code digest: 198 selected test observations, 958 Go JSON events, 25,474 ms summed child time, zero failures/skips, and the actual closure gate valid. The separate Phase 38 producer-protocol selector is a narrow test-control check, not a Phase 36 native/mutation parent rerun or evidence of Linux execution. The four partial parent rows and hosted work remain Phase 38 obligations; the fresh M007 audit leaves EVD-17 as the sole pending requirement. These receipts support the stated current-source boundary but do not promote historical Phase 36 parents into new passes.
 
 ## Required Artifacts
 

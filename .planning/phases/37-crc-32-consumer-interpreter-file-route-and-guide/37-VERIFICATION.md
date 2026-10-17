@@ -1,6 +1,6 @@
 ---
 phase: 37-crc-32-consumer-interpreter-file-route-and-guide
-verified: 2026-10-17T04:48:40Z
+verified: 2026-10-17T08:08:06Z
 status: passed
 score: 14/14 must-haves verified
 covered_files:
@@ -63,17 +63,17 @@ decision_coverage:
 
 **Phase Goal:** A developer can run `crc32` on one file and get exact CRC-32/ISO-HDLC from an ordinary-source module using bitwise operations and helper calls; a second app imports that module unchanged; both public CLI engines run file-bytes programs with identical results; and a clean checkout reproduces the workflow from the guide.
 
-**Verified:** 2026-10-17T04:48:40Z
+**Verified:** 2026-10-17T08:08:06Z
 **Status:** passed
 **Verification mode:** Goal-backward refresh from the prior passed report. It had no gaps section, so this is initial-mode evidence renewal, not gap closure. The nine plans and prior completed UAT remain untouched.
 
-**Evidence boundary:** The direct Phase 37 test receipts below were executed on 2026-10-16 at source snapshot 20a519468839a0698e2c4e93fc51300509c6abbf; the full public matrix and clean-checkout guide receipts are historical at 9258a7360222ff17a3267e1ccb873a0dfae79346. The inspected checkout is bcfc6c69db4f1bd9f47d37c80b4c2a5a80f7d094 with code digest 1d58d24bc7ca388d1be73c0661f59fdfdbc273834ab1499d95308aa92eb36e41. The recorded 2026-10-16 bounded runs are not claimed as new 2026-10-17 executions. Any inherited “current” labels in the historical evidence below refer to that 2026-10-16 snapshot; only the separately identified source inspection and SDK fingerprint are current for this refresh.
+**Evidence boundary:** The direct Phase 37 test receipts below were executed on 2026-10-16 at source snapshot 20a519468839a0698e2c4e93fc51300509c6abbf; the full public matrix and clean-checkout guide receipts are historical at 9258a7360222ff17a3267e1ccb873a0dfae79346. The current inspected source is `ca5f78a40eb7640b016a8f0a040044f3c1377171` with code digest `9cb9896984d35ec6f8d44029de8e8b8b30fb7147795970f3be731fe4b96b1ff3`; HEAD `a3bd0626f359505f9658819fb512acef9fa80887` is a planning descendant. No Phase 37 covered implementation or test file changed from `bcfc6c69` to `ca5f78a`; the sole code change in that interval is the Phase 38 producer-wrapper correction, outside this phase's covered set. The recorded bounded runs remain historical, not new executions. Any inherited “current” labels below refer to their stated historical snapshots; only the separately identified source comparison and SDK fingerprint are current for this refresh.
 
 ## Goal Achievement
 
 ### 2026-10-17 refresh source inspection
 
-Direct comparison of the Phase 37 implementation paths from 20a5194 to bcfc6c6 found no changes to CLI routing, the CRC module and consumers, FileBytes application admission, or the bounded interpreter reader. The changes in Phase 37 test files are harness/process-result migrations and sanitizer skip-label cleanup; the CRC oracle changes only environment-skip token spelling. The separate corevalidate work-limit coefficient adjustment belongs to Phase 36 call-validation accounting. The Phase 37 guide parser negative-control file has a migrated Git helper, while the clean-checkout test body is unchanged.
+Direct comparison of the Phase 37 implementation paths from 20a5194 to bcfc6c6 found no changes to CLI routing, the CRC module and consumers, FileBytes application admission, or the bounded interpreter reader. The changes in Phase 37 test files are harness/process-result migrations and sanitizer skip-label cleanup; the CRC oracle changes only environment-skip token spelling. The separate corevalidate work-limit coefficient adjustment belongs to Phase 36 call-validation accounting. The Phase 37 guide parser negative-control file has a migrated Git helper, while the clean-checkout test body is unchanged. A final covered-set check from `bcfc6c69` through `ca5f78a` found no changed Phase 37 implementation, fixture, or test files. The canonical fingerprint remains `v3:sha256:8fc8c7dcfe9f02413fe6f1b34a44cbb70ac926d16b9ff7ab311651b555a61885` across the same 40 covered files.
 
 No Phase 37 Go test, matrix, pressure, sanitizer matrix, or clean-checkout test was rerun for this refresh. The pass relies on source-equivalent production paths and the preserved named behavior receipts above. This is local Darwin arm64 evidence only.
 
@@ -222,5 +222,5 @@ Phase 33 CR-03/CR-04/CR-06 and Phase 36 WR-02 remain separate disposition obliga
 
 ---
 
-Verified: 2026-10-17T04:48:40Z
+Verified: 2026-10-17T08:08:06Z
 Verifier: the agent (gsd-verifier)

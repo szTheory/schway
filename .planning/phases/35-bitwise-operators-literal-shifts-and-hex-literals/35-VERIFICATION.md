@@ -1,6 +1,6 @@
 ---
 phase: 35-bitwise-operators-literal-shifts-and-hex-literals
-verified: 2026-10-17T07:37:26Z
+verified: 2026-10-17T08:06:31Z
 status: passed
 score: "38/38 truths verified"
 covered_files:
@@ -128,7 +128,7 @@ covered_files:
   - "testdata/phase35/value-vectors.json"
   - "testdata/phase371/compatibility-amendments.json"
   - "testdata/phase371/pre-emitter-census.json"
-covered_digest: "v3:sha256:abe40fefaf8f323a860d18e0ae550dc24a17a712114e011e6468531f6f33a23a"
+covered_digest: "v3:sha256:e4dc8316b09e0a8889b3336077f2c864cd68ef2bb73259fada0113b213e2bf23"
 behavior_unverified: 0
 overrides_applied: 0
 decision_coverage:
@@ -141,7 +141,7 @@ human_verification: []
 # Phase 35: Bitwise Operators, Literal Shifts, and Hex Literals Verification Report
 
 **Phase Goal:** Ordinary Schway scalar code can use U64 `^`, `&`, `|`, literal-amount `<<` and `>>`, and hex literals, with one defined meaning on every engine and optimization level, no C17 shift undefined behavior, and no new defect path.
-**Verified:** 2026-10-17T07:37:26Z
+**Verified:** 2026-10-17T08:06:31Z
 **Status:** passed
 **Re-verification:** No — the prior passed report had no gaps; must-haves were re-established from the roadmap and eight plans.
 **Prior report:** Passed 38/38 with no `gaps:` section, but became stale after the Phase 37.1 source-delta refresh.
@@ -229,6 +229,12 @@ The 37.1 raw receipts and the Phase 37 `37-REFRESH-REGRESSION.json` remain histo
 This report's prior `Current source delta and evidence` section and its 37.1 raw-log wording describe the 2026-10-16 verification point. The refresh above is the current boundary. The covered-input fingerprint includes this phase's own plan/summary/evidence, current Phase 35 source/tests/fixtures, immutable 37/37.1 receipt files, and the Phase 37.2 context, summaries, Plan05 handoff, current review/security and validation. It deliberately excludes other agents' canonical verification reports; planning-root ROADMAP/REQUIREMENTS remain inert inputs.
 
 The final Phase 37.2 closure record now passes its actual ledger gate after the fresh M007 audit join: 24 bounded captures produced 198 named test events and 958 Go JSON events; 23 of 27 root rows are full selected-scope local passes and four parent rows remain explicitly partial for Phase 38. The current audit has EVD-17 as its only pending requirement. This confirms the bounded acceptance/evidence partition, not a new Phase 35 optimization/UBSan run or completion of hosted/native residuals. EVD-17 and the retained hosted automation remain Phase 38 work; no human UAT item is introduced.
+
+### Phase 38 source refresh — 2026-10-17
+
+The current code identity is `ca5f78a40eb7640b016a8f0a040044f3c1377171`, with code digest `9cb9896984d35ec6f8d44029de8e8b8b30fb7147795970f3be731fe4b96b1ff3`. Inspection of the only code delta since `bcfc6c69db4f1bd9f47d37c80b4c2a5a80f7d094` found it confined to `internal/compiler/session/session_phase38_receipts_test.go`: the Phase 38 producer control drops a duplicate `/usr/bin:/bin` Go-absence assumption while retaining the private sh-only unavailable-Go control, and derives the expected host label from the supported runtime OS. No Phase 35 implementation, feature test, or native behavior changed.
+
+Current Phase 37.2 validation records all 24 fixed bounded captures re-executed at this code digest: 198 selected test observations, 958 Go JSON events, 25,474 ms summed child time, zero failures/skips, and the actual closure gate valid. The separate Phase 38 producer-protocol selector is a narrow test-control check, not a Phase 35 bitwise/native matrix or evidence of Linux execution. The four partial parent rows and hosted work remain Phase 38 obligations; the fresh M007 audit leaves EVD-17 as the sole pending requirement. These receipts support the stated current-source boundary but do not newly execute Phase 35 acceptance tests; historical Phase 35 matrices and expensive parents remain labeled at their actual runs.
 
 ### Required artifacts
 
