@@ -249,7 +249,7 @@ func CRC32MaterializeCase(t testing.TB, dir string, row CRC32Case, recipes map[s
 		return row.Path
 	case "fifo":
 		if err := syscall.Mkfifo(filepath.Join(dir, row.Path), 0o600); err != nil {
-			t.Skipf("env:fifo unavailable: %v", err)
+			t.Skipf("env:mkfifo unavailable: %v", err)
 		}
 		return row.Path
 	case "symlink":
@@ -261,7 +261,7 @@ func CRC32MaterializeCase(t testing.TB, dir string, row CRC32Case, recipes map[s
 			t.Fatal(err)
 		}
 		if err := os.Symlink(row.Target, filepath.Join(dir, row.Path)); err != nil {
-			t.Skipf("env:input symlink unavailable: %v", err)
+			t.Skipf("env:symlink unavailable: %v", err)
 		}
 		return row.Path
 	case "mode000":

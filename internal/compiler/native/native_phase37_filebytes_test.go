@@ -332,13 +332,13 @@ func TestPhase37CRC32Sanitizer(t *testing.T) {
 	available := false
 	t.Run("host-capability", func(t *testing.T) {
 		if _, err := native.DefaultRunner().ProbeSanitizerRuntime(context.Background()); err != nil {
-			t.Skipf("env:focused ASan+UBSan unavailable on this host: %v", err)
+			t.Skipf("env:clang ASan+UBSan unavailable on this host: %v", err)
 		}
 		available = true
 	})
 	if !available {
 		t.Run("sanitized-crc-consumer-and-adapter-errors", func(t *testing.T) {
-			t.Skip("env:ASan+UBSan host-capability subtest did not pass")
+			t.Skip("env:clang host-capability subtest did not pass")
 		})
 		return
 	}

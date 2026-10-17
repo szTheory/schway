@@ -2805,6 +2805,9 @@ var debtRegisterEnvironmentalSet = map[string]bool{
 	"case-insensitive-fs": true,
 	// Phase 31 D-20: running as the superuser makes a mode-000 file readable; a capability of the host, never debt.
 	"root": true,
+	// D-11 authorizes this only for CRC32MaterializeCase's os.Stat/ModeDevice
+	// capability check; it does not generalize device-related skips.
+	"device": true,
 }
 
 // debtRegisterModuleTestNames scans every *_test.go file in the module
@@ -3983,6 +3986,24 @@ func TestDebtRegisterWitnessGrammarIsClosed(t *testing.T) {
 		}
 		if len(problems) == 0 {
 			t.Fatal("an env: token outside the closed set should fail, but nothing was reported")
+		}
+	})
+
+	t.Run("authorized device token passes for the actual ModeDevice capability check", func(t *testing.T) {
+		path := debtRegisterWitnessGrammarFixture(t, "DEFINED (withdrawn)", "env:device")
+		if problems, err := debtRegisterProblems(path); err != nil || len(problems) != 0 {
+			t.Fatalf("authorized env:device token should pass: err=%v problems=%v", err, problems)
+		}
+	})
+
+	t.Run("invented device token fails", func(t *testing.T) {
+		path := debtRegisterWitnessGrammarFixture(t, "DEFINED (withdrawn)", "env:device-special")
+		problems, err := debtRegisterProblems(path)
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		if len(problems) == 0 {
+			t.Fatal("an invented device token must not inherit env:device authority")
 		}
 	})
 
