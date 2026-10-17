@@ -1078,6 +1078,14 @@ var checkCommandPeerSeam = false
 // tests use it to pin the admission order without merging peer predicates.
 var checkCommandPeerObservedForTest func(string)
 
+// checkCommandProgramMutatorForTest is a nil-by-default, test-only seam for
+// exercising CheckCommandFile's real admission path with a copied malformed
+// core program. The callback is invoked only after check has produced no
+// diagnostics and before admitProgram; it may transform only the supplied
+// program value and cannot inject a peer verdict. Tests deep-copy before
+// changing a fact. Production leaves this hook nil.
+var checkCommandProgramMutatorForTest func(core.Program) core.Program
+
 func observeCheckCommandPeer(name string) {
 	if checkCommandPeerObservedForTest != nil {
 		checkCommandPeerObservedForTest(name)
@@ -1117,6 +1125,9 @@ func CheckCommandFile(path string) (protocol.Result, error) {
 		result.Status = protocol.StatusInvalid
 		result.Diagnostics = checked.Diagnostics
 		return completeCommand(result, started, checked.Work), nil
+	}
+	if checkCommandProgramMutatorForTest != nil {
+		checked.Program = checkCommandProgramMutatorForTest(checked.Program)
 	}
 	admitted, admitDiagnostics := admitProgram(checked)
 	if len(admitDiagnostics) > 0 {

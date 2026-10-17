@@ -11,6 +11,7 @@ import (
 	"github.com/szTheory/schway/internal/compiler/core"
 	"github.com/szTheory/schway/internal/compiler/corevalidate"
 	"github.com/szTheory/schway/internal/compiler/interp"
+	"github.com/szTheory/schway/internal/compiler/originvalidate"
 	"github.com/szTheory/schway/internal/compiler/pathoracle"
 	"github.com/szTheory/schway/internal/compiler/protocol"
 	"github.com/szTheory/schway/internal/compiler/session"
@@ -641,47 +642,128 @@ func TestInterfaceCommandsReportPeerRefusalAsInvalid(t *testing.T) {
 	})
 }
 
-// TestCheckCommandPeerConsultMutationKilled is Task 3's own observation
-// that control:check.peer_consulted fails under its seeded fault (QLT-08):
-// a control never seen to fail is not evidence. With checkCommandPeerSeam
-// enabled, CheckCommandFile skips the peer entirely and WRONGLY reports
-// StatusPass on relay_escort_witness.schway; with the seam restored, it
-// correctly refuses with core.move_while_borrowed. Both directions are
-// asserted in one test, so a control that is green for the wrong reason
-// (e.g. a no-op seam) fails here.
+// TestCheckCommandPeerConsultMutationKilled proves through CheckCommandFile
+// that a single malformed PointID is refused by core only: origin/path accept
+// the identical copied core, skipping core makes command admission unsafe,
+// restoring core produces its named refusal, and restoring the mutation
+// hook returns the clean source to StatusPass.
 func TestCheckCommandPeerConsultMutationKilled(t *testing.T) {
-	// relay_escort_witness.schway was this test's fixture through Phase 07:
-	// check itself admitted it, so a peer-consult seam that wrongly skips
-	// the peer entirely made CheckCommandFile wrongly report StatusPass,
-	// proving the peer consult load-bearing. Phase 08 closes the
-	// interprocedural half of D-03-02 (Task 2/3): check now independently
-	// refuses this exact fixture via its own new
-	// check.interprocedural_loan_liveness law, BEFORE CheckCommandFile ever
-	// reaches the peer-consult seam -- so this fixture can no longer
-	// demonstrate the seam is load-bearing (it would report StatusInvalid
-	// regardless of the seam). duplicate_function_name.schway is the
-	// remaining declared divergence (peerDivergenceExpected): check admits
-	// it cleanly and only the peer's independent function-ID uniqueness
-	// check refuses it, which is exactly the shape this mutation-kill needs.
-	fixture := phase07Fixture(t, "duplicate_function_name.schway")
+	const source = `module t.peer_point
 
-	restore := session.SetCheckCommandPeerSeamForTest(true)
-	wronglyPermissive, err := session.CheckCommandFile(fixture)
-	restore()
-	if err != nil {
-		t.Fatalf("CheckCommandFile (seam on) returned an error: %v", err)
+export {
+  fn main
+}
+
+fn main(value: Byte) -> Byte {
+  value
+}
+`
+	path := filepath.Join(t.TempDir(), "main.schway")
+	if err := os.WriteFile(path, []byte(source), 0o600); err != nil {
+		t.Fatal(err)
 	}
-	if wronglyPermissive.Status != protocol.StatusPass {
-		t.Fatalf("with the seam ON, expected the mutation to wrongly report %s, got %s -- the seam is not load-bearing", protocol.StatusPass, wronglyPermissive.Status)
+	checked, err := session.CheckFile(path)
+	if err != nil || len(checked.Diagnostics) != 0 {
+		t.Fatalf("checker-clean Byte identity diagnostics=%+v err=%v", checked.Diagnostics, err)
+	}
+	forged := phase372WrongPointID(t, checked.Program)
+	coreResult := corevalidate.Validate(forged)
+	if coreResult.Valid || len(coreResult.Problems) != 1 || coreResult.Problems[0].Code != "core.operation_order" {
+		t.Fatalf("core peer on copied PointID mutation valid=%v problems=%+v, want only core.operation_order", coreResult.Valid, coreResult.Problems)
+	}
+	if problems := originvalidate.ValidatePublished(forged); len(problems) != 0 {
+		t.Fatalf("origin peer refused the PointID-only mutation: %+v", problems)
+	}
+	if err := pathoracle.ValidateLocalOwnerPaths(forged); err != nil {
+		t.Fatalf("path peer refused the PointID-only mutation: %v", err)
 	}
 
-	correctlyRefusing, err := session.CheckCommandFile(fixture)
-	if err != nil {
-		t.Fatalf("CheckCommandFile (seam restored) returned an error: %v", err)
+	var observed []string
+	restoreObserver := session.SetCheckCommandPeerObserverForTest(func(peer string) { observed = append(observed, peer) })
+	t.Cleanup(restoreObserver)
+	baseline, err := session.CheckCommandFile(path)
+	if err != nil || baseline.Status != protocol.StatusPass || len(baseline.Diagnostics) != 0 {
+		t.Fatalf("nil mutation baseline status=%s diagnostics=%+v err=%v, want clean pass", baseline.Status, baseline.Diagnostics, err)
 	}
-	if correctlyRefusing.Status != protocol.StatusInvalid || len(correctlyRefusing.Diagnostics) != 1 || correctlyRefusing.Diagnostics[0].Code != "core.duplicate_function_id" {
-		t.Fatalf("with the seam restored, expected exactly one core.duplicate_function_id diagnostic, got status=%s diagnostics=%+v", correctlyRefusing.Status, correctlyRefusing.Diagnostics)
+	if want := []string{"corevalidate", "originvalidate", "pathoracle"}; !reflect.DeepEqual(observed, want) {
+		t.Fatalf("clean baseline peer order=%v, want %v", observed, want)
 	}
+	observed = nil
+
+	var mutationSeen core.Program
+	restoreMutation := session.SetCheckCommandProgramMutatorForTest(func(program core.Program) core.Program {
+		mutationSeen = phase372WrongPointID(t, program)
+		return mutationSeen
+	})
+	t.Cleanup(restoreMutation)
+	restoreCoreSeam := session.SetCheckCommandPeerSeamForTest(true)
+	t.Cleanup(restoreCoreSeam)
+	unsafePass, err := session.CheckCommandFile(path)
+	restoreCoreSeam()
+	restoreMutation()
+	if err != nil || unsafePass.Status != protocol.StatusPass || len(unsafePass.Diagnostics) != 0 {
+		t.Fatalf("core-skipped mutated command status=%s diagnostics=%+v err=%v, want unsafe pass", unsafePass.Status, unsafePass.Diagnostics, err)
+	}
+	if !reflect.DeepEqual(mutationSeen, forged) {
+		t.Fatal("CheckCommandFile's mutator did not hand the exact independently-tested malformed copy to admission")
+	}
+	if want := []string{"originvalidate", "pathoracle"}; !reflect.DeepEqual(observed, want) {
+		t.Fatalf("core-skipped mutation peer order=%v, want %v", observed, want)
+	}
+
+	observed = nil
+	mutationSeen = core.Program{}
+	restoreMutation = session.SetCheckCommandProgramMutatorForTest(func(program core.Program) core.Program {
+		mutationSeen = phase372WrongPointID(t, program)
+		return mutationSeen
+	})
+	t.Cleanup(restoreMutation)
+	correctlyRefusing, err := session.CheckCommandFile(path)
+	restoreMutation()
+	if err != nil || correctlyRefusing.Status != protocol.StatusInvalid || len(correctlyRefusing.Diagnostics) != 1 || correctlyRefusing.Diagnostics[0].Code != "core.operation_order" {
+		t.Fatalf("core-enabled mutated command status=%s diagnostics=%+v err=%v, want one core.operation_order refusal", correctlyRefusing.Status, correctlyRefusing.Diagnostics, err)
+	}
+	if !reflect.DeepEqual(mutationSeen, forged) {
+		t.Fatal("core-enabled CheckCommandFile did not receive the same malformed copy")
+	}
+	if want := []string{"corevalidate"}; !reflect.DeepEqual(observed, want) {
+		t.Fatalf("core refusal peer order=%v, want %v before short-circuit", observed, want)
+	}
+
+	observed = nil
+	restored, err := session.CheckCommandFile(path)
+	if err != nil || restored.Status != protocol.StatusPass || len(restored.Diagnostics) != 0 {
+		t.Fatalf("restored nil-hook command status=%s diagnostics=%+v err=%v, want clean pass", restored.Status, restored.Diagnostics, err)
+	}
+	if want := []string{"corevalidate", "originvalidate", "pathoracle"}; !reflect.DeepEqual(observed, want) {
+		t.Fatalf("restored source peer order=%v, want %v", observed, want)
+	}
+
+	duplicate := phase07Fixture(t, "duplicate_function_name.schway")
+	duplicateResult, err := session.CheckCommandFile(duplicate)
+	if err != nil || duplicateResult.Status != protocol.StatusInvalid || len(duplicateResult.Diagnostics) != 1 || duplicateResult.Diagnostics[0].Code != "core.duplicate_function_id" {
+		t.Fatalf("independent duplicate-ID control status=%s diagnostics=%+v err=%v, want one core.duplicate_function_id refusal", duplicateResult.Status, duplicateResult.Diagnostics, err)
+	}
+}
+
+func phase372WrongPointID(t *testing.T, program core.Program) core.Program {
+	t.Helper()
+	mutated := phase30CloneProgram(t, program)
+	for functionIndex := range mutated.Functions {
+		linear := mutated.Functions[functionIndex].Linear
+		if linear == nil {
+			continue
+		}
+		for operationIndex := range linear.Operations {
+			if linear.Operations[operationIndex].PointID == "" {
+				t.Fatalf("fixture operation has no PointID to mutate: %+v", linear.Operations[operationIndex])
+			}
+			linear.Operations[operationIndex].PointID += ":forged"
+			return mutated
+		}
+	}
+	t.Fatal("checker-clean Byte identity had no linear operation to mutate")
+	return core.Program{}
 }
 
 // TestInterfacePeerRefusalMutationKilled is Task 3's own observation that

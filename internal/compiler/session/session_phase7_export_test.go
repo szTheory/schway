@@ -58,6 +58,16 @@ func SetCheckCommandPeerSeamForTest(disable bool) (restore func()) {
 	return func() { checkCommandPeerSeam = previous }
 }
 
+// SetCheckCommandProgramMutatorForTest installs a nil-by-default copied-core
+// mutation seam used only to exercise CheckCommandFile's actual peer
+// admission. The callback transforms a core.Program; it cannot supply a
+// verdict. Callers must deep-copy before mutating and defer the restore.
+func SetCheckCommandProgramMutatorForTest(mutator func(core.Program) core.Program) (restore func()) {
+	previous := checkCommandProgramMutatorForTest
+	checkCommandProgramMutatorForTest = mutator
+	return func() { checkCommandProgramMutatorForTest = previous }
+}
+
 // SetInterfacePeerRefusalSeamForTest installs 07-10 Task 2's
 // control:interface.peer_refusal_is_invalid fault-injection seam and
 // returns a restore func the caller MUST defer immediately.
