@@ -1,6 +1,6 @@
 ---
 phase: 36-scalar-helper-calls
-verified: 2026-10-17T05:05:10Z
+verified: 2026-10-17T07:37:26Z
 status: passed
 score: "32/32 must-haves verified"
 covered_files:
@@ -136,7 +136,7 @@ covered_files:
   - "testdata/phase36/surface-census.json"
   - "testdata/phase36/surface-witnesses.json"
   - "testdata/phase371/compatibility-amendments.json"
-covered_digest: "v3:sha256:6e896cddecca89d427c7c7c6245158b2594ed3621500322f83e0c2f8c512aee1"
+covered_digest: "v3:sha256:8ad42764ccc8f404682e72279c867e8d905b02d6ab8558a254db81c4515fa688"
 behavior_unverified: 0
 overrides_applied: 0
 re_verification:
@@ -155,7 +155,7 @@ decision_coverage:
 
 **Phase Goal:** A scalar function calls another scalar function with one U64 or Bool argument and uses its result, including imported modules, with the same defect behavior on both engines and independent call derivation by every peer.
 
-**Verified:** 2026-10-17T05:05:10Z
+**Verified:** 2026-10-17T07:37:26Z
 **Status:** passed
 **Verification mode:** Initial-mode refresh. The previous report had no gaps section, so all roadmap and plan truths were re-established rather than presumed.
 
@@ -213,6 +213,8 @@ The Phase 37.2 current-input `fix-02-core` capture passed these eight exact sele
 The 37.1 engine/defect/mutation receipts and Phase 37 `37-REFRESH-REGRESSION.json` remain historical evidence. The changed process parents are not newly green: `TestPhase36EngineCallMutationControls`, `TestPhase36HelperOptimizationMatrix`, `TestPhase36LegacyByteViewCalleeBounds`, and `TestPhase36NativeByteViewCallerArgumentBoundary` were not rerun after harness migration. The 37.2-03 source summary and current clean review/security gates confirm preserved child exit handling, named assertions, native optimization flags, and no-op/restored controls, but do not replace those executions. Phase 38 owns the remaining hosted native/mutation verification and EVD-17; EVD-17 stays Pending. No hosted or two-host result is claimed, and these automated residuals do not create a human UAT item.
 
 The preceding report's “current” 37.1 receipts and test descriptions refer to their recorded 2026-10-16 input/source basis; this amendment supersedes any implication that those parent selectors were freshly executed on Phase 37.2. The covered-input fingerprint includes this phase's plans/summaries/evidence, its implementation/test/fixture files, immutable 37/37.1 receipts, and Phase 37.2 context, summaries, Plan05 handoff, current review/security and validation. It excludes other agents' canonical verification reports; planning-root ROADMAP/REQUIREMENTS are inert inputs.
+
+The final Phase 37.2 closure record now passes its actual ledger gate after the fresh M007 audit join: 24 bounded captures produced 198 named test events and 958 Go JSON events; 23 of 27 root rows are full selected-scope local passes and four parent rows remain explicitly partial for Phase 38. The current audit has EVD-17 as its only pending requirement. This confirms the bounded acceptance/evidence partition, not fresh execution of the expensive Phase 36 native/mutation parents or hosted residuals. EVD-17 and the retained hosted automation remain Phase 38 work; no human UAT item is introduced.
 
 ## Required Artifacts
 

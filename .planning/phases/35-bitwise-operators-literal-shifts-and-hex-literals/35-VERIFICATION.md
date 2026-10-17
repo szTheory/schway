@@ -1,6 +1,6 @@
 ---
 phase: 35-bitwise-operators-literal-shifts-and-hex-literals
-verified: 2026-10-17T05:05:10Z
+verified: 2026-10-17T07:37:26Z
 status: passed
 score: "38/38 truths verified"
 covered_files:
@@ -128,7 +128,7 @@ covered_files:
   - "testdata/phase35/value-vectors.json"
   - "testdata/phase371/compatibility-amendments.json"
   - "testdata/phase371/pre-emitter-census.json"
-covered_digest: "v3:sha256:3d6ad9bf207d331f5fe436f44620afea43cf3f23560a70bc90bbcce548c1a2f4"
+covered_digest: "v3:sha256:abe40fefaf8f323a860d18e0ae550dc24a17a712114e011e6468531f6f33a23a"
 behavior_unverified: 0
 overrides_applied: 0
 decision_coverage:
@@ -141,7 +141,7 @@ human_verification: []
 # Phase 35: Bitwise Operators, Literal Shifts, and Hex Literals Verification Report
 
 **Phase Goal:** Ordinary Schway scalar code can use U64 `^`, `&`, `|`, literal-amount `<<` and `>>`, and hex literals, with one defined meaning on every engine and optimization level, no C17 shift undefined behavior, and no new defect path.
-**Verified:** 2026-10-17T05:05:10Z
+**Verified:** 2026-10-17T07:37:26Z
 **Status:** passed
 **Re-verification:** No — the prior passed report had no gaps; must-haves were re-established from the roadmap and eight plans.
 **Prior report:** Passed 38/38 with no `gaps:` section, but became stale after the Phase 37.1 source-delta refresh.
@@ -227,6 +227,8 @@ The current-input Phase 37.2 focused captures are limited compatibility baseline
 The 37.1 raw receipts and the Phase 37 `37-REFRESH-REGRESSION.json` remain historical evidence. The 37.2-03 summary explicitly labels the expensive mutation/native parents as not newly green after bounded-runner migration. In particular, `TestPhase35AdmissionRefusalMutationControls`, `TestPhase35PeerTransferMutationControls`, `TestPhase35ExistingAdlerAnswers`, and `TestPhase35AdlerWrongShiftControl` were not rerun in the current local refresh. Source inspection and the current independent review/security gates verify that the migrated harness preserves child `CLIResult.Exit`, named assertion controls, and no-op/restored checks; that review is not a new runtime pass. Phase 37.2-04 assigns the Adler/admission native work to Phase 38 hosted verification. EVD-17 remains Pending and owned exclusively by Phase 38; no hosted or two-host result is claimed. These are automated hosted residuals, not outstanding human UAT items.
 
 This report's prior `Current source delta and evidence` section and its 37.1 raw-log wording describe the 2026-10-16 verification point. The refresh above is the current boundary. The covered-input fingerprint includes this phase's own plan/summary/evidence, current Phase 35 source/tests/fixtures, immutable 37/37.1 receipt files, and the Phase 37.2 context, summaries, Plan05 handoff, current review/security and validation. It deliberately excludes other agents' canonical verification reports; planning-root ROADMAP/REQUIREMENTS remain inert inputs.
+
+The final Phase 37.2 closure record now passes its actual ledger gate after the fresh M007 audit join: 24 bounded captures produced 198 named test events and 958 Go JSON events; 23 of 27 root rows are full selected-scope local passes and four parent rows remain explicitly partial for Phase 38. The current audit has EVD-17 as its only pending requirement. This confirms the bounded acceptance/evidence partition, not a new Phase 35 optimization/UBSan run or completion of hosted/native residuals. EVD-17 and the retained hosted automation remain Phase 38 work; no human UAT item is introduced.
 
 ### Required artifacts
 
