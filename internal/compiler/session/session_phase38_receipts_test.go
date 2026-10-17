@@ -151,6 +151,17 @@ func TestPhase38ManifestConsumerBindings(t *testing.T) {
 			lines[line]++
 		}
 	}
+	_, routeAuditNames := phase38CaptureGoJSON(t, "./cmd/schway", "^TestPhase32PublicRouteAudit$")
+	var routeAuditEvents []string
+	for _, line := range strings.Split(string(manifest), "\n") {
+		fields := strings.Fields(line)
+		if len(fields) == 4 && fields[0] == "#" && fields[1] == "event" && fields[2] == "route-audit" {
+			routeAuditEvents = append(routeAuditEvents, fields[3])
+		}
+	}
+	if !reflect.DeepEqual(routeAuditEvents, routeAuditNames) {
+		t.Fatalf("route-audit manifest events differ from source Go JSON: manifest=%v source=%v", routeAuditEvents, routeAuditNames)
+	}
 	for _, consumer := range []string{"crc32", "crc_low"} {
 		cases, err := testsupport.CRC32CaseMatrix()
 		if err != nil {
@@ -237,6 +248,58 @@ func TestPhase38ProducerInventoryControls(t *testing.T) {
 		wrongPackage := phase38MutateGoJSONPackage(t, raw, names)
 		wrongFixture := phase38NewBindingFixtureForControl(t, "codedigest", "./internal/compiler/session", "^TestPhase32CodeDigest$", names, wrongPackage)
 		phase38RequireRefusal(t, phase38RunBinding(t, wrongFixture, wrongFixture.run, wrongFixture.linuxLog, wrongFixture.macosLog), "control_event_inventory")
+	})
+
+	t.Run("actual-route-audit-json-capture-and-binding", func(t *testing.T) {
+		env := phase38EnvWith(os.Environ(), "GOCACHE", "/tmp/ai-lang-verification-gocache")
+		env = phase38EnvWith(env, "PHASE38_TEST_CONTROL_CAPTURE", "route-audit")
+		env = phase38EnvWith(env, "PHASE38_RUN_ID", "9001")
+		env = phase38EnvWith(env, "PHASE38_RUN_ATTEMPT", "1")
+		produced := phase33RunAtEnv(t, testsupport.ProjectPath(), "scripts/verify-phase32.sh", env, "--milestone", "M007")
+		if produced.exit != 0 || !strings.Contains(produced.stdout, "phase38 control name=route-audit package=./cmd/schway") {
+			t.Fatalf("producer's bounded route-audit JSON capture failed: exit=%d stdout=%q stderr=%q", produced.exit, produced.stdout, produced.stderr)
+		}
+		producerJSON, producerNames := phase38CaptureProducerOutput(t, produced.stdout, "route-audit")
+		realJSON, realNames := phase38CaptureGoJSON(t, "./cmd/schway", "^TestPhase32PublicRouteAudit$")
+		if !reflect.DeepEqual(producerNames, realNames) {
+			t.Fatalf("route-audit producer and source Go JSON names differ: producer=%v source=%v", producerNames, realNames)
+		}
+		if !bytes.Equal(producerJSON, realJSON) {
+			t.Fatalf("route-audit producer bytes differ from the bounded source Go JSON capture")
+		}
+
+		fixture := phase38NewBindingFixtureForControl(t, "route-audit", "./cmd/schway", "^TestPhase32PublicRouteAudit$", realNames, producerJSON)
+		valid := phase38RunBinding(t, fixture, fixture.run, fixture.linuxLog, fixture.macosLog)
+		if valid.exit != 0 || !strings.Contains(valid.stdout, "phase38 binding: status=pass") {
+			t.Fatalf("binding parser rejected the real route-audit producer events: exit=%d stdout=%q stderr=%q", valid.exit, valid.stdout, valid.stderr)
+		}
+
+		missing := phase38MutateGoJSONTestEvent(t, producerJSON, "TestPhase32PublicRouteAudit/programs-line-drift", "run", "")
+		missing = phase38MutateGoJSONTestEvent(t, missing, "TestPhase32PublicRouteAudit/programs-line-drift", "pass", "")
+		missingFixture := phase38NewBindingFixtureForControl(t, "route-audit", "./cmd/schway", "^TestPhase32PublicRouteAudit$", realNames, missing)
+		phase38RequireRefusal(t, phase38RunBinding(t, missingFixture, missingFixture.run, missingFixture.linuxLog, missingFixture.macosLog), "control_event_incomplete")
+
+		skipped := phase38MutateGoJSONTestEvent(t, producerJSON, "TestPhase32PublicRouteAudit/programs-line-drift", "run", "skip")
+		skippedFixture := phase38NewBindingFixtureForControl(t, "route-audit", "./cmd/schway", "^TestPhase32PublicRouteAudit$", realNames, skipped)
+		phase38RequireRefusal(t, phase38RunBinding(t, skippedFixture, skippedFixture.run, skippedFixture.linuxLog, skippedFixture.macosLog), "control_test_skipped")
+
+		runMutatedProducer := func(raw []byte) phase33CommandResult {
+			mutationEnv := phase38ProducerJSONMutationEnv(t, raw)
+			mutationEnv = phase38EnvWith(mutationEnv, "PHASE38_TEST_CONTROL_CAPTURE", "route-audit")
+			mutationEnv = phase38EnvWith(mutationEnv, "PHASE38_RUN_ID", "9001")
+			mutationEnv = phase38EnvWith(mutationEnv, "PHASE38_RUN_ATTEMPT", "1")
+			return phase33RunAtEnv(t, testsupport.ProjectPath(), "scripts/verify-phase32.sh", mutationEnv, "--milestone", "M007")
+		}
+		missingProducer := runMutatedProducer(missing)
+		if missingProducer.exit == 0 || !strings.Contains(missingProducer.stdout+missingProducer.stderr, "missing or partial required event in route-audit") ||
+			!strings.Contains(missingProducer.stdout+missingProducer.stderr, "control_inventory_failed") {
+			t.Fatalf("producer accepted missing route-audit child events: exit=%d stdout=%q stderr=%q", missingProducer.exit, missingProducer.stdout, missingProducer.stderr)
+		}
+		skippedProducer := runMutatedProducer(skipped)
+		if skippedProducer.exit == 0 || !strings.Contains(skippedProducer.stdout+skippedProducer.stderr, "required test skipped: TestPhase32PublicRouteAudit/programs-line-drift") ||
+			!strings.Contains(skippedProducer.stdout+skippedProducer.stderr, "control_inventory_failed") {
+			t.Fatalf("producer accepted a skipped route-audit child: exit=%d stdout=%q stderr=%q", skippedProducer.exit, skippedProducer.stdout, skippedProducer.stderr)
+		}
 	})
 
 	fixture := phase38NewBindingFixture(t)
@@ -1207,6 +1270,45 @@ func phase38MutateGoJSONPackage(t *testing.T, raw []byte, names []string) []byte
 		}
 	}
 	return bytes.Clone(result)
+}
+
+func phase38MutateGoJSONTestEvent(t *testing.T, raw []byte, testName, action, replacementAction string) []byte {
+	t.Helper()
+	if len(raw) == 0 || !bytes.HasSuffix(raw, []byte("\n")) {
+		t.Fatal("real Go JSON capture is empty or incomplete")
+	}
+	var mutated bytes.Buffer
+	matched := 0
+	for _, line := range bytes.Split(bytes.TrimSuffix(raw, []byte("\n")), []byte("\n")) {
+		var item map[string]json.RawMessage
+		if err := json.Unmarshal(line, &item); err != nil {
+			t.Fatalf("real Go JSON event is invalid before test-event mutation: %v", err)
+		}
+		var gotAction, gotTest string
+		if err := json.Unmarshal(item["Action"], &gotAction); err != nil {
+			t.Fatalf("Go JSON event has invalid Action before mutation: %v", err)
+		}
+		if err := json.Unmarshal(item["Test"], &gotTest); err != nil && len(item["Test"]) > 0 {
+			t.Fatalf("Go JSON event has invalid Test before mutation: %v", err)
+		}
+		if gotAction == action && gotTest == testName {
+			matched++
+			if replacementAction == "" {
+				continue
+			}
+			item["Action"], _ = json.Marshal(replacementAction)
+		}
+		encoded, err := json.Marshal(item)
+		if err != nil {
+			t.Fatalf("could not encode mutated Go JSON event: %v", err)
+		}
+		mutated.Write(encoded)
+		mutated.WriteByte('\n')
+	}
+	if matched != 1 {
+		t.Fatalf("expected one %s event for %q to mutate, found %d", action, testName, matched)
+	}
+	return bytes.Clone(mutated.Bytes())
 }
 
 func phase38GoJSONRunPassSignatures(t *testing.T, raw []byte) []string {
