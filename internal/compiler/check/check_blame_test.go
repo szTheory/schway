@@ -748,11 +748,13 @@ func TestBlameMovesNoPrimarySpanToday(t *testing.T) {
 		"syntax.expected_arrow":             true,
 		"syntax.expected_colon":             true,
 		"syntax.expected_declaration":       true,
-		"syntax.expected_lbrace":            true,
-		"syntax.expected_rbrace":            true,
-		"syntax.expected_rparen":            true,
-		"syntax.expected_type":              true,
-		"syntax.unexpected_byte":            true,
+		// Phase37.2: Phase34 recovery owns malformed.schway arrows at150/157.
+		"syntax.expected_fat_arrow": true,
+		"syntax.expected_lbrace":    true,
+		"syntax.expected_rbrace":    true,
+		"syntax.expected_rparen":    true,
+		"syntax.expected_type":      true,
+		"syntax.unexpected_byte":    true,
 	}
 
 	seenInterproceduralCode := map[string]bool{}

@@ -1,6 +1,8 @@
 package check
 
 import (
+	"crypto/sha256"
+	"fmt"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -8,6 +10,7 @@ import (
 	"testing"
 
 	"github.com/szTheory/schway/internal/compiler/core"
+	"github.com/szTheory/schway/internal/compiler/diagnostic"
 	"github.com/szTheory/schway/internal/compiler/syntax"
 )
 
@@ -356,6 +359,37 @@ var interproceduralOrderingBaseline = map[string][2]string{
 // pass, proving the table was transcribed correctly) and after plan 09-09's
 // restructure (must pass, or the difference must be justified and the table
 // entry updated in that plan's own commit).
+// Phase37.2 successor, 2026-10-16: Phase34-04 parser recovery owns only
+// surviving lexer error moves to159:160; identity hashing is unchanged. Keep
+// the original Phase09 tuple in the frozen table and bind this amendment to
+// exact source bytes, old/new tuples and the three independent ownership facts.
+//
+//157:158 (expected_fat_arrow), removing its duplicate lexer error. The first
+func phase372MalformedOrderingSuccessor(path string, source []byte, old, current [2]string, diagnostics []diagnostic.Diagnostic) bool {
+	if path != "phase1/malformed.schway" || fmt.Sprintf("%x", sha256.Sum256(source)) != "309bd8935a51ecb20ffb7f028ef523be63c7e21342b35ed867983f38570e2e96" ||
+		old != [2]string{"syntax.unexpected_byte", "diagnostic:ccb9bcd29f3e8d96fa0368b6"} ||
+		current != [2]string{"syntax.unexpected_byte", "diagnostic:125f788a6a9bb418803ecc05"} {
+		return false
+	}
+	expected := map[int]struct{ code, id string }{
+		157: {"syntax.expected_fat_arrow", ""},
+		159: {"syntax.unexpected_byte", "diagnostic:125f788a6a9bb418803ecc05"},
+		161: {"syntax.unexpected_byte", "diagnostic:ef47f1b1f1524abd6766d9f8"},
+	}
+	for _, d := range diagnostics {
+		if d.Primary.Start == 157 && d.Code == "syntax.unexpected_byte" {
+			return false
+		}
+		if want, ok := expected[d.Primary.Start]; ok {
+			if d.Code != want.code || d.Primary.End != d.Primary.Start+1 || (want.id != "" && d.ID != want.id) {
+				return false
+			}
+			delete(expected, d.Primary.Start)
+		}
+	}
+	return len(expected) == 0
+}
+
 func TestInterproceduralDiagnosticOrderingStability(t *testing.T) {
 	var paths []string
 	for _, dir := range interproceduralOrderingBaselineDirs {
@@ -404,6 +438,37 @@ func TestInterproceduralDiagnosticOrderingStability(t *testing.T) {
 			t.Fatalf("%s: newly refused with code %q, id %q -- not present in the pre-restructure baseline; if this is expected, this table must be updated with a written justification, never silently", rel, code, id)
 		}
 		seen[rel] = true
+		if rel == "phase1/malformed.schway" {
+			current := [2]string{code, id}
+			if !phase372MalformedOrderingSuccessor(rel, source, want, current, parsed.Diagnostics) {
+				t.Fatalf("%s: exact Phase37.2 ownership successor refused", rel)
+			}
+			t.Run("successor_discriminates", func(t *testing.T) {
+				badOld, badNew := want, current
+				badOld[1] = "diagnostic:altered"
+				badNew[1] = "diagnostic:altered"
+				badSource := append(append([]byte(nil), source...), '\n')
+				if phase372MalformedOrderingSuccessor("phase2/malformed.schway", source, want, current, parsed.Diagnostics) ||
+					phase372MalformedOrderingSuccessor(rel, badSource, want, current, parsed.Diagnostics) ||
+					phase372MalformedOrderingSuccessor(rel, source, badOld, current, parsed.Diagnostics) ||
+					phase372MalformedOrderingSuccessor(rel, source, want, badNew, parsed.Diagnostics) ||
+					phase372MalformedOrderingSuccessor(rel, source, want, current, nil) {
+					t.Fatal("stale/wrong-fixture/missing/altered successor accepted")
+				}
+				for _, start := range []int{157, 159, 161} {
+					changed := append([]diagnostic.Diagnostic(nil), parsed.Diagnostics...)
+					for i := range changed {
+						if changed[i].Primary.Start == start {
+							changed[i].Primary.End++
+						}
+					}
+					if phase372MalformedOrderingSuccessor(rel, source, want, current, changed) {
+						t.Fatalf("altered span%d accepted", start)
+					}
+				}
+			})
+			want = current
+		}
 		if code != want[0] || id != want[1] {
 			t.Fatalf("%s: baseline mismatch: want (code=%q, id=%q), got (code=%q, id=%q) -- a difference here must be justified in the owning plan's SUMMARY, not silently regenerated", rel, want[0], want[1], code, id)
 		}

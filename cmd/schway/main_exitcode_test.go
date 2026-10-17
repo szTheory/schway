@@ -62,10 +62,10 @@ func TestAppVerifySourceRefusalExitsInvalid(t *testing.T) {
 		}}
 	}
 	refusals := []struct {
-		name, path, code string
+		name, path, code, diagnostic, metrics string
 	}{
-		{"corevalidate", "testdata/phase07/duplicate_function_name.schway", "core.duplicate_function_id"},
-		{"entry_ambiguous", "testdata/phase12/payload_borrow_interaction.schway", "core.entry_ambiguous"},
+		{"corevalidate", "testdata/phase07/duplicate_function_name.schway", "core.duplicate_function_id", "diagnostic:6acdff3afecbd266ec4f8306 core.duplicate_function_id [0:0]: s1:phase07.duplicate_function_name:fn:helper\n", "metrics elapsed_ns=0 peak_rss=unavailable output_bytes=243 recomputed_work=0\n"},
+		{"entry_ambiguous", "testdata/phase12/payload_borrow_interaction.schway", "core.entry_ambiguous", "diagnostic:1805c07e2116880a3b779154 core.entry_ambiguous [0:0]: program entry is ambiguous: in-degree-zero roots s1:result.payload_borrow_interaction:fn:choose, s1:result.payload_borrow_interaction:fn:identity; add `fn main` to disambiguate\n", "metrics elapsed_ns=0 peak_rss=unavailable output_bytes=369 recomputed_work=0\n"},
 	}
 	for _, tc := range refusals {
 		t.Run(tc.name, func(t *testing.T) {
@@ -77,7 +77,10 @@ func TestAppVerifySourceRefusalExitsInvalid(t *testing.T) {
 			if code != exitInvalidSource {
 				t.Fatalf("exit = %d, want %d; stderr=%q", code, exitInvalidSource, stderr)
 			}
-			if want := "schway app verify: source refused: " + tc.code + "\n"; stderr != want {
+			// Phase37.2, 2026-10-16: Phase34-08 appends the full Human
+			// diagnostic and metrics after this retained summary. OutputBytes
+			// includes the renderer header stripped by the CLI.
+			if want := "schway app verify: source refused: " + tc.code + "\n" + tc.diagnostic + tc.metrics; stderr != want {
 				t.Fatalf("stderr = %q, want %q", stderr, want)
 			}
 			if _, err := os.Stat(reportPath); err != nil {
