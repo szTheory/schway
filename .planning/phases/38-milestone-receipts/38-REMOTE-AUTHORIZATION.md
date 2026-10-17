@@ -2,7 +2,8 @@
 phase: 38-milestone-receipts
 plan: "02"
 checkpoint: blocking-human
-authorization: pending
+authorization: approved
+approval_recorded_at: "2026-10-17T01:40:37.076702+00:00"
 freeze_sha: 24cfc63461f9438a275e405c264688d7cb032dd8
 codedigest: f21194d7244778ac073269734e0103a6e1e0f6c59335e84305176401b465aadf
 repository: szTheory/schway
@@ -11,7 +12,7 @@ destination_ref: refs/heads/phase26-validation
 
 # Actual freeze remote authorization proposal
 
-No remote write has occurred and no approval is inferred from discussion delegation or auto_advance. This is the concrete proposal required by38-02-01 and CONTEXT D-10. Approval must identify this freeze and scope; source or destination drift requires reinspection and a revised checkpoint.
+The user explicitly approved the displayed exact scope by replying "yes" in the immediately following turn. No remote write had occurred at approval; authorization is not inferred from discussion delegation or auto_advance. This is the concrete proposal required by38-02-01 and CONTEXT D-10. Approval must identify this freeze and scope; source or destination drift requires reinspection and a revised checkpoint.
 
 | Field | Exact proposed value |
 | --- | --- |
@@ -40,8 +41,12 @@ Before either write, rerun freeze preflight and live remote inspection; refuse i
 
 ## Approval record
 
-Pending. Only the user's explicit approval of this displayed scope may replace this state. Readiness checks do not approve remote writes. On approval record the actual response and time; do not create38-02-SUMMARY until the hosted observation task has a truthful outcome. EVD-17 remains Pending.
+Approved by the user response: "yes". Recorded at 2026-10-17T01:40:37.076702+00:00 (agent recording time; no separate message timestamp was provided). This approves the exact515-commit non-force push, named workflow/false inputs, and at most one diagnosed transient infrastructure retry at the identical freeze. Live remote tip and freeze preflight were rechecked unchanged before execution. Readiness checks alone did not grant approval. EVD-17 remains Pending until final hosted-byte binding.
 
 ## Why this checkpoint stops auto-advance
 
 38-02-PLAN.md declares gate="blocking-human" and explicitly says discussion delegation, prior plans, auto_advance, automated readiness and silence are not approval. The gsd-execute-phase skill requires preserving workflow gates, including checkpoint handling. All preparation is complete and reviewable before this question; no subjective behavior check is being delegated to the user.
+
+## Approved execution started
+
+The exact non-force push completed successfully. The remote tip was rechecked equal to the freeze immediately before the approved dispatch command. That command returned run38991888297/attempt1 at2026-10-17T01:40:56Z. No retry has been used; no remote ref except refs/heads/phase26-validation was changed. The current observation is38-HOST-OBSERVATION.md.

@@ -1,0 +1,46 @@
+{
+  "endpoint": "repos/szTheory/schway/actions/runs/38991888297/artifacts?per_page=100&page=1",
+  "pagination_complete": true,
+  "artifacts": [
+    {
+      "id": 12084924926,
+      "name": "phase38-receipt-ubuntu-latest-24cfc63461f9438a275e405c264688d7cb032dd8-38991888297-1",
+      "size_in_bytes": 1263,
+      "digest": "sha256:add5c31bbf81412e4dc7bd8cbfae16a397ab27c33fd387ae6d99c525b246fb71",
+      "expired": false,
+      "expires_at": "2026-10-31T01:42:08Z",
+      "workflow_run": {
+        "id": 38991888297,
+        "repository_id": 1394004595,
+        "head_repository_id": 1394004595,
+        "head_branch": "phase26-validation",
+        "head_sha": "24cfc63461f9438a275e405c264688d7cb032dd8"
+      },
+      "archive_sha256": "add5c31bbf81412e4dc7bd8cbfae16a397ab27c33fd387ae6d99c525b246fb71",
+      "member": "receipt-ubuntu-latest-38991888297-1.log",
+      "log_bytes": 7554,
+      "log_sha256": "eb99746356dad583e09cf484fe483e794a305bac2818dec2808b5da705303df3",
+      "retained_path": ".planning/phases/38-milestone-receipts/38-FAILED-FREEZE-24cfc634/receipt-ubuntu-latest.log"
+    },
+    {
+      "id": 12084584757,
+      "name": "phase38-receipt-macos-latest-24cfc63461f9438a275e405c264688d7cb032dd8-38991888297-1",
+      "size_in_bytes": 1242,
+      "digest": "sha256:edda44412a8faf8e75451307e9e20d5434643442e7ff028be9525f1832584c2a",
+      "expired": false,
+      "expires_at": "2026-10-31T01:41:50Z",
+      "workflow_run": {
+        "id": 38991888297,
+        "repository_id": 1394004595,
+        "head_repository_id": 1394004595,
+        "head_branch": "phase26-validation",
+        "head_sha": "24cfc63461f9438a275e405c264688d7cb032dd8"
+      },
+      "archive_sha256": "edda44412a8faf8e75451307e9e20d5434643442e7ff028be9525f1832584c2a",
+      "member": "receipt-macos-latest-38991888297-1.log",
+      "log_bytes": 7523,
+      "log_sha256": "40e9fdad5a91d564f96a7b24ffb74c70b4a3831d5e4ee901fce8a9c46a14e41c",
+      "retained_path": ".planning/phases/38-milestone-receipts/38-FAILED-FREEZE-24cfc634/receipt-macos-latest.log"
+    }
+  ]
+}

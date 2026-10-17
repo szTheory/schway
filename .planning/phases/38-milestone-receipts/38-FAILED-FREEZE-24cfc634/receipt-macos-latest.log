@@ -1,0 +1,46 @@
+phase38 host identity host=macOS run_id=38991888297 attempt=1 arch=arm64 go=darwin/arm64 clang_target=arm64-apple-darwin25.6.0 headsha=24cfc63461f9438a275e405c264688d7cb032dd8 codedigest=f21194d7244778ac073269734e0103a6e1e0f6c59335e84305176401b465aadf tree=clean
+phase38 toolchain go="go version go1.24.13 darwin/arm64" clang="Apple clang version 21.0.0 (clang-2100.1.1.101)"
+phase38 case program=checksum input=empty expected_exit=0 actual_exit=0 stdout=exact stderr=exact status=pass
+phase38 case program=checksum input=zero expected_exit=0 actual_exit=0 stdout=exact stderr=exact status=pass
+phase38 case program=checksum input=wikipedia expected_exit=0 actual_exit=0 stdout=exact stderr=exact status=pass
+phase38 case program=checksum input=ff65536 expected_exit=0 actual_exit=0 stdout=exact stderr=exact status=pass
+phase38 case program=checksum input=ff65537 expected_exit=65 actual_exit=65 stdout=exact stderr=exact status=pass
+phase38 case program=checksum input=missing expected_exit=65 actual_exit=65 stdout=exact stderr=exact status=pass
+phase38 case program=checksum input=directory expected_exit=65 actual_exit=65 stdout=exact stderr=exact status=pass
+phase38 case program=adler_low input=empty expected_exit=0 actual_exit=0 stdout=exact stderr=exact status=pass
+phase38 case program=adler_low input=zero expected_exit=0 actual_exit=0 stdout=exact stderr=exact status=pass
+phase38 case program=adler_low input=wikipedia expected_exit=0 actual_exit=0 stdout=exact stderr=exact status=pass
+phase38 case program=adler_low input=ff65536 expected_exit=0 actual_exit=0 stdout=exact stderr=exact status=pass
+phase38 case program=adler_low input=ff65537 expected_exit=65 actual_exit=65 stdout=exact stderr=exact status=pass
+phase38 case program=adler_low input=missing expected_exit=65 actual_exit=65 stdout=exact stderr=exact status=pass
+phase38 case program=adler_low input=directory expected_exit=65 actual_exit=65 stdout=exact stderr=exact status=pass
+phase38 case program=adler32_cli input=3 expected_exit=0 actual_exit=0 stdout=exact stderr=exact status=pass
+phase38 case program=adler32_cli input=10 expected_exit=65 actual_exit=65 stdout=exact stderr=exact status=pass
+phase38 case program=adler32_fixture input=0 expected_exit=0 actual_exit=0 stdout=exact stderr=exact status=pass
+phase38 case program=adler32_fixture input=1 expected_exit=0 actual_exit=0 stdout=exact stderr=exact status=pass
+phase38 case program=adler32_fixture input=2 expected_exit=0 actual_exit=0 stdout=exact stderr=exact status=pass
+phase38 case program=adler32_fixture input=3 expected_exit=0 actual_exit=0 stdout=exact stderr=exact status=pass
+phase38 case program=adler32_fixture input=4 expected_exit=0 actual_exit=0 stdout=exact stderr=exact status=pass
+phase38 case program=adler32_fixture input=5 expected_exit=0 actual_exit=0 stdout=exact stderr=exact status=pass
+phase38 case program=adler32_fixture input=6 expected_exit=0 actual_exit=0 stdout=exact stderr=exact status=pass
+phase38 case program=adler32_fixture input=7 expected_exit=0 actual_exit=0 stdout=exact stderr=exact status=pass
+phase38 case program=adler32_fixture input=8 expected_exit=0 actual_exit=0 stdout=exact stderr=exact status=pass
+phase38 case program=adler32_fixture input=9 expected_exit=0 actual_exit=0 stdout=exact stderr=exact status=pass
+phase38 case program=adler32_fixture input=10 expected_exit=65 actual_exit=65 stdout=exact stderr=exact status=pass
+phase38 case program=byte_index_oob input=0 expected_exit=65 actual_exit=65 stdout=exact stderr=exact status=pass
+phase38 case program=byte_index_oob input=2 expected_exit=65 actual_exit=65 stdout=exact stderr=exact status=pass
+phase38 case program=sum_to_n input=0 expected_exit=0 actual_exit=0 stdout=exact stderr=exact status=pass
+phase38 case program=sum_to_n input=1 expected_exit=0 actual_exit=0 stdout=exact stderr=exact status=pass
+phase38 case program=sum_to_n input=15 expected_exit=0 actual_exit=0 stdout=exact stderr=exact status=pass
+phase38 case program=sum_to_n input=1000 expected_exit=0 actual_exit=0 stdout=exact stderr=exact status=pass
+phase38 case program=sum_to_n input=1001 expected_exit=65 actual_exit=65 stdout=exact stderr=exact status=pass
+phase38 case program=fizzbuzz input=0 expected_exit=0 actual_exit=0 stdout=exact stderr=exact status=pass
+phase38 case program=fizzbuzz input=1 expected_exit=0 actual_exit=0 stdout=exact stderr=exact status=pass
+phase38 case program=fizzbuzz input=15 expected_exit=0 actual_exit=0 stdout=exact stderr=exact status=pass
+phase38 case program=fizzbuzz input=1000 expected_exit=0 actual_exit=0 stdout=exact stderr=exact status=pass
+phase38 case program=fizzbuzz input=1001 expected_exit=65 actual_exit=65 stdout=exact stderr=exact status=pass
+unexpected test event TestPhase32PublicRouteAudit/programs-line-drift in route-audit
+phase38-control-events-hex guide 7b2254696d65223a22323032362d31302d31375430313a34313a34332e3431343139395a222c22416374696f6e223a227374617274222c225061636b616765223a226769746875622e636f6d2f737a5468656f72792f7363687761792f636d642f736368776179227d0a7b2254696d65223a22323032362d31302d31375430313a34313a34332e3432303733345a222c22416374696f6e223a2272756e222c225061636b616765223a226769746875622e636f6d2f737a5468656f72792f7363687761792f636d642f736368776179222c2254657374223a2254657374506861736533324775696465436c65616e436865636b6f7574227d0a7b2254696d65223a22323032362d31302d31375430313a34313a34332e3432303739365a222c22416374696f6e223a226f7574707574222c225061636b616765223a226769746875622e636f6d2f737a5468656f72792f7363687761792f636d642f736368776179222c2254657374223a2254657374506861736533324775696465436c65616e436865636b6f7574222c224f7574707574223a223d3d3d2052554e20202054657374506861736533324775696465436c65616e436865636b6f75745c6e227d0a7b2254696d65223a22323032362d31302d31375430313a34313a34372e3237313936325a222c22416374696f6e223a226f7574707574222c225061636b616765223a226769746875622e636f6d2f737a5468656f72792f7363687761792f636d642f736368776179222c2254657374223a2254657374506861736533324775696465436c65616e436865636b6f7574222c224f7574707574223a222d2d2d20504153533a2054657374506861736533324775696465436c65616e436865636b6f75742028332e383573295c6e227d0a7b2254696d65223a22323032362d31302d31375430313a34313a34372e3237323039385a222c22416374696f6e223a2270617373222c225061636b616765223a226769746875622e636f6d2f737a5468656f72792f7363687761792f636d642f736368776179222c2254657374223a2254657374506861736533324775696465436c65616e436865636b6f7574222c22456c6170736564223a332e38357d0a7b2254696d65223a22323032362d31302d31375430313a34313a34372e3237323131335a222c22416374696f6e223a226f7574707574222c225061636b616765223a226769746875622e636f6d2f737a5468656f72792f7363687761792f636d642f736368776179222c224f7574707574223a22504153535c6e227d0a7b2254696d65223a22323032362d31302d31375430313a34313a34372e3237323533385a222c22416374696f6e223a226f7574707574222c225061636b616765223a226769746875622e636f6d2f737a5468656f72792f7363687761792f636d642f736368776179222c224f7574707574223a226f6b20205c746769746875622e636f6d2f737a5468656f72792f7363687761792f636d642f7363687761795c74332e383536735c6e227d0a7b2254696d65223a22323032362d31302d31375430313a34313a34372e3237323535385a222c22416374696f6e223a2270617373222c225061636b616765223a226769746875622e636f6d2f737a5468656f72792f7363687761792f636d642f736368776179222c22456c6170736564223a332e3835367d0a
+phase38 control name=guide package=./cmd/schway tests=TestPhase32GuideCleanCheckout status=pass
+phase38 verify: M007 control inventory failed
+phase38 host result status=fail reason=control_inventory_failed
