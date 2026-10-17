@@ -6,7 +6,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
-	"os/exec"
 	"sort"
 	"strings"
 	"testing"
@@ -65,8 +64,9 @@ type phase35BoolCase struct {
 
 func TestPhase35NumericPolicyBaseline(t *testing.T) {
 	fixture := phase35LoadNumericBaseline(t)
-	if err := exec.Command("git", "cat-file", "-e", fixture.Revision+"^{commit}").Run(); err != nil {
-		t.Fatalf("frozen numeric baseline revision %s is unavailable: %v", fixture.Revision, err)
+	result := testsupport.RunCLI(t, "git", nil, "-C", testsupport.ProjectPath(), "cat-file", "-e", fixture.Revision+"^{commit}")
+	if result.Exit != 0 {
+		t.Fatalf("frozen numeric baseline revision %s is unavailable: exit=%d stdout=%s stderr=%s", fixture.Revision, result.Exit, result.Stdout, result.Stderr)
 	}
 	phase35ValidateNumericHistory(t, fixture.Numeric)
 	observed := phase35ObserveNumericAndBool(t)

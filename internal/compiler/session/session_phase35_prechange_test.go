@@ -7,7 +7,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"reflect"
 	"sort"
@@ -297,14 +296,12 @@ func phase35ObservePreChangeCorpus(t *testing.T, corpus phase35PreChangeCorpus) 
 
 func phase35VerifyRevision(t *testing.T, root string, corpus phase35PreChangeCorpus) {
 	t.Helper()
-	treeCommand := exec.Command("git", "ls-tree", "-r", "-z", "--name-only", corpus.Revision)
-	treeCommand.Dir = root
-	pathsOutput, err := treeCommand.Output()
-	if err != nil {
-		t.Fatalf("git ls-tree frozen revision %s: %v", corpus.Revision, err)
+	treeResult := testsupport.RunCLI(t, "git", nil, "-C", root, "ls-tree", "-r", "-z", "--name-only", corpus.Revision)
+	if treeResult.Exit != 0 {
+		t.Fatalf("git ls-tree frozen revision %s: exit=%d stdout=%s stderr=%s", corpus.Revision, treeResult.Exit, treeResult.Stdout, treeResult.Stderr)
 	}
 	var revisionPaths []string
-	for _, path := range bytes.Split(pathsOutput, []byte{0}) {
+	for _, path := range bytes.Split(treeResult.Stdout, []byte{0}) {
 		if len(path) != 0 && strings.HasSuffix(string(path), ".schway") {
 			revisionPaths = append(revisionPaths, filepath.ToSlash(string(path)))
 		}
@@ -318,16 +315,14 @@ func phase35VerifyRevision(t *testing.T, root string, corpus phase35PreChangeCor
 		t.Fatalf("fixture inventory does not equal .schway inventory at %s: revision=%d fixture=%d", corpus.Revision, len(revisionPaths), len(fixturePaths))
 	}
 	for _, entry := range corpus.Entries {
-		cmd := exec.Command("git", "show", corpus.Revision+":"+entry.Path)
-		cmd.Dir = root
-		source, err := cmd.Output()
-		if err != nil {
-			t.Fatalf("read frozen source %s at %s: %v", entry.Path, corpus.Revision, err)
+		result := testsupport.RunCLI(t, "git", nil, "-C", root, "show", corpus.Revision+":"+entry.Path)
+		if result.Exit != 0 {
+			t.Fatalf("read frozen source %s at %s: exit=%d stdout=%s stderr=%s", entry.Path, corpus.Revision, result.Exit, result.Stdout, result.Stderr)
 		}
-		if !bytes.Equal(source, []byte(entry.Source)) {
+		if !bytes.Equal(result.Stdout, []byte(entry.Source)) {
 			t.Fatalf("fixture source bytes differ from frozen revision for %s", entry.Path)
 		}
-		if phase35Digest(source) != entry.SourceSHA {
+		if phase35Digest(result.Stdout) != entry.SourceSHA {
 			t.Fatalf("fixture source digest does not match frozen source for %s", entry.Path)
 		}
 	}

@@ -7,7 +7,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"sort"
 	"strings"
@@ -175,14 +174,12 @@ func phase34TrackedSchwayPaths(t *testing.T) []string {
 
 func phase34CurrentTrackedSchwayPaths(t *testing.T) []string {
 	t.Helper()
-	cmd := exec.Command("git", "ls-files", "--", "examples", "testdata")
-	cmd.Dir = testsupport.ProjectPath(".")
-	output, err := cmd.Output()
-	if err != nil {
-		t.Fatalf("git ls-files examples testdata: %v", err)
+	result := testsupport.RunCLI(t, "git", nil, "-C", testsupport.ProjectPath(), "ls-files", "--", "examples", "testdata")
+	if result.Exit != 0 {
+		t.Fatalf("git ls-files examples testdata: exit=%d stdout=%s stderr=%s", result.Exit, result.Stdout, result.Stderr)
 	}
 	tracked := make(map[string]bool)
-	for _, line := range strings.Split(string(output), "\n") {
+	for _, line := range strings.Split(string(result.Stdout), "\n") {
 		if strings.HasSuffix(line, ".schway") {
 			tracked[filepath.ToSlash(line)] = true
 		}

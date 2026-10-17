@@ -6,7 +6,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
-	"os/exec"
 	"strings"
 	"testing"
 
@@ -67,8 +66,9 @@ func TestPhase35NestedIndexBaseline(t *testing.T) {
 	if fixture.Schema != "phase35.numeric-policy-baseline/1" || fixture.Revision == "" {
 		t.Fatalf("invalid nested-index baseline header: schema=%q revision=%q", fixture.Schema, fixture.Revision)
 	}
-	if err := exec.Command("git", "cat-file", "-e", fixture.Revision+"^{commit}").Run(); err != nil {
-		t.Fatalf("frozen nested-index revision %s is unavailable: %v", fixture.Revision, err)
+	result := testsupport.RunCLI(t, "git", nil, "-C", testsupport.ProjectPath(), "cat-file", "-e", fixture.Revision+"^{commit}")
+	if result.Exit != 0 {
+		t.Fatalf("frozen nested-index revision %s is unavailable: exit=%d stdout=%s stderr=%s", fixture.Revision, result.Exit, result.Stdout, result.Stderr)
 	}
 	wantDepths := []int{63, 64, 65, 128}
 	if len(fixture.Indices) != len(wantDepths) {

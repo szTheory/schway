@@ -835,9 +835,9 @@ func TestPhase37GuideParserNegativeControls(t *testing.T) {
 			t.Fatal(err)
 		}
 		for _, args := range [][]string{{"init", "-q", root}, {"-C", root, "add", "--", "README.md"}} {
-			cmd := exec.Command("git", args...)
-			if output, err := cmd.CombinedOutput(); err != nil {
-				t.Fatalf("prepare private repo fixture: %v: %s", err, output)
+			result := testsupport.RunCLI(t, "git", nil, args...)
+			if result.Exit != 0 {
+				t.Fatalf("prepare private repo fixture: exit=%d stdout=%s stderr=%s", result.Exit, result.Stdout, result.Stderr)
 			}
 		}
 		copyDir := t.TempDir()
