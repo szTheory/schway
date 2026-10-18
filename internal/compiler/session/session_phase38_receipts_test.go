@@ -153,6 +153,86 @@ func TestPhase38ManifestConsumerBindings(t *testing.T) {
 			lines[line]++
 		}
 	}
+	rootPackages := map[string]string{}
+	eventNames := map[string]map[string]bool{}
+	for _, line := range strings.Split(string(manifest), "\n") {
+		fields := strings.Fields(line)
+		if len(fields) >= 5 && fields[0] == "#" && fields[1] == "root" {
+			control := fields[2]
+			if _, exists := rootPackages[control]; exists {
+				t.Errorf("manifest control %s has multiple registered source roots", control)
+			}
+			rootPackages[control] = fields[3]
+		}
+		if len(fields) >= 4 && fields[0] == "#" && fields[1] == "event" {
+			control, name := fields[2], fields[3]
+			if eventNames[control] == nil {
+				eventNames[control] = map[string]bool{}
+			}
+			eventNames[control][name] = true
+		}
+	}
+	controls := make([]string, 0, len(eventNames))
+	for control := range eventNames {
+		controls = append(controls, control)
+	}
+	sort.Strings(controls)
+	// A slash inside one T.Run name does not create an intermediate testing.T.
+	// Keep these source-confirmed compound names atomic in the event inventory.
+	compoundNamePrefixes := map[string]map[string]bool{
+		"bitwise-public": {
+			"TestPhase35PublicConformanceWitness/interpreter": true,
+			"TestPhase35PublicConformanceWitness/native":      true,
+		},
+		"bitwise-shift": {
+			"TestPhase35ShiftAdmission/accepted": true,
+		},
+		"phase371-session": {
+			"TestPhase371DefectReasonUTF8Admission/source": true,
+			"TestPhase371DefectReasonUTF8Admission/valid":  true,
+		},
+	}
+	for _, control := range controls {
+		names := eventNames[control]
+		packageName, registered := rootPackages[control]
+		if !registered {
+			t.Errorf("manifest event control %s has no registered source package", control)
+			continue
+		}
+		missingAncestors := map[string]bool{}
+		for name := range names {
+			parts := strings.Split(name, "/")
+			for i := 1; i < len(parts); i++ {
+				ancestor := strings.Join(parts[:i], "/")
+				if !names[ancestor] && !compoundNamePrefixes[control][ancestor] {
+					missingAncestors[ancestor] = true
+				}
+			}
+		}
+		ancestors := make([]string, 0, len(missingAncestors))
+		for ancestor := range missingAncestors {
+			ancestors = append(ancestors, ancestor)
+		}
+		sort.Strings(ancestors)
+		for _, ancestor := range ancestors {
+			t.Errorf("manifest control %s package %s is missing ancestor event %s", control, packageName, ancestor)
+		}
+		for prefix := range compoundNamePrefixes[control] {
+			if names[prefix] {
+				t.Errorf("manifest control %s package %s split compound T.Run name into ancestor event %s", control, packageName, prefix)
+			}
+			hasChild := false
+			for name := range names {
+				if strings.HasPrefix(name, prefix+"/") {
+					hasChild = true
+					break
+				}
+			}
+			if !hasChild {
+				t.Errorf("manifest control %s package %s has no compound T.Run event below %s", control, packageName, prefix)
+			}
+		}
+	}
 	for _, source := range []struct{ control, packageName, pattern string }{
 		{"route-audit", "./cmd/schway", "^TestPhase32PublicRouteAudit$"},
 		{"receipt-rules", "./internal/compiler/session", "^TestPhase32ReceiptLivingClaims$"},
