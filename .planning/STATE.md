@@ -5,12 +5,12 @@ milestone_name: Bitwise Checksum and Composable Scalar Helpers
 current_phase: 38
 current_phase_name: Milestone Receipts
 current_plan: 2
-status: executing
+status: "Plan01 reopened: deterministic failures in run39177462726/1; EVD-17 pending"
 stopped_at: "Phase 38 Plan 02: awaiting explicit approval for freeze cdd959fd77ce285c5770172c51e1530ead9968de"
-last_updated: "2026-10-17T08:12:17.776Z"
-last_activity: 2026-10-17
-last_activity_desc: Phase38 Plan02 exact-freeze approval checkpoint ready
-state_head: 9d6fd5b8d9f8bfdf3498e4a3934786f15027c16f
+last_updated: "2026-10-18T23:43:10.244Z"
+last_activity: 2026-10-18
+last_activity_desc: approved freeze pushed and CI dispatched
+state_head: be5c16517b7a715e7befb75822e818cd851e9e3d
 progress:
   total_phases: 8
   completed_phases: 7
@@ -128,8 +128,8 @@ plans.
 Phase: 38 (Milestone Receipts) — EXECUTING
 Current Plan: 2
 Total Plans in Phase: 3
-Status: Awaiting explicit approval at Phase38 Plan02 checkpoint
-Last activity: 2026-10-17 — Phase 38 execution started
+Status: Plan01 reopened: deterministic failures in run39177462726/1; EVD-17 pending
+Last activity: 2026-10-18 — approved freeze pushed and CI dispatched
 
 Progress: [█████████░] 88%
 

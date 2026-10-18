@@ -2,7 +2,7 @@
 phase: 38-milestone-receipts
 plan: "02"
 checkpoint: blocking-human
-authorization: pending
+authorization: approved
 observed_at: "2026-10-17T08:11:59.227541+00:00"
 freeze_sha: cdd959fd77ce285c5770172c51e1530ead9968de
 codedigest: 9cb9896984d35ec6f8d44029de8e8b8b30fb7147795970f3be731fe4b96b1ff3
@@ -12,7 +12,7 @@ destination_ref: refs/heads/phase26-validation
 
 # Replacement actual-freeze remote proposal
 
-No approval or remote action exists for this replacement. The old user response “yes” authorized24cfc634 only; that push/dispatch was executed and run38991888297/1 failed. Its consumed approval and exact original records remain in38-FAILED-FREEZE-24cfc634. Discussion delegation and auto-advance do not authorize this new SHA.
+This replacement was explicitly approved by the user with “yes i approve”; the approval is recorded below. No replacement remote action had occurred at approval recording. The old user response “yes” authorized24cfc634 only; that push/dispatch was executed and run38991888297/1 failed. Its consumed approval and exact original records remain in38-FAILED-FREEZE-24cfc634. Discussion delegation and auto-advance do not authorize this new SHA.
 
 | Field | Exact proposed value |
 |---|---|
@@ -45,4 +45,10 @@ After explicit approval, recheck freeze preflight, protected config, live old ti
 
 ## Approval record
 
-Pending. No response or timestamp is inferred. Only an actual user response to this precise proposal may authorize the writes.
+Actual user response: **“yes i approve”** (following “yes”). Recorded by the executor at **2026-10-18T23:39:30.690894+00:00**; this is the observation/recording time, not an inferred message-send timestamp. Approval covers exactly the displayed replacement freeze, 47 commits/106 paths, non-force push and false-input dispatch, plus at most one diagnosed transient infrastructure retry at the identical freeze.
+
+Immediately before execution the live old tip, complete commit/path lists, protected config hash/index and freeze preflight were rechecked and unchanged. Approval does not cover a different source, ref, workflow or deterministic retry.
+
+## Executed scope — 2026-10-18
+
+The exact approved non-force push and false-input dispatch succeeded; run39177462726/1 independently reports this freeze. All four required jobs failed deterministically (unused test import and intermediate CRC inventory omission). No retry was used. This authorization is consumed and cannot authorize a replacement source SHA. See38-HOST-OBSERVATION.md and38-FAILED-FREEZE-cdd959fd.

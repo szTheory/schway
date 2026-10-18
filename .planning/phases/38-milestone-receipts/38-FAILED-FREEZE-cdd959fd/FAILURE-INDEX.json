@@ -1,0 +1,50 @@
+{
+  "run_id": 39177462726,
+  "attempt": 1,
+  "diagnosis": "deterministic",
+  "retry_used": 0,
+  "failures": [
+    {
+      "host": "Linux",
+      "job_id": 117822992489,
+      "reason": "unused-import",
+      "raw_job_log_sha256": "969cedb1d7d216befec5c1b2155a377500c8e6d777cedfc394ebce5df7cab184",
+      "relevant_lines": [
+        "2026-10-18T23:40:53.1641048Z ##[error]internal/compiler/interp/interp_phase37_test.go:9:2: \"os/exec\" imported and not used",
+        "2026-10-18T23:41:02.6839514Z ##[error]Process completed with exit code 1."
+      ]
+    },
+    {
+      "host": "macOS",
+      "job_id": 117822992701,
+      "reason": "unused-import",
+      "raw_job_log_sha256": "4731c9113df26af739e08ff6a36dfe3aa5620452ec3e44b9b4b9b00021f59c52",
+      "relevant_lines": [
+        "2026-10-18T23:40:23.4302610Z ##[error]internal/compiler/interp/interp_phase37_test.go:9:2: \"os/exec\" imported and not used",
+        "2026-10-18T23:40:28.8145460Z ##[error]Process completed with exit code 1."
+      ]
+    },
+    {
+      "host": "Linux",
+      "job_id": 117822992700,
+      "reason": "control-inventory",
+      "raw_job_log_sha256": "0fff23cfbb03d9cd10576686d2ea794808b5136c2d525711ad4aca1eae80a0f7",
+      "relevant_lines": [
+        "2026-10-18T23:41:56.3063661Z unexpected test event TestPhase37PublicFileMatrix/empty/crc32 in crc-public",
+        "2026-10-18T23:41:57.3075168Z phase38 host result status=fail reason=control_inventory_failed",
+        "2026-10-18T23:41:57.3080826Z ##[error]Process completed with exit code 1."
+      ]
+    },
+    {
+      "host": "macOS",
+      "job_id": 117822992658,
+      "reason": "control-inventory",
+      "raw_job_log_sha256": "ad20894401381548fd286bacc61d8a1eb00631a0563914657d1f3d4fc733234a",
+      "relevant_lines": [
+        "2026-10-18T23:42:01.6251390Z unexpected test event TestPhase37PublicFileMatrix/empty/crc32 in crc-public",
+        "2026-10-18T23:42:02.5386070Z phase38 host result status=fail reason=control_inventory_failed",
+        "2026-10-18T23:42:02.5394920Z ##[error]Process completed with exit code 1."
+      ]
+    }
+  ]
+}
