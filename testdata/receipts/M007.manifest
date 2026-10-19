@@ -1046,9 +1046,6 @@ controls=guide,route-audit,codedigest,receipt-rules,crc-public,helper-answers,he
 # event phase371-cgen TestPhase33ScalarExplicitDefectShells/helper/native/O3
 # event phase371-cgen TestPhase33ScalarExplicitDefectShells/helper/native/O3-LTO
 # event phase371-cgen TestPhase33ScalarExplicitDefectShells/helper/application
-# event phase371-cgen TestPhase371CountedDefectReasonBytes/O0
-# event phase371-cgen TestPhase371CountedDefectReasonBytes/O3
-# event phase371-cgen TestPhase371CountedDefectReasonBytes/O3-LTO
 # structured helper-optimization ./internal/compiler/session TestPhase36HelperOptimizationMatrix/local/O0 TestPhase36HelperOptimizationMatrix/local/O3 TestPhase36HelperOptimizationMatrix/local/O3-LTO TestPhase36HelperOptimizationMatrix/imported/O0 TestPhase36HelperOptimizationMatrix/imported/O3 TestPhase36HelperOptimizationMatrix/imported/O3-LTO
 # structured bitwise-shift ./internal/compiler/check TestPhase35ShiftAdmission/name TestPhase35ShiftAdmission/computed_group TestPhase35ShiftAdmission/decimal_64 TestPhase35ShiftAdmission/hex_64 TestPhase35ShiftAdmission/maximum_U64 TestPhase35ShiftAdmission/overflow TestPhase35ShiftAdmission/accepted/decimal_zero TestPhase35ShiftAdmission/accepted/decimal_63 TestPhase35ShiftAdmission/accepted/hex_63
 # structured bitwise-refusal ./internal/compiler/syntax TestPhase35GroupedNegativeShiftAmountRefusal/grouped TestPhase35GroupedNegativeShiftAmountRefusal/nested_groups TestPhase35GroupedNegativeShiftAmountRefusal/comments_between_tokens
