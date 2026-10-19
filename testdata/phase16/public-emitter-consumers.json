@@ -42,7 +42,7 @@
       "witness": "probe:TestPhase36EmitterCallInventoryControls"
     },
     {
-      "call": "internal/compiler/cgen/cgen_phase36_test.go:EmitNative:997",
+      "call": "internal/compiler/cgen/cgen_phase36_test.go:EmitNative:994",
       "classification": "admitted-dynamic-schema2",
       "witness": "probe:TestPhase36EmitterCallInventoryControls"
     },
@@ -67,7 +67,7 @@
       "witness": "probe:TestPhase36HelperUBSan"
     },
     {
-      "call": "internal/compiler/session/session_phase36_peer_mutation_test.go:EmitNative:273",
+      "call": "internal/compiler/session/session_phase36_peer_mutation_test.go:EmitNative:334",
       "classification": "admitted-dynamic-schema2",
       "witness": "probe:TestPhase36EngineMutationLaneChild"
     },
@@ -112,12 +112,12 @@
       "witness": "probe:TestPhase35PublicDocumentValues"
     },
     {
-      "call": "internal/compiler/session/session_phase35_prechange_test.go:Emit:289",
+      "call": "internal/compiler/session/session_phase35_prechange_test.go:Emit:288",
       "classification": "admitted-dynamic-schema2",
       "witness": "probe:TestPhase35PreChangeEmitterCorpus"
     },
     {
-      "call": "internal/compiler/session/session_phase35_prechange_test.go:EmitNative:290",
+      "call": "internal/compiler/session/session_phase35_prechange_test.go:EmitNative:289",
       "classification": "admitted-dynamic-schema2",
       "witness": "probe:TestPhase35PreChangeEmitterCorpus"
     },
@@ -404,7 +404,7 @@
       "witness": "probe:TestPhase16M004CorpusRefusal"
     },
     {
-      "call": "internal/compiler/session/session.go:EmitNative:3192",
+      "call": "internal/compiler/session/session.go:EmitNative:3203",
       "classification": "admitted-dynamic-schema2"
     },
     {
@@ -548,32 +548,32 @@
       "witness": "probe:TestPhase371CountedDefectReasonBytes"
     },
     {
-      "call": "internal/compiler/session/session_phase34_prechange_test.go:Emit:379",
+      "call": "internal/compiler/session/session_phase34_prechange_test.go:Emit:376",
       "classification": "admitted-dynamic-schema2",
       "witness": "probe:TestPhase34PreChangeCProgramGolden"
     },
     {
-      "call": "internal/compiler/session/session_phase34_prechange_test.go:EmitNative:381",
+      "call": "internal/compiler/session/session_phase34_prechange_test.go:EmitNative:378",
       "classification": "admitted-dynamic-schema2",
       "witness": "probe:TestPhase34PreChangeCProgramGolden"
     },
     {
-      "call": "internal/compiler/session/session_phase36_prechange_test.go:Emit:342",
+      "call": "internal/compiler/session/session_phase36_prechange_test.go:Emit:341",
       "classification": "admitted-dynamic-schema2",
       "witness": "probe:TestPhase36NoCallGeneratedCByteBaseline"
     },
     {
-      "call": "internal/compiler/session/session_phase36_prechange_test.go:EmitNative:343",
+      "call": "internal/compiler/session/session_phase36_prechange_test.go:EmitNative:342",
       "classification": "admitted-dynamic-schema2",
       "witness": "probe:TestPhase36NoCallGeneratedCByteBaseline"
     },
     {
-      "call": "internal/compiler/session/session_phase371_compatibility_test.go:Emit:782",
+      "call": "internal/compiler/session/session_phase371_compatibility_test.go:Emit:820",
       "classification": "admitted-dynamic-schema2",
       "witness": "probe:TestPhase371PreEmitterRouteCensus"
     },
     {
-      "call": "internal/compiler/session/session_phase371_compatibility_test.go:EmitNative:784",
+      "call": "internal/compiler/session/session_phase371_compatibility_test.go:EmitNative:822",
       "classification": "admitted-dynamic-schema2",
       "witness": "probe:TestPhase371PreEmitterRouteCensus"
     },
