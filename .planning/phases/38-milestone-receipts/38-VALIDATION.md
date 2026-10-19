@@ -6,7 +6,7 @@ nyquist_compliant: false
 wave_0_complete: true
 created: "2026-10-16"
 ---
-<!-- phase38-preparation/1 kind=validation source_sha=83dc33cfbe469e770b30f679b946409f32776b81 codedigest=0cc2a233cc1a350bfb0b85defe0672ea4747f264b618291327bf552e3f8b77e3 disposition=focused -->
+<!-- phase38-preparation/1 kind=validation source_sha=5e0cd0ee897914650e4ecb232f19bb6670bc72a5 codedigest=0cc2a233cc1a350bfb0b85defe0672ea4747f264b618291327bf552e3f8b77e3 disposition=focused -->
 
 # Phase 38 — Validation Strategy
 
@@ -208,3 +208,7 @@ After current security, audit, transition and validation writes, the exact fifte
 ### Post-freshness guard receipt — 2026-10-19
 
 After all seven verification-report writes, the same finite15root/72name union passed1834events with no fail/skip/stderr, exit0,3462ms parent observation. Actual entry planning HEAD0bf050cb, code source83dc/D0cc unchanged. Retained /tmp/schway-phase38-doc-guards-post-freshness-0213afe4.jsonl SHA2560213afe43716f5eabe2fa1feada5d151cac4134c387903865e4e696211f69c1f; all selected run/pass names pair exactly and the package terminal passes. The final whitespace normalization changes no command or evidence classification.
+
+## Actual terminal-corrective freeze binding — 2026-10-19
+
+Preparation marker binds actual committed freeze 5e0cd0ee897914650e4ecb232f19bb6670bc72a5 to inspected/executed source 83dc33cfbe469e770b30f679b946409f32776b81, identical canonical codedigest 0cc2a233cc1a350bfb0b85defe0672ea4747f264b618291327bf552e3f8b77e3. Independently enumerated all-parent history from source tofreeze changes only planning paths and excludes protected config; committed digests agree. The freeze includes validated preparation and all seven current passed verification reports. Frontmatter/machine acceptance/executed captures retain real source identities and historical receipts. This source-equivalence binding is no rerun, no remote authorization and no successful hosted/final proof. Three failed freezes and consumed approvals remain immutable. New exact-SHA approval and whole same-attempt two-host full/race/producer plus durable final acceptance remain pending; EVD-17 stays Pending.

@@ -28,7 +28,7 @@ findings:
   total: 0
 status: clean
 ---
-<!-- phase38-preparation/1 kind=review source_sha=83dc33cfbe469e770b30f679b946409f32776b81 codedigest=0cc2a233cc1a350bfb0b85defe0672ea4747f264b618291327bf552e3f8b77e3 disposition=clear -->
+<!-- phase38-preparation/1 kind=review source_sha=5e0cd0ee897914650e4ecb232f19bb6670bc72a5 codedigest=0cc2a233cc1a350bfb0b85defe0672ea4747f264b618291327bf552e3f8b77e3 disposition=clear -->
 
 # Phase 38: Pre-freeze Code Review
 
@@ -78,3 +78,7 @@ The existing 38-02 path clarification continues to require private downloads, bo
 _Reviewed: 2026-10-19T00:57:36Z_
 _Reviewer: independent gsd-code-reviewer incremental invocation_
 _Depth: standard_
+
+## Actual terminal-corrective freeze binding — 2026-10-19
+
+Preparation marker binds actual committed freeze 5e0cd0ee897914650e4ecb232f19bb6670bc72a5 to inspected/executed source 83dc33cfbe469e770b30f679b946409f32776b81, identical canonical codedigest 0cc2a233cc1a350bfb0b85defe0672ea4747f264b618291327bf552e3f8b77e3. Independently enumerated all-parent history from source tofreeze changes only planning paths and excludes protected config; committed digests agree. The freeze includes validated preparation and all seven current passed verification reports. Frontmatter/machine acceptance/executed captures retain real source identities and historical receipts. This source-equivalence binding is no rerun, no remote authorization and no successful hosted/final proof. Three failed freezes and consumed approvals remain immutable. New exact-SHA approval and whole same-attempt two-host full/race/producer plus durable final acceptance remain pending; EVD-17 stays Pending.

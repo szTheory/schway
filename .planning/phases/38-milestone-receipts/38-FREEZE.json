@@ -1,10 +1,10 @@
 {
   "schema": "schway.m007-freeze/1",
-  "freeze_sha": "93f80a43e57ce505209f5805d822ce40bdaad018",
-  "codedigest": "860e92d4ea59db9c843f6e8f9ac85646ce7faee4e5baae1dad062542e15f428b",
+  "freeze_sha": "5e0cd0ee897914650e4ecb232f19bb6670bc72a5",
+  "codedigest": "0cc2a233cc1a350bfb0b85defe0672ea4747f264b618291327bf552e3f8b77e3",
   "manifest": {
     "path": "testdata/receipts/M007.manifest",
-    "sha256": "1d502cd73332ccdac52b2daa1883e56cfee868897092793c29b4816a362285da"
+    "sha256": "f3ffc0bf2ef138bdfe10454a4f3765b0a7cc28b33f78c77c5f93ded380422f74"
   },
   "repository": "szTheory/schway",
   "destination_ref": "refs/heads/phase26-validation",
@@ -21,30 +21,30 @@
   "preparation": {
     "review": {
       "path": ".planning/phases/38-milestone-receipts/38-PRE-FREEZE-REVIEW.md",
-      "sha256": "92e1383ce1592f4d5daf10d4863eff5e1958d76b684e0a7af122c3ebba8d38c6",
-      "source_sha": "93f80a43e57ce505209f5805d822ce40bdaad018",
-      "codedigest": "860e92d4ea59db9c843f6e8f9ac85646ce7faee4e5baae1dad062542e15f428b",
+      "sha256": "7399d2f16fa458347de61f955744b8babdaf65cc8e54bdb8a96053d4a7ac7960",
+      "source_sha": "5e0cd0ee897914650e4ecb232f19bb6670bc72a5",
+      "codedigest": "0cc2a233cc1a350bfb0b85defe0672ea4747f264b618291327bf552e3f8b77e3",
       "disposition": "clear"
     },
     "security": {
       "path": ".planning/phases/38-milestone-receipts/38-PRE-FREEZE-SECURITY.md",
-      "sha256": "a2e1f835ded9ffa08ada9f865881d9d8d0c01254445d4db2709b0a08862d6d09",
-      "source_sha": "93f80a43e57ce505209f5805d822ce40bdaad018",
-      "codedigest": "860e92d4ea59db9c843f6e8f9ac85646ce7faee4e5baae1dad062542e15f428b",
+      "sha256": "9c72627e516f2be0130dde8e9db86aee38d332cc20fa56b87185b0ab5d4845a4",
+      "source_sha": "5e0cd0ee897914650e4ecb232f19bb6670bc72a5",
+      "codedigest": "0cc2a233cc1a350bfb0b85defe0672ea4747f264b618291327bf552e3f8b77e3",
       "disposition": "secured"
     },
     "validation": {
       "path": ".planning/phases/38-milestone-receipts/38-VALIDATION.md",
-      "sha256": "13aa686449c4df9033024417589ea75657c985aae1f47c8aed9b9344216b2d93",
-      "source_sha": "93f80a43e57ce505209f5805d822ce40bdaad018",
-      "codedigest": "860e92d4ea59db9c843f6e8f9ac85646ce7faee4e5baae1dad062542e15f428b",
+      "sha256": "f28a982ea4c2dba0744bbd952215ce2721eaccbd371afbe02fab4758b11a360c",
+      "source_sha": "5e0cd0ee897914650e4ecb232f19bb6670bc72a5",
+      "codedigest": "0cc2a233cc1a350bfb0b85defe0672ea4747f264b618291327bf552e3f8b77e3",
       "disposition": "focused"
     },
     "audit": {
       "path": ".planning/M007-MILESTONE-AUDIT.md",
-      "sha256": "da74a1f63fad4d3af3a43781edb23956b214a5cbba9273bc1d5b535987b5afe8",
-      "source_sha": "93f80a43e57ce505209f5805d822ce40bdaad018",
-      "codedigest": "860e92d4ea59db9c843f6e8f9ac85646ce7faee4e5baae1dad062542e15f428b",
+      "sha256": "cf252686870101acd2f19b519bb5901314bd9b9cf37c6bbca942daff96ec6006",
+      "source_sha": "5e0cd0ee897914650e4ecb232f19bb6670bc72a5",
+      "codedigest": "0cc2a233cc1a350bfb0b85defe0672ea4747f264b618291327bf552e3f8b77e3",
       "disposition": "EVD-17-pending"
     }
   }
