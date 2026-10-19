@@ -4,13 +4,13 @@ milestone: M007
 milestone_name: Bitwise Checksum and Composable Scalar Helpers
 current_phase: 38
 current_phase_name: Milestone Receipts
-current_plan: 2
+current_plan: 1
 status: executing
-stopped_at: Phase38 Plan02 observing approved run39181251608/1 at93f80a43
-last_updated: "2026-10-19T00:33:46.421Z"
+stopped_at: Phase38 Plan01 correcting terminal run39181251608/1 prerequisites; no new remote approval
+last_updated: "2026-10-19T00:50:47.926Z"
 last_activity: 2026-10-18
-last_activity_desc: approved freeze pushed and CI dispatched
-state_head: e302c49b58394232b69f175ce0cf78fdb3a11dec
+last_activity_desc: Phase 38 execution started
+state_head: 545c96e8b810da68f92c74d4304e8460c3d25334
 progress:
   total_phases: 8
   completed_phases: 7
@@ -126,10 +126,10 @@ plans.
 ## Current Position
 
 Phase: 38 (Milestone Receipts) — EXECUTING
-Current Plan: 2
+Current Plan: 1
 Total Plans in Phase: 3
-Status: executing
-Last activity: 2026-10-18 — approved freeze pushed and CI dispatched
+Status: Executing Phase 38
+Last activity: 2026-10-18 — Phase 38 execution started
 
 Progress: [█████████░] 88%
 
@@ -1223,8 +1223,8 @@ still has. Grade requirements against the tree, not the wiring diagram.
 
 ## Session Continuity
 
-Last session: 2026-10-19T00:33:46.207Z
-Stopped at: Phase38 Plan02 observing approved run39181251608/1 at93f80a43
+Last session: 2026-10-19T00:50:47.792Z
+Stopped at: Phase38 Plan01 correcting terminal run39181251608/1 prerequisites; no new remote approval
 Resume file: .planning/phases/38-milestone-receipts/38-HOST-OBSERVATION.md
 Next action: Observe actual approved run39181251608/1 at93f80a43e57ce505209f5805d822ce40bdaad018. Require all4jobs/full/race and exact same-attempt artifacts before runcheck; after success Plan03 retains raw bytes and checks actual final planning descendant. EVD-17 remains Pending; no deterministic retry.
 

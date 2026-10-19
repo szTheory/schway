@@ -6,7 +6,7 @@ nyquist_compliant: false
 wave_0_complete: true
 created: "2026-10-16"
 ---
-<!-- phase38-preparation/1 kind=validation source_sha=93f80a43e57ce505209f5805d822ce40bdaad018 codedigest=860e92d4ea59db9c843f6e8f9ac85646ce7faee4e5baae1dad062542e15f428b disposition=focused -->
+<!-- phase38-preparation/1 kind=validation source_sha=83dc33cfbe469e770b30f679b946409f32776b81 codedigest=0cc2a233cc1a350bfb0b85defe0672ea4747f264b618291327bf552e3f8b77e3 disposition=focused -->
 
 # Phase 38 — Validation Strategy
 
@@ -190,3 +190,17 @@ Current-source joined-gate observation 2026-10-19T00:11:10.636199+00:00: the act
 ## Actual corrective freeze source-equivalence binding — 2026-10-19
 
 Preparation marker binds actual committed freeze 93f80a43e57ce505209f5805d822ce40bdaad018 to inspected/executed code source bb42d9f8d9bdd88087a5d3f3be84dcfeeaec3d24, identical canonical codedigest 860e92d4ea59db9c843f6e8f9ac85646ce7faee4e5baae1dad062542e15f428b. Actual all-parent history between these commits changes only .planning paths and excludes protected config. The freeze contains validated preparation and seven current passed verification reports. Frontmatter, acceptance blocks and executed receipts retain their real source/execution identity; this binding does not rerun/relabel evidence or authorize a remote action. New exact-SHA approval, successful complete hosted evidence and final retained-byte acceptance remain pending; both failed freezes and consumed approvals remain historical.
+
+## Terminal hosted correction — 2026-10-19
+
+Approved freeze93f80a43e57ce505209f5805d822ce40bdaad018/run39181251608/1 failed allfourrequired jobs. Both hosts passed vet/build; Linux full suite failed emitter inventory plus three reconciliation/groundedness roots, macOS failed only emitter inventory. Neither race ran. Both aggregates passed the first15of17controls then rejected missing TestPhase371NoCallScalarDefectNativeConformance/O0. Exact authenticated metadata/artifact/raw-log identities are sealed under38-FAILED-FREEZE-93f80a43 at545c96e8, separately from two older failures. Approval consumed; no deterministic retry.
+
+Actual source 83dc33cfbe469e770b30f679b946409f32776b81, digest 0cc2a233cc1a350bfb0b85defe0672ea4747f264b618291327bf552e3f8b77e3, adds exactlythree real no-call native lane events (O0/O3/O3-LTO), a bounded actual O0 source-GoJSON comparison with exact lane multiplicity, and eleven emitter registry line coordinates. Inventory800events/97phase371-cgen/361crc-public preserves17root declarations/106cases/119reached/39inherited/10structured. Registry127entries keeps identical identities/order/classifications/witnesses. Two active37.2documents correct nonexecutable command notation, preserving selected tests and historical claims. No production semantic, workflow, producer/binder/gate, classifier/debt/frontier/floor/golden/fixture-answer or dependency change.
+
+Reached RED rejects old root-only O0 projection; intermediate GREEN1root/8events/7.632s. Registry/document guards against working bytes later committed83dc passed15roots/72run-pass names/1833events in2.717s. At actual committed83dc, manifest and only bounded producer protocol children passed10names/44events in11.708s; /tmp/schway-phase38-terminal-manifest-protocol.jsonl SHA2564fc4d29cfa05c7efd210022e65c5eb08419a8b4c629b2edd32ac38a7d169585b. All24fixed captures freshly executed at83dc,54inputs,198names/958events/27,621ms summed child elapsed, no fail/skip/stderr; current ledger retains raw bytes. Finite Node suite46passed/0failed/skipped,26,653.671125ms. Individual times are not distributions. Four partial parents and full/race/wholeproducer/nativeoptimization/mutation/pressure remain hosted, never run locally.
+
+Independent current review PASS/0open; security SECURED7preparation/19closure; integration no new blocker/warning and7wiredseams/5flows. Audit/report hash/fingerprint/new actual freeze joins follow these independent results; EVD-17 remains Pending and Plan03unstarted. Prior receipts retain actual source and attribution. No current-source remote write is authorized.
+
+### Post-metadata finite guard receipt — 2026-10-19
+
+After current security, audit, transition and validation writes, the exact fifteen-root registry/document/control union passed72run/pass names and1834events, no failure/skip/stderr, exit0,3672ms parent observation. Raw /tmp/schway-phase38-final-doc-guards.jsonl SHA2565b8c085be85dd20860fe270e24a37c1f41ac992939ce9874100e233c4b888e07. This supplements the earlier1833event receipt; event output counts vary with diagnostics while exact selected names/lifecycles agree. No guard source, reconciliation view/debt/frontier/floor or original golden changed. Final fingerprint writes remain to be checked.

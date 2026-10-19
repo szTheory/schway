@@ -1,11 +1,11 @@
 ---
 milestone: M007
 milestone_name: Bitwise Checksum and Composable Scalar Helpers
-audited: "2026-10-19T00:10:31.910453+00:00"
-audited_head: bb42d9f8d9bdd88087a5d3f3be84dcfeeaec3d24
-source_sha: bb42d9f8d9bdd88087a5d3f3be84dcfeeaec3d24
-codedigest: 860e92d4ea59db9c843f6e8f9ac85646ce7faee4e5baae1dad062542e15f428b
-audit_stage: phase38-second-corrective-source-closure
+audited: "2026-10-19T01:05:48.370067+00:00"
+audited_head: 83dc33cfbe469e770b30f679b946409f32776b81
+source_sha: 83dc33cfbe469e770b30f679b946409f32776b81
+codedigest: 0cc2a233cc1a350bfb0b85defe0672ea4747f264b618291327bf552e3f8b77e3
+audit_stage: phase38-terminal-corrective-source-closure
 status: gaps_found
 terminal_closure: passed
 scores:
@@ -37,15 +37,15 @@ nyquist:
   partial_phases: ["38"]
   not_validated_phases: []
 ---
-<!-- phase38-preparation/1 kind=audit source_sha=93f80a43e57ce505209f5805d822ce40bdaad018 codedigest=860e92d4ea59db9c843f6e8f9ac85646ce7faee4e5baae1dad062542e15f428b disposition=EVD-17-pending -->
+<!-- phase38-preparation/1 kind=audit source_sha=83dc33cfbe469e770b30f679b946409f32776b81 codedigest=0cc2a233cc1a350bfb0b85defe0672ea4747f264b618291327bf552e3f8b77e3 disposition=EVD-17-pending -->
 
-# M007 corrective-source milestone audit
+# M007 terminal-corrective-source milestone audit
 
-Current source bb42d9f8d9bdd88087a5d3f3be84dcfeeaec3d24, codedigest 860e92d4ea59db9c843f6e8f9ac85646ce7faee4e5baae1dad062542e15f428b, has18of19 satisfied requirement-owner/consumer joins. EVD-17 alone remains Pending, exclusively owned by Phase38. Both required-host attempts failed and remain historical; the milestone is gaps_found18/19 and cannot be archived.
+At actual inspected/executed source 83dc33cfbe469e770b30f679b946409f32776b81, digest 0cc2a233cc1a350bfb0b85defe0672ea4747f264b618291327bf552e3f8b77e3,18of19requirement-owner/consumer joins are satisfied. EVD-17 alone remains Pending, exclusively Phase38. The milestone remains gaps_found and cannot be archived. Three distinct hosted attempts failed; no successful receipt is inferred.
 
-## Three-source requirement aggregation
+## Three-source aggregation
 
-This audit freshly ran48 canonical SDK summary-extract commands and independently checked every returned path/requirements array and current summary-byte hash; SECOND-REFREEZE-SUMMARY-EXTRACTION.json retains actual projections. Current REQUIREMENTS bytes are unchanged (SHA256775ded6def4941b7b028c9b688ac8ac35305deacb14c249647401d5b99ff0281). Fifteen IDs have direct summary metadata; CALL-01,CALL-02,DX-24 retain documented owner/consumer joins in REQUIREMENT-JOINS.json. No archive was rewritten and no unintended implemented orphan was found. Six owner behavioral verifications and Phase37.2's completed26/26goal proof retain their named scope. Canonical covered-input metadata must be regenerated after this actual audit/hash join; that pending metadata step is not a new implementation claim.
+Fresh48canonical SDK summary extractions were executed and all returned paths/requirement arrays/current summary hashes inspected. TERMINAL-REFREEZE-SUMMARY-EXTRACTION.json retains their actual outputs. Union15direct requirement IDs excludesEVD-17; CALL-01,CALL-02,DX-24 retain owner/consumer joins in REQUIREMENT-JOINS.json. REQUIREMENTS remains SHA256775ded6def4941b7b028c9b688ac8ac35305deacb14c249647401d5b99ff0281. Six owner behavioral proofs and Phase37.2completed26/26goal/UAT remain at their stated historical scopes. Seven phase reports require current metadata reconciliation after this actual audit/report-byte join, with covered sets preserved. No phase completion is replayed.
 
 | Requirement | Owner | Owner verification | Summary/consumer join | Disposition |
 |---|---|---|---|---|
@@ -69,35 +69,31 @@ This audit freshly ran48 canonical SDK summary-extract commands and independentl
 | DX-24 | 37 | passed | manual owner/consumer | satisfied |
 | EVD-17 | 38 | missing, expected pending | expected unfinished owner | pending |
 
-Seven of eight phases are completed; Phase37.2's SDKcompletion remains50f76165 and is not replayed. Phase38 Plan02 ended deterministically at its approved freeze; Plan01 preparation is corrected and Plan03 remains unstarted. Nyquist33through37.2retain bounded compliance scope;38remains partial until actual hosted success and final ingest.
+Seven of eight phases are completed. Phase37.2SDKcompletion50f76165 remains authoritative. Phase38Plan01corrective preparation is active; consumed Plan02attempt failed deterministically; Plan03unstarted. Nyquist33through37.2retain bounded compliance;38partial pending hosted/final evidence.
 
-## Independent current source and integration assessment
+## Independent source and integration assessment
 
-The actual correction removes unusedos/exec from the interpreter test and adds104real nested CRC ancestor events, preserving106case/119reached/39inherited/17control-root/10structured contracts. Current inventory797events/crc-public361. Independent review found12phantom direct-NUL prefixes in the initial809attempt;51ca0bdd preserves that blocker. The final correction excludes exactlythose12prefixes and independently compares the source's actual NUL GoJSON events. Independent review is now PASS/no open findings; security SECURED7/7preparation and19/19closure dispositions, authored SC risk unchanged. No production semantic, gate, workflow, independent expected answer, new dependency or original golden changed.
+The new correction adds three actual no-call native lane declarations, actual O0 source-event comparison/exact lane multiplicity, eleven registry coordinates and two active-document notation amendments. Inventory800events/97phase371-cgen/361crc-public,17root declarations/106cases/119reached/10structured/39inherited; registry127entries preserves all identities/order/classes/witnesses. Prior104CRCancestor and12NULcompound exclusions remain. No production semantic, workflow, gate, producer/binder, fixture-answer, classifier/debt/frontier/floor/golden or dependency change.
 
-Independent INTEGRATION.md appends source-bound INT-02CLOSED atbb42after separately recording the defect. Seven source seams and five product flows remain WIRED, with no new orphan or implementation blocker. Inspection is distinct from executions. Both private-to-contained temporary staging and subsequent durable-retention boundaries are coherent under the unchanged checker;38-02PLAN's dated clarification supersedes the absolute/tmp run-command example.
+Independent phase38_terminal_review is PASS/0open; phase38_terminal_security_retry SECURED7preparation/19closure, authoredSCaccepted risk unchanged; integration append source83dc has no new blocker/warning and preserves7wiredseams/5flows. INT-02remains closed. Auditor inspections are distinct from parent executions. Plan02contained temporary staging and Plan03durable retention preserve implemented path/binding boundaries. Earlier defects and verdicts remain in immutable histories.
 
-## Actual bounded evidence and residual scope
+## Newly executed bounded evidence
 
-All24trusted fixed-spec Go captures were freshly executed atthis source, embedded in the current37.2ledger:198exactrun/pass names,958JSONevents,54fixed inputs,27original failed roots; exit0/no failure/skip/stderr. Summed child elapsed42,747ms is not wallclock or a feedback-latency distribution. Twenty-three roots have full selected local coverage; four preserve exact bounded_partial_host_pending residuals. The finite Node suite passed46controls/no failure/skip in40,778.983959ms. It is validator consistency, not hosted authentication.
+All24trusted fixed-spec captures executed at actual committed83dc/D0cc, embedded in ledger:198exactrun/pass names,958events,54inputs,27original roots, exit0/no fail/skip/stderr;27,621ms summed child elapsed. Root scope remains23full selected local and4bounded_partial_host_pending. Node finite validator46passed/0failed/skipped,26,653.671125ms is synthetic consistency, not log authentication. Committed manifest plus only bounded producer protocol children10names/44events/11.708s includes actual NUL/O0 comparisons. Earlier RED reaches missing O0 and intermediate GREEN1root/8events/7.632s retains its actual attribution. Registry/document guard capture15roots/72names/1833events/2.717s ran against bytes subsequently committed83dc. Full/race/wholeproducer/nativeoptimization/mutationparents/pressure were not run locally and remain hosted. Durations are individual observations, not distributions.
 
-New committed-source ManifestConsumerBindings plus only bounded producer go-unavailable/go-available/inventory-protocol-controls passed10names/44events in19.015s. It includes actual exact NUL source-event comparison; reached RED had rejected both phantomprefixes and independent source mismatch. Separate interp8-name and paired-empty5-name captures compile the corrected tests and prove bounded ordinary nested events; their target implementations are unchanged throughbb42. The earlier one-engine selector failed its enclosing parity law because native was omitted; the paired selection passed and supersedes that operational narrowing. Full/race/fullproducer/nativeopt/mutationparents/capturepressure are not locally green and remain hosted obligations.
+The actual report-hash join was executed after this record first existed and the real closure gate returned valid:true/problems:[]. Canonical fingerprints still follow; their outcomes are not inferred here. The latest finite fifteen-root registry/document/control union additionally passed72names/1834events with no fail/skip/stderr after these metadata writes.
 
-Actual acceptance report hashes are rebound only after this record exists; the subsequent real closure gate establishes the final current-source join. Freshness metadata follows that actual gate, preserving covered sets and original UAT/evidence scopes.
+## Hosted failures and authority
 
-## Failed hosted provenance and authority
+24cfc634/run38991888297/1 retains27Linux/25macOSfull-root failures, failedaggregates and unexecutedrace. cdd959fd/run39177462726/1 retains vetunusedimport failures beforebuild/full/race and missingCRCaggregateevents. Most recent93f80a43/run39181251608/1 authenticates approved source but allfourjobs failed: vet/buildpassedbothhosts; Linuxfullfourroots,macOSfullone; neither raceexecuted; bothaggregatespassed15of17controls before missingO0. Three separate failed-freeze archives, exact artifact/raw hashes and consumed approvals remain immutable; latest sealed545c96e8. No infrastructure retry was used or deterministic redispatch permitted. No host/job/source mixing.
 
-Failed24cfc634/run38991888297/1 retains its27Linux/25macOSfull-suite failures, aggregate failure, and unexecuted race lane. Failedcdd959fd/run39177462726/1 independently authenticates the exact approved head, but both checks failed vet on the unusedimport (build/full/race did not run), and both aggregates rejected the CRC intermediate event omission. Both same-attempt archive digests/logs/job projections/consumed approvals remain immutable in separate failed-freeze directories. No infrastructure retry was used, no deterministic redispatch permitted, and no failed host/job is mixed with future evidence.
+Next actual freeze must include validated preparation/current reports and receive new exact-SHA approval. One whole successful same-attempt Ubuntu/macOSfull/race/producer run, durable retained bytes and actual planning-only final-descendant acceptance remain necessary forEVD-17.
 
-The next actual freeze must include finalized validated preparation. The consumed approvals cannot authorize a different source. New exact-SHA scope approval, one wholly successful same-attempt Ubuntu/macOS full/race/producer run, durable copied bytes and actual planning-only final-descendant acceptance remain required forEVD-17.
+## Living capabilities and seed disposition
 
-## Living capabilities and seeds
+Current seven-field table and dated transition in37.2-TRANSITION retain next three: existingCRC/checksum/helperreceipt closure (Phase38EVD-17owner); proposedwc/longest_linesharedmodule (normal next-milestonecontractowner); boundedfixed-schema key=valuechecker (namedconsumer/schemaowner). No future requirement promoted. Bothlivingdocuments, seedtriggers and localDashbitappraisal were reread: z1gQueryCommandFile/ordinarysearch dormant without measurednavigationgap; trzreadApplicationCapture/replay dormant because source/API/logs explain failures andPhase33boundedread supersedes oldallocationconcern; z1ssyntax.Format/checked-source review dormant withoutconcrete formdispute. No experiment/newdependency/backend/framework/scheduler; no physicalcleanup/hermeticity/readability/latencydistribution inferred.
 
-The complete seven-field table in37.2-TRANSITION retains three next capabilities: existing CRC/checksum/helper receipts first (Phase38actualfreeze/approval/hosts/finalbinding), proposed wc/longest_line sharedmodule second (normal next-milestone contract owner), bounded fixed-schema key=value checker third (named schema/consumer owner). No future requirement is promoted.
-
-The transition reread current roadmaps, all three seed triggers and local Dashbit appraisal. z1g/query-and-source-search remains dormant without a measured reviewer navigation gap; trz/readApplicationCapture-and-replay remains dormant because logs/source explain these failures (Phase33bounded reading supersedes historical allocation debt); z1s/syntax.Format-and-checked-source review remains dormant without a concrete source-form dispute. No dependency/backend/experiment/framework/scheduler was introduced. Historical receipts remain source-bound; no physical-cleanup, hermeticity, independent readability or latency-distribution claim follows.
-
-The prior canonical audit is preserved byte-for-byte in PRE-SECOND-REFREEZE-MILESTONE-AUDIT.md, SHA256a59e3a56af300b9d569d9e15064fdd1b875283ca6359e1730d780bff50e94958. EarlierPRE-CLOSURE/PRE-REFREEZE snapshots remain unchanged. SECOND-REFREEZE-INPUT.json records actual aggregation input identities.
+Previous canonical audit retained byte-identically in PRE-TERMINAL-REFREEZE-MILESTONE-AUDIT.md, SHA256da74a1f63fad4d3af3a43781edb23956b214a5cbba9273bc1d5b535987b5afe8. All earlier snapshots remain unchanged. TERMINAL-REFREEZE-INPUT.json records actual aggregation identities.
 
 Verdict: READY_FOR_PHASE38
 Open implementation blockers: 0
@@ -109,9 +105,9 @@ Only pending requirement: EVD-17
   "schema": "phase372.acceptance/1",
   "kind": "audit",
   "status": "ready_for_phase38",
-  "source_sha": "bb42d9f8d9bdd88087a5d3f3be84dcfeeaec3d24",
-  "codedigest": "860e92d4ea59db9c843f6e8f9ac85646ce7faee4e5baae1dad062542e15f428b",
-  "producer": "gsd-audit-milestone current M007 corrective-source aggregation with independent integration review",
+  "source_sha": "83dc33cfbe469e770b30f679b946409f32776b81",
+  "codedigest": "0cc2a233cc1a350bfb0b85defe0672ea4747f264b618291327bf552e3f8b77e3",
+  "producer": "gsd-audit-milestone actual48summary aggregation with independent current code/security/integration",
   "open_findings": [],
   "expected_pending_requirements": [
     "EVD-17"
@@ -119,9 +115,3 @@ Only pending requirement: EVD-17
   "threats": []
 }
 ```
-
-Final current-source acceptance join observed 2026-10-19T00:11:10.636199+00:00: actual372-check-closure.cjs returned {"valid":true,"problems":[]} after binding independent review/security and this audit bytes. Canonical metadata freshness reconciliation follows; no hosted-green or EVD-17 completion is inferred.
-
-## Actual corrective freeze source-equivalence binding — 2026-10-19
-
-Preparation marker binds actual committed freeze 93f80a43e57ce505209f5805d822ce40bdaad018 to inspected/executed code source bb42d9f8d9bdd88087a5d3f3be84dcfeeaec3d24, identical canonical codedigest 860e92d4ea59db9c843f6e8f9ac85646ce7faee4e5baae1dad062542e15f428b. Actual all-parent history between these commits changes only .planning paths and excludes protected config. The freeze contains validated preparation and seven current passed verification reports. Frontmatter, acceptance blocks and executed receipts retain their real source/execution identity; this binding does not rerun/relabel evidence or authorize a remote action. New exact-SHA approval, successful complete hosted evidence and final retained-byte acceptance remain pending; both failed freezes and consumed approvals remain historical.

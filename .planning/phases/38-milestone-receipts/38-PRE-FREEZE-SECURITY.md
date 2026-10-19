@@ -7,39 +7,41 @@ threats_total: 7
 threats_closed: 7
 asvs_level: 1
 block_on: high
-source_sha: bb42d9f8d9bdd88087a5d3f3be84dcfeeaec3d24
-codedigest: 860e92d4ea59db9c843f6e8f9ac85646ce7faee4e5baae1dad062542e15f428b
+source_sha: 83dc33cfbe469e770b30f679b946409f32776b81
+codedigest: 0cc2a233cc1a350bfb0b85defe0672ea4747f264b618291327bf552e3f8b77e3
 created: "2026-10-19"
 ---
-<!-- phase38-preparation/1 kind=security source_sha=93f80a43e57ce505209f5805d822ce40bdaad018 codedigest=860e92d4ea59db9c843f6e8f9ac85646ce7faee4e5baae1dad062542e15f428b disposition=secured -->
+<!-- phase38-preparation/1 kind=security source_sha=83dc33cfbe469e770b30f679b946409f32776b81 codedigest=0cc2a233cc1a350bfb0b85defe0672ea4747f264b618291327bf552e3f8b77e3 disposition=secured -->
 
-# Phase38 corrected preparation security
+# Phase38 terminal correction preparation security
 
-Independent typed auditor phase38_second_refreeze_security returns SECURED7/7 preparation, ASVS1/high, after inspecting the actual two-file correction of T-38-01. The earlier OPENfinding and independent review/integration blockers atdc3 are retained in commit51ca0bdd. The source is bb42d9f8d9bdd88087a5d3f3be84dcfeeaec3d24, codedigest 860e92d4ea59db9c843f6e8f9ac85646ce7faee4e5baae1dad062542e15f428b. This verifies implemented preparation; successful hosted provenance and EVD-17 remain pending.
+Independent typed auditor phase38_terminal_security_retry returned SECURED7/7 preparation and19/19 existing closure dispositions, ASVS1/high, zero open or non-blocking threats and no unregistered flags. The prior reviewer hit model capacity; this completed read-only audit used the alternate model. Auditor independently recomputed source 83dc33cfbe469e770b30f679b946409f32776b81, digest 0cc2a233cc1a350bfb0b85defe0672ea4747f264b618291327bf552e3f8b77e3, and all seven hashes. Parent persists the returned verdict here; the auditor ran no tests, wrote no files and granted no remote authority.
 
-| Threat | Severity | Disposition | Status | Verified mitigation |
+| Threat | Severity | Disposition | Status | Verified source mitigation |
 |---|---|---|---|---|
-| T-38-01 | high | mitigate | CLOSED | Exactly12 phantom NUL prefixes removed; consumer-derived compound exclusions and actual NUL source-GoJSON comparison;797events/361crc-public,106cases,119reached,17roots,39inherited |
-| T-38-02 | high | mitigate | CLOSED | Exact run/log/attempt/job/artifact checks unchanged; source/head binding and supported host labels retained |
-| T-38-03 | high | mitigate | CLOSED | Protected config, all-parent digest/planning history, worktree and actual final candidate controls unchanged |
-| T-38-04 | high | mitigate | CLOSED | Strict bounded metadata, duplicate/type/integer checks, contained paths and symlink refusal retained; Plan02 private-to-planning staging preserves these boundaries |
-| T-38-05 | high | mitigate | CLOSED | Workflow pipefail/upload and bounded extracted-pipeline controls unchanged |
-| T-38-06 | medium | mitigate | CLOSED | Finite selectors, deadlines and separate output bounds unchanged |
-| T-38-SC | high | mitigate | CLOSED | No new dependency or package installation |
+| T-38-01 | high | mitigate | CLOSED | Consumer-derived NUL exclusions and actual source comparison retained; actual O0 Go JSON compared at session_phase38_receipts_test.go:267, three native lanes exactly once at279; manifest800events/97phase371-cgen/361crc-public. Producer355/binder301 retain event enforcement. |
+| T-38-02 | high | mitigate | CLOSED | Binder348 requires exact revision/run/attempt/jobs/full/race/artifacts/hosts/raw hashes; mutation controls578 remain. Hosted authenticated origin remains pending. |
+| T-38-03 | high | mitigate | CLOSED | Binder444/499/504/529 retains digest, ancestry, worktree, config, all-parent and actual final candidate laws. |
+| T-38-04 | high | mitigate | CLOSED | Binder32/43/61/69/88/92 retains contained regular paths, symlink refusal, bounds, duplicate/schema/integer checks; subprocess argument arrays. Plan02 staging preserves them. |
+| T-38-05 | high | mitigate | CLOSED | ci.yml154/158/161/163 retains pipefail/upload-on-failure, full identity names and missing-file refusal; actual pipeline bounded control1076 remains. |
+| T-38-06 | medium | mitigate | CLOSED | Bounded helper1479 and testsupport31/37/175 retain finite selectors, 75-second child/two-minute parent and separate1MiB stream bounds. |
+| T-38-SC | high | mitigate | CLOSED | No dependency, installation, workflow, producer or binder change; three source data/test corrections plus two active-document notation fixes. |
 
-The auditor independently inspected parent/executor captures: RED rejects both invented ancestors and source event mismatch; GREEN passes the corrected manifest. New committed-source manifest/protocol capture passes10names/44events in19.015s with no fail/skip/stderr. All24fixed closure captures passed at this source:198run/pass names,958events,42,747ms summed child elapsed. The finite Node suite passed46/46,0failed/0skipped,40,778.983959ms. These are attributed executions, not auditor reruns or feedback-latency distributions. Actual auditor operations were read-only diff/source/hash/capture comparisons.
+The manifest adds exactly three real no-call C-generation children, removing none. Inventory is800events,97phase371-cgen,361crc-public;17root declarations,106cases,119reached,10structured and39inherited remain. The127-entry registry preserves identity/order/classification/witnesses; all eleven changed line coordinates resolve to the current calls. No production semantic, gate, classifier, debt, frontier, corpus floor, golden or dependency change occurs.
 
 | Scoped file | Actual SHA256 |
 |---|---|
 | .github/workflows/ci.yml | a8a913b4adfa36970bfd953e44ef541460acb302a9bfb78c75ddb05dc5b12c3b |
 | scripts/verify-phase32.sh | bffa9aeff47c7b9ba8393d73944f4203fabd926631e089f052f9165940e1eece |
 | scripts/check-milestone-binding.sh | 75798169c4a59b66233632cefeb141e4034f09524a4375723e45b9a166c7dfba |
-| testdata/receipts/M007.manifest | 1d502cd73332ccdac52b2daa1883e56cfee868897092793c29b4816a362285da |
-| internal/compiler/session/session_phase38_receipts_test.go | 62405c947503d8d29791e925ca0a66eab22c09c3c9ef5e101729e0940dc1e648 |
+| testdata/receipts/M007.manifest | f3ffc0bf2ef138bdfe10454a4f3765b0a7cc28b33f78c77c5f93ded380422f74 |
+| internal/compiler/session/session_phase38_receipts_test.go | 6c383446eab5e7027b8690bec32454f172ae33894f49ebe7db8e0b2d5266e7d1 |
 | internal/compiler/interp/interp_phase37_test.go | 697c2d00a928ea1cb025ba437ca1ba14cb52133034dcacbc15454b52949a3f0c |
+| testdata/phase16/public-emitter-consumers.json | 5caddec4798337ef6d2679ab00656d5e13a8b19c5b8221df781ccb74680bc124 |
 
-The closure auditor retains all19 authored Phase37.2 dispositions, including the explicit T-372-SC accepted-risk rationale, with unchanged gate/test bytes. No unregistered flag or new risk acceptance. Source-bound ledger acceptance hashes/audit/fingerprints and actual freeze remain separate finalization steps; no current joined-gate pass is claimed here. Both failed freezes remain immutable, current authorization is consumed, and no deterministic retry was performed. Four partial parents and expensive native/mutation/full/race/producer lanes remain hosted. Config/lock/cache/private sibling remain untouched.
+Auditor inspected parent/executor evidence, retaining execution attribution: RED reaches the missing O0 comparison; intermediate GREEN1name/8events/7.632s;15guard roots/72names/1833events/2.717s against working bytes later committed83dc; actual committed-source manifest/protocol10names/44events/11.708s. All24current fixed captures decode to198names/958events/27,621ms and54matching inputs, no fail/skip/stderr; Node46passed,0failed/skipped,26,653.671125ms. These are individual observations, not latency distributions. Four closure roots remain bounded_partial_host_pending.
 
-## Actual corrective freeze source-equivalence binding — 2026-10-19
+The failed93f80 archive is byte-identical to sealed545c96e8: four required jobs failed, both aggregates reached15controls before missing O0, race did not run. The two earlier failed archives remain unchanged. All approvals are consumed; no deterministic retry occurred. Protected config remains unchanged/unstaged. Current report-hash joins, audit, metadata, actual new freeze, whole hosted full/race validation, durable ingest and final binding remain parent-owned/pending. These seven preparation dispositions do not complete the final17-threat Phase38 posthook or EVD-17.
 
-Preparation marker binds actual committed freeze 93f80a43e57ce505209f5805d822ce40bdaad018 to inspected/executed code source bb42d9f8d9bdd88087a5d3f3be84dcfeeaec3d24, identical canonical codedigest 860e92d4ea59db9c843f6e8f9ac85646ce7faee4e5baae1dad062542e15f428b. Actual all-parent history between these commits changes only .planning paths and excludes protected config. The freeze contains validated preparation and seven current passed verification reports. Frontmatter, acceptance blocks and executed receipts retain their real source/execution identity; this binding does not rerun/relabel evidence or authorize a remote action. New exact-SHA approval, successful complete hosted evidence and final retained-byte acceptance remain pending; both failed freezes and consumed approvals remain historical.
+Verdict: SECURED
+Unresolved high/critical findings: 0

@@ -478,3 +478,114 @@ success, full/race/broad-producer result, freeze approval or EVD-17 completion.
 No tests, source edits, commits or network writes were performed by this
 reviewer. The protected config hash was independently rechecked as
 `148ccc4c56db8516788c264216ae277d9860d43e00b92de299d8ccff2fd59521`.
+
+
+## Incremental terminal integration review — 2026-10-19 UTC, source 83dc33cf
+
+### Scope and source boundary
+
+This incremental assessment binds to committed source
+`83dc33cfbe469e770b30f679b946409f32776b81`, code digest
+`0cc2a233cc1a350bfb0b85defe0672ea4747f264b618291327bf552e3f8b77e3`.
+The source commit is dated 2026-10-18 in America/New_York; this review is
+2026-10-19 UTC. It covers the new delta since the INT-02-cleared `bb42d9f8`
+source, rather than repeating unchanged implementation traces.
+
+The implementation/data delta has exactly three paths:
+`session_phase38_receipts_test.go`, the current Phase 16 public-emitter
+registry, and `M007.manifest`. The two active document corrections are the
+Phase 37.2 harness triage and verification report. No production compiler,
+CLI, engine, gate, workflow, expected answer or dependency changed. The
+previous seven WIRED product seams and five source-connected product flows
+carry forward; their runtime behavior was not re-executed by this reviewer.
+
+### New connections checked
+
+| Expected connection | Status | Source witness and consumer |
+|---|---|---|
+| Phase 37.1 no-call scalar-defect test lanes → Phase 38 event manifest → producer and binding checker | WIRED | `cgen_phase371_legacy_defect_test.go:82–105` creates the real O0, O3 and O3-LTO children from one three-lane table. The manifest adds exactly those three events at lines 406–408. `session_phase38_receipts_test.go:264–283` calls the bounded actual-source Go JSON helper for O0, compares the root/O0 projection exactly, and requires each declared lane exactly once. The unchanged producer rejects unexpected, duplicate, missing, failed or skipped events (`verify-phase32.sh:355–398`); the independent binding checker consumes the same inventory (`check-milestone-binding.sh:267–309`). |
+| Current emitter call sites → Phase 16 registry → AST inventory and armed controls | WIRED | Eleven line coordinates now point to the named emitter calls. Independent row comparison found the same 127 entries in the same order, with classification, witness and all other fields unchanged. `session_phase16_emitter_inventory_test.go:38–115` derives actual calls through Go AST/import resolution and invokes the registry law at lines 120–161; lines 164–235 retain duplicate/stale/missing/classification/witness controls and scanner sentinels. `witness_registry_test.go:69,144` retains resolving-witness and provenance-fault consumers. |
+| Active Phase 37.2 document commands → groundedness/reconciliation guards → retained evidence | WIRED | The harness table preserves all named test occurrences and all nine Go command occurrences while expressing four grouped alternatives as independently anchored branches and replacing the Git placeholder with a concrete illustrative repository-root shape. The verification table's single concrete 02-r1b example equals that capture's actual ledger argv. Both documents retain dated notation-only amendments. `37.2-CONTEXT.md:18,37` consumes the triage; `verification_groundedness_test.go:396–418,1430–1459,1482–1508,2311–2335` still enforces runnability, pinned-frontier equality, corpus floors and closed debt ownership. |
+| Prior direct-NUL source events → manifest → receipt inventory | WIRED | The existing consumer-derived atomic prefixes and actual NUL Go JSON comparison remain intact at `session_phase38_receipts_test.go:180–263`. INT-02 stays CLOSED; no phantom NUL ancestors were reintroduced. |
+| Successful current-source hosted attempt → final retained two-host receipts | BROKEN / PENDING | This is EVD-17's expected unfinished delivery connection. No successful current-source hosted run or final receipt binding exists. |
+
+The manifest now contains 800 event names: 97 for `phase371-cgen` and 361
+for `crc-public`. Its 106 cases, 119 reached bindings, 17 control roots,
+ten structured declarations and 39 inherited case rows remain unchanged.
+The new O0 comparison verifies the formerly omitted child subtree without
+running the counted-reason parent or a broad native optimization matrix.
+The O3/O3-LTO source lanes and manifest bindings exist; this scoped local
+comparison does not establish their successful hosted execution.
+
+The classifier, reconciliation/debt data, pinned frontier, corpus floors,
+frozen originals, 325-row Phase 37.1 census and five compatibility amendments
+are unchanged. Correcting the current line-coordinate registry does not
+replace that frozen census. No guard relaxation or archive rewrite supplies
+the green result.
+
+### Parent execution inspected, not rerun
+
+Fresh decoding and hash inspection of supplied parent-produced records found:
+
+- `/tmp/schway-phase38-cgen-lanes-red.jsonl` records the intended root/O0
+  manifest/source
+  mismatch before the three event additions. The companion
+  `/tmp/schway-phase38-cgen-lanes-green.jsonl` records
+  the manifest-consumer root passing: one name, eight JSON events, 7.632 s.
+- `/tmp/schway-phase38-hosted-guards-green.jsonl` records 15 roots,
+  72 run/pass names and
+  1,833 JSON events in 2.717 s, with no failure or skip. It includes the
+  current AST inventory, inventory mutations, witness/provenance controls,
+  groundedness branches/frontier/floors and reconciliation controls.
+- `/tmp/schway-phase38-terminal-manifest-protocol.jsonl` records ten
+  run/pass names and
+  44 JSON events in 11.708 s, with no failure or skip. It includes the real
+  O0 and preserved NUL comparisons and the bounded producer controls.
+- The current ledger and
+  `/tmp/schway-phase372-terminal-refreeze/refreeze-summary.json` agree on
+  24 zero-exit
+  captures, 198 selected run/pass observations, 958 JSON events and
+  27,621 ms summed child elapsed. All embedded stdout/stderr hashes and
+  all 54 current evidence-input hashes matched; no capture had failed or
+  skipped events or stderr. The 27 roots remain 23 `local_pass` plus four
+  `bounded_partial_host_pending`.
+- `/tmp/schway-phase372-terminal-node.tap` reports 46 passes, zero failures,
+  cancellations or skips, and 26,653.671125 ms.
+
+These are inspected executor records at the stated scope. This reviewer ran
+no Go or Node test, gate, producer, full/race suite, native optimization
+matrix, mutation parent or capture-pressure lane. Individual elapsed values
+are observations, not cold/warm latency distributions.
+
+### Failed hosted evidence and requirement disposition
+
+Failed approved freeze `93f80a43`, run `39181251608/1`, is preserved under
+`38-FAILED-FREEZE-93f80a43` (sealed by `545c96e8`). All four required jobs
+failed: Linux checks named four guard roots, macOS checks named only the
+emitter inventory, and both aggregates passed 15 controls before rejecting
+the unlisted real no-call O0 event. Race did not execute. Partial historical
+host successes are not promoted into current complete receipts. Both prior
+failed-freeze archives and the latest archive have clean scoped Git status;
+no retry or new-source remote approval follows from these records.
+
+| Requirements | Integration disposition | Status | Issue |
+|---|---|---|---|
+| QLT-13, QLT-14, QLT-15, EVD-16; DX-20–DX-23; BIT-01–BIT-04; CALL-01, CALL-02; APP-13, MOD-07, APP-14, DX-24 | Previous individual requirement paths and seven product seams carry forward; the current registry and documentation consumers are repaired without altering their laws. | WIRED | No new orphaned export, missing product consumer or broken product flow found in this delta. |
+| EVD-17 | Actual source events → exact manifest inventory → two-host producer/binding → final retained receipts | BROKEN / PENDING | The inspected source/guard connections are WIRED; successful current-source hosted delivery and final binding remain absent. |
+
+Requirements without a separate cross-phase consumer remain the intentionally
+self-contained QLT-13 and QLT-15. The existing manual summary joins for
+CALL-01/CALL-02/DX-24 remain unchanged. HTTP API and web authentication checks
+are not applicable to this compiler CLI milestone.
+
+**Incremental disposition:** no new integration BLOCKER or WARNING. INT-02
+remains closed; seven product seams and five product flows remain WIRED.
+EVD-17 is the sole pending milestone requirement. Current independent
+review/security, audit and report-hash joins, affected freshness records,
+actual replacement freeze and the exact-F remote checkpoint are parent-owned
+pending work, not newly discovered product defects. This report supplies no
+hosted success, remote authorization or milestone-completion claim.
+
+Only this report was appended by the reviewer. The protected workspace
+config hash remained
+`148ccc4c56db8516788c264216ae277d9860d43e00b92de299d8ccff2fd59521`.
