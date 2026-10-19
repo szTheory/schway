@@ -6,11 +6,11 @@ current_phase: 38
 current_phase_name: Milestone Receipts
 current_plan: 3
 status: verifying
-stopped_at: Phase38 final security SECURED17/17; code review and verifier follow
-last_updated: "2026-10-19T19:43:09.980Z"
+stopped_at: Phase38 19/19 truths and 3 criteria verified; sole claim-scope UAT awaits actual human response
+last_updated: "2026-10-19T20:28:43.681Z"
 last_activity: 2026-10-18
 last_activity_desc: Phase 38 execution started
-state_head: bae41aaf6f2aa1f6534707dc82509d7617f15977
+state_head: 34b2f25205589253b7d17ad31b32a84473b2ec82
 progress:
   total_phases: 8
   completed_phases: 7
@@ -134,7 +134,7 @@ Last activity: 2026-10-18 — Phase 38 execution started
 Progress: [█████████░] 88%
 
 Implementation: 50/50 plans have summaries; all three Phase38 plans executed. Approved39305431405/1 passed all required full/race/aggregate jobs; exact retained receipt bytes pass final binding after actual planning-only ingest commits.
-Current verification: prior M007 reports require metadata freshness reconciliation after receipt/lifecycle writes. EVD-17 is Complete from retained byte/source gates. Phase38 awaits final security/code review/goal verification and actual-last-HEAD gate; no further remote action is authorized.
+Current verification: all seven prior M007 reports remain current/passed. Phase38 goal report verifies19/19truths and all3roadmap criteria, but status is human_needed for one retained claim-scope judgment in38-UAT.md. EVD-17 is Complete from retained byte/source gates; phase completion awaits actual human wording resolution. Security17/17 and deep code review0findings pass. No further remote action is authorized.
 
 ## M007 Planning
 
@@ -1223,10 +1223,10 @@ still has. Grade requirements against the tree, not the wiring diagram.
 
 ## Session Continuity
 
-Last session: 2026-10-19T19:43:09.652Z
-Stopped at: Phase38 final security SECURED17/17; code review and verifier follow
-Resume file: .planning/phases/38-milestone-receipts/38-RECEIPT.md
-Next action: Finish Phase38 final code review, metadata freshness and goal verification; then canonical phase completion and actual-last-HEAD final gate. Successful39305431405/1 at1058d299/D096 is retained. EVD-17Complete; all prior failed approvals consumed. No further push/dispatch or milestone archival is authorized.
+Last session: 2026-10-19T20:28:43.353Z
+Stopped at: Phase38 19/19 truths and 3 criteria verified; sole claim-scope UAT awaits actual human response
+Resume file: .planning/phases/38-milestone-receipts/38-UAT.md
+Next action: Obtain the actual response to38-UAT.md claim-scope item. Recommend approval of wording that limits receipts to named consumers without hermetic/signed/universal/general-cleanup claims. Then record UAT resolution through verify-work, preserve the descriptor-less history, refresh the owning report if needed, complete Phase38 canonically and run final at actual lastHEAD. Successful39305431405/1 and EVD-17Complete remain retained; no new push/dispatch or archival authority.
 
 Routing resolution — 2026-10-10 (historical; superseded by the M006 line above): the Phase 27 routing notes below describe M005 and are complete.
 Routing resolution — 2026-10-03 (current): Phase 27 has eight of ten plans
