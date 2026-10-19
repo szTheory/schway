@@ -37,7 +37,7 @@ nyquist:
   partial_phases: ["38"]
   not_validated_phases: []
 ---
-<!-- phase38-preparation/1 kind=audit source_sha=7a5761040850e085c4a783396eb624db240f5bf9 codedigest=096798cfa201b78eeb919e73783a30e2dad40ad9e2b6907dee1300f82f39e46a disposition=EVD-17-pending -->
+<!-- phase38-preparation/1 kind=audit source_sha=1058d299827867b21f7ef0edeeda9f47fa7e5e76 codedigest=096798cfa201b78eeb919e73783a30e2dad40ad9e2b6907dee1300f82f39e46a disposition=EVD-17-pending -->
 
 # M007 complete C-generation tree source-closure audit
 
@@ -115,3 +115,7 @@ Only pending requirement: EVD-17
   "threats": []
 }
 ```
+
+## Actual terminal-corrective freeze binding — 2026-10-19
+
+Preparation marker binds actual committed freeze 1058d299827867b21f7ef0edeeda9f47fa7e5e76 to inspected/executed source 7a5761040850e085c4a783396eb624db240f5bf9, identical canonical codedigest 096798cfa201b78eeb919e73783a30e2dad40ad9e2b6907dee1300f82f39e46a. Independently enumerated all-parent history from source tofreeze changes only planning paths and excludes protected config; committed digests agree. The freeze includes validated preparation and all seven current passed verification reports. Frontmatter/machine acceptance/executed captures retain real source identities and historical receipts. This source-equivalence binding is no rerun, no remote authorization and no successful hosted/final proof. Four failed freezes and consumed approvals remain immutable. New exact-SHA approval and whole same-attempt two-host full/race/producer plus durable final acceptance remain pending; EVD-17 stays Pending. The sealed5e0cd0ee/run39195111181/1 archive records both hosted full/race jobs passing and both aggregates failing the phantom C-generation inventory; these old-source results cannot satisfy this corrected freeze.

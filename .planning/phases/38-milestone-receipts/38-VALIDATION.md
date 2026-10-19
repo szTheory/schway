@@ -6,7 +6,7 @@ nyquist_compliant: false
 wave_0_complete: true
 created: "2026-10-16"
 ---
-<!-- phase38-preparation/1 kind=validation source_sha=7a5761040850e085c4a783396eb624db240f5bf9 codedigest=096798cfa201b78eeb919e73783a30e2dad40ad9e2b6907dee1300f82f39e46a disposition=focused -->
+<!-- phase38-preparation/1 kind=validation source_sha=1058d299827867b21f7ef0edeeda9f47fa7e5e76 codedigest=096798cfa201b78eeb919e73783a30e2dad40ad9e2b6907dee1300f82f39e46a disposition=focused -->
 
 # Phase 38 — Validation Strategy
 
@@ -230,3 +230,7 @@ After current review/security/integration/audit/transition writes, finite15guard
 Authenticated39195111181/1 at5e0cd0ee completed/failure. Successful required jobs:checks (macos-latest), checks (ubuntu-latest); non-success:current evidence aggregate (ubuntu-latest), current evidence aggregate (macos-latest). Exact step conclusions, verified artifact archive/raw hashes and consumed approval are preserved in38-FAILED-FREEZE-5e0cd0ee; setup/environment job logs stay private. Both aggregates failed the phantom cgen inventory after15controls/671names; these source-bound partial/full/race observations cannot satisfy new-source receipt acceptance. No retry/final-ingest/EVD-17completion.
 
 After all seven current verification writes, the finite15guard-root union passed72run/pass names/1835events, exit0/no fail/skip/stderr,3671ms parent observation at planningHEAD5decbd1b, code7a576104/D096 unchanged. Retained /tmp/schway-phase38-closed-tree-post-freshness-guards.jsonl SHA256ad76bb5df21b61b46ba519643e4af647e2502f590bc40490b48491de2e04655f. Individual timings are observations. Current source review/security/integration/audit/ledger/fingerprints are independent of this old hosted result; actual replacement freeze/approval remain pending.
+
+## Actual terminal-corrective freeze binding — 2026-10-19
+
+Preparation marker binds actual committed freeze 1058d299827867b21f7ef0edeeda9f47fa7e5e76 to inspected/executed source 7a5761040850e085c4a783396eb624db240f5bf9, identical canonical codedigest 096798cfa201b78eeb919e73783a30e2dad40ad9e2b6907dee1300f82f39e46a. Independently enumerated all-parent history from source tofreeze changes only planning paths and excludes protected config; committed digests agree. The freeze includes validated preparation and all seven current passed verification reports. Frontmatter/machine acceptance/executed captures retain real source identities and historical receipts. This source-equivalence binding is no rerun, no remote authorization and no successful hosted/final proof. Four failed freezes and consumed approvals remain immutable. New exact-SHA approval and whole same-attempt two-host full/race/producer plus durable final acceptance remain pending; EVD-17 stays Pending. The sealed5e0cd0ee/run39195111181/1 archive records both hosted full/race jobs passing and both aggregates failing the phantom C-generation inventory; these old-source results cannot satisfy this corrected freeze.
