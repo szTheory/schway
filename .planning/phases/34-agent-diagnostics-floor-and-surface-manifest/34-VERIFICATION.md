@@ -1,6 +1,6 @@
 ---
 phase: 34-agent-diagnostics-floor-and-surface-manifest
-verified: 2026-10-19T01:11:25Z
+verified: 2026-10-19T03:53:15Z
 status: passed
 score: 38/38 must-haves verified
 covered_files:
@@ -479,4 +479,17 @@ Current independent review is PASS with zero open findings, preparation/closure 
 The only runtime check newly executed in this reconciliation was `node .planning/phases/37.2-close-gap-hosted-m007-regression-contracts/372-check-closure.cjs --ledger .planning/phases/37.2-close-gap-hosted-m007-regression-contracts/37.2-CLOSURE-LEDGER.json`: exit 0, `{"valid":true,"problems":[]}`. No original goal proof, UAT or phase completion was replayed. Four bounded partial parents and the full/race/full-producer/native-optimization/mutation/capture-pressure obligations remain Phase 38 work. EVD-17 remains Pending. Failed `93f80a43/run39181251608/1` retains all four failed jobs, four Linux full-suite roots, one macOS full-suite root and neither race execution; its two prior failed archives and consumed approvals remain historical. A future freeze has not been chosen; successful same-attempt two-host receipts and final retained-byte ingest remain outstanding. No remote action occurred.
 
 _Verified metadata: 2026-10-19T01:11:25Z_
+_Verifier: gsd-verifier_
+
+## Closed C-generation tree metadata reconciliation — 2026-10-19T03:53:15Z
+
+This narrow refresh identifies actual source `7a5761040850e085c4a783396eb624db240f5bf9`, canonical code digest `096798cfa201b78eeb919e73783a30e2dad40ad9e2b6907dee1300f82f39e46a`, and planning descendant `c7d7f41b5843d1137900fdf1cfeab3775c061d9f`. The canonical SDK returned the same 99 covered paths in their original order and the fingerprint above. The 38/38 score, truth classifications, historical receipts and UAT dispositions are preserved. The 99 covered inputs retain their SDK digest; diagnostic proof, completed copy UAT and delegated wording disposition remain unchanged.
+
+Current independent reports record the complete 94-name C-generation oracle (77+4+13), three refusal controls, selected real counted-reason nesting and removal of three phantom direct lane rows. Inventory is 797 events, including 94 C-generation and 361 CRC events; existing NUL/no-call/session joins remain. Review is PASS/0, security retains 7/7 preparation and 19/19 closure dispositions, and integration closes INT-03 while preserving INT-02, seven seams and five flows. The fresh 48-summary audit remains 18/19.
+
+Inspected executor records retain 24 fixed captures/198 names/958 events/32,479 ms, 54 inputs, 46 Node passes/31,086.48525 ms, bounded protocol 10 names/44 events/15,156 ms, and fifteen guard roots/72 names/1,835 events/3,493 ms. These are individual observations, not new executions or latency distributions. This reconciliation ran only SDK metadata queries; no test, gate, UAT or phase completion was replayed.
+
+At the parent's retained 2026-10-19 03:51:19 UTC observation, approved `5e0cd0ee/run39195111181/1` had both aggregate jobs failed after fifteen controls/671 names per host; both full suites passed, Linux checks including race passed, and macOS race remained in progress. No whole-attempt success or final terminal outcome is asserted. Its approval is consumed; the three sealed failed archives remain unchanged. EVD-17 is the sole pending requirement, with partial-parent and hosted/final obligations outstanding. No new-source freeze or remote approval is claimed.
+
+_Verified metadata: 2026-10-19T03:53:15Z_
 _Verifier: gsd-verifier_
