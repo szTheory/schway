@@ -1,6 +1,6 @@
 ---
 phase: 33-carried-debt-bounded-capture-read-and-generic-freeze-gate
-verified: 2026-10-17T08:05:50Z
+verified: 2026-10-19T00:14:45Z
 status: passed
 score: 60/60 must-haves verified
 covered_files:
@@ -284,7 +284,7 @@ covered_files:
   - testdata/phase37/surface-witnesses.json
   - testdata/receipts/M006.manifest
   - testdata/receipts/M007.manifest
-covered_digest: "v3:sha256:4ed26a7e86925f25364c00cf416595567261f4d68f2e5945701164a920341320"
+covered_digest: "v3:sha256:ed5a3266c9449dc34fefe6bf3478354a9ec7c9bcc9e23d7ed4a1e421b0956448"
 behavior_unverified: 0
 overrides_applied: 0
 re_verification:
@@ -453,3 +453,14 @@ The goal remains achieved at **60/60**. No broad package/workspace, race, produc
 
 _Verified: 2026-10-17T08:05:50Z_
 _Verifier: the agent (gsd-verifier)_
+
+## Bounded metadata freshness reconciliation — 2026-10-19T00:14:45Z
+
+This bounded metadata reconciliation binds the existing 60/60 proof to source `bb42d9f8d9bdd88087a5d3f3be84dcfeeaec3d24` (code digest `860e92d4ea59db9c843f6e8f9ac85646ce7faee4e5baae1dad062542e15f428b`), at planning descendant `f0f55260966c546dcc10f63235ff87822061ae93`. Since the preceding ca5f78a/cdd959fd freeze, the only code/testdata changes are removal of an unused interpreter-test import, 104 real CRC ancestor event additions to the M007 inventory, and the receipt-test compound-name/source-event controls. The covered delta is the receipt test and manifest plus living planning documents. The Phase 33 opened-handle limit+1 reader, exact-owner defect predicate, generic freeze/receipt gates and carried-debt artifacts are unchanged; their named behavioral receipts retain their recorded revisions.
+
+The current manifest has 797 events. Independent review caught 12 phantom NUL prefixes in the initial 809-event attempt; that finding remains in commit 51ca0bdd. The correction keeps compound T.Run names atomic and compares the actual NUL source GoJSON events. Current review/security/integration and the 18/19 M007 audit bind bb42; EVD-17 alone remains Phase 38-owned/Pending. The existing 280 covered paths are preserved, with the canonical SDK fingerprint copied above.
+
+The successor owner retained 24 fresh fixed captures (198 names/958 events) and a separate bounded 10-name/44-event manifest/protocol check. I inspected those records and independently ran only the finite closure gate: exit 0, `{"valid":true,"problems":[]}`. These are distinct from historical Phase 33 broad/pressure receipts. No UAT, phase completion, Go/Node suite, full/race/producer/native/mutation parent or capture-pressure check was rerun here. Both failed hosted attempts and their consumed approvals remain failed historical evidence.
+
+_Verified metadata: 2026-10-19T00:14:45Z_
+_Verifier: gsd-verifier_

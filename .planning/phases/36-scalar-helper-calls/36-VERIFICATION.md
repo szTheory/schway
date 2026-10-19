@@ -1,6 +1,6 @@
 ---
 phase: 36-scalar-helper-calls
-verified: 2026-10-17T08:06:31Z
+verified: 2026-10-19T00:14:45Z
 status: passed
 score: "32/32 must-haves verified"
 covered_files:
@@ -136,7 +136,7 @@ covered_files:
   - "testdata/phase36/surface-census.json"
   - "testdata/phase36/surface-witnesses.json"
   - "testdata/phase371/compatibility-amendments.json"
-covered_digest: "v3:sha256:5e8a6a0c89d0c31acdce08b45d72efe9b204edd83d2b28d34849b0abf65a831b"
+covered_digest: "v3:sha256:62883440e612f94b89ffe28ffa7abba2471af051f4acf9a3af4ec829bf70950a"
 behavior_unverified: 0
 overrides_applied: 0
 re_verification:
@@ -338,3 +338,14 @@ No Phase 36 must-have gaps remain. Local and imported U64/Bool helper calls use 
 
 Verified: 2026-10-17T05:05:10Z
 Verifier: gsd-verifier
+
+## Bounded metadata freshness reconciliation — 2026-10-19T00:14:45Z
+
+This bounded metadata reconciliation binds the preserved 32/32 proof to source `bb42d9f8d9bdd88087a5d3f3be84dcfeeaec3d24` (code digest `860e92d4ea59db9c843f6e8f9ac85646ce7faee4e5baae1dad062542e15f428b`), at planning descendant `f0f55260966c546dcc10f63235ff87822061ae93`. The same 132 covered paths are retained. The covered delta consists only of current Phase 37.2 review, security and validation report bytes; scalar-call implementation, independent peer derivation, original goldens and Phase 36 behavioral-test inputs are unchanged. Earlier broad/native receipts retain their recorded source and scope.
+
+Current independent review is clear, security retains 7/7 preparation and 19/19 closure dispositions, and integration closes INT-02 after the 797-event correction and actual NUL source-event comparison. The owner's 24 fixed bounded captures (198 names/958 events) and 46 validator controls are retained evidence, inspected rather than rerun by this verifier. The only new execution here was the finite actual closure gate: exit 0, `{"valid":true,"problems":[]}`.
+
+Existing UAT, truth evidence and requirement ownership remain intact. The 18/19 audit leaves EVD-17 alone Pending with Phase 38. Its four partial parent scopes and expensive full/race/full-producer/native/mutation/capture-pressure obligations remain pending; both failed hosted attempts and their consumed approvals retain their identities. No Phase 36 test, UAT or phase completion was replayed, and no current hosted result follows.
+
+_Verified metadata: 2026-10-19T00:14:45Z_
+_Verifier: gsd-verifier_

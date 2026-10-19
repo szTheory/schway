@@ -1,6 +1,6 @@
 ---
 phase: 35-bitwise-operators-literal-shifts-and-hex-literals
-verified: 2026-10-17T08:06:31Z
+verified: 2026-10-19T00:14:45Z
 status: passed
 score: "38/38 truths verified"
 covered_files:
@@ -128,7 +128,7 @@ covered_files:
   - "testdata/phase35/value-vectors.json"
   - "testdata/phase371/compatibility-amendments.json"
   - "testdata/phase371/pre-emitter-census.json"
-covered_digest: "v3:sha256:e4dc8316b09e0a8889b3336077f2c864cd68ef2bb73259fada0113b213e2bf23"
+covered_digest: "v3:sha256:f00709edb653c674a6ebf013a41162d9d758988e6896b47fda710fecad0ac7cb"
 behavior_unverified: 0
 overrides_applied: 0
 decision_coverage:
@@ -379,3 +379,14 @@ No Phase 35 goal gap was found. The independent source inspection and focused ch
 
 _Verified: 2026-10-16T21:27:37Z_
 _Verifier: gsd-verifier agent_
+
+## Bounded metadata freshness reconciliation — 2026-10-19T00:14:45Z
+
+This bounded metadata reconciliation binds the preserved 38/38 proof to source `bb42d9f8d9bdd88087a5d3f3be84dcfeeaec3d24` (code digest `860e92d4ea59db9c843f6e8f9ac85646ce7faee4e5baae1dad062542e15f428b`), at planning descendant `f0f55260966c546dcc10f63235ff87822061ae93`. The 124 covered paths are unchanged as a set; only the covered Phase 37.2 review, security and validation report bytes changed since the preceding ca5f78a checkpoint. The bitwise/shift/hex implementation, independent expected values, original goldens and Phase 35 behavioral-test inputs are unchanged. Historical broad and numeric receipts retain their actual source and cost lanes.
+
+The current independent review is clear, security retains 7/7 preparation and 19/19 closure dispositions, and integration closes INT-02 after the 797-event correction and actual NUL source-event comparison. The earlier CR-03/04/06 and WR-02 discussion above describes its dated snapshot; their Phase 37.1 closures remain effective. Current successor evidence is the owner's 24 fixed bounded captures (198 names/958 events) and 46 validator controls, inspected here rather than rerun. I newly ran only the finite actual closure gate: exit 0, `{"valid":true,"problems":[]}`.
+
+Existing UAT/truth evidence is preserved. EVD-17 alone remains Pending in the 18/19 audit; four partial parents and expensive full/race/full-producer/native/mutation/capture-pressure checks remain Phase 38 obligations. Both failed hosted freezes and consumed approvals remain historical. No Phase 35 runtime, UAT or phase completion was replayed and no successful hosted result is inferred.
+
+_Verified metadata: 2026-10-19T00:14:45Z_
+_Verifier: gsd-verifier_

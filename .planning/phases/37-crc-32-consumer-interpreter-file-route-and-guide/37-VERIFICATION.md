@@ -1,6 +1,6 @@
 ---
 phase: 37-crc-32-consumer-interpreter-file-route-and-guide
-verified: 2026-10-17T08:08:06Z
+verified: 2026-10-19T00:14:45Z
 status: passed
 score: 14/14 must-haves verified
 covered_files:
@@ -44,7 +44,7 @@ covered_files:
   - "internal/compiler/session/session_phase37_file_application_test.go"
   - "internal/compiler/testsupport/crc32_oracle.go"
   - "internal/compiler/testsupport/testsupport.go"
-covered_digest: "v3:sha256:8fc8c7dcfe9f02413fe6f1b34a44cbb70ac926d16b9ff7ab311651b555a61885"
+covered_digest: "v3:sha256:cf0982956356ab15b7a70890c67dcf5afce76b6697bbb41c13d197bbb1fbf6c1"
 behavior_unverified: 0
 overrides_applied: 0
 re_verification:
@@ -224,3 +224,14 @@ Phase 33 CR-03/CR-04/CR-06 and Phase 36 WR-02 remain separate disposition obliga
 
 Verified: 2026-10-17T08:08:06Z
 Verifier: the agent (gsd-verifier)
+
+## Bounded metadata freshness reconciliation — 2026-10-19T00:14:45Z
+
+This bounded metadata/source reconciliation binds the preserved 14/14 proof to source `bb42d9f8d9bdd88087a5d3f3be84dcfeeaec3d24` (code digest `860e92d4ea59db9c843f6e8f9ac85646ce7faee4e5baae1dad062542e15f428b`), at planning descendant `f0f55260966c546dcc10f63235ff87822061ae93`. The same 40 covered paths are retained. The sole covered source change since ca5f78a is removal of unused os/exec from interp_phase37_test.go, correcting the vet failure at cdd959fd/run39177462726/1. The CRC ordinary source, consumer inventory, interpreter/native production routes, independent expected answers, guide and original goldens are unchanged.
+
+The retained 8-name interpreter and paired 5-name empty/crc32 captures compile the corrected test and exercise bounded nested events at dc3; their target implementation/dependency bytes remain equivalent through bb42. The failed one-engine narrowing stays historical and is superseded by the paired check. These receipts do not replace the historical full public file matrix or guide acceptance. The receipt manifest now has 797 real events (104 additions); 12 phantom NUL prefixes were caught independently, preserved in 51ca0bdd, and removed with actual NUL source-event comparison. Current review/security/integration and the 18/19 audit bind the correction. I ran only the finite closure gate: exit 0, `{"valid":true,"problems":[]}`.
+
+The earlier external CR-03/04/06/WR-02 text is historical; Phase 37.1 closed those obligations. EVD-17 remains Phase 38-owned/Pending, with four partial host parents and expensive full/race/producer/native/mutation/capture-pressure work outstanding. Both failed hosted attempts remain failed and approvals consumed. UAT/truth evidence is preserved; no full matrix, guide, UAT or phase-completion replay and no current hosted claim occurred here.
+
+_Verified metadata: 2026-10-19T00:14:45Z_
+_Verifier: gsd-verifier_
