@@ -1,6 +1,6 @@
 ---
 phase: 35-bitwise-operators-literal-shifts-and-hex-literals
-verified: 2026-10-19T00:14:45Z
+verified: 2026-10-19T01:11:25Z
 status: passed
 score: "38/38 truths verified"
 covered_files:
@@ -128,7 +128,7 @@ covered_files:
   - "testdata/phase35/value-vectors.json"
   - "testdata/phase371/compatibility-amendments.json"
   - "testdata/phase371/pre-emitter-census.json"
-covered_digest: "v3:sha256:f00709edb653c674a6ebf013a41162d9d758988e6896b47fda710fecad0ac7cb"
+covered_digest: "v3:sha256:cf505ef7b6513d363251726891dec49d49decfd7790515cd23807dd76754ff05"
 behavior_unverified: 0
 overrides_applied: 0
 decision_coverage:
@@ -389,4 +389,17 @@ The current independent review is clear, security retains 7/7 preparation and 19
 Existing UAT/truth evidence is preserved. EVD-17 alone remains Pending in the 18/19 audit; four partial parents and expensive full/race/full-producer/native/mutation/capture-pressure checks remain Phase 38 obligations. Both failed hosted freezes and consumed approvals remain historical. No Phase 35 runtime, UAT or phase completion was replayed and no successful hosted result is inferred.
 
 _Verified metadata: 2026-10-19T00:14:45Z_
+_Verifier: gsd-verifier_
+
+## Terminal metadata source-inspection reconciliation — 2026-10-19T01:11:25Z
+
+This narrow amendment identifies inspected source `83dc33cfbe469e770b30f679b946409f32776b81`, canonical code digest `0cc2a233cc1a350bfb0b85defe0672ea4747f264b618291327bf552e3f8b77e3`, at planning descendant `0bf050cb17f09c32d5b099e8e5bfa025c59114c6`. The canonical SDK returned the exact existing 124 covered paths in their original order and the fingerprint above. It supersedes older “current” source labels only for metadata freshness; the 38/38 score, truth classifications, historical receipts and UAT dispositions are preserved.
+
+The covered delta is the current Phase 37.2 review/security/validation bytes and eleven emitter-registry line coordinates. The registry preserves its 127 entries, identities, order, classifications and witnesses. Bitwise/shift/hex implementation, independent expected values, original goldens and Phase 35 behavioral-test inputs are unchanged; their recorded numeric and broad receipts retain their original revisions and cost lanes.
+
+Current independent review is PASS with zero open findings, preparation/closure security retains 7/7 and 19/19 secured dispositions, and integration retains seven wired seams/five flows with no new blocker. The actual 48-summary audit remains 18/19. Inspected parent captures report 24 fixed commands, 198 run/pass names, 958 events and 27,621 ms summed child elapsed; 46 finite Node controls pass. The committed manifest/protocol capture retains ten names/44 events/11.708 s. The latest fifteen-root guard receipt retains 72 names/1,834 events and a 3,672 ms parent observation, supplementing the earlier 1,833-event receipt. These are inspected executor records, not new test runs or latency distributions.
+
+The only runtime check newly executed in this reconciliation was `node .planning/phases/37.2-close-gap-hosted-m007-regression-contracts/372-check-closure.cjs --ledger .planning/phases/37.2-close-gap-hosted-m007-regression-contracts/37.2-CLOSURE-LEDGER.json`: exit 0, `{"valid":true,"problems":[]}`. No original goal proof, UAT or phase completion was replayed. Four bounded partial parents and the full/race/full-producer/native-optimization/mutation/capture-pressure obligations remain Phase 38 work. EVD-17 remains Pending. Failed `93f80a43/run39181251608/1` retains all four failed jobs, four Linux full-suite roots, one macOS full-suite root and neither race execution; its two prior failed archives and consumed approvals remain historical. A future freeze has not been chosen; successful same-attempt two-host receipts and final retained-byte ingest remain outstanding. No remote action occurred.
+
+_Verified metadata: 2026-10-19T01:11:25Z_
 _Verifier: gsd-verifier_

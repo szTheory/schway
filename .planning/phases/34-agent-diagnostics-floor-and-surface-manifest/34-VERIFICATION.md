@@ -1,6 +1,6 @@
 ---
 phase: 34-agent-diagnostics-floor-and-surface-manifest
-verified: 2026-10-19T00:14:45Z
+verified: 2026-10-19T01:11:25Z
 status: passed
 score: 38/38 must-haves verified
 covered_files:
@@ -466,4 +466,17 @@ This bounded source/freshness reconciliation is against source `bb42d9f8d9bdd880
 The completed 34-UAT.md, delegated wording decision and truth evidence remain intact. I independently ran only the successor finite closure gate (exit 0, `{"valid":true,"problems":[]}`); no Phase 34 test or UAT was replayed. Current review/security/integration and the 18/19 M007 audit cover the corrected receipt preparation, while EVD-17, the four partial host parents and expensive full/race/producer/native/mutation obligations remain with Phase 38. Both failed freezes remain historical and their approvals consumed; no current hosted or readability result follows.
 
 _Verified metadata: 2026-10-19T00:14:45Z_
+_Verifier: gsd-verifier_
+
+## Terminal metadata source-inspection reconciliation — 2026-10-19T01:11:25Z
+
+This narrow amendment identifies inspected source `83dc33cfbe469e770b30f679b946409f32776b81`, canonical code digest `0cc2a233cc1a350bfb0b85defe0672ea4747f264b618291327bf552e3f8b77e3`, at planning descendant `0bf050cb17f09c32d5b099e8e5bfa025c59114c6`. The canonical SDK returned the exact existing 99 covered paths in their original order and the fingerprint above. It supersedes older “current” source labels only for metadata freshness; the 38/38 score, truth classifications, historical receipts and UAT dispositions are preserved.
+
+All 99 covered inputs are unchanged from the preceding reconciliation, so the SDK digest is unchanged. Diagnostic coordinates, parser recovery/refusal, source-free surface routing and manifest consumers retain their existing source-bound evidence. The completed copy UAT and delegated wording disposition remain unchanged; this metadata update makes no new readability claim.
+
+Current independent review is PASS with zero open findings, preparation/closure security retains 7/7 and 19/19 secured dispositions, and integration retains seven wired seams/five flows with no new blocker. The actual 48-summary audit remains 18/19. Inspected parent captures report 24 fixed commands, 198 run/pass names, 958 events and 27,621 ms summed child elapsed; 46 finite Node controls pass. The committed manifest/protocol capture retains ten names/44 events/11.708 s. The latest fifteen-root guard receipt retains 72 names/1,834 events and a 3,672 ms parent observation, supplementing the earlier 1,833-event receipt. These are inspected executor records, not new test runs or latency distributions.
+
+The only runtime check newly executed in this reconciliation was `node .planning/phases/37.2-close-gap-hosted-m007-regression-contracts/372-check-closure.cjs --ledger .planning/phases/37.2-close-gap-hosted-m007-regression-contracts/37.2-CLOSURE-LEDGER.json`: exit 0, `{"valid":true,"problems":[]}`. No original goal proof, UAT or phase completion was replayed. Four bounded partial parents and the full/race/full-producer/native-optimization/mutation/capture-pressure obligations remain Phase 38 work. EVD-17 remains Pending. Failed `93f80a43/run39181251608/1` retains all four failed jobs, four Linux full-suite roots, one macOS full-suite root and neither race execution; its two prior failed archives and consumed approvals remain historical. A future freeze has not been chosen; successful same-attempt two-host receipts and final retained-byte ingest remain outstanding. No remote action occurred.
+
+_Verified metadata: 2026-10-19T01:11:25Z_
 _Verifier: gsd-verifier_
