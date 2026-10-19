@@ -1,0 +1,37 @@
+{
+  "observed_at": "2026-10-19T00:10:31.910453+00:00",
+  "source_sha": "bb42d9f8d9bdd88087a5d3f3be84dcfeeaec3d24",
+  "codedigest": "860e92d4ea59db9c843f6e8f9ac85646ce7faee4e5baae1dad062542e15f428b",
+  "previous_audit_sha256": "a59e3a56af300b9d569d9e15064fdd1b875283ca6359e1730d780bff50e94958",
+  "requirements_sha256": "775ded6def4941b7b028c9b688ac8ac35305deacb14c249647401d5b99ff0281",
+  "summary_extractions": 48,
+  "direct_summary_requirement_ids": [
+    "APP-13",
+    "APP-14",
+    "BIT-01",
+    "BIT-02",
+    "BIT-03",
+    "BIT-04",
+    "DX-20",
+    "DX-21",
+    "DX-22",
+    "DX-23",
+    "EVD-16",
+    "MOD-07",
+    "QLT-13",
+    "QLT-14",
+    "QLT-15"
+  ],
+  "manual_joins": [
+    "CALL-01",
+    "CALL-02",
+    "DX-24"
+  ],
+  "requirements_satisfied": 18,
+  "requirements_total": 19,
+  "expected_pending": [
+    "EVD-17"
+  ],
+  "phase372_sdk_completion_commit": "50f761658deb3569f101c70cc0883b764e3fe245",
+  "current_canonical_fingerprint_reconciliation": "follows final acceptance-byte join; prior behavioral/UAT receipts retained"
+}

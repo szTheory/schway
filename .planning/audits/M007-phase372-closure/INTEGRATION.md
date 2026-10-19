@@ -411,3 +411,70 @@ EVD-17 remains the sole pending milestone requirement. This source is not
 ready for another hosted freeze until the twelve phantom event requirements
 and the corresponding guard omission are corrected and reassessed. Fresh
 audit/hash/freshness/freeze/checkpoint work remains separate and pending.
+
+## INT-02 closure recheck — 2026-10-18, source bb42d9f8
+
+This narrow follow-up binds to committed source
+`bb42d9f8d9bdd88087a5d3f3be84dcfeeaec3d24` and freshly recomputed digest
+`860e92d4ea59db9c843f6e8f9ac85646ce7faee4e5baae1dad062542e15f428b`.
+It supersedes only INT-02's open disposition at `dc3cb1b8`; that assessment,
+its source identity and both failed-freeze histories remain preserved.
+
+**INT-02 is CLOSED at this source.** The two-file executable delta contains
+28 added test lines and exactly twelve deleted manifest lines. The manifest
+no longer requires the consumer/engine prefixes of the compound direct-NUL
+dispatch names. `TestPhase38ManifestConsumerBindings` now derives those
+twelve atomic prefixes from `testsupport.CRC32Consumers`, refuses inventory
+entries for the non-events, and still requires real descendants below each
+prefix. It additionally runs the exact bounded
+`^TestPhase37PublicFileMatrix$/^nul-direct-dispatch$` selector through
+`phase38CaptureGoJSON` and compares the sorted actual source names with the
+manifest's complete NUL branch. This connects the guard to real source event
+emission rather than accepting manifest self-consistency as its oracle.
+
+Fresh row comparison confirms 797 total event names, including 361
+`crc-public` names: 104 real additions to the failed freeze's 693-event
+inventory. The 106 process cases, 119 reached rows, 17 control roots and ten
+structured witnesses are byte-for-byte unchanged by the correction. The
+existing 39 inherited case rows and actual eight direct-NUL leaves remain.
+The unchanged producer's exact run/pass inventory contract can now consume
+these names without requiring the twelve non-events. Its refusal behavior
+was not weakened or edited.
+
+The supplied parent-produced captures were decoded and inspected, not
+re-executed by this reviewer:
+
+- `/tmp/schway-phase38-nul-manifest-red.jsonl` records the intended failure:
+  all twelve phantom ancestors are rejected and the NUL manifest/source
+  inventory comparison differs before the manifest correction.
+- `/tmp/schway-phase38-nul-manifest-green.jsonl` records the corrected
+  manifest consumer root passing (one name, eight total events).
+- `/tmp/schway-phase38-final-manifest-protocol.jsonl` records ten run/pass
+  names and 44 total events, with no failed/skipped events, covering the
+  manifest source comparison and bounded producer protocol controls.
+- The source-bound closure ledger and
+  `/tmp/schway-phase372-final-refreeze/refreeze-summary.json` agree on 24
+  zero-exit captures, 198 selected names and 958 JSON events. Fresh decoding
+  verified their hashes, run/pass pairs, absence of failed/skipped events and
+  stderr, and all 54 evidence-input hashes. The summary records 42,747 ms.
+- `/tmp/schway-phase372-final-node.tap` records 46 passes, zero failures,
+  cancellations or skips, and 40,778.983959 ms. This is inspected owner
+  evidence, not a Node run performed by this reviewer.
+
+| Rechecked connection | Status | Disposition |
+|---|---|---|
+| Actual direct-NUL Go JSON events → manifest inventory → producer/binding contract | WIRED | INT-02 closed by exact non-event removal, consumer-derived atomic prefixes and the real-source comparison. |
+| Seven product phase seams and five product flows | WIRED | Prior source traces carry forward; neither changed file modifies product implementation. |
+| EVD-17 successful current-source hosted run → final retained receipts | BROKEN / PENDING | Expected unfinished milestone delivery; no current successful hosted run or final binding is claimed. |
+
+No new BLOCKER or WARNING was found in this narrowly scoped correction.
+The 18 source-facing requirement joins and prior self-contained QLT-13/
+QLT-15 dispositions remain valid; EVD-17 is the sole pending requirement.
+The contained run → temporary planning staging → durable retention protocol
+was not changed by this delta. New audit/ledger report-hash joins, affected
+freshness records, actual replacement freeze and exact human remote
+checkpoint remain parent-owned work. This assessment supplies no hosted
+success, full/race/broad-producer result, freeze approval or EVD-17 completion.
+No tests, source edits, commits or network writes were performed by this
+reviewer. The protected config hash was independently rechecked as
+`148ccc4c56db8516788c264216ae277d9860d43e00b92de299d8ccff2fd59521`.

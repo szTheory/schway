@@ -1,21 +1,41 @@
 ---
 phase: 38-milestone-receipts
-status: open_threats
-scope: plan-01-incremental-preparation
-threats_open: 1
+status: verified
+scope: plan-01-preparation-and-implemented-final-gates
+threats_open: 0
 threats_total: 7
-threats_closed: 6
+threats_closed: 7
 asvs_level: 1
 block_on: high
-source_sha: dc3cb1b86e8ac8de2e657b99f96695d2485cf26f
-codedigest: e21e5f9527481a47c2636a8e169c3fea017502f1791c84ab5af0570305c52da3
+source_sha: bb42d9f8d9bdd88087a5d3f3be84dcfeeaec3d24
+codedigest: 860e92d4ea59db9c843f6e8f9ac85646ce7faee4e5baae1dad062542e15f428b
+created: "2026-10-19"
 ---
-<!-- phase38-preparation/1 kind=security source_sha=dc3cb1b86e8ac8de2e657b99f96695d2485cf26f codedigest=e21e5f9527481a47c2636a8e169c3fea017502f1791c84ab5af0570305c52da3 disposition=blocked -->
+<!-- phase38-preparation/1 kind=security source_sha=bb42d9f8d9bdd88087a5d3f3be84dcfeeaec3d24 codedigest=860e92d4ea59db9c843f6e8f9ac85646ce7faee4e5baae1dad062542e15f428b disposition=secured -->
 
-# Independent corrective preparation security — 2026-10-19
+# Phase38 corrected preparation security
 
-Typed auditor phase38_second_refreeze_security returns OPEN_THREATS, ASVS1/high:6/7 preparation threats closed, T-38-01 high/mitigate OPEN. Twelve newly declared NUL compound-name prefixes are not real test events. The ancestor guard omits those compound exceptions. Source main_phase37_matrix_test.go creates one T.Run(consumer/engine/direct-public-dispatch), so the strict producer necessarily refuses these phantom inventory requirements. Remove exactly12 rows and add source-bound NUL regression coverage; expected inventory797events,106cases,119reached,39inherited,17control roots.
+Independent typed auditor phase38_second_refreeze_security returns SECURED7/7 preparation, ASVS1/high, after inspecting the actual two-file correction of T-38-01. The earlier OPENfinding and independent review/integration blockers atdc3 are retained in commit51ca0bdd. The source is bb42d9f8d9bdd88087a5d3f3be84dcfeeaec3d24, codedigest 860e92d4ea59db9c843f6e8f9ac85646ce7faee4e5baae1dad062542e15f428b. This verifies implemented preparation; successful hosted provenance and EVD-17 remain pending.
 
-T-38-02/03/04/05/06/SC retain prior implemented mitigations: exact run/attempt/job/artifact identity, config/worktree/all-parent history, contained-path/symlink and strict input parsing, pipeline upload failure, bounded processes/streams, and no installation. All19 Phase37.2 authored dispositions remain implemented; SC retains only its authored accepted-risk rationale. No new accepted risk or unregistered flag.
+| Threat | Severity | Disposition | Status | Verified mitigation |
+|---|---|---|---|---|
+| T-38-01 | high | mitigate | CLOSED | Exactly12 phantom NUL prefixes removed; consumer-derived compound exclusions and actual NUL source-GoJSON comparison;797events/361crc-public,106cases,119reached,17roots,39inherited |
+| T-38-02 | high | mitigate | CLOSED | Exact run/log/attempt/job/artifact checks unchanged; source/head binding and supported host labels retained |
+| T-38-03 | high | mitigate | CLOSED | Protected config, all-parent digest/planning history, worktree and actual final candidate controls unchanged |
+| T-38-04 | high | mitigate | CLOSED | Strict bounded metadata, duplicate/type/integer checks, contained paths and symlink refusal retained; Plan02 private-to-planning staging preserves these boundaries |
+| T-38-05 | high | mitigate | CLOSED | Workflow pipefail/upload and bounded extracted-pipeline controls unchanged |
+| T-38-06 | medium | mitigate | CLOSED | Finite selectors, deadlines and separate output bounds unchanged |
+| T-38-SC | high | mitigate | CLOSED | No new dependency or package installation |
 
-The auditor independently decoded parent24captures/198names/958events/45,814ms and Node46green. These do not resolve the phantom-event finding; the preliminary SECURED message is explicitly superseded. Plan02 contained-path staging clarification preserves the original authority/containment/byte-copy boundaries. Failed39177462726/1 and consumed approval are immutable; newSHA authority and EVD-17 remain pending. Auditor operations were read-only source/hash/capture comparisons; no report writes, tests or hosted action. Root persists this actual returned finding before correction.
+The auditor independently inspected parent/executor captures: RED rejects both invented ancestors and source event mismatch; GREEN passes the corrected manifest. New committed-source manifest/protocol capture passes10names/44events in19.015s with no fail/skip/stderr. All24fixed closure captures passed at this source:198run/pass names,958events,42,747ms summed child elapsed. The finite Node suite passed46/46,0failed/0skipped,40,778.983959ms. These are attributed executions, not auditor reruns or feedback-latency distributions. Actual auditor operations were read-only diff/source/hash/capture comparisons.
+
+| Scoped file | Actual SHA256 |
+|---|---|
+| .github/workflows/ci.yml | a8a913b4adfa36970bfd953e44ef541460acb302a9bfb78c75ddb05dc5b12c3b |
+| scripts/verify-phase32.sh | bffa9aeff47c7b9ba8393d73944f4203fabd926631e089f052f9165940e1eece |
+| scripts/check-milestone-binding.sh | 75798169c4a59b66233632cefeb141e4034f09524a4375723e45b9a166c7dfba |
+| testdata/receipts/M007.manifest | 1d502cd73332ccdac52b2daa1883e56cfee868897092793c29b4816a362285da |
+| internal/compiler/session/session_phase38_receipts_test.go | 62405c947503d8d29791e925ca0a66eab22c09c3c9ef5e101729e0940dc1e648 |
+| internal/compiler/interp/interp_phase37_test.go | 697c2d00a928ea1cb025ba437ca1ba14cb52133034dcacbc15454b52949a3f0c |
+
+The closure auditor retains all19 authored Phase37.2 dispositions, including the explicit T-372-SC accepted-risk rationale, with unchanged gate/test bytes. No unregistered flag or new risk acceptance. Source-bound ledger acceptance hashes/audit/fingerprints and actual freeze remain separate finalization steps; no current joined-gate pass is claimed here. Both failed freezes remain immutable, current authorization is consumed, and no deterministic retry was performed. Four partial parents and expensive native/mutation/full/race/producer lanes remain hosted. Config/lock/cache/private sibling remain untouched.

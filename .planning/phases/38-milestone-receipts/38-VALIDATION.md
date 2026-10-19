@@ -6,7 +6,7 @@ nyquist_compliant: false
 wave_0_complete: true
 created: "2026-10-16"
 ---
-<!-- phase38-preparation/1 kind=validation source_sha=cdd959fd77ce285c5770172c51e1530ead9968de codedigest=9cb9896984d35ec6f8d44029de8e8b8b30fb7147795970f3be731fe4b96b1ff3 disposition=focused -->
+<!-- phase38-preparation/1 kind=validation source_sha=bb42d9f8d9bdd88087a5d3f3be84dcfeeaec3d24 codedigest=860e92d4ea59db9c843f6e8f9ac85646ce7faee4e5baae1dad062542e15f428b disposition=focused -->
 
 # Phase 38 — Validation Strategy
 
@@ -174,3 +174,15 @@ Current-source independent code review is clear; preparation security closes7/7 
 ## Replacement actual-freeze source-equivalence binding — 2026-10-17
 
 The preparation marker now binds actual freeze `cdd959fd77ce285c5770172c51e1530ead9968de` to inspected/executed code source `ca5f78a40eb7640b016a8f0a040044f3c1377171`, with identical canonical codedigest `9cb9896984d35ec6f8d44029de8e8b8b30fb7147795970f3be731fe4b96b1ff3`. Every intervening commit changes planning metadata only and excludes protected config; the freeze tree contains status:validated preparation. Reviews, executions and the phase372 acceptance block retain their real source identity; this is a checked source-equivalence binding, not rerun or relabeled evidence. Earlier actual-freeze sections remain historical. Final hosted approval/execution/binding and EVD-17 remain pending.
+
+## Corrective hosted preparation — 2026-10-19
+
+Approved cdd959fd77ce285c5770172c51e1530ead9968de/run39177462726/1 failed deterministically: both checks stopped at unused interp-test os/exec during vet (build/full/race did not execute), and both M007 aggregates rejected omitted CRC intermediate events. Exact authenticated artifact/archive/log identities are retained in38-FAILED-FREEZE-cdd959fd alongside the separate24cfc634history; no retry or mix-and-match evidence is accepted. Approval is consumed.
+
+Current code source bb42d9f8d9bdd88087a5d3f3be84dcfeeaec3d24, codedigest 860e92d4ea59db9c843f6e8f9ac85646ce7faee4e5baae1dad062542e15f428b, removes the unused import and corrects the inventory to797events across17control roots, preserving106cases/119reached/39inherited/10structured. Independent review found12phantom direct-NUL prefixes in the initial809event attempt; commit51ca0bdd preserves that finding. A reached RED rejects invented ancestors and independently compares actual NUL GoJSON events; the corrected797manifest passes. All104new entries are real nested parents; compound names remain atomic. This is test/inventory correction, with no production semantic, producer/gate/workflow, fixture-answer or dependency change.
+
+Current committed-source bounded selector combines ManifestConsumerBindings and only ProducerInventoryControls/go-unavailable,go-available,inventory-protocol-controls:10names/44events,19.015s,0fail/skip/stderr; raw /tmp/schway-phase38-final-manifest-protocol.jsonl SHA2567306f57b3fa09b48627ad7767e8902bd8740caefd6c2919673d0582305a6b623. Root8-name interp capture and5-name empty/crc32 paired-engine capture atdc3 retain unchanged target source; the earlier one-engine narrowing failed parent parity and is historical, superseded by the paired check. Reviewer additionally executed exact NUL row:10names/44events,0fail/skip/stderr. Parent24trusted fixed captures were freshly reexecuted atbb42:198selected run/pass pairs,958JSONevents,42,747ms summed child elapsed; raw bytes are embedded in the ledger. Node46/46passed,0failed/skipped,40,778.983959ms. These durations are observations, not cold/warm whole-loop distributions.
+
+Independent corrective review is clear, security closes7/7preparation and19/19closure dispositions, and integration closes INT-02 while retaining7wiredseams/5productflows. New audit/report hash join, canonical metadata freshness and actual freeze must finish before a new concrete remote checkpoint. Full/race/fullproducer/nativeopt/mutationparents/capturepressure were not run locally; never transfer historical checks to this source. EVD-17 remains Pending and Plan03 has not started. Plan02's dated contained-path staging clarification supersedes its non-executable /tmp checker example without altering source path acceptance.
+
+Current-source joined-gate observation 2026-10-19T00:11:10.636199+00:00: the actual closure ledger gate returned valid:true/problems:[] after independent review/security and current48-summary audit aggregation. All27finite root dispositions are accepted within their named23full-selected/4partial-host-pending scope. Final canonical metadata/freeze and hosted/finalingest remain separate.
