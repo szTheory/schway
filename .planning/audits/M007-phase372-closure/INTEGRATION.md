@@ -589,3 +589,157 @@ hosted success, remote authorization or milestone-completion claim.
 Only this report was appended by the reviewer. The protected workspace
 config hash remained
 `148ccc4c56db8516788c264216ae277d9860d43e00b92de299d8ccff2fd59521`.
+
+
+## INT-03 closed-tree inventory recheck — 2026-10-19 UTC, source 7a576104
+
+This follow-up runs within the active Phase 38 Plan01 preparation workflow
+and binds to committed source
+`7a5761040850e085c4a783396eb624db240f5bf9`, freshly recomputed codedigest
+`096798cfa201b78eeb919e73783a30e2dad40ad9e2b6907dee1300f82f39e46a`.
+The earlier source-bound assessments and failed-freeze history above are
+preserved. This dated amendment corrects the prior assessment's incomplete
+coverage of the C-generation event tree; its bounded no-call O0 source join
+did not establish that the other 95 declarations were real events.
+
+**INT-03 is CLOSED at this source.** The distinct gap was three phantom
+root-level Counted lane requirements, rather than INT-02's compound direct-NUL
+ancestor requirements or the earlier omitted real no-call native children:
+
+```text
+TestPhase371CountedDefectReasonBytes/O0
+TestPhase371CountedDefectReasonBytes/O3
+TestPhase371CountedDefectReasonBytes/O3-LTO
+```
+
+Commit `7a576104` deletes exactly these three rows. Independent enumeration
+of all three producer roots finds the following complete current contract:
+
+| Producer root | Source event names | Current manifest names |
+|---|---:|---:|
+| TestPhase371CountedDefectReasonBytes | 77 | 77 |
+| TestPhase371NoCallScalarDefectNativeConformance | 4 | 4 |
+| TestPhase33ScalarExplicitDefectShells | 13 | 13 |
+| Total | 94 | 94 |
+
+Counted emits its root and static-storage child, then three witness parents
+(`no_call`, `dynamic_entry`, `dynamic_helper`), eight reason parents under
+each witness and sixteen lane children under those reasons. Its first four
+reasons emit O0/O3/O3-LTO; the final four emit O0 only. Thus
+`2 + 3 * (1 + 8 + 16) = 77`. The actual nesting and late-reason lane guard
+remain at `cgen_phase371_legacy_defect_test.go:175–248`. NoCall emits its root
+and three lane children at lines 82–105. ScalarExplicit emits its root plus
+six children for each entry/helper location: location, native, three native
+lanes and application (`cgen_phase33_scalar_defect_test.go:17–101`).
+The exhaustive comparison has no extra, missing or duplicate declaration.
+
+Commit `cb052ae1` adds a separate finite oracle at
+`session_phase38_receipts_test.go:1548–1609`. Its constants and expansion
+match the independently inspected producer source, rather than deriving
+expected names from the manifest or producer helpers. It checks 94 distinct
+expected names, counts every canonical manifest event row and rejects every
+omission, extra or multiplicity other than one. The consumer invokes that
+oracle at lines 250–253 and arms three inline refusal controls: a phantom
+direct lane, removal of the whole NoCall subtree and a duplicate actual leaf.
+These inline controls create no additional Go JSON subtest names.
+
+The new exact selected source capture at lines 308–317 requires four real
+names: Counted root, no_call witness, ascii reason and O0 lane. The existing
+NUL and NoCall O0 actual-source joins remain intact, and the complete
+phase371-session source comparison remains at lines 318–330. Independent
+source inspection still finds exactly 32 session names: UTF8Admission 15,
+CompatibilityAmendmentControls 16 and PreEmitterRouteCensus 1. Its source/
+valid compound names correctly have no synthetic intermediate parents.
+
+### Inventory preservation and unchanged consumers
+
+Comparison with approved failed freeze `5e0cd0ee897914650e4ecb232f19bb6670bc72a5`
+finds only the receipt-test addition and three-row manifest correction among
+digest inputs. All sixteen other control event inventories are byte-for-byte
+unchanged. The current inventory totals 797 names, including 94 C-generation
+and 361 crc-public names. The 17 root declarations, 106 cases, 119 reached
+bindings, ten structured declarations and 39 inherited M006 case rows retain
+their earlier contracts. INT-02 remains CLOSED; no phantom NUL ancestors were
+reintroduced, and the three real NoCall native lane declarations remain.
+
+The producer and binding checker are unchanged. The producer still requires
+each exact expected run/pass pair once and refuses unexpected, missing,
+duplicate, failed or skipped test events
+(`verify-phase32.sh:345–398`). No production compiler, CLI, interpreter,
+native implementation, workflow, gate, fixture answer, frozen census,
+classification/debt/frontier/floor rule or dependency changes in this delta.
+
+### Retained owner evidence inspected, not rerun
+
+Fresh byte/hash inspection of the supplied owner records establishes:
+
+- The RED capture `/tmp/schway-phase38-phantom-tree-red.jsonl` has one run
+  name, nine JSON events and the exact three unexpected names above, with
+  no missing names. Its SHA256 is
+  `7da4225248944768938817dcf8971dfd647e03f6d0ec8fe7ffe3bdeead58841d`;
+  the supplied observation is 1,806 ms.
+- GREEN against working bytes subsequently committed as `7a576104` has
+  one run/pass name, eight events, no failed/skipped event and SHA256
+  `33acb82d4adc91996bd5ada73bb5aac0559d9e77ffbe5f78e5eacc4292dea779`.
+  Its recorded HEAD was `cb052ae1`; the supplied observation is 10,338 ms.
+- The committed-source protocol capture has ten run/pass names, 44 events,
+  no failed/skipped event and SHA256
+  `cf7a713e367a10baf0b87b134fe5c2bd1162200e39e35ea203647addcb880dfb`.
+  Its supplied observation is 15,156 ms.
+- The current closure ledger's 24 embedded captures match the private raw
+  copies under `/tmp/schway-phase372-closed-tree-refreeze`, their hashes and
+  current source/digest. All have zero recorded exit, exact run/pass pairs,
+  no failed/skipped events and empty stderr. Counts are 198 selected names,
+  958 events and 32,479 ms summed child elapsed. All 54 current evidence-input
+  hashes match. The 27 root dispositions remain 23 local_pass and four
+  bounded_partial_host_pending.
+- `/tmp/schway-phase38-closed-tree-node.tap` records 46 passes, zero failures,
+  cancellations or skips and 31,086.48525 ms; its companion stderr is empty.
+
+These records agree with `/tmp/schway-phase38-closed-tree-input.json`.
+The selected Counted leaf also executes its parent's unconditional sanitizer
+path and the selected reason's application checks. It does not execute the
+whole 94-name matrix. The source-capture helper compares run names; the
+unchanged full producer supplies exact pass/lifecycle enforcement. The
+finite constant oracle and selected source projections establish event
+contracts, independently of hosted identity/authentication. Individual times
+are observations, not cold/warm distributions. This reviewer ran no test,
+producer, gate, native optimization matrix, full/race suite, mutation parent
+or capture-pressure lane.
+
+### Hosted boundary and requirement disposition
+
+Approved freeze `5e0cd0ee`, digest
+`0cc2a233cc1a350bfb0b85defe0672ea4747f264b618291327bf552e3f8b77e3`,
+was dispatched as run `39195111181/1`. Both retained aggregate logs fail at
+the same missing/partial phase371-cgen inventory check. Fresh decoding of
+each private host log confirms that its preceding fifteen controls contain
+671 exact current-manifest run/pass names without differences. These partial
+passes do not supply a complete receipt.
+
+The parent's status observation at 03:44:45 UTC was both aggregate jobs
+failed, both full suites passed and race checks still in progress. This
+append makes no terminal/all-jobs conclusion; the parent owns continued
+observation and durable failed-attempt archival. The consumed approval
+provides no retry or new-source remote authority.
+
+| Rechecked connection | Status | Disposition |
+|---|---|---|
+| Full C-generation source tree → independent 94-name oracle → manifest → unchanged strict producer/binder | WIRED | INT-03 closed by removal of all three non-events, whole-tree equality, armed refusal controls and the selected actual Counted nesting witness. |
+| Prior NUL and NoCall source joins; all sixteen other control inventories | WIRED | Prior connections and INT-02 closure are preserved; final session inventory has a complete 32-name source join. |
+| Seven product seams and five product flows | WIRED | Prior source traces carry forward; this delta changes no product implementation. |
+| EVD-17 successful current-source hosted delivery → final two-host binding/retention | BROKEN / PENDING | No successful hosted attempt for this corrected source or final receipt binding is supplied. |
+
+No new open BLOCKER or WARNING is found in this bounded correction. The prior
+18 source-facing requirement joins, intentionally self-contained QLT-13/
+QLT-15 dispositions and manual CALL-01/CALL-02/DX-24 owner joins carry forward.
+EVD-17 remains the sole pending milestone requirement. HTTP APIs and web
+authentication are not applicable. Review/security records, audit/report-hash
+joins, freshness fingerprints, an actual replacement freeze and its exact
+remote checkpoint remain parent-owned work; this append supplies none of
+those joins or approvals.
+
+Only INTEGRATION.md was appended by this reviewer, within the existing
+Phase 38 workflow. All earlier report bytes are preserved. The protected
+config SHA256 remains
+`148ccc4c56db8516788c264216ae277d9860d43e00b92de299d8ccff2fd59521`.

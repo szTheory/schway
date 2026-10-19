@@ -6,7 +6,7 @@ nyquist_compliant: false
 wave_0_complete: true
 created: "2026-10-16"
 ---
-<!-- phase38-preparation/1 kind=validation source_sha=5e0cd0ee897914650e4ecb232f19bb6670bc72a5 codedigest=0cc2a233cc1a350bfb0b85defe0672ea4747f264b618291327bf552e3f8b77e3 disposition=focused -->
+<!-- phase38-preparation/1 kind=validation source_sha=7a5761040850e085c4a783396eb624db240f5bf9 codedigest=096798cfa201b78eeb919e73783a30e2dad40ad9e2b6907dee1300f82f39e46a disposition=focused -->
 
 # Phase 38 — Validation Strategy
 
@@ -212,3 +212,15 @@ After all seven verification-report writes, the same finite15root/72name union p
 ## Actual terminal-corrective freeze binding — 2026-10-19
 
 Preparation marker binds actual committed freeze 5e0cd0ee897914650e4ecb232f19bb6670bc72a5 to inspected/executed source 83dc33cfbe469e770b30f679b946409f32776b81, identical canonical codedigest 0cc2a233cc1a350bfb0b85defe0672ea4747f264b618291327bf552e3f8b77e3. Independently enumerated all-parent history from source tofreeze changes only planning paths and excludes protected config; committed digests agree. The freeze includes validated preparation and all seven current passed verification reports. Frontmatter/machine acceptance/executed captures retain real source identities and historical receipts. This source-equivalence binding is no rerun, no remote authorization and no successful hosted/final proof. Three failed freezes and consumed approvals remain immutable. New exact-SHA approval and whole same-attempt two-host full/race/producer plus durable final acceptance remain pending; EVD-17 stays Pending.
+
+## Complete C-generation tree correction — 2026-10-19
+
+Run39195111181/1 at approved5e0cd0ee deterministically failed both M007 aggregates: phase371-cgen declared97names, source has94. The three extra CountedDefectReasonBytes/O0,O3,O3-LTO declarations were phantom direct children; actual lanes nest under witness/reason. Both hosted full suites passed and race jobs remain running at this preparation observation; complete terminal outcomes are recorded separately when available. Approval is consumed; no retry or changed-source remote action is authorized. EVD-17remainsPending and Plan03unstarted.
+
+Current actual source7a5761040850e085c4a783396eb624db240f5bf9, codedigest096798cfa201b78eeb919e73783a30e2dad40ad9e2b6907dee1300f82f39e46a, removes only those3manifest rows and adds an independent closed94-name C-generation oracle, phantom/missing-subtree/duplicate controls, and a selected actual counted-reason witness/reason/O0 nesting comparison. Existing NUL/no-call source joins and final32-name session join remain. Inventory797events/94phase371-cgen/361crc-public;17control declarations/106cases/119reached/39inherited/10structured preserved. Independent source audit enumerates Counted77+NoCall4+ScalarExplicit13, no remaining extra/missing/duplicate names; first15hostedcontrols cover671exact names perhost and lastsession source contract32matches. No production semantics, producer/binder/gate/workflow, fixture/golden, registry/classifier/debt/frontier/floor or dependency changes.
+
+Reached RED at entry6a7749ca2c5e72718ac3b279184e0274e17a9010 with test bytes subsequently committedcb052ae1 identifies exactlyall3phantoms:1root/9events,1806ms; retained /tmp/schway-phase38-phantom-tree-red.jsonl SHA2567da4225248944768938817dcf8971dfd647e03f6d0ec8fe7ffe3bdeead58841d. GREEN against bytes subsequently committed7a576104:1root/8events,10338ms; /tmp/schway-phase38-phantom-tree-green.jsonl SHA25633acb82d4adc91996bd5ada73bb5aac0559d9e77ffbe5f78e5eacc4292dea779. At committed7a576104, manifest plus bounded producer protocol passes10names/44events,15156ms; raw /tmp/schway-phase38-closed-tree-protocol.jsonl SHA256cf7a713e367a10baf0b87b134fe5c2bd1162200e39e35ea203647addcb880dfb. All24fixed captures freshly executed atthis committedsource,198run/pass names/958events/54inputs,32479ms summed child elapsed, no fail/skip/stderr. Finite Node controls46pass,0fail/skip,31086.48525ms. These times are observations, not distributions. Selected Counted projection also runs its unconditional sanitizer/application code; it does not execute the94-name matrix. Whole producer/nativeoptimization/full/race claims remain hosted and source-bound. New report/audit/hash/fingerprint/freeze joins follow independent review.
+
+### Complete-tree post-metadata guard receipt — 2026-10-19
+
+After current review/security/integration/audit/transition writes, finite15guardroots passed72run/pass names/1835events, exit0/no fail/skip/stderr,3493ms parent observation. Retained /tmp/schway-phase38-closed-tree-doc-guards.jsonl SHA256e4e8c46135bfb8d91720ddf053c9565f2ddd83504a758255490ba44e4e92de87. Newdiagnosticoutputcount supplements earlierguardcaptures without changing exactname/lifecycle contracts or pinneddebt/frontier/floors.

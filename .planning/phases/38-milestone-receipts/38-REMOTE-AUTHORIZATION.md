@@ -52,3 +52,7 @@ Actual user response: **“yes i approve”**, replying to this displayed exact 
 ## Authorized writes executed — 2026-10-19
 
 The exact approved non-force push succeeded:93f80a43e57ce505209f5805d822ce40bdaad018→5e0cd0ee897914650e4ecb232f19bb6670bc72a5. The live ref was independently rechecked immediately before dispatch. The recorded false-input dispatch started2026-10-19T03:31:43.625351+00:00 and completed2026-10-19T03:31:45.116394+00:00, exit0. Bounded prior-ID comparison found exactlyone new matching run39195111181/1; authenticated metadata verifies repository/workflow/event/ref/fullhead/attempt. No retry or different-source write occurred. Whole hosted/final evidence and EVD-17 remain Pending; observation is38-HOST-OBSERVATION.md.
+
+## Consumed authority — producer failure, 2026-10-19
+
+Both39195111181/1aggregatejobs deterministically failed the phase371-cgen inventory (97declared/94realnames: threephantom Counted/O0,O3,O3-LTO rows). This consumes the exact5e0cd0eeapproval; no retry was used and no changed-source push/dispatch is authorized. Both full suites subsequently passed; race jobs remain inprogress at the current observation and are tracked separately. EVD-17remainsPending. LocalPlan01nowcorrects the full closed94-name contract with reachedRED/GREEN; it cannot reuse this approval.

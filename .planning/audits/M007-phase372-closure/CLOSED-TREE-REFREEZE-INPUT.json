@@ -1,0 +1,36 @@
+{
+  "observed_at": "2026-10-19T03:51:00.405093+00:00",
+  "source_sha": "7a5761040850e085c4a783396eb624db240f5bf9",
+  "codedigest": "096798cfa201b78eeb919e73783a30e2dad40ad9e2b6907dee1300f82f39e46a",
+  "previous_audit_sha256": "cf252686870101acd2f19b519bb5901314bd9b9cf37c6bbca942daff96ec6006",
+  "requirements_sha256": "775ded6def4941b7b028c9b688ac8ac35305deacb14c249647401d5b99ff0281",
+  "summary_extractions": 48,
+  "direct_summary_requirement_ids": [
+    "APP-13",
+    "APP-14",
+    "BIT-01",
+    "BIT-02",
+    "BIT-03",
+    "BIT-04",
+    "DX-20",
+    "DX-21",
+    "DX-22",
+    "DX-23",
+    "EVD-16",
+    "MOD-07",
+    "QLT-13",
+    "QLT-14",
+    "QLT-15"
+  ],
+  "manual_joins": [
+    "CALL-01",
+    "CALL-02",
+    "DX-24"
+  ],
+  "requirements_satisfied": 18,
+  "requirements_total": 19,
+  "expected_pending": [
+    "EVD-17"
+  ],
+  "phase372_sdk_completion_commit": "50f761658deb3569f101c70cc0883b764e3fe245"
+}
