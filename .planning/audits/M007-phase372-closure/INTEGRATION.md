@@ -263,3 +263,151 @@ source-bound audit/report hashes and affected freshness fingerprints are
 reconciled. There is no new source-flow blocker or orphan. EVD-17 is the
 expected remaining requirement gap; do not treat this disposition as a
 replacement freeze, hosted success, or current closure-gate pass.
+
+## Incremental integration review — 2026-10-18, source dc3cb1b8
+
+### Source and evidence boundary
+
+This independent assessment binds to source
+`dc3cb1b86e8ac8de2e657b99f96695d2485cf26f` and freshly recomputed code digest
+`e21e5f9527481a47c2636a8e169c3fea017502f1791c84ab5af0570305c52da3`.
+It is an incremental source/hash inspection in the active Phase 38 preparation
+workflow. No Go/Node tests, broad producer, full/race/native optimization lanes,
+hosted actions, or network writes were executed by this integration reviewer.
+Existing report sections and both failed freezes remain historical, unchanged
+records. Current audit/report-hash joins, affected freshness fingerprints, a
+replacement freeze and its exact remote checkpoint are parent-owned pending
+work, not additional product integration defects.
+
+The executable delta from failed freeze
+`cdd959fd77ce285c5770172c51e1530ead9968de` has exactly three paths: removal
+of unused `os/exec` from `interp_phase37_test.go`, 116 added CRC control-event
+names in `M007.manifest`, and the manifest-ancestry guard in
+`session_phase38_receipts_test.go`. Inspection confirms that all 106 process
+case rows, 119 reached rows, 17 control roots, source programs and production
+gate behavior are unchanged. The 39 inherited case rows remain protected by
+the existing manifest consumer test. No production compiler/CLI/engine source
+changed, so the previously traced seven product phase seams and five product
+flows carry forward. The derivative event inventory, however, has the blocker
+below.
+
+### Wiring and flow summary
+
+| Expected connection | Status | Current assessment |
+|---|---|---|
+| Phase 33 generic evidence interfaces → Phase 38 producer/binding consumers | WIRED | Existing driver and binding checker still call the generic manifest/freeze/receipt interfaces. |
+| Phase 34 diagnostics/surface catalog → CLI and Phase 35 shift refusals | WIRED | Shared command route and registered `surface.unsupported_shift_amount` are unchanged. |
+| Phase 35 bitwise/hex/shift lowering → core/origin validation and both engines | WIRED | Existing operation handling and consumers are unchanged. |
+| Phase 36 scalar calls → imported helpers and interpreter/C execution | WIRED | CRC helper calls and both execution arms remain connected. |
+| Phase 37 CRC module → `crc32` and `crc_low` consumers | WIRED | Both programs still import and call the shared module; neither copies its implementation. |
+| Phase 37 file application → public interpreter/native CLI routes | WIRED | `main.go:289–365` still checks source then calls `RunInterpreterFileApplication` or `BuildApplicationFile` → `native.RunApplication`. |
+| Phase 37.1 terminal failure closure → Phase 37.2 compatibility roots | WIRED | The terminal semantics and named compatibility consumers are unchanged. |
+| Phase 37 real JSON test events → Phase 38 derivative control inventory | BROKEN (BLOCKER INT-02) | Twelve added direct-NUL intermediate event names cannot be emitted by their single compound `t.Run`. |
+| Phase 38 authenticated observation → contained staging → final retention | WIRED as planned protocol | The dated Plan02 clarification makes run-mode paths executable without weakening the checker; real successful hosted input and final binding remain pending. |
+
+Five product flows remain source-connected: interpreting a CRC file,
+running that source natively, composing imported scalar/bitwise helpers,
+refusing unsupported shifts, and preserving legacy terminal failures. No
+new orphaned required export, missing product consumer, or product-flow break
+was found in this delta. One evidence flow is broken at the control-event
+inventory, preventing complete host receipt production/acceptance. API routes
+and web authentication are not applicable to this compiler CLI milestone.
+
+### BLOCKER — INT-02: direct-NUL compound test names have twelve phantom ancestors
+
+Affected requirement: **EVD-17**. This blocks its hosted evidence delivery
+connection; it does not establish a CRC, ownership or CLI semantic failure.
+
+`cmd/schway/main_phase37_matrix_test.go:76–79` passes the row's actual
+`testing.T` directly to `phase37RunDirectNULControls`. At lines 234–237 that
+helper calls one `t.Run` using
+`consumer.ID + "/" + engine + "/direct-public-dispatch"`. Unlike the normal
+row path's separately nested consumer and engine calls, these slash-separated
+segments do not create intermediate `testing.T` instances. The real names are
+the eight complete direct-public-dispatch leaves below the existing row.
+
+`testdata/receipts/M007.manifest:721–732` nevertheless adds all twelve absent
+prefixes: one consumer prefix plus two engine prefixes for each of `crc32`,
+`crc_low`, `checksum` and `adler_low`. The other 104 added names correspond to
+real separately nested consumer tests in the normal 26 rows. The new guard
+at `session_phase38_receipts_test.go:180–232` documents compound-name semantics
+and exempts five older compound prefixes, but omits these twelve CRC prefixes.
+It therefore treats their fabricated inventory entries as required ancestry.
+
+`scripts/verify-phase32.sh:395–398` requires exactly one run and one pass for
+every manifest event and rejects any missing/partial event. Consequently a
+complete `crc-public` capture cannot satisfy the current 809-name inventory;
+it will refuse even when all actual direct-NUL controls pass. The binding
+checker independently consumes the same inventory. Preserve the existing
+source/control leaves and reached rows; remove the twelve non-events and
+make the guard represent these compound names atomically. Any correction
+requires a new source/digest and a narrowly scoped follow-up assessment.
+
+### Captures inspected, with limits
+
+Fresh decoding/hash inspection of the current closure ledger confirmed 24
+zero-exit captures, 198 unique selected test names and 958 JSON events over
+54 matching evidence-input hashes, with no failed/skipped events or stderr.
+The summary at `/tmp/schway-phase372-second-refreeze/refreeze-summary.json`
+matches those totals. Its 27 roots retain 23 `local_pass` and four
+`bounded_partial_host_pending` statuses. These are inspected parent-produced
+captures, not newly executed tests or hosted success by this reviewer.
+
+The supplied `/tmp/schway-phase38-crc-empty-paired.jsonl` has five run/pass
+names and 24 total events, proving the real empty-row → crc32 → paired-engine
+hierarchy. `/tmp/schway-phase38-interp-import-fix.jsonl` has eight run/pass
+names and 36 total events. Neither selects the direct-NUL row, so neither
+resolves INT-02. The parent-reported 46 green Node checks are separate evidence;
+they were not rerun here and do not establish full producer inventory coverage.
+
+Run `39177462726/1` remains immutable deterministic failed evidence under
+`38-FAILED-FREEZE-cdd959fd`: both checks failed on the unused import before
+build/full/race, and both aggregates failed on the first missing real
+empty/crc32 intermediate event. Those observations explain the reopened
+preparation; they do not prove that all 116 replacement names are real.
+Both failed-freeze directories had clean scoped Git status during this check.
+The protected unstaged config hash remains
+`148ccc4c56db8516788c264216ae277d9860d43e00b92de299d8ccff2fd59521`.
+
+### Run → staging → retention contract
+
+The 2026-10-18 Plan02 clarification coherently replaces only its earlier
+non-executable absolute `/tmp` checker arguments. Private downloads stay in
+the bounded run/attempt directory. Three relevant files are copied to a
+unique temporary directory under the phase's `.planning` path, independently
+hash-compared with those originals, and the run projection and explicit log
+arguments both name those real repository-relative copies. This matches
+`safe_path` and `validate_run` (`check-milestone-binding.sh:32–40,405–418`),
+which reject absolute/escaping paths and require projection/argument path
+equality. The checker is unchanged; no arbitrary path acceptance is added.
+
+Plan03 then records actual `ingest_base_sha`, copies the same raw log bytes to
+its exact durable names, rewrites only projection paths, and runs final mode.
+The existing final checker requires the freeze/base/candidate ancestry and
+planning-only ingest history/worktree. Removing only the plan's own temporary
+planning directory after retention does not weaken those conditions. This
+protocol is connected in source/plans; no successful actual run, staged
+acceptance, retained receipt or final descendant acceptance is claimed.
+
+### Requirements Integration Map — current delta disposition
+
+| Requirements | Integration path | Status | Issue |
+|---|---|---|---|
+| QLT-13, QLT-14, QLT-15, EVD-16 | Phase 33 boundaries/interfaces → existing CLI/evidence consumers | WIRED | Prior individual map retained; no executable change to these paths. |
+| DX-20, DX-21, DX-22, DX-23 | Phase 34 parser/diagnostic/surface interfaces → common command route and Phase 35 refusal | WIRED | Prior individual map retained. |
+| BIT-01, BIT-02, BIT-03, BIT-04 | Phase 35 source/core operations → validators, checksum/CRC helpers and both engines | WIRED | Prior individual map retained. |
+| CALL-01, CALL-02 | Phase 36 scalar-call contract → imported Phase 37 helper execution | WIRED | Prior manual owner joins retained; no numeric-replay claim added. |
+| APP-13, MOD-07, APP-14, DX-24 | Phase 37 module/file/guide interfaces → two consumers and public CLI engines | WIRED | Prior individual map retained; product semantics unchanged. |
+| EVD-17 | Real control-event capture → Phase 38 host producer → two-host binding/final retention | BROKEN / PENDING | INT-02 prevents complete inventory acceptance; successful current-source hosted receipts and final binding remain absent. |
+
+Requirements without a separate cross-phase consumer remain QLT-13 and
+QLT-15, intentionally self-contained as explained in the individual map.
+The earlier manual-summary warning for CALL-01/CALL-02/DX-24 remains historical
+metadata debt, with their source/consumer joins preserved.
+
+**Source-bound disposition:** seven product seams and five product flows
+remain WIRED; one new evidence-integration BLOCKER (INT-02), no new WARNING.
+EVD-17 remains the sole pending milestone requirement. This source is not
+ready for another hosted freeze until the twelve phantom event requirements
+and the corresponding guard omission are corrected and reassessed. Fresh
+audit/hash/freshness/freeze/checkpoint work remains separate and pending.
