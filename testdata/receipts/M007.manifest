@@ -403,6 +403,9 @@ controls=guide,route-audit,codedigest,receipt-rules,crc-public,helper-answers,he
 # event phase371-executionpeer TestPhase371ForeignFailureAttributionControls
 # event phase371-cgen TestPhase371CountedDefectReasonBytes
 # event phase371-cgen TestPhase371NoCallScalarDefectNativeConformance
+# event phase371-cgen TestPhase371NoCallScalarDefectNativeConformance/O0
+# event phase371-cgen TestPhase371NoCallScalarDefectNativeConformance/O3
+# event phase371-cgen TestPhase371NoCallScalarDefectNativeConformance/O3-LTO
 # event phase371-cgen TestPhase33ScalarExplicitDefectShells
 # event phase371-session TestPhase371DefectReasonUTF8Admission
 # event phase371-session TestPhase371PreEmitterRouteCensus
