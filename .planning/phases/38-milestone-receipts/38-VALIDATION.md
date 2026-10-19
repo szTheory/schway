@@ -6,7 +6,7 @@ nyquist_compliant: false
 wave_0_complete: true
 created: "2026-10-16"
 ---
-<!-- phase38-preparation/1 kind=validation source_sha=bb42d9f8d9bdd88087a5d3f3be84dcfeeaec3d24 codedigest=860e92d4ea59db9c843f6e8f9ac85646ce7faee4e5baae1dad062542e15f428b disposition=focused -->
+<!-- phase38-preparation/1 kind=validation source_sha=93f80a43e57ce505209f5805d822ce40bdaad018 codedigest=860e92d4ea59db9c843f6e8f9ac85646ce7faee4e5baae1dad062542e15f428b disposition=focused -->
 
 # Phase 38 — Validation Strategy
 
@@ -186,3 +186,7 @@ Current committed-source bounded selector combines ManifestConsumerBindings and 
 Independent corrective review is clear, security closes7/7preparation and19/19closure dispositions, and integration closes INT-02 while retaining7wiredseams/5productflows. New audit/report hash join, canonical metadata freshness and actual freeze must finish before a new concrete remote checkpoint. Full/race/fullproducer/nativeopt/mutationparents/capturepressure were not run locally; never transfer historical checks to this source. EVD-17 remains Pending and Plan03 has not started. Plan02's dated contained-path staging clarification supersedes its non-executable /tmp checker example without altering source path acceptance.
 
 Current-source joined-gate observation 2026-10-19T00:11:10.636199+00:00: the actual closure ledger gate returned valid:true/problems:[] after independent review/security and current48-summary audit aggregation. All27finite root dispositions are accepted within their named23full-selected/4partial-host-pending scope. Final canonical metadata/freeze and hosted/finalingest remain separate.
+
+## Actual corrective freeze source-equivalence binding — 2026-10-19
+
+Preparation marker binds actual committed freeze 93f80a43e57ce505209f5805d822ce40bdaad018 to inspected/executed code source bb42d9f8d9bdd88087a5d3f3be84dcfeeaec3d24, identical canonical codedigest 860e92d4ea59db9c843f6e8f9ac85646ce7faee4e5baae1dad062542e15f428b. Actual all-parent history between these commits changes only .planning paths and excludes protected config. The freeze contains validated preparation and seven current passed verification reports. Frontmatter, acceptance blocks and executed receipts retain their real source/execution identity; this binding does not rerun/relabel evidence or authorize a remote action. New exact-SHA approval, successful complete hosted evidence and final retained-byte acceptance remain pending; both failed freezes and consumed approvals remain historical.

@@ -11,7 +11,7 @@ source_sha: bb42d9f8d9bdd88087a5d3f3be84dcfeeaec3d24
 codedigest: 860e92d4ea59db9c843f6e8f9ac85646ce7faee4e5baae1dad062542e15f428b
 created: "2026-10-19"
 ---
-<!-- phase38-preparation/1 kind=security source_sha=bb42d9f8d9bdd88087a5d3f3be84dcfeeaec3d24 codedigest=860e92d4ea59db9c843f6e8f9ac85646ce7faee4e5baae1dad062542e15f428b disposition=secured -->
+<!-- phase38-preparation/1 kind=security source_sha=93f80a43e57ce505209f5805d822ce40bdaad018 codedigest=860e92d4ea59db9c843f6e8f9ac85646ce7faee4e5baae1dad062542e15f428b disposition=secured -->
 
 # Phase38 corrected preparation security
 
@@ -39,3 +39,7 @@ The auditor independently inspected parent/executor captures: RED rejects both i
 | internal/compiler/interp/interp_phase37_test.go | 697c2d00a928ea1cb025ba437ca1ba14cb52133034dcacbc15454b52949a3f0c |
 
 The closure auditor retains all19 authored Phase37.2 dispositions, including the explicit T-372-SC accepted-risk rationale, with unchanged gate/test bytes. No unregistered flag or new risk acceptance. Source-bound ledger acceptance hashes/audit/fingerprints and actual freeze remain separate finalization steps; no current joined-gate pass is claimed here. Both failed freezes remain immutable, current authorization is consumed, and no deterministic retry was performed. Four partial parents and expensive native/mutation/full/race/producer lanes remain hosted. Config/lock/cache/private sibling remain untouched.
+
+## Actual corrective freeze source-equivalence binding — 2026-10-19
+
+Preparation marker binds actual committed freeze 93f80a43e57ce505209f5805d822ce40bdaad018 to inspected/executed code source bb42d9f8d9bdd88087a5d3f3be84dcfeeaec3d24, identical canonical codedigest 860e92d4ea59db9c843f6e8f9ac85646ce7faee4e5baae1dad062542e15f428b. Actual all-parent history between these commits changes only .planning paths and excludes protected config. The freeze contains validated preparation and seven current passed verification reports. Frontmatter, acceptance blocks and executed receipts retain their real source/execution identity; this binding does not rerun/relabel evidence or authorize a remote action. New exact-SHA approval, successful complete hosted evidence and final retained-byte acceptance remain pending; both failed freezes and consumed approvals remain historical.

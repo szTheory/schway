@@ -37,7 +37,7 @@ nyquist:
   partial_phases: ["38"]
   not_validated_phases: []
 ---
-<!-- phase38-preparation/1 kind=audit source_sha=bb42d9f8d9bdd88087a5d3f3be84dcfeeaec3d24 codedigest=860e92d4ea59db9c843f6e8f9ac85646ce7faee4e5baae1dad062542e15f428b disposition=EVD-17-pending -->
+<!-- phase38-preparation/1 kind=audit source_sha=93f80a43e57ce505209f5805d822ce40bdaad018 codedigest=860e92d4ea59db9c843f6e8f9ac85646ce7faee4e5baae1dad062542e15f428b disposition=EVD-17-pending -->
 
 # M007 corrective-source milestone audit
 
@@ -121,3 +121,7 @@ Only pending requirement: EVD-17
 ```
 
 Final current-source acceptance join observed 2026-10-19T00:11:10.636199+00:00: actual372-check-closure.cjs returned {"valid":true,"problems":[]} after binding independent review/security and this audit bytes. Canonical metadata freshness reconciliation follows; no hosted-green or EVD-17 completion is inferred.
+
+## Actual corrective freeze source-equivalence binding — 2026-10-19
+
+Preparation marker binds actual committed freeze 93f80a43e57ce505209f5805d822ce40bdaad018 to inspected/executed code source bb42d9f8d9bdd88087a5d3f3be84dcfeeaec3d24, identical canonical codedigest 860e92d4ea59db9c843f6e8f9ac85646ce7faee4e5baae1dad062542e15f428b. Actual all-parent history between these commits changes only .planning paths and excludes protected config. The freeze contains validated preparation and seven current passed verification reports. Frontmatter, acceptance blocks and executed receipts retain their real source/execution identity; this binding does not rerun/relabel evidence or authorize a remote action. New exact-SHA approval, successful complete hosted evidence and final retained-byte acceptance remain pending; both failed freezes and consumed approvals remain historical.

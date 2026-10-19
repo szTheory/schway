@@ -26,7 +26,7 @@ findings:
   total: 0
 status: clean
 ---
-<!-- phase38-preparation/1 kind=review source_sha=bb42d9f8d9bdd88087a5d3f3be84dcfeeaec3d24 codedigest=860e92d4ea59db9c843f6e8f9ac85646ce7faee4e5baae1dad062542e15f428b disposition=clear -->
+<!-- phase38-preparation/1 kind=review source_sha=93f80a43e57ce505209f5805d822ce40bdaad018 codedigest=860e92d4ea59db9c843f6e8f9ac85646ce7faee4e5baae1dad062542e15f428b disposition=clear -->
 
 # Phase 38: Pre-freeze Code Review
 
@@ -70,3 +70,7 @@ The prior ca5f78a4 review/cdd959fd equivalence binding and blocked dc3cb1b8 revi
 _Reviewed: 2026-10-19T00:07:01Z_
 _Reviewer: the agent (gsd-code-reviewer)_
 _Depth: standard_
+
+## Actual corrective freeze source-equivalence binding — 2026-10-19
+
+Preparation marker binds actual committed freeze 93f80a43e57ce505209f5805d822ce40bdaad018 to inspected/executed code source bb42d9f8d9bdd88087a5d3f3be84dcfeeaec3d24, identical canonical codedigest 860e92d4ea59db9c843f6e8f9ac85646ce7faee4e5baae1dad062542e15f428b. Actual all-parent history between these commits changes only .planning paths and excludes protected config. The freeze contains validated preparation and seven current passed verification reports. Frontmatter, acceptance blocks and executed receipts retain their real source/execution identity; this binding does not rerun/relabel evidence or authorize a remote action. New exact-SHA approval, successful complete hosted evidence and final retained-byte acceptance remain pending; both failed freezes and consumed approvals remain historical.
