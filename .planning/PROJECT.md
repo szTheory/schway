@@ -156,7 +156,7 @@ is auto-followed. Copy-local code is preferred over new dependencies.
 
 M007 shipped on 2026-10-19: eight phases, 50 plans and 133 planned task entries
 (including approval checkpoints). All 19 requirements and all 8 canonical phase
-verification gates pass. The final audit has no blocking gap and retains two
+verification gates passed at the pre-close boundary. The final audit has no blocking gap and retains two
 summary metadata limitations: CALL-01/02 and DX-24 completion arrays omit IDs
 whose owner, coverage and consumer evidence is explicitly reconciled.
 
@@ -681,8 +681,8 @@ All eight phase verification statuses pass. No new requirement is promoted;
 final milestone audit and archival remain separate lifecycle steps.
 
 M007 (Bitwise Checksum and Composable Scalar Helpers) — atomic IDs in
-[REQUIREMENTS.md](REQUIREMENTS.md). Carried M006 debt is owned by M007's first
-phase (see Current Milestone). Explicitly dispositioned at M007 kickoff
+[M007 requirements archive](milestones/vM007-REQUIREMENTS.md). Carried M006 debt is owned by M007's first
+phase (see Shipped Milestone M007). Explicitly dispositioned at M007 kickoff
 (2026-10-13): N4 dropped as obsolete after EVD-13; D-27.1-10 set deferred;
 29 WR-04 / 30 IN-01 test-seam refactor deferred until those packages are
 rewritten; module-aware `interface`/`query` deferred (named refusal stays);
@@ -1208,3 +1208,13 @@ the remaining 3 plans. No dependency, backend, language rule or evidence gate
 changes. Core value, constraints and current Out of Scope choices still hold.
 
 *Last updated: 2026-10-19 after M007 milestone archival*
+
+
+**Archival freshness note:** All eight gates passed at the pre-close boundary.
+After the deliberate root REQUIREMENTS.md removal, Phase 33's historical raw
+lookup alone reports stale because that declared shared path is absent.
+Restoring its exact original bytes makes 8/8 pass; removal reproduces that one
+status. The other seven remain passed. Reports, fingerprints and source are
+unchanged; receipt/closure/documentation gates pass. This records the retired
+administrative path, rather than a new behavior or verification override.
+See [archival presence check](milestones/vM007-CLOSEOUT/ARCHIVAL-PRESENCE.json).

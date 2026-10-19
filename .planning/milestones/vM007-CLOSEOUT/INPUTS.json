@@ -602,7 +602,7 @@
   ],
   "archive_copies": {
     ".planning/milestones/vM007-ROADMAP.md": {
-      "sha256": "f96999cb757f2c957e4ff614cd758ae1e5806d055119843241c2c6cc8dacf2ee",
+      "sha256": "6e909149a453adae1fa1841511a00dc16b345c8cd80d84883fafe91bb72ea815",
       "transform": "Archive header/disposition plus rebased Markdown links; receipt-bound originals preserved."
     },
     ".planning/milestones/vM007-REQUIREMENTS.md": {
@@ -618,5 +618,6 @@
       "transform": "Archive header/disposition plus rebased Markdown links; receipt-bound originals preserved."
     }
   },
-  "canonical_sidecar_publication": "Current SDK state-contract.publishStateContract; eight completed phases and new-milestone route. STATE Status explicitly records milestone complete, preserving terminal meaning after the SDK Awaiting next milestone wording."
+  "canonical_sidecar_publication": "Current SDK state-contract.publishStateContract; eight completed phases and new-milestone route. STATE Status explicitly records milestone complete, preserving terminal meaning after the SDK Awaiting next milestone wording.",
+  "archive_presence_diagnosis": "ARCHIVAL-PRESENCE.json"
 }

@@ -7,7 +7,8 @@
 
 ## Final closeout
 
-All 19 requirements and all eight phase verification gates pass. The final
+All 19 requirements and all eight phase verification gates passed at the
+pre-close boundary. The final
 milestone audit is `tech_debt` for two summary metadata omissions, with zero
 requirement, integration or flow blockers. Explicit owner/coverage/consumer
 joins resolve CALL-01/02 and DX-24 completion despite omitted summary IDs.
@@ -79,6 +80,16 @@ heuristic undercounts133plan task entries; 47 summary actuals agree with their
 plans (125 entries), with 8 entries in the remaining3 plans. Source inventory:
 226365 physical Go lines in 614 tracked files, 32880 C, 248header and 5551 Schway
 lines. These are inventory counts, not runtime size or performance evidence.
+
+
+**Archival freshness note:** All eight gates passed at the pre-close boundary.
+After the deliberate root REQUIREMENTS.md removal, Phase 33's historical raw
+lookup alone reports stale because that declared shared path is absent.
+Restoring its exact original bytes makes 8/8 pass; removal reproduces that one
+status. The other seven remain passed. Reports, fingerprints and source are
+unchanged; receipt/closure/documentation gates pass. This records the retired
+administrative path, rather than a new behavior or verification override.
+See [archival presence check](vM007-CLOSEOUT/ARCHIVAL-PRESENCE.json).
 
 ## Historical roadmap snapshot
 

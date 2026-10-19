@@ -58,3 +58,21 @@ and fresh gates; no push, merge, branch deletion or new dispatch occurs.
 The compact ROADMAP keeps all eight completed phase checkboxes inside a
 collapsed history section. This preserves canonical routing and includes37.2;
 full phase details remain solely in the archive.
+
+## Archived Phase 33 lookup — 2026-10-19
+
+Readiness was 8/8 passed before the archival removal. After removing the active
+REQUIREMENTS.md, the raw historical Phase 33 lookup reports `stale`; the other
+seven remain passed. The SDK v3 fingerprint excludes shared planning-document
+bytes but still requires each declared path to exist as a contained regular
+file. A bounded round trip restores the exact original requirements bytes:
+all 8 pass; removing it reproduces the same lone stale status. No report,
+fingerprint, covered set, compiler input or evidence gate is changed.
+
+[ARCHIVAL-PRESENCE.json](ARCHIVAL-PRESENCE.json) records both observations and
+the original hash. The requirements are safely archived and deliberately
+absent from the active root until fresh next-milestone requirements are
+created. The archived proof retains its actual pre-close scope; this does not
+accept an implementation gap or reopen Phase 33 work. The final binder and
+closure/documentation checks still pass after removal. Continue with
+`$gsd-new-milestone`; do not replay historical phases for the retired path.

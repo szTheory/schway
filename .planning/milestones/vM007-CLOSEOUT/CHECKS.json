@@ -1,7 +1,7 @@
 {
   "schema": "schway.m007-completion-checks/1",
-  "stage": "pre-safety-commit",
-  "checked_head": "5e700d270fe40e8bc3dd5b49a7814c8add976267",
+  "stage": "post-removal-pre-final-commit",
+  "checked_head": "2e4daa3373cf52428cfcf3aca8e861a5b2db3e32",
   "scope": "Fresh bounded documentation and retained-evidence consistency checks; no hosted suite replay.",
   "receipt_binding": {
     "argv": [
@@ -13,7 +13,7 @@
       ".planning/phases/38-milestone-receipts/38-HOST-UBUNTU.log",
       ".planning/phases/38-milestone-receipts/38-HOST-MACOS.log"
     ],
-    "stdout": "phase38 receipt gate: status=pass hosts=Linux,macOS codedigest=096798cfa201b78eeb919e73783a30e2dad40ad9e2b6907dee1300f82f39e46a programs=checksum,adler_low,adler32_cli,adler32_fixture,byte_index_oob,sum_to_n,fizzbuzz,crc32,crc_low,helper_crc_step,helper_importer,helper_inline cases=106 digest_source=env\nphase38 final: status=pass candidate=5e700d270fe40e8bc3dd5b49a7814c8add976267",
+    "stdout": "phase38 receipt gate: status=pass hosts=Linux,macOS codedigest=096798cfa201b78eeb919e73783a30e2dad40ad9e2b6907dee1300f82f39e46a programs=checksum,adler_low,adler32_cli,adler32_fixture,byte_index_oob,sum_to_n,fizzbuzz,crc32,crc_low,helper_crc_step,helper_importer,helper_inline cases=106 digest_source=env\nphase38 final: status=pass candidate=2e4daa3373cf52428cfcf3aca8e861a5b2db3e32",
     "exit_code": 0
   },
   "closure_gate": {
@@ -29,10 +29,11 @@
   "phase_gates": {
     "count": 8,
     "status": "passed",
-    "record": "PHASE-GATES.json"
+    "record": "PHASE-GATES.json",
+    "scope": "Actual pre-close readiness; post-archive lookup/presence diagnosis is recorded separately."
   },
   "preserved_files": 211,
-  "archive_local_links": 44,
+  "archive_local_links": 46,
   "open_artifacts": 0,
   "prior_acknowledgments": 6,
   "requirements": 19,
@@ -41,6 +42,36 @@
   "canonical_next_command": "$gsd-new-milestone",
   "final_commit_check": "The final actual-HEAD binder is run after the removal/handoff commit; its result is reported separately to avoid a self-referential commit record.",
   "documentation_guards": {
+    "argv": [
+      "go",
+      "test",
+      "-json",
+      "./internal/compiler/session",
+      "-run",
+      "^(TestPhase16PublicEmitterConsumerInventory|TestPhase16EmitterInventoryMutationControls|TestPhase16EmitterInventoryRefusalWitnessesResolve|TestPhase16M004ProvenanceRegistryRejectsFaults|TestReconciliationVerdictsCarryTheirObligations|TestVerificationGroundednessFrontierIsPinned|TestVerificationGroundednessThreeClassesAreEmpty|TestVerificationGroundednessCorpusIsNotEmpty|TestVerificationGroundednessClassifier|TestVerificationGroundednessIsNotInert|TestVerificationGroundednessScopeByIllocutionaryRole|TestVerificationGroundednessPerBranch|TestEvidenceReconciliationViewIsCurrent|TestEvidenceReconciliationViewCatchesHandEdit|TestEvidenceReconciliationViewCatchesStaleEntry|TestSummaryCoverageGroundedness)$",
+      "-count=1",
+      "-timeout=120s"
+    ],
+    "GOCACHE": "writable temporary cache",
+    "parent_timeout_seconds": 150,
+    "per_stream_capacity_bytes": 8388608,
+    "returncode": 0,
+    "failure": null,
+    "elapsed_ms": 3009,
+    "roots": 16,
+    "run_names": 144,
+    "pass_names": 144,
+    "events": 2141,
+    "missing_roots": [],
+    "duplicate_names": false,
+    "fail_or_skip_events": 0,
+    "stdout_bytes": 827710,
+    "stdout_sha256": "04dc14d30356cba8dad1a3108312fa27a86d1a959e0fc47d4c4e2b7d9284f79e",
+    "stderr_bytes": 0
+  },
+  "safety_commit": "2e4daa3373cf52428cfcf3aca8e861a5b2db3e32",
+  "archive_presence_diagnosis": "ARCHIVAL-PRESENCE.json",
+  "documentation_guards_before_removal": {
     "argv": [
       "go",
       "test",
@@ -67,5 +98,38 @@
     "stdout_bytes": 828064,
     "stdout_sha256": "00033628bf9320941bdd4352e19bf368b31b9300ddb72acf4b2ad38fba6c037b",
     "stderr_bytes": 0
+  },
+  "requirements_removed_after_safety_commit": true,
+  "post_removal_artifact_audit": {
+    "open": 0,
+    "carried_acknowledgments": 6
+  },
+  "post_removal_archive_validation": {
+    "requirements": 19,
+    "traceability_rows": 19,
+    "phase_gates": 8,
+    "preserved_files": 211,
+    "archive_hashes": 4,
+    "local_links": 46,
+    "historical_ledger_body": "byte-identical suffix",
+    "canonical_next_command": "$gsd-new-milestone",
+    "requirements_original": "removed after safety commit",
+    "git_diff_check": "passed"
+  },
+  "post_archive_phase_lookups": {
+    "33": "stale: retired root REQUIREMENTS.md is absent",
+    "34": "passed",
+    "35": "passed",
+    "36": "passed",
+    "37": "passed",
+    "37.1": "passed",
+    "37.2": "passed",
+    "38": "passed"
+  },
+  "exact_original_requirements_presence_control": {
+    "restored": "8/8 passed",
+    "removed": "same lone Phase33 stale status reproduced",
+    "original_left_absent": true,
+    "reports_fingerprints_or_covered_sets_edited": false
   }
 }

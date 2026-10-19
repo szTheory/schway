@@ -441,6 +441,11 @@ intraprocedurally still holds across a function boundary.
   though its dated resolutions already closed both actual failures. A current
   section records three resolved groups and preserves the old text verbatim.
 
+- The archival removal of a shared planning path stales Phase 33's raw
+  lookup even though its bytes are excluded from the SDK v3 digest. Preserve
+  the verified pre-close proof and record an exact-original presence control;
+  do not rewrite a frozen report or replay a finished phase for that path.
+
 ### Patterns Established
 
 Preserve source-bound preparation audits separately from final audits. Keep
@@ -491,7 +496,7 @@ runs bounded documentation and retained-evidence checks, not the hosted suites.
 | M005 | 9/9 | 5/5 | 5/5 (compliant) | 0 |
 | M006 | 16/16 | 6/6 (28–32 stale-by-successor) | 4/5 (28 missing) | 0 |
 
-| M007 | 19/19 | 8/8 current | 8/8 compliant | 0 new |
+| M007 | 19/19 | 8/8 at pre-close | 8/8 compliant | 0 new |
 
 ### Top Lessons (Verified Across Milestones)
 

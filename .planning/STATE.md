@@ -3,10 +3,10 @@ gsd_state_version: "1.0"
 milestone: M007
 status: M007 milestone complete; awaiting next milestone
 stopped_at: M007 archived locally; next new-milestone with fresh requirements; no remote push authorized
-last_updated: "2026-10-19T22:08:35.200Z"
+last_updated: "2026-10-19T22:11:20.249Z"
 last_activity: 2026-10-19
 last_activity_desc: Milestone vM007 completed and archived
-state_head: 5e700d270fe40e8bc3dd5b49a7814c8add976267
+state_head: 2e4daa3373cf52428cfcf3aca8e861a5b2db3e32
 progress:
   total_phases: 8
   completed_phases: 8
@@ -139,6 +139,16 @@ prior close (three old quick tasks and three dormant seeds; see Deferred Items).
 Receipt-bound phase paths, both original audits, raw host bytes and four
 failed histories remain exact. Older quick tasks stay in place. Local tag
 vM007 follows final verification; this closeout authorizes no remote push.
+
+
+**Archival freshness note:** All eight gates passed at the pre-close boundary.
+After the deliberate root REQUIREMENTS.md removal, Phase 33's historical raw
+lookup alone reports stale because that declared shared path is absent.
+Restoring its exact original bytes makes 8/8 pass; removal reproduces that one
+status. The other seven remain passed. Reports, fingerprints and source are
+unchanged; receipt/closure/documentation gates pass. This records the retired
+administrative path, rather than a new behavior or verification override.
+See [archival presence check](milestones/vM007-CLOSEOUT/ARCHIVAL-PRESENCE.json).
 
 Next action: `$gsd-new-milestone` defines fresh requirements, beginning with
 selection of the next complete consumer. No active M008 scope exists.
@@ -1235,7 +1245,7 @@ still has. Grade requirements against the tree, not the wiring diagram.
 
 ## Session Continuity
 
-Last session: 2026-10-19T22:07:43.914Z
+Last session: 2026-10-19T22:11:19.752Z
 Stopped at: M007 archived locally; next new-milestone with fresh requirements; no remote push authorized
 Resume file: None
 Next action: `$gsd-new-milestone` with fresh requirements. M007 is archived; preserve its receipt-bound phase/audit paths, two metadata limitations, six carried acknowledgments, config/cache/private sibling and immutable failed histories. No further remote action is authorized.

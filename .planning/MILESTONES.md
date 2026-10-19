@@ -9,7 +9,7 @@ locatable diagnostics and final-source Linux/macOS receipts.
 **Phases completed:** 8 phases (33–38, including 37.1/37.2), 50 plans,
 133 planned task entries including approval checkpoints.
 
-**Closeout:** verified_closeout. All 19 requirements and 8 canonical phase gates
+**Closeout:** verified_closeout. All 19 requirements and all 8 pre-close canonical phase gates
 pass. Final audit `tech_debt`: two non-blocking summary metadata items,
 zero requirement/integration/flow blockers, 15 finite wired seams and 10 scoped
 source-traced flows. CALL-01/02 and DX-24 owner/coverage/consumer joins resolve
@@ -56,6 +56,15 @@ tag: `vM007`. No remote push or new hosted dispatch occurs in this closeout.
 wc/longest_line shared-module utilities, bounded named-schema key=value
 checking, then bounded JSON configuration validation. All remain conditional
 future landings; no M008 scope is silently promoted.
+
+**Archival freshness note:** All eight gates passed at the pre-close boundary.
+After the deliberate root REQUIREMENTS.md removal, Phase 33's historical raw
+lookup alone reports stale because that declared shared path is absent.
+Restoring its exact original bytes makes 8/8 pass; removal reproduces that one
+status. The other seven remain passed. Reports, fingerprints and source are
+unchanged; receipt/closure/documentation gates pass. This records the retired
+administrative path, rather than a new behavior or verification override.
+See [archival presence check](milestones/vM007-CLOSEOUT/ARCHIVAL-PRESENCE.json).
 
 ---
 

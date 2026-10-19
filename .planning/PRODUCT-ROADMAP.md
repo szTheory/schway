@@ -171,7 +171,7 @@ receipts remain historical and cannot substitute for those runs.
 **What changed:** M005 shipped (tag `vM005`), so recommendation 1 below
 (Phase 27 FizzBuzz and cross-host evidence) is complete. Recommendation 2 is
 now milestone M006 "Bounded Byte Utility and Local Modules", Phases 28–32. See
-[ROADMAP.md](ROADMAP.md), [REQUIREMENTS.md](REQUIREMENTS.md) and
+[ROADMAP.md](ROADMAP.md), [M006 requirements archive](milestones/M006-REQUIREMENTS.md) and
 [research/SUMMARY.md](research/SUMMARY.md).
 
 The consumer is a `checksum FILE` program that prints RFC 1950 Adler-32 for
@@ -1223,7 +1223,7 @@ receipts retain their distinct scopes. M007 is not archived by this update.
 
 ## M007 archival transition — 2026-10-19
 
-M007 is archived with 19/19 requirements, 8 current passed phase gates and 50 plans.
+M007 is archived with 19/19 requirements, 8 passed pre-close phase gates and 50 plans.
 The final audit carries two summary metadata limitations, with explicit
 owner/coverage/consumer joins and no blocker. Phase 36's current deferred
 section resolves historical scanner rows from existing dated repairs; six
@@ -1247,3 +1247,13 @@ readApplicationCapture/replay because current evidence explains the named
 failures and Phase 33bounded reading supersedes the old allocation concern;
 z1s dormant at syntax.Format/checked-source without a contested-form consumer.
 No experiment, dependency, backend, scheduler or general framework is added.
+
+
+**Archival freshness note:** All eight gates passed at the pre-close boundary.
+After the deliberate root REQUIREMENTS.md removal, Phase 33's historical raw
+lookup alone reports stale because that declared shared path is absent.
+Restoring its exact original bytes makes 8/8 pass; removal reproduces that one
+status. The other seven remain passed. Reports, fingerprints and source are
+unchanged; receipt/closure/documentation gates pass. This records the retired
+administrative path, rather than a new behavior or verification override.
+See [archival presence check](milestones/vM007-CLOSEOUT/ARCHIVAL-PRESENCE.json).

@@ -1,0 +1,156 @@
+{
+  "schema": "schway.m007-archival-presence-check/1",
+  "checked_head": "2e4daa3373cf52428cfcf3aca8e861a5b2db3e32",
+  "diagnosis": "The SDK validates presence/containment of declared shared planning documents even though their bytes do not contribute to v3 digests. Removing the archived root REQUIREMENTS makes those historical phase reports stale. Restoring its exact original bytes makes all eight pass; removing it reproduces the same statuses. No report/fingerprint/covered set/gate was edited.",
+  "original_requirements_sha256": "45202fe2a1e1832497d5f08661069eb9ba2fd31e767392eb84a773854fa03075",
+  "after_archive": [
+    {
+      "phase": "33-carried-debt-bounded-capture-read-and-generic-freeze-gate",
+      "projection": {
+        "status": "stale",
+        "next_action": "Verification is stale \u2014 covered source files changed after the verifier last ran. Re-run execute-phase for this phase: it resumes at the verification gates and re-runs the verifier, regenerating VERIFICATION.md and its digest. verify-work alone cannot refresh a stale report.",
+        "next_command": "$gsd-execute-phase 33",
+        "route": "execute-phase"
+      }
+    },
+    {
+      "phase": "34-agent-diagnostics-floor-and-surface-manifest",
+      "projection": {
+        "status": "passed",
+        "next_action": "Verification passed \u2014 continue.",
+        "next_command": "",
+        "route": ""
+      }
+    },
+    {
+      "phase": "35-bitwise-operators-literal-shifts-and-hex-literals",
+      "projection": {
+        "status": "passed",
+        "next_action": "Verification passed \u2014 continue.",
+        "next_command": "",
+        "route": ""
+      }
+    },
+    {
+      "phase": "36-scalar-helper-calls",
+      "projection": {
+        "status": "passed",
+        "next_action": "Verification passed \u2014 continue.",
+        "next_command": "",
+        "route": ""
+      }
+    },
+    {
+      "phase": "37-crc-32-consumer-interpreter-file-route-and-guide",
+      "projection": {
+        "status": "passed",
+        "next_action": "Verification passed \u2014 continue.",
+        "next_command": "",
+        "route": ""
+      }
+    },
+    {
+      "phase": "37.1-close-gap-legacy-terminal-outcomes",
+      "projection": {
+        "status": "passed",
+        "next_action": "Verification passed \u2014 continue.",
+        "next_command": "",
+        "route": ""
+      }
+    },
+    {
+      "phase": "37.2-close-gap-hosted-m007-regression-contracts",
+      "projection": {
+        "status": "passed",
+        "next_action": "Verification passed \u2014 continue.",
+        "next_command": "",
+        "route": ""
+      }
+    },
+    {
+      "phase": "38-milestone-receipts",
+      "projection": {
+        "status": "passed",
+        "next_action": "Verification passed \u2014 continue.",
+        "next_command": "",
+        "route": ""
+      }
+    }
+  ],
+  "temporary_exact_original_restored": [
+    {
+      "phase": "33-carried-debt-bounded-capture-read-and-generic-freeze-gate",
+      "projection": {
+        "status": "passed",
+        "next_action": "Verification passed \u2014 continue.",
+        "next_command": "",
+        "route": ""
+      }
+    },
+    {
+      "phase": "34-agent-diagnostics-floor-and-surface-manifest",
+      "projection": {
+        "status": "passed",
+        "next_action": "Verification passed \u2014 continue.",
+        "next_command": "",
+        "route": ""
+      }
+    },
+    {
+      "phase": "35-bitwise-operators-literal-shifts-and-hex-literals",
+      "projection": {
+        "status": "passed",
+        "next_action": "Verification passed \u2014 continue.",
+        "next_command": "",
+        "route": ""
+      }
+    },
+    {
+      "phase": "36-scalar-helper-calls",
+      "projection": {
+        "status": "passed",
+        "next_action": "Verification passed \u2014 continue.",
+        "next_command": "",
+        "route": ""
+      }
+    },
+    {
+      "phase": "37-crc-32-consumer-interpreter-file-route-and-guide",
+      "projection": {
+        "status": "passed",
+        "next_action": "Verification passed \u2014 continue.",
+        "next_command": "",
+        "route": ""
+      }
+    },
+    {
+      "phase": "37.1-close-gap-legacy-terminal-outcomes",
+      "projection": {
+        "status": "passed",
+        "next_action": "Verification passed \u2014 continue.",
+        "next_command": "",
+        "route": ""
+      }
+    },
+    {
+      "phase": "37.2-close-gap-hosted-m007-regression-contracts",
+      "projection": {
+        "status": "passed",
+        "next_action": "Verification passed \u2014 continue.",
+        "next_command": "",
+        "route": ""
+      }
+    },
+    {
+      "phase": "38-milestone-receipts",
+      "projection": {
+        "status": "passed",
+        "next_action": "Verification passed \u2014 continue.",
+        "next_command": "",
+        "route": ""
+      }
+    }
+  ],
+  "requirements_absent_at_end": true,
+  "disposition": "These are archived pre-close proofs, not active phase work. verified_closeout uses the fully passed pre-close readiness; final receipt/source/closure/documentation checks pass after archival. The normal next command remains new-milestone with fresh requirements; do not replay historical phases solely for this retired path."
+}
