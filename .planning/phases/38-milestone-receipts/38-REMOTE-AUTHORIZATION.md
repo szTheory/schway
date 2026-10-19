@@ -2,7 +2,7 @@
 phase: 38-milestone-receipts
 plan: "02"
 checkpoint: blocking-human
-authorization: pending
+authorization: approved
 observed_at: "2026-10-19T01:14:27.022521+00:00"
 freeze_sha: 5e0cd0ee897914650e4ecb232f19bb6670bc72a5
 codedigest: 0cc2a233cc1a350bfb0b85defe0672ea4747f264b618291327bf552e3f8b77e3
@@ -12,7 +12,7 @@ destination_ref: refs/heads/phase26-validation
 
 # Terminal-corrective actual-freeze remote proposal
 
-No actual user approval or response timestamp is recorded for this source. The last user “yes” approved93f80a43 only; that exact push/dispatch was executed as39181251608/1 and failed allfourrequired jobs. Its consumed approval, proposal, authenticated metadata and two raw aggregate logs are sealed in38-FAILED-FREEZE-93f80a43. Two earlier failed-freeze archives remain immutable. Their approvals do not authorize this changed SHA.
+The user explicitly approved this exact proposal with “yes i approve”; the actual response and recording time are below. The last user “yes” approved93f80a43 only; that exact push/dispatch was executed as39181251608/1 and failed allfourrequired jobs. Its consumed approval, proposal, authenticated metadata and two raw aggregate logs are sealed in38-FAILED-FREEZE-93f80a43. Two earlier failed-freeze archives remain immutable. Their approvals do not authorize this changed SHA.
 
 | Field | Exact proposed value |
 |---|---|
@@ -43,4 +43,12 @@ Plan02contained staging uses private downloads, hash-equal bounded repository-re
 
 ## Required approval boundary
 
-The38-02PLAN gate is gate="blocking-human": “This gate cannot be auto-approved.” The [gsd-execute-phase skill](/Users/dev/.agents/skills/gsd-execute-phase/SKILL.md) requires “Preserve all workflow gates (wave execution, checkpoint handling, verification, state updates, routing).” Prior approval is consumed and the new source differs, so this exact concrete proposal requires an actual response before any push or dispatch. Approval remains pending; no approval time, new run identity or successful outcome is invented.
+The38-02PLAN gate is gate="blocking-human": “This gate cannot be auto-approved.” The [gsd-execute-phase skill](/Users/dev/.agents/skills/gsd-execute-phase/SKILL.md) requires “Preserve all workflow gates (wave execution, checkpoint handling, verification, state updates, routing).” Prior approval is consumed and the new source differs, so this exact concrete proposal requires an actual response before any push or dispatch. The actual approval record below supersedes the earlier pending state; no successful hosted outcome is inferred.
+
+## Actual approval recorded — 2026-10-19
+
+Actual user response: **“yes i approve”**, replying to this displayed exact proposal. Executor recorded the response at **2026-10-19T03:31:30.086222+00:00**; this is the recording time, not an inferred message-send timestamp. Approval covers exactly freeze5e0cd0ee897914650e4ecb232f19bb6670bc72a5, digest0cc2a233cc1a350bfb0b85defe0672ea4747f264b618291327bf552e3f8b77e3, the non-force named-ref push exposing9commits/43all-parent and43net paths, ci.yml with allthreefalse inputs, and at mostone diagnosed transient infrastructure retry at this identical freeze. Before remote writes, actual freeze/ledger gates, liveoldtip, fullscope, activeworkflow and protectedconfig/index were independently rechecked unchanged. No different source/ref/workflow, force push or deterministic retry is authorized.
+
+## Authorized writes executed — 2026-10-19
+
+The exact approved non-force push succeeded:93f80a43e57ce505209f5805d822ce40bdaad018→5e0cd0ee897914650e4ecb232f19bb6670bc72a5. The live ref was independently rechecked immediately before dispatch. The recorded false-input dispatch started2026-10-19T03:31:43.625351+00:00 and completed2026-10-19T03:31:45.116394+00:00, exit0. Bounded prior-ID comparison found exactlyone new matching run39195111181/1; authenticated metadata verifies repository/workflow/event/ref/fullhead/attempt. No retry or different-source write occurred. Whole hosted/final evidence and EVD-17 remain Pending; observation is38-HOST-OBSERVATION.md.
