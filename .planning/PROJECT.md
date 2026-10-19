@@ -176,7 +176,26 @@ names. Final-source checks establish retained-byte/source consistency; they
 do not re-execute the hosted full/race suites. Human scope judgment remains
 the actual approved 38-UAT response, rather than a mechanical proof.
 
-## Next Milestone Goals
+## Current Milestone: M008 Composable Byte Scans and File Utilities
+
+**Goal:** Run byte-defined longest_line and wc from one ordinary-source scan,
+earning only the scalar product/module and explicit-output capabilities those
+programs consume, with independent safety and exact-result evidence.
+
+**Target features:**
+- First scalar longest_line on the existing unary file/U64 route.
+- Flat immutable U64 products, explicit type identity and scan-result projection
+  through the file-owner route; running longest_line consumes the shared scan.
+- File-backed Unit entries and explicit output for full wc using that same scan.
+- Final-source evidence after audit/source stability, using existing tools.
+
+The user approved the complete 14-requirement/four-phase proposal with “yes”.
+The target twelve-plan envelope remains a scope-review ceiling, not a safety
+waiver. See [requirements](REQUIREMENTS.md), [roadmap](ROADMAP.md) and
+[approved context](research/M008/APPROVED-CONTEXT.md). Phase 39 planning follows.
+Calls remain unary; each feature phase ends runnable; M007 paths stay retained.
+
+## M008 Kickoff Decisions — 2026-10-19
 
 **2026-10-19 user-requested fan-out recommendation:** propose M008,
 **Composable Byte Scans and File Utilities**. First run scalar `longest_line`
@@ -186,10 +205,10 @@ it, and add full byte-defined `wc` via bounded Unit file output. Both final
 programs consume the same ordinary-source scan; the trusted host adapter
 only acquires and releases bounded file bytes.
 
-The [context](MILESTONE-CONTEXT.md), [14 proposed requirements](research/M008/REQUIREMENTS-PROPOSAL.md)
-and [Phases 39–42 proposal](research/M008/ROADMAP-PROPOSAL.md) await final user
-scope approval. M007 remains the last active/completed milestone; no M008
-requirement is silently activated. Four phases/twelve plans is a review
+The [approved context](research/M008/APPROVED-CONTEXT.md), [14 proposed requirements](research/M008/REQUIREMENTS-PROPOSAL.md)
+and [Phases 39–42 proposal](research/M008/ROADMAP-PROPOSAL.md) were approved
+by the user’s “yes”. M008 is now active; M007 remains shipped. Canonical
+requirements/roadmap own implementation scope. Four phases/twelve plans is a review
 envelope, not a validated estimate or permission to drop independent controls.
 Each feature phase ends runnable; excess scope returns to review before widening.
 
@@ -694,8 +713,10 @@ clarifications remain in the requirements archive):
 
 ### Active
 
-No active milestone requirements. All 19 M007 IDs are validated and archived;
-new scope requires normal next-milestone requirements ownership.
+M008 owns 14 pending requirements in [REQUIREMENTS.md](REQUIREMENTS.md):
+APP-15/16 (Phase 39); REC-01/02, MOD-08/09, APP-17, DX-25 (Phase 40);
+APP-18/19/20, DX-26/27 (Phase 41); EVD-18 (Phase 42). All 19 M007 IDs remain
+validated and archived. No M008 requirement is implemented at kickoff.
 
 <details>
 <summary>Prior M006/M007 planning and phase-closeout narrative (historical)</summary>
@@ -1231,7 +1252,7 @@ entries in all 50 plans; 47 summary actuals independently agree, with 8 entries 
 the remaining 3 plans. No dependency, backend, language rule or evidence gate
 changes. Core value, constraints and current Out of Scope choices still hold.
 
-*Last updated: 2026-10-19 after M008 rolling-roadmap research and proposal*
+*Last updated: 2026-10-19 after approved M008 activation*
 
 
 **Archival freshness note:** All eight gates passed at the pre-close boundary.

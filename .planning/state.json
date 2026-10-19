@@ -1,53 +1,33 @@
 {
   "contract": "1.0.0",
   "flavor": "core",
-  "milestone": "M007",
+  "milestone": "M008 — Composable Byte Scans and File Utilities",
   "phases": [
     {
-      "number": "33",
-      "name": "Carried Debt, Bounded Capture Read, and Generic Freeze Gate",
-      "status": "complete"
+      "number": "39",
+      "name": "Scalar longest_line",
+      "status": "in_progress"
     },
     {
-      "number": "34",
-      "name": "Agent Diagnostics Floor and Surface Manifest",
-      "status": "complete"
+      "number": "40",
+      "name": "Shared ScanStats and product types",
+      "status": "pending"
     },
     {
-      "number": "35",
-      "name": "Bitwise Operators, Literal Shifts, and Hex Literals",
-      "status": "complete"
+      "number": "41",
+      "name": "Explicit file output and wc",
+      "status": "pending"
     },
     {
-      "number": "36",
-      "name": "Scalar Helper Calls",
-      "status": "complete"
-    },
-    {
-      "number": "37",
-      "name": "CRC-32 Consumer, Interpreter File Route, and Guide",
-      "status": "complete"
-    },
-    {
-      "number": "37.1",
-      "name": "Close gap: legacy terminal outcomes",
-      "status": "complete"
-    },
-    {
-      "number": "37.2",
-      "name": "Close gap: hosted M007 regression contracts",
-      "status": "complete"
-    },
-    {
-      "number": "38",
-      "name": "Milestone Receipts",
-      "status": "complete"
+      "number": "42",
+      "name": "Final-source evidence",
+      "status": "pending"
     }
   ],
   "next": {
-    "command": "$gsd-new-milestone",
-    "label": "Start a new milestone",
-    "reason": "All phases complete — start a new milestone"
+    "command": "$gsd-discuss-phase",
+    "label": "Discuss the first phase",
+    "reason": "Project initialized — plan your first phase"
   },
-  "updated_at": "2026-10-19T22:08:35.331Z"
+  "updated_at": "2026-10-19T23:50:50.338Z"
 }

@@ -2,7 +2,7 @@
 
 **Current source review:** 2026-10-19 at `914fbe14527e57beaa536d1f651d9fa90f3b0dea`.
 This snapshot supersedes earlier present-tense frontier and next-action claims
-below. M008 is proposed, not implemented. No project tests or performance
+below. M008 is approved and active, not implemented. No project tests or performance
 measurements were run for this roadmap review. Test names below are inspected
 evidence anchors; hosted M007 results remain historical at their recorded freeze.
 
@@ -14,11 +14,11 @@ evidence anchors; hosted M007 results remain historical at their recorded freeze
 | Byte source libraries | Read-only ByteView length/index in scalar loops; ordinary-source Adler-32 and CRC-32; local function imports | `TestPhase36NativeFileByteViewLoopHelpers`, `TestPhase37CRC32Consumers`, `TestPhase37CRC32SingleCopyAndIdentity`. No package/standard namespace or separate compilation claim |
 | Bounded file applications | Public interpreter/native file routes admit the narrow PathToken-to-U64 acquire/view/unary-helper/release/result composition | `TestPhase37InterpreterFileApplication`, `TestPhase31FileErrorStderrTable`, `TestPhase37CRC32PhysicalCleanup`; sample binding cap 65,536 bytes. Composition remains specialized |
 | Output | Scalar Unit programs can perform bounded literal/U64/LF writes; the file entry route still serializes a U64 return | `TestPhase27WriteAdmission`, `TestPhase27OutputExactLimit`; `interp.RunFileApplication`. File-backed Unit output is not admitted by the existence of write primitives |
-| Products and type imports | Ordinary product construction/projection and imported product identities are absent/refused; foreign ABI RecordLayout is a different facility | `core.DataType`, `check.go` type-import refusal, `modload/merge.go`. Proposed REC-01/02, MOD-08/09 and APP-17 would introduce a narrow flat-U64 form |
+| Products and type imports | Ordinary product construction/projection and imported product identities are absent/refused; foreign ABI RecordLayout is a different facility | `core.DataType`, `check.go` type-import refusal, `modload/merge.go`. Active REC-01/02, MOD-08/09 and APP-17 would introduce a narrow flat-U64 form |
 | Agent feedback | Source coordinates/snippets, bounded syntax recovery, explicit absent-form refusals and deterministic surface discovery | `TestPhase36SurfaceManifestCallCensus`, `TestPhase37FileRouteSurfaceFacts`; new forms must update diagnostics and manifest with real admission |
 | Assurance and resource scope | Independent checker/core/origin/path consumers, interpreter/native execution, reached mutations, physical cleanup controls and source-bound receipts have distinct scopes | M007 run 39305431405/1 at 1058d299/D096 is historical. Event agreement alone does not establish pure values; model replay does not prove host I/O or physical cleanup |
 
-The [M008 proposal](research/M008/ROADMAP-PROPOSAL.md) starts with a scanner that
+The [M008 roadmap](ROADMAP.md) starts with a scanner that
 fits existing semantics. Next, a flat immutable U64 product returned from one
 unary scan would let two utilities consume shared data; a separately widened
 Unit file entry would enable full wc output. Neither needs arity-N. This dated
@@ -386,13 +386,13 @@ Current thresholds from the user-requested 2026-10-19 fan-out:
 2. Refactor that running utility to one ordinary-source `scan -> ScanStats`
    result. Add complete immutable U64 products, explicit type identity and the
    narrow owner/result/projection composition together, with independent forged
-   field/type/origin/lifetime controls. This is proposed, not demonstrated.
+   field/type/origin/lifetime controls. This is approved future work, not demonstrated.
 3. Run full byte-defined `wc` from the same scan through explicit Unit output.
    Define stream failures before widening the entry; pin exact stdout/stderr/
    exit and cleanup. Acquisition failure's empty stdout is not a promise of
    transactional output after writes begin.
 
-The [proposed roadmap](research/M008/ROADMAP-PROPOSAL.md) names owners and
+The [active roadmap](ROADMAP.md) names owners and
 four phase gates; the [product roadmap's current three recommendations](PRODUCT-ROADMAP.md#current-three-recommendations)
 names each program, blocker, smallest slice, checker obligations, evidence/debt,
 owner and observation changing its priority. Twelve plans is an unvalidated

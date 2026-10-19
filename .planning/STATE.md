@@ -1,19 +1,21 @@
 ---
 gsd_state_version: "1.0"
-milestone: M007
-status: M007 milestone complete; awaiting next milestone
+milestone: M008
+milestone_name: Composable Byte Scans and File Utilities
+current_phase: 39
+current_phase_name: Scalar longest_line
+status: planning
 stopped_at: M007 archived locally; next new-milestone with fresh requirements; no remote push authorized
-last_updated: "2026-10-19T22:11:20.249Z"
+last_updated: "2026-10-19T23:44:07.069Z"
 last_activity: 2026-10-19
-last_activity_desc: Milestone vM007 completed and archived
-state_head: 2e4daa3373cf52428cfcf3aca8e861a5b2db3e32
+last_activity_desc: M008 activated; Phase 39 context ready
+state_head: 63ff3023f6da8eb6efe0cacff7146722faf06372
 progress:
-  total_phases: 8
-  completed_phases: 8
-  total_plans: 50
-  completed_plans: 50
-milestone_name: Bitwise Checksum and Composable Scalar Helpers
-current_phase: 38
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 ---
 
 <!-- schway-current:start -->
@@ -54,7 +56,7 @@ See: .planning/PROJECT.md (updated 2026-10-19)
 **Core value:** Give AI agents and human reviewers the shortest reliable path
 from intent to sound, reproducible evidence without wasting iteration time or
 hiding runtime costs.
-**Current focus:** M007 archived; M008 fan-out and rolling roadmap proposal ready for final scope approval
+**Current focus:** M008 active; plan Phase 39 scalar longest_line under approved APP-15/16
 
 M007 closes EVD-17 with retained39305431405/1 receipts at1058d299/D096. Earlier M006 receipts retain their historical scope; final closeout checks preserve the M007 binding.
 
@@ -122,65 +124,31 @@ plans.
 
 ## Current Position
 
-Phase: Milestone vM007 complete
-Plan: —
-Status: M007 milestone complete; awaiting next milestone
-Last activity: 2026-10-19 — Milestone vM007 completed and archived
+Phase: 39 of 42 (Scalar longest_line)
+Plan: Not started
+Status: Planning Phase 39
+Last activity: 2026-10-19 — M008 activated; Phase 39 context ready
 
-M007 is archived: 8 phases, 50 plans, 133 planned task entries and 19/19 requirements.
-All 8 canonical phase gates pass with no phase override. The final audit's two
-summary metadata limitations (CALL-01/02 and DX-24) are carried with explicit
-owner/coverage/consumer joins. No requirement or integration blocker remains.
+## M008 activation — 2026-10-19
 
-Phase 36's13 historical scanner flags are resolved by its current-status
-section and existing dated repair evidence; no new defect is acknowledged.
-Known verification overrides: 0 newly acknowledged, 6 carried forward from a
-prior close (three old quick tasks and three dormant seeds; see Deferred Items).
-Receipt-bound phase paths, both original audits, raw host bytes and four
-failed histories remain exact. Older quick tasks stay in place. Local tag
-vM007 follows final verification; this closeout authorizes no remote push.
+The user approved the complete reviewed M008 scope with “yes”, including
+activation and Phase 39 planning. [Approved context](research/M008/APPROVED-CONTEXT.md)
+retains the decision; canonical [requirements](REQUIREMENTS.md) own 14 pending
+IDs mapped exactly once across [Phases 39–42](ROADMAP.md). The SDK milestone
+switch reset current state. Source libraries own counting; calls remain unary.
 
+Plan Phase 39 first: existing scalar longest_line and bounded file errors,
+then product/shared scan and separate Unit/wc slices. Target twelve plans,
+subject to review before widening; every feature phase ends runnable. No
+implementation or hosted evidence is claimed by activation.
 
-**Archival freshness note:** All eight gates passed at the pre-close boundary.
-After the deliberate root REQUIREMENTS.md removal, Phase 33's historical raw
-lookup alone reports stale because that declared shared path is absent.
-Restoring its exact original bytes makes 8/8 pass; removal reproduces that one
-status. The other seven remain passed. Reports, fingerprints and source are
-unchanged; receipt/closure/documentation gates pass. This records the retired
-administrative path, rather than a new behavior or verification override.
-See [archival presence check](milestones/vM007-CLOSEOUT/ARCHIVAL-PRESENCE.json).
-
-Next action: review/approve the prepared M008 contract through
-`$gsd-new-milestone`. The user-requested fan-out recommends scalar
-longest_line, shared ScanStats/product types, full wc/Unit output, then final
-evidence. No active M008 scope exists; use the proposal rather than repeating
-open-ended consumer selection.
-
-## M008 rolling-roadmap proposal — 2026-10-19
-
-The user requested fan-out to recommend and scope the most useful next
-language/source-library milestone and refresh immediate/near/mid/long horizons.
-Three read-only specialist lenses, synthesis and a roadmapper produced
-[MILESTONE-CONTEXT.md](MILESTONE-CONTEXT.md),
-[research](research/M008/SUMMARY.md),
-[14 proposed requirements](research/M008/REQUIREMENTS-PROPOSAL.md) and
-[Phases 39–42](research/M008/ROADMAP-PROPOSAL.md). Final scope approval remains
-pending. No state.milestone-switch, root REQUIREMENTS.md, phase creation,
-implementation, remote push or hosted dispatch occurred.
-
-Recommendation: run scalar longest_line first; earn flat U64 products/type
-imports through a reusable scan consumed by the running utility; separately
-admit bounded Unit file output for full wc. Calls remain unary. Target twelve
-plans in four phases, with scope review before any expansion and a runnable
-witness in every feature phase. Near/mid consumers remain conditional on
-named demand. z1g/trz/z1s retain their source-bound dormant dispositions.
-
-Retain all M007 phase paths/receipt bytes and skip only conflicting default
-phase relocation on actual activation. Fresh read-only SDK inspection still
-selects Phase 33/7-of-8 because its archived lookup names retired root
-requirements and completed-version parsing misses M007. Follow the explicit
-milestone route; do not replay Phase 33 or restore historical requirements.
-Source inspection and proposal checks add no runtime evidence.
+All eight M007 raw phase directories, audits, raw host bytes and failed
+histories retain their paths/bytes. The conflicting phase-relocation cleanup
+was skipped narrowly. Fresh init.progress and roadmap.analyze now report
+M008, exactly four phases and next Phase 39; the earlier stale-33 route no
+longer controls current milestone progress. Archived lookups retain their
+historical limits; no M007 plan or UAT is replayed. z1g/trz/z1s remain dormant
+at the source witnesses recorded in the rolling roadmap and approved context.
 
 ## M007 Planning
 
@@ -1806,7 +1774,5 @@ Fresh completion documentation evidence: the exact16registry/reconciliation/grou
 
 ## Operator Next Steps
 
-- Approve or adjust the prepared M008 scope in MILESTONE-CONTEXT.md; resume
-  $gsd-new-milestone from that proposal, preserving M007 paths. After actual
-  activation and state reconciliation, plan Phase 39. Do not re-run the fan-out
-  or route back to archived Phase 33 without changed evidence.
+- Plan Phase 39 scalar longest_line under APP-15/16. Preserve M007 paths and
+  approved scope; do not repeat fan-out or route to archived Phase 33.
