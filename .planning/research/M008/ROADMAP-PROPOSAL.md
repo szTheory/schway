@@ -2,10 +2,14 @@
 
 ## Proposed M008 — Composable Byte Scans and File Utilities
 
-**Status:** Proposed, awaiting final user approval through `$gsd-new-milestone`. This file does not activate M008, replace the canonical roadmap, switch state or create phase directories.  
-**Date:** 2026-10-19  
-**Granularity:** standard; sequential phase IDs, continuing after 38.  
-**Requirements:** [14 proposed IDs](REQUIREMENTS-PROPOSAL.md), assigned exactly once.  
+**Status:** Proposed, awaiting final user approval through `$gsd-new-milestone`. This file does not activate M008, replace the canonical roadmap, switch state or create phase directories.
+
+**Date:** 2026-10-19
+
+**Granularity:** standard; sequential phase IDs, continuing after 38.
+
+**Requirements:** [14 proposed IDs](REQUIREMENTS-PROPOSAL.md), assigned exactly once.
+
 **Research:** [Synthesis](SUMMARY.md), [language boundary](LANGUAGE.md), [quality/security/evidence](QUALITY.md).
 
 The milestone grows a runnable scalar `longest_line` into two file utilities using the same ordinary-source one-pass scan. Flat product/type semantics and file-backed Unit output are separate semantic capabilities; each feature phase ends with a running program. The final phase owns source-stable evidence, not an additional language feature.

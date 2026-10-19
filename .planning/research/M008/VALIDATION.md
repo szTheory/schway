@@ -37,3 +37,7 @@ source path, now expanded to the full repository path; it is not the proposal
 acceptance oracle. Direct checks above validate research presence, complete
 writes, actual references and proposal ownership without inventing execution
 summary metadata or runtime receipts.
+
+The final committed-diff check also included the initially untracked research
+files and caught Markdown hard-break trailing spaces. Metadata now uses blank
+lines; the full baseline-to-working-tree whitespace check is the final oracle.

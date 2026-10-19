@@ -1,8 +1,11 @@
 # M008 Research Summary — Composable Byte Scans and File Utilities
 
-**Project:** Schway  
-**Status:** Proposed M008 direction; awaiting user approval. Research supports a roadmap recommendation, not an accepted milestone contract.  
-**Researched:** 2026-10-19  
+**Project:** Schway
+
+**Status:** Proposed M008 direction; awaiting user approval. Research supports a roadmap recommendation, not an accepted milestone contract.
+
+**Researched:** 2026-10-19
+
 **Confidence:** MEDIUM
 
 ## Executive Summary

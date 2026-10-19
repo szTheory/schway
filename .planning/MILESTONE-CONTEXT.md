@@ -1,7 +1,9 @@
 # Schway Proposed M008 Context
 
-**Proposed name:** Composable Byte Scans and File Utilities  
-**Status:** Proposed, awaiting final user approval through `$gsd-new-milestone`. M007 remains shipped; M008 is not active.  
+**Proposed name:** Composable Byte Scans and File Utilities
+
+**Status:** Proposed, awaiting final user approval through `$gsd-new-milestone`. M007 remains shipped; M008 is not active.
+
 **Decision date:** 2026-10-19
 
 ## Recommended scope

@@ -1,8 +1,11 @@
 # Schway M008 Requirements Proposal
 
-**Proposed milestone:** M008 — Composable Byte Scans and File Utilities  
-**Status:** Proposed, awaiting final user approval through `$gsd-new-milestone`; no active requirement is created by this document.  
-**Date:** 2026-10-19  
+**Proposed milestone:** M008 — Composable Byte Scans and File Utilities
+
+**Status:** Proposed, awaiting final user approval through `$gsd-new-milestone`; no active requirement is created by this document.
+
+**Date:** 2026-10-19
+
 **Basis:** [Research synthesis](SUMMARY.md), [language boundary](LANGUAGE.md), [quality and retention constraints](QUALITY.md).
 
 ## Outcome and exact byte contract
