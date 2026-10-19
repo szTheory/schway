@@ -6,11 +6,11 @@ current_phase: 38
 current_phase_name: Milestone Receipts
 current_plan: 2
 status: executing
-stopped_at: "Phase38 Plan02: awaiting approval for freeze93f80a43e57ce505209f5805d822ce40bdaad018"
-last_updated: "2026-10-19T00:17:23.922Z"
+stopped_at: Phase38 Plan02 observing approved run39181251608/1 at93f80a43
+last_updated: "2026-10-19T00:33:46.421Z"
 last_activity: 2026-10-18
 last_activity_desc: approved freeze pushed and CI dispatched
-state_head: d741ce0dfb7dd95b55b46cb21c77fe0226d344d6
+state_head: e302c49b58394232b69f175ce0cf78fdb3a11dec
 progress:
   total_phases: 8
   completed_phases: 7
@@ -128,7 +128,7 @@ plans.
 Phase: 38 (Milestone Receipts) — EXECUTING
 Current Plan: 2
 Total Plans in Phase: 3
-Status: Awaiting explicit approval at Phase38 Plan02 corrective freeze checkpoint
+Status: executing
 Last activity: 2026-10-18 — approved freeze pushed and CI dispatched
 
 Progress: [█████████░] 88%
@@ -1223,10 +1223,10 @@ still has. Grade requirements against the tree, not the wiring diagram.
 
 ## Session Continuity
 
-Last session: 2026-10-19T00:17:02.083Z
-Stopped at: Phase38 Plan02: awaiting approval for freeze93f80a43e57ce505209f5805d822ce40bdaad018
-Resume file: .planning/phases/38-milestone-receipts/38-REMOTE-AUTHORIZATION.md
-Next action: Await user approval of the concrete10-commit/42-path non-force fast-forward from cdd959fd77ce285c5770172c51e1530ead9968de to93f80a43e57ce505209f5805d822ce40bdaad018 and ci.yml dispatch with all three inputsfalse. The consumed cdd approval produced failed run39177462726/1; both failed-freeze archives remain immutable. Recheck live scope/preflight/config before executing only new explicit approval. EVD-17 remains Pending.
+Last session: 2026-10-19T00:33:46.207Z
+Stopped at: Phase38 Plan02 observing approved run39181251608/1 at93f80a43
+Resume file: .planning/phases/38-milestone-receipts/38-HOST-OBSERVATION.md
+Next action: Observe actual approved run39181251608/1 at93f80a43e57ce505209f5805d822ce40bdaad018. Require all4jobs/full/race and exact same-attempt artifacts before runcheck; after success Plan03 retains raw bytes and checks actual final planning descendant. EVD-17 remains Pending; no deterministic retry.
 
 Routing resolution — 2026-10-10 (historical; superseded by the M006 line above): the Phase 27 routing notes below describe M005 and are complete.
 Routing resolution — 2026-10-03 (current): Phase 27 has eight of ten plans

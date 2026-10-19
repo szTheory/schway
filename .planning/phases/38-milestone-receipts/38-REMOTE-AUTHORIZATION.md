@@ -2,7 +2,7 @@
 phase: 38-milestone-receipts
 plan: "02"
 checkpoint: blocking-human
-authorization: pending
+authorization: approved
 observed_at: "2026-10-19T00:17:01.505258+00:00"
 freeze_sha: 93f80a43e57ce505209f5805d822ce40bdaad018
 codedigest: 860e92d4ea59db9c843f6e8f9ac85646ce7faee4e5baae1dad062542e15f428b
@@ -12,7 +12,7 @@ destination_ref: refs/heads/phase26-validation
 
 # Corrective actual-freeze remote proposal
 
-This replacement is prepared but not approved. The actual response “yes i approve” authorizedcdd959fd only; that precise push/dispatch was executed as run39177462726/1 and failed deterministically. Its consumed authorization/proposal/raw failure artifacts and earlier24cfc634history remain immutable in separate failed-freeze directories. Neither prior approval nor auto-advance authorizes this new SHA.
+This exact replacement was explicitly approved by the user with “yes”; the actual approval is recorded below. The actual response “yes i approve” authorizedcdd959fd only; that precise push/dispatch was executed as run39177462726/1 and failed deterministically. Its consumed authorization/proposal/raw failure artifacts and earlier24cfc634history remain immutable in separate failed-freeze directories. Neither prior approval nor auto-advance authorizes this new SHA.
 
 | Field | Exact proposed value |
 |---|---|
@@ -43,4 +43,8 @@ Plan02's dated staging clarification keeps private downloads under/tmp, then has
 
 ## Approval boundary and response record
 
-Pending. No user response or message timestamp is inferred.38-02PLAN declares gate="blocking-human" and “This gate cannot be auto-approved.” The [gsd-execute-phase skill](/Users/dev/.agents/skills/gsd-execute-phase/SKILL.md) requires “Preserve all workflow gates (wave execution, checkpoint handling, verification, state updates, routing).” The prior approved SHA was already executed and is consumed; this exact newSHAneeds actual explicit approval before any remote write.
+Actual user response: **“yes”**, replying to the displayed exact replacement proposal. Recorded by the executor at **2026-10-19T00:32:13.731066+00:00**; this is the recording/observation time, not an inferred message-send timestamp. Approval covers exactly freeze93f80a43e57ce505209f5805d822ce40bdaad018, its10commits/42paths, the non-force named-ref push, ci.yml with all threefalseinputs, and at most one diagnosed transient infrastructure retry at this identical freeze. Before any remote write, freeze preflight, live oldtip, exact commit/all-parent/net-path scope, workflow identity and protected config/index were rechecked unchanged.38-02PLAN declares gate="blocking-human" and “This gate cannot be auto-approved.” The [gsd-execute-phase skill](/Users/dev/.agents/skills/gsd-execute-phase/SKILL.md) requires “Preserve all workflow gates (wave execution, checkpoint handling, verification, state updates, routing).” The prior approved SHA was already executed and is consumed; this exact newSHAneeds actual explicit approval before any remote write.
+
+## Authorized writes executed — 2026-10-19
+
+The exact approved non-force push succeeded. Live ref equality was independently rechecked immediately before the false-input dispatch, which succeeded and selected39181251608/1. Both commands and authenticated run identity are retained privately and described in38-HOST-OBSERVATION. No retry or different-source/ref/workflow action occurred. Hosted result and EVD-17 remain pending.
