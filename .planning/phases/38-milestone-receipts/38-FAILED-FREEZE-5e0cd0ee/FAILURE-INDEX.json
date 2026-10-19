@@ -1,0 +1,115 @@
+{
+  "observed_at": "2026-10-19T03:59:05.999386+00:00",
+  "run_id": 39195111181,
+  "attempt": 1,
+  "source_sha": "5e0cd0ee897914650e4ecb232f19bb6670bc72a5",
+  "codedigest": "0cc2a233cc1a350bfb0b85defe0672ea4747f264b618291327bf552e3f8b77e3",
+  "overall_conclusion": "failure",
+  "jobs": [
+    {
+      "id": 117876105689,
+      "name": "checks (macos-latest)",
+      "status": "completed",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Run go vet ./...",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run go build ./...",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run go test ./...",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run go test -race -timeout=20m ./...",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "id": 117876105924,
+      "name": "checks (ubuntu-latest)",
+      "status": "completed",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Run go vet ./...",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run go build ./...",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run go test ./...",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run go test -race -timeout=20m ./...",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "id": 117876105928,
+      "name": "current evidence aggregate (ubuntu-latest)",
+      "status": "completed",
+      "conclusion": "failure",
+      "steps": [
+        {
+          "name": "scripts/verify-phase32.sh M007",
+          "status": "completed",
+          "conclusion": "failure"
+        }
+      ],
+      "private_job_log_bytes": 1279627,
+      "private_job_log_sha256": "f1a16f83244bea0de8587ebcbf9d6c6230fa83385b07696b6934d754b840455e",
+      "diagnostic_lines": [
+        "2026-10-19T03:34:21.9574411Z missing or partial required event in phase371-cgen",
+        "2026-10-19T03:36:34.2355951Z phase38 verify: M007 control inventory failed",
+        "2026-10-19T03:36:34.2356355Z phase38 host result status=fail reason=control_inventory_failed",
+        "2026-10-19T03:36:34.2360617Z ##[error]Process completed with exit code 1."
+      ]
+    },
+    {
+      "id": 117876105991,
+      "name": "current evidence aggregate (macos-latest)",
+      "status": "completed",
+      "conclusion": "failure",
+      "steps": [
+        {
+          "name": "scripts/verify-phase32.sh M007",
+          "status": "completed",
+          "conclusion": "failure"
+        }
+      ],
+      "private_job_log_bytes": 1254021,
+      "private_job_log_sha256": "1629b6d660205b53c7756f53b440e1c721d277026d1c9a05dddf7d671b8af67b",
+      "diagnostic_lines": [
+        "2026-10-19T03:34:45.9401800Z missing or partial required event in phase371-cgen",
+        "2026-10-19T03:36:51.5822080Z phase38 verify: M007 control inventory failed",
+        "2026-10-19T03:36:51.5822590Z phase38 host result status=fail reason=control_inventory_failed",
+        "2026-10-19T03:36:51.5852640Z ##[error]Process completed with exit code 1."
+      ]
+    }
+  ],
+  "diagnosis": {
+    "kind": "deterministic_inventory_contract",
+    "source_inspection": "Unchanged C-generation test sources emit94names; approved manifest declares97. Exactlythree phantom CountedDefectReasonBytes/O0,O3,O3-LTO direct-child rows have no source witness.",
+    "first15_controls_per_host": "671exact run/pass names each; historical partial success only"
+  },
+  "retry_used": false,
+  "raw_job_logs_retained_privately_only": true
+}

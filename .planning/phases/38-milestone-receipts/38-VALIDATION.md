@@ -224,3 +224,9 @@ Reached RED at entry6a7749ca2c5e72718ac3b279184e0274e17a9010 with test bytes sub
 ### Complete-tree post-metadata guard receipt — 2026-10-19
 
 After current review/security/integration/audit/transition writes, finite15guardroots passed72run/pass names/1835events, exit0/no fail/skip/stderr,3493ms parent observation. Retained /tmp/schway-phase38-closed-tree-doc-guards.jsonl SHA256e4e8c46135bfb8d91720ddf053c9565f2ddd83504a758255490ba44e4e92de87. Newdiagnosticoutputcount supplements earlierguardcaptures without changing exactname/lifecycle contracts or pinneddebt/frontier/floors.
+
+### Terminal failed-attempt retention and post-freshness guard — 2026-10-19
+
+Authenticated39195111181/1 at5e0cd0ee completed/failure. Successful required jobs:checks (macos-latest), checks (ubuntu-latest); non-success:current evidence aggregate (ubuntu-latest), current evidence aggregate (macos-latest). Exact step conclusions, verified artifact archive/raw hashes and consumed approval are preserved in38-FAILED-FREEZE-5e0cd0ee; setup/environment job logs stay private. Both aggregates failed the phantom cgen inventory after15controls/671names; these source-bound partial/full/race observations cannot satisfy new-source receipt acceptance. No retry/final-ingest/EVD-17completion.
+
+After all seven current verification writes, the finite15guard-root union passed72run/pass names/1835events, exit0/no fail/skip/stderr,3671ms parent observation at planningHEAD5decbd1b, code7a576104/D096 unchanged. Retained /tmp/schway-phase38-closed-tree-post-freshness-guards.jsonl SHA256ad76bb5df21b61b46ba519643e4af647e2502f590bc40490b48491de2e04655f. Individual timings are observations. Current source review/security/integration/audit/ledger/fingerprints are independent of this old hosted result; actual replacement freeze/approval remain pending.

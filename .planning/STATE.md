@@ -1226,7 +1226,7 @@ still has. Grade requirements against the tree, not the wiring diagram.
 Last session: 2026-10-19T03:41:21.207Z
 Stopped at: Phase38 Plan01 removing three phantom counted-reason manifest rows after run39195111181/1 producer failure; old hosted checks still observed separately
 Resume file: .planning/phases/38-milestone-receipts/38-HOST-OBSERVATION.md
-Next action: Complete Phase38 Plan01 closed94-name inventory preparation at7a576104; observe remaining race jobs for historical5e0cd0ee/run39195111181/1, seal failed archive, finalize actual new freeze and exact approval checkpoint. EVD-17Pending; no new remote authority.
+Next action: Finalize the actual replacement freeze and exact approval checkpoint for source7a576104/D096. Both old full/race jobs passed and both M007 aggregates failed at5e0cd0ee/run39195111181/1; terminal archive sealed next. EVD-17Pending; no new remote authority.
 
 Routing resolution — 2026-10-10 (historical; superseded by the M006 line above): the Phase 27 routing notes below describe M005 and are complete.
 Routing resolution — 2026-10-03 (current): Phase 27 has eight of ten plans

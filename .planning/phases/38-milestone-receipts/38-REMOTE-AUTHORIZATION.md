@@ -56,3 +56,7 @@ The exact approved non-force push succeeded:93f80a43e57ce505209f5805d822ce40bdaa
 ## Consumed authority — producer failure, 2026-10-19
 
 Both39195111181/1aggregatejobs deterministically failed the phase371-cgen inventory (97declared/94realnames: threephantom Counted/O0,O3,O3-LTO rows). This consumes the exact5e0cd0eeapproval; no retry was used and no changed-source push/dispatch is authorized. Both full suites subsequently passed; race jobs remain inprogress at the current observation and are tracked separately. EVD-17remainsPending. LocalPlan01nowcorrects the full closed94-name contract with reachedRED/GREEN; it cannot reuse this approval.
+
+## Terminal result recorded — 2026-10-19
+
+Run39195111181/1 is now completed/failure. Required successful jobs: checks (macos-latest), checks (ubuntu-latest); non-success jobs: current evidence aggregate (ubuntu-latest), current evidence aggregate (macos-latest). Exact step conclusions and verified artifact/raw identities are in38-HOST-OBSERVATION.md and the separate38-FAILED-FREEZE-5e0cd0ee archive. Both aggregates failed deterministically, no retry used, approval consumed. EVD-17Pending and no changed-source authority.

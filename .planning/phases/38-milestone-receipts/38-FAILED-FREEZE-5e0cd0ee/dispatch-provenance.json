@@ -1,0 +1,71 @@
+{
+  "observed_at": "2026-10-19T03:32:06.328741+00:00",
+  "pre_dispatch": {
+    "observed_at": "2026-10-19T03:31:30.086222+00:00",
+    "freeze_sha": "5e0cd0ee897914650e4ecb232f19bb6670bc72a5",
+    "codedigest": "0cc2a233cc1a350bfb0b85defe0672ea4747f264b618291327bf552e3f8b77e3",
+    "old_remote_tip": "93f80a43e57ce505209f5805d822ce40bdaad018",
+    "repository": "szTheory/schway",
+    "workflow_id": 369735719,
+    "workflow_path": ".github/workflows/ci.yml",
+    "ref": "refs/heads/phase26-validation",
+    "inputs": {
+      "record_validation_corpus": false,
+      "phase26_focused": false,
+      "spike008_strict": false
+    },
+    "scope_sha256": "40c3c7b11cbaeb96a6b2da03f5a0a8b66607d65181dde12746dd552510c8865f",
+    "commits": 9,
+    "all_parent_paths": 43,
+    "net_paths": 43,
+    "prior_runs_endpoint": "repos/szTheory/schway/actions/workflows/ci.yml/runs?event=workflow_dispatch&branch=phase26-validation&created=%3E%3D2026-10-19&per_page=100&page=1",
+    "prior_run_ids": [
+      39181251608
+    ],
+    "user_response": "yes i approve",
+    "approval_recorded_at": "2026-10-19T03:31:30.086222+00:00",
+    "timestamp_meaning": "executor recording time, not inferred user message-send time"
+  },
+  "dispatch": {
+    "dispatch_started_at": "2026-10-19T03:31:43.625351+00:00",
+    "dispatch_completed_at": "2026-10-19T03:31:45.116394+00:00",
+    "command": [
+      "gh",
+      "workflow",
+      "run",
+      "ci.yml",
+      "--repo",
+      "szTheory/schway",
+      "--ref",
+      "phase26-validation",
+      "-f",
+      "record_validation_corpus=false",
+      "-f",
+      "phase26_focused=false",
+      "-f",
+      "spike008_strict=false"
+    ],
+    "returncode": 0,
+    "stdout": "https://github.com/szTheory/schway/actions/runs/39195111181\n",
+    "stderr": "",
+    "live_ref_immediately_before_dispatch": [
+      "5e0cd0ee897914650e4ecb232f19bb6670bc72a5",
+      "refs/heads/phase26-validation"
+    ]
+  },
+  "selected_run": {
+    "id": 39195111181,
+    "workflow_id": 369735719,
+    "event": "workflow_dispatch",
+    "path": ".github/workflows/ci.yml",
+    "head_branch": "phase26-validation",
+    "head_sha": "5e0cd0ee897914650e4ecb232f19bb6670bc72a5",
+    "run_attempt": 1,
+    "created_at": "2026-10-19T03:31:44Z",
+    "html_url": "https://github.com/szTheory/schway/actions/runs/39195111181"
+  },
+  "new_matching_run_ids": [
+    39195111181
+  ],
+  "matching_candidates_count": 1
+}
