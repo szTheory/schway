@@ -261,6 +261,26 @@ func TestPhase38ManifestConsumerBindings(t *testing.T) {
 	if !reflect.DeepEqual(nulManifestNames, nulSourceNames) {
 		t.Fatalf("crc-public NUL manifest events differ from source Go JSON: manifest=%v source=%v", nulManifestNames, nulSourceNames)
 	}
+	// One optimization lane is sufficient to expose a wholly omitted child
+	// subtree without running the counted-reason/native optimization parents.
+	const noCallRoot = "TestPhase371NoCallScalarDefectNativeConformance"
+	_, noCallSourceNames := phase38CaptureGoJSON(t, "./internal/compiler/cgen", "^"+noCallRoot+"$/^O0$")
+	var noCallManifestNames []string
+	for name := range eventNames["phase371-cgen"] {
+		if name == noCallRoot || name == noCallRoot+"/O0" {
+			noCallManifestNames = append(noCallManifestNames, name)
+		}
+	}
+	sort.Strings(noCallManifestNames)
+	sort.Strings(noCallSourceNames)
+	if !reflect.DeepEqual(noCallManifestNames, noCallSourceNames) {
+		t.Fatalf("phase371-cgen no-call O0 manifest events differ from source Go JSON: manifest=%v source=%v", noCallManifestNames, noCallSourceNames)
+	}
+	for _, lane := range []string{"O0", "O3", "O3-LTO"} {
+		if lines["# event phase371-cgen "+noCallRoot+"/"+lane] != 1 {
+			t.Errorf("manifest must bind the declared no-call native lane exactly once: %s/%s", noCallRoot, lane)
+		}
+	}
 	for _, source := range []struct{ control, packageName, pattern string }{
 		{"route-audit", "./cmd/schway", "^TestPhase32PublicRouteAudit$"},
 		{"receipt-rules", "./internal/compiler/session", "^TestPhase32ReceiptLivingClaims$"},
