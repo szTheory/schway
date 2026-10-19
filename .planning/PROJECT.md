@@ -178,15 +178,39 @@ the actual approved 38-UAT response, rather than a mechanical proof.
 
 ## Next Milestone Goals
 
-No M008 requirement is promoted by closeout. Start `$gsd-new-milestone` to
-select the smallest complete consumer contract. The ranked candidates are
-wc/longest_line sharing a bounded local helper; a named-schema bounded
-key=value checker; then bounded JSON configuration validation. Their exact
-programs, blockers, checker laws, evidence/debt, owners and reprioritization
-conditions remain in the final audit's seven-field table. B1/D-13-02b and
-bounded-parser obligations retain their owners. Retain z1g/trz/z1s dormant
-at QueryCommandFile/search, readApplicationCapture/replay and
-syntax.Format/checked-source until their named consumer triggers occur.
+**2026-10-19 user-requested fan-out recommendation:** propose M008,
+**Composable Byte Scans and File Utilities**. First run scalar `longest_line`
+with existing semantics. Then introduce a flat immutable U64 scan result and
+explicit local-module type identity, refactor the running utility to consume
+it, and add full byte-defined `wc` via bounded Unit file output. Both final
+programs consume the same ordinary-source scan; the trusted host adapter
+only acquires and releases bounded file bytes.
+
+The [context](MILESTONE-CONTEXT.md), [14 proposed requirements](research/M008/REQUIREMENTS-PROPOSAL.md)
+and [Phases 39–42 proposal](research/M008/ROADMAP-PROPOSAL.md) await final user
+scope approval. M007 remains the last active/completed milestone; no M008
+requirement is silently activated. Four phases/twelve plans is a review
+envelope, not a validated estimate or permission to drop independent controls.
+Each feature phase ends runnable; excess scope returns to review before widening.
+
+This corrects the earlier forecast for these consumers: unary calls suffice,
+so arity-N remains deferred. Product values and Unit output are separate
+capabilities and both must cross the specialized file-owner checks. Exact
+product syntax stays phase-owned. No general record, package, standard
+namespace, streaming, resource-loop or backend expansion is implied.
+
+[PRODUCT-ROADMAP.md](PRODUCT-ROADMAP.md#horizons) now gives immediate, near,
+mid and long horizons with program/blocker/guarantee/evidence/owner/priority
+conditions. The next independent candidates remain a named-tool bounded
+key=value checker and a named-schema JSON validator; actual JSON demand can
+bypass the intermediate format. B1/D-13-02b retain separate-compilation
+ownership. Keep z1g/trz/z1s dormant at query/search, bounded capture/replay and
+formatter/checked-source until a named consumer meets their triggers.
+
+M007's exact raw phase/receipt paths remain retained. Its stale Phase 33 SDK
+projection is the documented retired-root-path discrepancy, not new M008 work.
+Research and documentation checks do not establish a new runtime result or
+feedback-latency improvement.
 
 <details>
 <summary>Earlier dated state records (historical)</summary>
@@ -1207,7 +1231,7 @@ entries in all 50 plans; 47 summary actuals independently agree, with 8 entries 
 the remaining 3 plans. No dependency, backend, language rule or evidence gate
 changes. Core value, constraints and current Out of Scope choices still hold.
 
-*Last updated: 2026-10-19 after M007 milestone archival*
+*Last updated: 2026-10-19 after M008 rolling-roadmap research and proposal*
 
 
 **Archival freshness note:** All eight gates passed at the pre-close boundary.

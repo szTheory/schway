@@ -54,7 +54,7 @@ See: .planning/PROJECT.md (updated 2026-10-19)
 **Core value:** Give AI agents and human reviewers the shortest reliable path
 from intent to sound, reproducible evidence without wasting iteration time or
 hiding runtime costs.
-**Current focus:** M007 archived; define the next milestone through fresh requirements
+**Current focus:** M007 archived; M008 fan-out and rolling roadmap proposal ready for final scope approval
 
 M007 closes EVD-17 with retained39305431405/1 receipts at1058d299/D096. Earlier M006 receipts retain their historical scope; final closeout checks preserve the M007 binding.
 
@@ -150,8 +150,37 @@ unchanged; receipt/closure/documentation gates pass. This records the retired
 administrative path, rather than a new behavior or verification override.
 See [archival presence check](milestones/vM007-CLOSEOUT/ARCHIVAL-PRESENCE.json).
 
-Next action: `$gsd-new-milestone` defines fresh requirements, beginning with
-selection of the next complete consumer. No active M008 scope exists.
+Next action: review/approve the prepared M008 contract through
+`$gsd-new-milestone`. The user-requested fan-out recommends scalar
+longest_line, shared ScanStats/product types, full wc/Unit output, then final
+evidence. No active M008 scope exists; use the proposal rather than repeating
+open-ended consumer selection.
+
+## M008 rolling-roadmap proposal — 2026-10-19
+
+The user requested fan-out to recommend and scope the most useful next
+language/source-library milestone and refresh immediate/near/mid/long horizons.
+Three read-only specialist lenses, synthesis and a roadmapper produced
+[MILESTONE-CONTEXT.md](MILESTONE-CONTEXT.md),
+[research](research/M008/SUMMARY.md),
+[14 proposed requirements](research/M008/REQUIREMENTS-PROPOSAL.md) and
+[Phases 39–42](research/M008/ROADMAP-PROPOSAL.md). Final scope approval remains
+pending. No state.milestone-switch, root REQUIREMENTS.md, phase creation,
+implementation, remote push or hosted dispatch occurred.
+
+Recommendation: run scalar longest_line first; earn flat U64 products/type
+imports through a reusable scan consumed by the running utility; separately
+admit bounded Unit file output for full wc. Calls remain unary. Target twelve
+plans in four phases, with scope review before any expansion and a runnable
+witness in every feature phase. Near/mid consumers remain conditional on
+named demand. z1g/trz/z1s retain their source-bound dormant dispositions.
+
+Retain all M007 phase paths/receipt bytes and skip only conflicting default
+phase relocation on actual activation. Fresh read-only SDK inspection still
+selects Phase 33/7-of-8 because its archived lookup names retired root
+requirements and completed-version parsing misses M007. Follow the explicit
+milestone route; do not replay Phase 33 or restore historical requirements.
+Source inspection and proposal checks add no runtime evidence.
 
 ## M007 Planning
 
@@ -1777,4 +1806,7 @@ Fresh completion documentation evidence: the exact16registry/reconciliation/grou
 
 ## Operator Next Steps
 
-- Start the next milestone with $gsd-new-milestone
+- Approve or adjust the prepared M008 scope in MILESTONE-CONTEXT.md; resume
+  $gsd-new-milestone from that proposal, preserving M007 paths. After actual
+  activation and state reconciliation, plan Phase 39. Do not re-run the fan-out
+  or route back to archived Phase 33 without changed evidence.

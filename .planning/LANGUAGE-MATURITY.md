@@ -1,5 +1,50 @@
 # Schway Language Maturity — Current Evidence
 
+**Current source review:** 2026-10-19 at `914fbe14527e57beaa536d1f651d9fa90f3b0dea`.
+This snapshot supersedes earlier present-tense frontier and next-action claims
+below. M008 is proposed, not implemented. No project tests or performance
+measurements were run for this roadmap review. Test names below are inspected
+evidence anchors; hosted M007 results remain historical at their recorded freeze.
+
+## Current demonstrated frontier and next gaps — 2026-10-19
+
+| Capability | Current source boundary | Evidence anchor / limit |
+|---|---|---|
+| Scalar computation | U64/Bool scalar loops, checked addition/remainder, comparisons, bitwise and literal shifts; unary local/imported helpers | `examples/sum_to_n.schway`, `examples/fizzbuzz.schway`, `examples/crc32/lib/crc32.schway`; `TestPhase36ScalarCallLoweringAndTypePairs`. Nonliteral shifts, recursion and authority-bearing loop carries stay refused |
+| Byte source libraries | Read-only ByteView length/index in scalar loops; ordinary-source Adler-32 and CRC-32; local function imports | `TestPhase36NativeFileByteViewLoopHelpers`, `TestPhase37CRC32Consumers`, `TestPhase37CRC32SingleCopyAndIdentity`. No package/standard namespace or separate compilation claim |
+| Bounded file applications | Public interpreter/native file routes admit the narrow PathToken-to-U64 acquire/view/unary-helper/release/result composition | `TestPhase37InterpreterFileApplication`, `TestPhase31FileErrorStderrTable`, `TestPhase37CRC32PhysicalCleanup`; sample binding cap 65,536 bytes. Composition remains specialized |
+| Output | Scalar Unit programs can perform bounded literal/U64/LF writes; the file entry route still serializes a U64 return | `TestPhase27WriteAdmission`, `TestPhase27OutputExactLimit`; `interp.RunFileApplication`. File-backed Unit output is not admitted by the existence of write primitives |
+| Products and type imports | Ordinary product construction/projection and imported product identities are absent/refused; foreign ABI RecordLayout is a different facility | `core.DataType`, `check.go` type-import refusal, `modload/merge.go`. Proposed REC-01/02, MOD-08/09 and APP-17 would introduce a narrow flat-U64 form |
+| Agent feedback | Source coordinates/snippets, bounded syntax recovery, explicit absent-form refusals and deterministic surface discovery | `TestPhase36SurfaceManifestCallCensus`, `TestPhase37FileRouteSurfaceFacts`; new forms must update diagnostics and manifest with real admission |
+| Assurance and resource scope | Independent checker/core/origin/path consumers, interpreter/native execution, reached mutations, physical cleanup controls and source-bound receipts have distinct scopes | M007 run 39305431405/1 at 1058d299/D096 is historical. Event agreement alone does not establish pure values; model replay does not prove host I/O or physical cleanup |
+
+The [M008 proposal](research/M008/ROADMAP-PROPOSAL.md) starts with a scanner that
+fits existing semantics. Next, a flat immutable U64 product returned from one
+unary scan would let two utilities consume shared data; a separately widened
+Unit file entry would enable full wc output. Neither needs arity-N. This dated
+inspection supersedes M007 research's forecast that these consumers force
+multiple arguments. Keep that archived forecast intact as history.
+
+Products do not automatically solve the specialized file-owner route. Phase
+40 must independently admit scan-result/projection-to-U64 inside it; Phase 41
+must separately derive owner/output composition. Reject resource/view/pointer
+fields, hidden origins, partial products and product loop carries in the first
+slice. Existing file/byte/lifetime guarantees do not prove these future facts.
+
+Whole-program source imports remain separate from B1/DX-06/D-13-02b contracts.
+Streaming, JSON, network protocols, general strings/collections, concurrency
+and package/version semantics still need named consumers and independent
+bounded designs. [PRODUCT-ROADMAP](PRODUCT-ROADMAP.md#horizons) owns their rolling
+order rather than treating design-wiki syntax as implemented capability.
+
+Retain z1g/trz/z1s dormant at query/search, bounded capture/replay and
+formatter/checked-source; this review found no measured navigation gap,
+unexplained named failure or contested-form consumer. The old capture-read
+allocation concern was addressed in Phase 33. M007 raw phase paths, receipt
+bytes and historical reports remain unchanged.
+
+### Historical assessment header — 2026-10-03
+
 **Re-assessed:** 2026-10-03, against current source and Phase 26's passed
 5/5 goal verification. The checked scalar sum is now runnable through the
 public app route. Current focused and full hosted receipts pass on Ubuntu and
@@ -234,7 +279,7 @@ contract UAT. The contract test does not establish subjective readability.
 This dated note records the earlier Phase 22 documentation gate; the current
 thresholds below reflect the later Phase 23 closeout.
 
-## What exists
+## Earlier capability inventory — read with dated amendments
 
 M006 final hosted receipts: reopened 2026-10-13 (historical codedigest b9253457705a224a0580d74896e8e5bd3821446a1d467626b7d611ca0d1c4b5c)
 
@@ -266,7 +311,7 @@ Calls became executable in Phase 11. U64 constants landed in Phase 19. Older
 claims that calls only check or that Byte is the only scalar are superseded.
 The available compiler is not a general application runtime yet.
 
-## What prevents ordinary programs
+## Earlier refusal inventory — read with the current frontier above
 
 | Missing or constrained | Practical consequence | Current evidence |
 |---|---|---|
@@ -333,6 +378,31 @@ Machine check: `GOCACHE=/tmp/schway-verification-gocache go test ./internal/comp
 
 ## Next useful thresholds
 
+Current thresholds from the user-requested 2026-10-19 fan-out:
+
+1. Run scalar `longest_line` through both public file routes using existing
+   unary/ByteView/U64 semantics. Independent raw-byte answers, delimiter/suffix
+   mutants and file-cap/error/cleanup controls establish the first program.
+2. Refactor that running utility to one ordinary-source `scan -> ScanStats`
+   result. Add complete immutable U64 products, explicit type identity and the
+   narrow owner/result/projection composition together, with independent forged
+   field/type/origin/lifetime controls. This is proposed, not demonstrated.
+3. Run full byte-defined `wc` from the same scan through explicit Unit output.
+   Define stream failures before widening the entry; pin exact stdout/stderr/
+   exit and cleanup. Acquisition failure's empty stdout is not a promise of
+   transactional output after writes begin.
+
+The [proposed roadmap](research/M008/ROADMAP-PROPOSAL.md) names owners and
+four phase gates; the [product roadmap's current three recommendations](PRODUCT-ROADMAP.md#current-three-recommendations)
+names each program, blocker, smallest slice, checker obligations, evidence/debt,
+owner and observation changing its priority. Twelve plans is an unvalidated
+review ceiling, never a safety waiver. Measure actual author/check/run/repair
+friction as these sources are written; cold/warm latency remains unmeasured.
+No completeness percentage or new backend follows from this forecast.
+
+<details>
+<summary>Historical thresholds from M005 planning, superseded above</summary>
+
 1. **Finish Phase 27's exact FizzBuzz and cross-host evidence.** User-visible
    programs: ordinary `fizzbuzz.schway` and `sum_to_n.schway` produce exact
    bounded output. Current blocker: actual macOS and Linux native receipts at
@@ -384,6 +454,8 @@ FizzBuzz. Equality/remainder, fixed text, shared output limits, and the complete
 cross-program evidence/documentation contract remain Phase 27 work. Keep
 resource/loan back-edge refusals until a named consumer and independent safety
 evidence justify a wider contract.
+
+</details>
 
 Do not assign percentages to assurance or language completeness: neither has
 a stable denominator. Report runnable witnesses, known refusals, observed

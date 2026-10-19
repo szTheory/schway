@@ -1,11 +1,103 @@
 # Schway — Living Product Roadmap
 
-Updated 2026-10-03. This document carries current direction; ROADMAP.md owns
+Updated 2026-10-19. This document carries current direction; ROADMAP.md owns
 committed milestone phases, REQUIREMENTS.md owns acceptance, and
 LANGUAGE-MATURITY.md records demonstrated capability. Historical milestone
 forecasts and evidence remain in their archives.
 
-## Intent and present position
+## Current direction — 2026-10-19
+
+M007 is shipped. The current source supports bounded byte/file programs,
+local function modules, unary scalar helpers, checked scalar loops and U64
+bitwise operations. Ordinary-source Adler-32 and CRC-32 are runnable. The
+successful M007 hosted run 39305431405/1 at 1058d299/D096 is historical evidence
+for that source; no M008 behavior or timing has been measured.
+
+**Recommendation: M008 — Composable Byte Scans and File Utilities.** First run
+scalar `longest_line` on the existing file/U64 route, then introduce a flat
+U64 statistics product and explicit imported type identity, then full `wc`
+through a separately bounded Unit-output file entry. Both final programs use
+one ordinary-source `scan(ByteView) -> ScanStats`. Source libraries own the
+algorithms; the existing trusted adapter owns bounded file acquisition and
+release. This is the next standard-library building block, using current local
+modules. A global standard namespace or package system has no consumer yet.
+
+The user requested fresh fan-out and a rolling roadmap on 2026-10-19. Three
+specialist lenses (product/signal, language/library, quality/security/delivery),
+an independent synthesis and a roadmapper produced the
+[research](research/M008/SUMMARY.md) and
+[four-phase proposal](research/M008/ROADMAP-PROPOSAL.md). **M008 remains proposed,
+with 14 proposed requirements awaiting final scope approval.**
+ROADMAP.md and STATE.md still record M007 complete; no implementation is
+authorized by a future horizon.
+
+The previous M007 forecast that this pair forces arity-N is superseded for
+these consumers: a unary scan suffices. Product values earn their cost through
+one returned multi-field scan result; Unit entries separately earn theirs
+through exact multi-field output. Neither feature is already implemented.
+Keep the old research and receipts unchanged.
+
+## Current three recommendations
+
+| User-visible program | Current blocker | Smallest complete slice | Checker / guarantee changes | Evidence / debt | Owner / next action | Observation changing priority |
+|---|---|---|---|---|---|---|
+| `longest_line PATH` and `wc PATH` | Exact proposed contracts need approval; products/type imports and file-backed Unit output are refused today | Phase 39 scalar longest_line first; Phase 40 shared scan product plus running projection; Phase 41 full byte-defined wc; final evidence in 42 | Complete flat U64 values and explicit type identity, independent construct/project checks, no borrowed escape, bounded owner/result/output composition | Proposed APP-15..20, REC-01/02, MOD-08/09, DX-25..27, EVD-18; current Phase 31/36/37 tests; B1/D-13-02b stay deferred | New-milestone approval, then Phase 39 language/library owner; scope and independent controls detailed in proposal | Existing byte operations cannot express the first program, a reproduced defect blocks it, or complete wider semantics exceed the twelve-plan review ceiling |
+| Named-tool bounded key=value checker | No actual consuming tool/schema or duplicate/unknown/missing-key policy selected | One finite schema with size bounds, exact success and line-error outcomes; no generic parser framework | Only required byte/view/control/error-value laws, independently validated; cleanup on all exits | Existing bounded-parser landing and proposed scalar products; independent malformed/truncated/oversize/wrong-answer controls still needed | Future consumer/schema owner names a real tool before promotion | Direct JSON demand bypasses the intermediate format, or a smaller existing format serves the consumer |
+| Named-schema bounded JSON validator | No named JSON consumer, accepted subset or byte/depth/error contract | One consuming tool and bounded validator with independently authored valid/invalid cases | Required scalar/product/parser-state and cleanup guarantees; no general JSON completeness claim | Future JSON landing; parser/ownership frontier; M008 counts would not establish parsing safety | Future tool/parser owner selects the consumer and limits | Concrete JSON demand and demonstrated prerequisites; a real byte-stream/network need can take an independent branch |
+
+These are ranked capability families, not three committed milestones. The
+next three runnable gains within the first family are scalar longest_line,
+longest_line consuming the shared product, then wc consuming that same scan.
+
+## Delivery and signal rules — 2026-10-19
+
+- Target four phases / twelve plans (2/4/4/2), an unvalidated review ceiling.
+  Three feature phases each end runnable; the fourth owns final evidence.
+  Separate product and Unit-output obligations justify this shape. Estimate
+  all affected independent consumers before widening semantics. Exceeding the
+  envelope triggers scope review; preserve safety controls and revise accepted
+  requirements rather than silently dropping the second consumer.
+- First signal is exact scalar longest_line on public interpreter/native
+  routes. While authoring the actual utility, record unsupported forms,
+  diagnostics/repair friction and repeated work. Prioritize a compiler or DX
+  change only when that task exposes it. Runtime agreement needs independently
+  specified answers and reached wrong-result controls.
+- Compound value means a single source scan returns reusable data to both
+  programs. Sharing a predicate or rescanning per metric is a smaller design,
+  not evidence of one-pass scan reuse. No benchmark claim follows from fewer
+  source passes; measure the whole loop before claiming speed.
+- Keep cheap admission/refusal, inventory and focused semantic controls with
+  each feature. Use existing full/race/host jobs; bind final receipts after
+  source and metadata stabilize. Keep cold/warm p50/p95 unmeasured until actual
+  samples exist. Do not add a benchmark/evidence framework for its own sake.
+- A second consecutive enabling-only phase requires scope review. Each added
+  plan must name a consumer behavior or safety obligation. Unrelated debt,
+  historical summary repair and broad test-seam refactors have no M008 owner.
+- After each feature phase, compare its runnable witness and actual authoring
+  friction with the next slice. Refresh this direction, LANGUAGE-MATURITY and
+  relevant seed dispositions through the existing transition procedure.
+
+### Transition and seed disposition
+
+Retain z1g dormant at `QueryCommandFile`/ordinary search for scan-helper review
+without a measured navigation gap; trz dormant at bounded
+`readApplicationCapture`/replay/physical observers because named M007 failures
+have source/inventory explanations; z1s dormant at `syntax.Format`/checked
+source without a real contested-form consumer. Phase 33 already addressed the
+old unbounded capture-read concern. Choosing product syntax does not itself
+activate a reviewer experiment. The local Dashbit appraisal supports conditional
+experiments and real second-consumer reuse, not a new backend or program database.
+
+Preserve M007's raw phase paths and failed histories. On actual M008 activation,
+skip only the standard `phases.clear` relocation that conflicts with retained
+evidence; continue numbering at 39. The SDK stale-33/7-of-8 projection reflects
+the retired root requirements lookup; it is not permission to replay M007.
+See [transition context](MILESTONE-CONTEXT.md).
+
+## Historical entry narrative through Phase 27
+
+The dated current direction above supersedes present-tense next-action claims
+in this earlier narrative and the historical amendments below.
 
 M006 final hosted receipts: reopened 2026-10-13 (historical codedigest b9253457705a224a0580d74896e8e5bd3821446a1d467626b7d611ca0d1c4b5c)
 
@@ -303,6 +395,24 @@ remains a separate, later branch.
 
 ## Horizons
 
+Current dependency horizons, refreshed 2026-10-19; no dated delivery promises:
+
+| Horizon | User-visible result | Next capability and compounding value | Trigger / owner |
+|---|---|---|---|
+| **Immediate: first M008 slice** | Scalar `longest_line PATH` | Real file utility using existing byte loops, unary functions, modules and owner cleanup; early author/check/run feedback | Approve the proposed contract, then Phase 39; unexpected required semantics trigger review |
+| **Near: remaining M008, then next consumer selection** | Shared `ScanStats`, full byte-defined `wc`; then a named-tool config checker if needed | Flat complete products and explicit type imports; bounded Unit file output; two programs share one source algorithm and conformance cases | Phases 40/41 require complete estimates and independent controls; consumer/schema owner must justify any next parser |
+| **Mid: parsing and robust I/O branches** | One bounded JSON/config validator; separately a larger-file/stream tool or bounded HTTP client if demanded | Parser state/errors from real schemas; streaming only with needed buffer/view mutation and resource back-edge laws; network only with sockets/timeouts/framing/cleanup contracts | Exact schema, size/depth limits or reproduced file-cap/network limitation; parser or I/O owner, with independent adversarial answers |
+| **Long: production libraries and applications** | Independently built libraries and useful services/tools, later data/GUI/agent programs | Compatibility/build identity and separate contracts; general types/collections where consumed; effects/concurrency only with resource/authority obligations | Independent consumers or measured source-merging/latency/maintenance limits; module/runtime/consumer owners. B1/D-13-02b remain the separate-compilation home |
+
+JSON, streaming and networking are independent consumer branches. A real JSON
+need can bypass key=value; an HTTP byte consumer need not wait for JSON. Do not
+use a general-purpose-language destination to promote all of these at once.
+Keep Go 1.24, C17/Clang, the interpreter, standard-library-only Stage 0 and
+explicit resource/authority boundaries until measured consumers justify change.
+
+<details>
+<summary>Historical horizon snapshot from the M005 planning period</summary>
+
 | Horizon | User-visible result | Dependencies and scope | Exit observation |
 |---|---|---|---|
 | **Now: M005 practical computation** | `sum_to_n`, then FizzBuzz from ordinary source | Defined U64 arithmetic/remainder and overflow, comparison/Bool, scalar-loop fixed points, fixed text/byte literals, bounded writes and decimal formatting | Public command produces exact expected output; arithmetic boundaries and changed-assumption checker controls pass |
@@ -321,6 +431,8 @@ superseded prospectively. M005 now targets `sum_to_n` and FizzBuzz, with phase
 numbering continuing at Phase 26. The next milestone will be scoped from a
 named byte-oriented consumer. `examples/checksum.schway` was retired on 2026-10-12
 (see the PROJECT.md Phase 32 amendment); no unsupported syntax is treated as settled.
+
+</details>
 
 ## Decisions and alternatives
 
@@ -361,7 +473,7 @@ authority, foreign declarations are trusted assertions, external inputs have
 limits, and ordinary pointers do not authorize unchecked Schway aliasing. This
 roadmap does not promise to prove arbitrary foreign C correct.
 
-## Current three recommendations
+## Historical three recommendations — M005 planning snapshot
 
 1. **Finish Phase 27's exact FizzBuzz and cross-host evidence.** User-visible
    programs: ordinary `fizzbuzz.schway` and `sum_to_n.schway` produce exact
