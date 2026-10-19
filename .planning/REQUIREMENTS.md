@@ -81,7 +81,7 @@ scalar-to-scalar call admission follows. See
 
 ### Evidence
 
-- [ ] **EVD-17**: Hosted ubuntu and macOS receipts for every M007 and earlier pinned program are bound once to the final M007 codedigest, after the milestone audit and in its last plan. No per-phase hosted receipt binding is required.
+- [x] **EVD-17**: Hosted ubuntu and macOS receipts for every M007 and earlier pinned program are bound once to the final M007 codedigest, after the milestone audit and in its last plan. No per-phase hosted receipt binding is required.
 
 ## Future Requirements (named landing)
 
@@ -125,7 +125,7 @@ scalar-to-scalar call admission follows. See
 | MOD-07 | Phase 37 | Complete |
 | APP-14 | Phase 37 | Complete |
 | DX-24 | Phase 37 | Complete |
-| EVD-17 | Phase 38 | Pending |
+| EVD-17 | Phase 38 | Complete |
 
 DX-22's dynamic-shift-amount item is delivered by Phase 35's BIT-02 refusal,
 registered as a `surface.unsupported_*` code in the Phase 34 manifest; DX-22

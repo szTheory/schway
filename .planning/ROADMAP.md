@@ -390,7 +390,7 @@ Plans:
 
 **Research flag**: Standard. Hosted runs need explicit user approval for push and dispatch (one human checkpoint line naming the freeze commit); everything else is automated. Hosted runs take about 15–22 minutes and have failed transiently, so the plan allows one re-dispatch at the same freeze commit before treating a failure as real.
 
-**Plans**: 2/3 plans executedned; Plan01 preparation is being refreshed after the failed freeze. Plan02 requires new actual-SHA approval; Plan03 binds retained bytes under `.planning` only.
+**Plans**: 3/3 plans executedned; Plan01 preparation is being refreshed after the failed freeze. Plan02 requires new actual-SHA approval; Plan03 binds retained bytes under `.planning` only.
 **Wave 1**
 - [x] 38-01-PLAN.md
 
@@ -398,7 +398,7 @@ Plans:
 - [x] 38-02-PLAN.md
 
 **Wave 3** *(blocked on Wave 2 completion)*
-- [ ] 38-03-PLAN.md
+- [x] 38-03-PLAN.md
 
 ## Progress
 
@@ -412,7 +412,7 @@ Plans:
 | 36. Scalar Helper Calls | 8/8 | Complete    | 2026-10-15 |
 | 37. CRC-32 Consumer, Interpreter File Route, and Guide | 9/9 | Complete    | 2026-10-15 |
 | 37.1. Close gap: legacy terminal outcomes (INSERTED) | 4/4 | Complete    | 2026-10-16 |
-| 38. Milestone Receipts | 2/3 | In Progress | - |
+| 38. Milestone Receipts | 3/3 | In Progress | - |
 
 **Coverage:** 19/19 M007 requirements have exactly one phase owner. DX-22 is
 owned by Phase 34; its dynamic-shift-amount item is delivered by Phase 35's

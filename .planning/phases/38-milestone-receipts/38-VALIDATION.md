@@ -2,7 +2,7 @@
 phase: "38"
 slug: "milestone-receipts"
 status: validated
-nyquist_compliant: false
+nyquist_compliant: true
 wave_0_complete: true
 created: "2026-10-16"
 ---
@@ -10,7 +10,7 @@ created: "2026-10-16"
 
 # Phase 38 — Validation Strategy
 
-This contract has been reconciled against executed Plan 01 preparation. The eight new roots exist and their focused positive/negative controls passed. Hosted execution, actual remote approval and final ingest remain pending, so nyquist_compliant stays false and no EVD-17 completion is claimed. The original planning-only assertions below retain their dated scope; the execution amendment records the current evidence.
+Current validation includes the independently reviewed preparation, actual exact-scope human approval, wholly successful hosted run39305431405/1, retained raw bytes and final-mode acceptance after actual ingest commit9fc7f4a09a0df12de13ba2391891a26451997012. Every task has reached objective evidence; the authority response is recorded. Original planning/preparation amendments retain their historical source and scope. Final mode must be repeated after every later report/lifecycle commit.
 
 ## Test Infrastructure
 
@@ -33,12 +33,12 @@ After each implementation task, run its focused behavioral controls and verify e
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 38-01-01 | 01 | 1 | EVD-17 prerequisite | T-38-01/02/04/05: real CRC path, partial-probe refusal, wrong-revision controls | tracer seam | A | created and exercised | pass: bounded tracer |
 | 38-01-02 | 01 | 1 | EVD-17 prerequisite | T-38-01..06: exact consumer inventory, skip/empty/duplicate/precision/history/pipeline refusals | focused seam | B | created and exercised | pass: focused acceptance controls |
-| 38-01-03 | 01 | 1 | EVD-17 prerequisite | T-38-03: source-bound review/security/freshness/new audit before actual freeze | lifecycle + gate | C; independent pre-freeze review/security and fresh milestone audit | gate/schema/records created by Plan01 | audit/review passed; actual freeze preflight follows metadata commit |
-| 38-02-01 | 02 | 2 | EVD-17 prerequisite | T-38-07: actual full freeze/repo/ref/workflow/input/push-scope human approval | authority checkpoint | C establishes readiness only; actual explicit user response is mandatory | future concrete freeze/approval | pending; cannot autoapprove |
-| 38-02-02 | 02 | 2 | EVD-17 prerequisite | T-38-08..11: authenticated one-attempt head/job/step/artifact/log identity; one transient retry max | hosted integration | D + authenticated API/archive digest observations | source seam from01; actual run unknown | pending external execution |
-| 38-03-01 | 03 | 3 | EVD-17 final acceptance | T-38-12/14/15: exact copied bytes, run/attempt/source/ingest scope | copied-byte gate | E | source seam from01; retained bytes unknown | pending execution |
-| 38-03-02 | 03 | 3 | EVD-17 final acceptance | T-38-16: bounded claims, current consumer/seed transition | gate + claim review | E; transparent source/receipt/claim links and explicit flagged prohibition | future transition/bytes | pending execution |
-| 38-03-03 | 03 | 3 | EVD-17 completion | T-38-13/14: actual postcommit HEAD and planning-only ingest; no premature completion | lifecycle + gate | E after actual last planning commit, repeat after later lifecycle commits | future final descendant | pending execution |
+| 38-01-03 | 01 | 1 | EVD-17 prerequisite | T-38-03: source-bound review/security/freshness/new audit before actual freeze | lifecycle + gate | C; independent pre-freeze review/security and fresh milestone audit | actual1058d299 freeze and independent records | pass: freeze/preparation/audit |
+| 38-02-01 | 02 | 2 | EVD-17 prerequisite | T-38-07: actual full freeze/repo/ref/workflow/input/push-scope human approval | authority checkpoint | C establishes readiness only; actual explicit user response is mandatory | actual i approve recorded2026-10-19T18:46:50.115465+00:00 | pass: exact human authority; executed |
+| 38-02-02 | 02 | 2 | EVD-17 prerequisite | T-38-08..11: authenticated one-attempt head/job/step/artifact/log identity; one transient retry max | hosted integration | D + authenticated API/archive digest observations | authenticated39305431405/1; four required jobs and two artifacts | pass: full/race/aggregate and exact identities |
+| 38-03-01 | 03 | 3 | EVD-17 final acceptance | T-38-12/14/15: exact copied bytes, run/attempt/source/ingest scope | copied-byte gate | E | durable exact paths in38-HOST-RUN.json | pass: copied-byte/final gate |
+| 38-03-02 | 03 | 3 | EVD-17 final acceptance | T-38-16: bounded claims, current consumer/seed transition | gate + claim review | E; transparent source/receipt/claim links and explicit flagged prohibition | 38-TRANSITION.md and dated living amendments | pass: final gate and scoped claim review; prohibition flagged-unverified |
+| 38-03-03 | 03 | 3 | EVD-17 completion | T-38-13/14: actual postcommit HEAD and planning-only ingest; no premature completion | lifecycle + gate | E after actual last planning commit, repeat after later lifecycle commits | actual postcommit9fc7f4a; repeat after later commits | pass: postcommit final; canonical completion follows |
 
 Commands assume repository root. Every automated command in the plans is immediately followed by an observable `fails_when`; missing PASS/success markers, no-tests-to-run, skips or nonzero exit fail. A synthetic seam fixture never becomes a hosted receipt.
 
@@ -126,14 +126,14 @@ Only authorization to push the named freeze and dispatch the named workflow requ
 ## Validation Sign-Off
 
 - [x] Every planned task has an exact automated command immediately followed by observable failing directions; the authority checkpoint additionally requires actual human approval.
-- [ ] No three consecutive tasks lack objective automated evidence.
+- [x] No three consecutive tasks lack objective automated evidence.
 - [x] Wave 0 controls exercise real producer/parser and binding seams, including reached review defects.
-- [ ] No watch mode, hidden broad local suite or skipped required case accepted.
-- [ ] Both hosts and required full/race/evidence lanes pass at the selected freeze.
-- [ ] Copied logs and metadata pass binding and final drift checks.
-- [ ] `nyquist_compliant: true` only after execution evidence establishes it.
+- [x] No watch mode, hidden broad local suite or skipped required case accepted.
+- [x] Both hosts and required full/race/evidence lanes pass at the selected freeze.
+- [x] Copied logs and metadata pass binding and final drift checks.
+- [x] `nyquist_compliant: true` only after execution evidence establishes it.
 
-**Approval:** preparation validated; hosted/authority/ingest obligations pending. This is partial phase validation, not phase completion.
+**Validation:** all task evidence is covered; exact human authority was obtained, all hosted lanes passed and actual postcommit retained-byte/final gates passed. Phase-level security/code review/goal verification and later-commit final checks still execute in their normal order.
 
 ## Preparation validation amendment — 2026-10-16
 
@@ -234,3 +234,25 @@ After all seven current verification writes, the finite15guard-root union passed
 ## Actual terminal-corrective freeze binding — 2026-10-19
 
 Preparation marker binds actual committed freeze 1058d299827867b21f7ef0edeeda9f47fa7e5e76 to inspected/executed source 7a5761040850e085c4a783396eb624db240f5bf9, identical canonical codedigest 096798cfa201b78eeb919e73783a30e2dad40ad9e2b6907dee1300f82f39e46a. Independently enumerated all-parent history from source tofreeze changes only planning paths and excludes protected config; committed digests agree. The freeze includes validated preparation and all seven current passed verification reports. Frontmatter/machine acceptance/executed captures retain real source identities and historical receipts. This source-equivalence binding is no rerun, no remote authorization and no successful hosted/final proof. Four failed freezes and consumed approvals remain immutable. New exact-SHA approval and whole same-attempt two-host full/race/producer plus durable final acceptance remain pending; EVD-17 stays Pending. The sealed5e0cd0ee/run39195111181/1 archive records both hosted full/race jobs passing and both aggregates failing the phantom C-generation inventory; these old-source results cannot satisfy this corrected freeze.
+
+## Retained successful execution and Nyquist audit — 2026-10-19
+
+Source freeze1058d299827867b21f7ef0edeeda9f47fa7e5e76, code096798cfa201b78eeb919e73783a30e2dad40ad9e2b6907dee1300f82f39e46a. Actual approved run39305431405/1 passed checks(macOS)118241133425/checks(Ubuntu)118241133481 with full/race success and aggregates(macOS)118241133448/aggregate(Ubuntu)118241133041. Both M007 logs passed106cases/17controls/797 exact required Go event names, including94C-generation/32session. Artifact12213746516/12213811600 ZIP API hashes, one regular unencrypted member and exact raw source/run/attempt/digest/clean identities were independently checked; copied paths/counts/hashes are in38-HOST-RUN.json. No retry occurred. All earlier failures remain historical.
+
+The fixed preparation checks already record actual RED/GREEN, complete independent inventories, bounded24captures/198names958events,10nameprotocol,46validator controls and15documentation guard roots/72names. These are scoped current-source observations, not fresh reruns here. New hosted full/race/aggregate results cover the actual freeze. No local full/race, whole producer/package, broad optimization or pressure test was run.
+
+Final mode passed after copying, after transition writes and after actual durable-ingest commit9fc7f4a09a0df12de13ba2391891a26451997012. Actual ingest entry9381028a6089adf3ddada05bed0da9e217af1ac4 is retained in the run JSON. Durable Ubuntu1487714bytes/SHA2566a2788122acc64d2f7e56d71498eb76242db5bee53ba5ddfa17e7cb076301ea4; macOS1468211bytes/SHA25606c365f249cf1197c58522cdf34d5ec57614103e7d6c7c09d1bbc680b4d4e262. Owned temporary stage was removed only after byte comparison. Protected config remains unchanged/unstaged. Initial local run-mode cache denial was reproduced by go-list; the unchanged checker passed using GOCACHE=/tmp/ai-lang-verification-gocache. Subsequent run/final checks use that established cache, with no expected-digest override supplied by the executor.
+
+Nyquist cross-reference of EVD-17 across all8task rows finds0MISSING/0PARTIAL: preparation has real positive/negative controls; authority has the actual response plus freeze gate; hosted observation has authenticated same-attempt jobs/artifacts plus run gate; ingest/transition/lifecycle have exact copied-byte and actual-postcommit final gates. No three consecutive tasks lack evidence. No new tests or manual subjective UAT are required. The sole descriptor-less transparency prohibition remains flagged-unverified for independent claim review, separately from objective coverage. Final mode is repeated after every later lifecycle/report commit; high/critical security findings or failed final acceptance keep phase advancement pending.
+
+## Validation Audit 2026-10-19
+
+| Metric | Count |
+|---|---|
+| Gaps found | 0 |
+| Resolved | 0 |
+| Escalated | 0 |
+
+### Fresh ingest documentation guards
+
+The exact15registry/reconciliation/groundedness guard roots passed72run/pass names/1841events in5006ms, no fail/skip/stderr, at code1058d299 with planning HEAD9fc7f4a. Private raw /tmp/schway-phase38-ingest-doc-guards.jsonl is754796bytes/SHA2565dcc9f222ba02f7292adc16609b294da2caa950fa593098853c86bbdd4ec39ea. This newly executed finite documentation check follows retained receipt/transition/status writes; it is not another whole suite or matrix.
