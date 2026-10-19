@@ -154,6 +154,18 @@ is auto-followed. Copy-local code is preferred over new dependencies.
 
 ## Current State
 
+Phase38 completed on2026-10-19. EVD-17 is validated by retained same-source
+Linux/macOS receipts from39305431405/1 at freeze1058d299827867b21f7ef0edeeda9f47fa7e5e76,
+code096798cfa201b78eeb919e73783a30e2dad40ad9e2b6907dee1300f82f39e46a.
+Both required full/race jobs and complete aggregates passed; each producer
+passed106cases/17controls/797required Go event names. Exact copied bytes and
+actual planning descendants pass the final gate. All eight M007 phases now
+have current passing verification. Security17/17 and code review0findings
+passed; the actual user approved the sole claim-scope judgment with “yes” in
+38-UAT.md. The original descriptor-less flag is preserved as history, not
+converted to mechanical proof. M007 is ready for final audit/archival routing;
+it has not been archived. Earlier dated records below remain historical.
+
 Amended 2026-10-15 after Phase 33's dynamic scalar defect repair:
 CRC/module/file consumers remain implemented. Native dynamic scalar callers
 now emit attributed explicit-defect records; application outcomes and legacy
@@ -590,12 +602,14 @@ contract, without a speculative milestone number.
 - ✓ Executable clean-checkout guide and two-host receipts bound to a code
   digest — M006 Phases 32, 32.1 (DX-19, EVD-15).
 
+- ✓ Exact same-source Linux/macOS receipts for pinned M007 and earlier programs,
+  retained and checked after the actual planning-only ingest — Phase38 (EVD-17).
+
 ### Active
 
-M007 remains active for EVD-17, Phase 38's final two-host receipts after the
-milestone audit and any gap closure. Phase 37's four consumer/CLI/guide
-requirements and CALL-01/CALL-02 are complete. Earlier verification freshness
-must be reconciled before milestone acceptance.
+All canonical M007 requirements are complete, including EVD-17 in Phase38.
+All eight phase verification statuses pass. No new requirement is promoted;
+final milestone audit and archival remain separate lifecycle steps.
 
 M007 (Bitwise Checksum and Composable Scalar Helpers) — atomic IDs in
 [REQUIREMENTS.md](REQUIREMENTS.md). Carried M006 debt is owned by M007's first
@@ -1089,3 +1103,19 @@ Source-grounded successor expectations preserve original goldens and the five ap
 Independent goal verification passes26/26 and all four roadmap criteria. Twenty-four bounded captures cover27 original failed roots; four parent scopes and expensive native/mutation/full/race/producer checks remain hosted Phase38 obligations. EVD-17 stays Pending. The current capability ranking and dormant seed dispositions are in the Phase37.2 transition and living roadmaps. Resume the existing Phase38 plans with a new source-bound freeze and exact-commit remote checkpoint; the failed24cfc634 approval is consumed.
 
 *Last updated: 2026-10-17 after Phase 37.2 regression closure*
+
+## Phase38 validated receipt and review decisions — 2026-10-19
+
+| Decision | Outcome and rationale |
+|---|---|
+| Freeze code before authority and bind one complete attempt | ExactF1058d299, approved9commit/41path non-force push and allfalse dispatch;39305431405/1 alone supplies all4required successful jobs and both artifacts. Four failures remain historical; no retry or mixed receipt. |
+| Retain raw bytes and check actual descendants | Durable HOST-RUN and both HOST logs pass copied-byte/source/run/inventory/history/config checks after actual commits. Only planning files change during ingest/lifecycle; no new dependency or compiler guarantee. |
+| Separate judgment resolution from machine evidence | Actual user yes resolves one claim-scope review in38-UAT.md. No mechanical enforcement or hermetic/signed/universal/general-cleanup claim is invented; earlier flag and original reviews remain historical. |
+
+The existing CRC/checksum/helper receipt obligation is complete. Proposed
+wc/longest_line with the next-milestone arity/record/module contract remains
+the next runnable gain, followed by a bounded fixed-schema key=value consumer.
+The full seven-field capability rows and dormant z1g/trz/z1s dispositions are
+in38-TRANSITION.md. No next-milestone requirement or experiment is promoted.
+
+*Last updated: 2026-10-19 after Phase38 receipt and human-review completion*

@@ -1197,3 +1197,26 @@ Livingdocuments, seedtriggers and localDashbitappraisal reread. Retainz1g dorman
 Newly executed [run39305431405/1](https://github.com/szTheory/schway/actions/runs/39305431405/attempts/1) passed both Linux/macOS full/race jobs and complete evidence aggregates at freeze1058d299827867b21f7ef0edeeda9f47fa7e5e76, canonical digest096798cfa201b78eeb919e73783a30e2dad40ad9e2b6907dee1300f82f39e46a. Each M007 log has106cases/17controls and797 required Go event names, including the complete94-name C-generation and32-name session inventories.38-HOST-RUN.json and the exact retained38-HOST-UBUNTU.log/38-HOST-MACOS.log are bound by the existing copied-byte/final-current-descendant gate;38-RECEIPT.md states scope and38-TRANSITION.md carries the complete seven-field capability/owner/priority table. Four failed archives remain historical; earlier approvals and partial successes are not substituted.
 
 The existing CRC/checksum/helper receipt blocker is now resolved by this run and retained-byte checks; final Phase38 review/lifecycle completes against actual HEAD. No language semantics or checker guarantee changes. Next runnable gains remain proposed wc/longest_line sharing one bounded module, then a named fixed-schema key=value checker. Their exact contracts and requirements belong to next-milestone planning, with B1/D-13-02b and bounded-parser debt preserved. Reprioritize for a reproduced semantic defect, missing byte operation or concrete consumer demand. z1g/trz/z1s retain dormant dispositions with source witnesses/consumers in38-TRANSITION.md; no measured navigation gap, unexplained failure or contested source form appeared. No new dependency/backend/framework or seed experiment is promoted. Source inspection, new execution and historical receipts remain distinct; no hermeticity, signed provenance, universal correctness, general physical cleanup, readability or latency distribution is inferred. The descriptor-less transparency item remains flagged-unverified for final claim review.
+
+## Phase38 completion and human scope review — 2026-10-19
+
+Phase38 completed with3/3plans,19/19verified truths and all3roadmap criteria.
+The user explicitly approved the scoped receipt wording with “yes”;38-UAT.md
+records the actual response and executor recording time. The earlier
+flagged-unverified prohibition remains historical; its judgment is human-resolved,
+with no invented mechanical enforcement or broader guarantee. Original source,
+manifest, raw receipt bytes, failed histories and preparation identities remain
+unchanged. Final-source checks are repeated after all completion commits.
+
+The CRC/checksum/helper two-host receipt obligation in the complete seven-field
+38-TRANSITION table is now satisfied; its next administrative action is the
+final milestone audit. Next runnable gains remain proposed wc/longest_line
+sharing local code under the next-milestone contract, then a bounded named-schema
+key=value checker. Contract/schema ownership, B1/D-13-02b and parser debt remain
+with their named future owners; a reproduced semantic defect, missing byte
+operation or concrete consumer demand changes priority. QueryCommandFile/search
+for CRC-helper review, readApplicationCapture/replay for diagnosis, and
+syntax.Format/checked-source review still do not trigger z1g/trz/z1s: retain
+all three dormant. No new requirement, experiment, dependency or backend is
+promoted. Newly executed hosted39305431405/1, source inspection and historical
+receipts retain their distinct scopes. M007 is not archived by this update.

@@ -104,7 +104,7 @@ construct, so the manifest cannot drift.
 - [x] **Phase 36: Scalar Helper Calls** - A scalar function calls another scalar function (one U64/Bool argument, including imported module functions), with independent peer derivation and callee defects surfacing on both engines. (completed 2026-10-15)
 - [x] **Phase 37: CRC-32 Consumer, Interpreter File Route, and Guide** - `crc32 FILE` prints exact CRC-32/ISO-HDLC from an ordinary-source module, a second consumer imports it, `schway run --engine=interpreter` runs file-bytes programs from the CLI, and an executable guide is test-run. (completed 2026-10-15)
 - [x] **Phase 37.1: Close gap: legacy terminal outcomes (INSERTED)** - Close CR-03/04/06 with independently admissible terminal evidence and an explicit compatibility decision before changing frozen no-call C. (completed 2026-10-16)
-- [ ] **Phase 38: Milestone Receipts** - Hosted ubuntu and macOS receipts for every M007 and earlier pinned program are bound once to the final M007 codedigest, after the milestone audit.
+- [x] **Phase 38: Milestone Receipts** - Hosted ubuntu and macOS receipts for every M007 and earlier pinned program are bound once to the final M007 codedigest, after the milestone audit. (completed 2026-10-19)
 
 ## Phase Details
 
@@ -390,7 +390,7 @@ Plans:
 
 **Research flag**: Standard. Hosted runs need explicit user approval for push and dispatch (one human checkpoint line naming the freeze commit); everything else is automated. Hosted runs take about 15–22 minutes and have failed transiently, so the plan allows one re-dispatch at the same freeze commit before treating a failure as real.
 
-**Plans**: 3/3 plans executedned; Plan01 preparation is being refreshed after the failed freeze. Plan02 requires new actual-SHA approval; Plan03 binds retained bytes under `.planning` only.
+**Plans**: 3/3 plans complete. Reviewed freeze1058d299 received exact-scope approval; hosted39305431405/1 passed all required lanes. Plan03 retained exact bytes under `.planning`, completed EVD-17 and passed actual-descendant checks. The final human claim review is approved in38-UAT.md.
 **Wave 1**
 - [x] 38-01-PLAN.md
 
@@ -412,7 +412,7 @@ Plans:
 | 36. Scalar Helper Calls | 8/8 | Complete    | 2026-10-15 |
 | 37. CRC-32 Consumer, Interpreter File Route, and Guide | 9/9 | Complete    | 2026-10-15 |
 | 37.1. Close gap: legacy terminal outcomes (INSERTED) | 4/4 | Complete    | 2026-10-16 |
-| 38. Milestone Receipts | 3/3 | In Progress | - |
+| 38. Milestone Receipts | 3/3 | Complete    | 2026-10-19 |
 
 **Coverage:** 19/19 M007 requirements have exactly one phase owner. DX-22 is
 owned by Phase 34; its dynamic-shift-amount item is delivered by Phase 35's
