@@ -247,6 +247,30 @@ func TestPhase38ManifestConsumerBindings(t *testing.T) {
 			}
 		}
 	}
+	// Independently close the entire C-generation name tree. A partial source
+	// projection cannot detect phantom siblings elsewhere in the inventory.
+	if err := phase38CgenEventInventoryError(manifest); err != nil {
+		t.Fatal(err)
+	}
+	const countedRoot = "TestPhase371CountedDefectReasonBytes"
+	withoutNoCall := make([]string, 0)
+	for _, line := range strings.Split(string(manifest), "\n") {
+		if !strings.HasPrefix(line, "# event phase371-cgen TestPhase371NoCallScalarDefectNativeConformance") {
+			withoutNoCall = append(withoutNoCall, line)
+		}
+	}
+	for _, control := range []struct {
+		name string
+		data []byte
+	}{
+		{"phantom-direct-lane", append(append([]byte(nil), manifest...), []byte("\n# event phase371-cgen "+countedRoot+"/O0\n")...)},
+		{"missing-subtree", []byte(strings.Join(withoutNoCall, "\n"))},
+		{"duplicate-row", append(append([]byte(nil), manifest...), []byte("\n# event phase371-cgen "+countedRoot+"/no_call/ascii/O0\n")...)},
+	} {
+		if err := phase38CgenEventInventoryError(control.data); err == nil {
+			t.Errorf("independent C-generation event contract accepted %s", control.name)
+		}
+	}
 	// Compare the inexpensive compound-name branch to actual source events;
 	// inventory self-consistency cannot establish which parents T.Run emits.
 	_, nulSourceNames := phase38CaptureGoJSON(t, "./cmd/schway", "^TestPhase37PublicFileMatrix$/^nul-direct-dispatch$")
@@ -280,6 +304,16 @@ func TestPhase38ManifestConsumerBindings(t *testing.T) {
 		if lines["# event phase371-cgen "+noCallRoot+"/"+lane] != 1 {
 			t.Errorf("manifest must bind the declared no-call native lane exactly once: %s/%s", noCallRoot, lane)
 		}
+	}
+	// One counted-reason leaf establishes the real witness/reason/lane nesting.
+	// The parent also executes its unconditional sanitizer and application checks;
+	// the whole optimization matrix remains a hosted obligation.
+	_, countedSourceNames := phase38CaptureGoJSON(t, "./internal/compiler/cgen", "^"+countedRoot+"$/^no_call$/^ascii$/^O0$")
+	countedWant := []string{countedRoot, countedRoot + "/no_call", countedRoot + "/no_call/ascii", countedRoot + "/no_call/ascii/O0"}
+	sort.Strings(countedSourceNames)
+	sort.Strings(countedWant)
+	if !reflect.DeepEqual(countedSourceNames, countedWant) {
+		t.Fatalf("counted-reason source nesting differs from the independent contract: source=%v want=%v", countedSourceNames, countedWant)
 	}
 	for _, source := range []struct{ control, packageName, pattern string }{
 		{"route-audit", "./cmd/schway", "^TestPhase32PublicRouteAudit$"},
@@ -1509,6 +1543,69 @@ func phase38ManifestEventNames(manifest []byte, control string) []string {
 		}
 	}
 	return names
+}
+
+func phase38CgenEventInventoryError(manifest []byte) error {
+	// This closed protocol oracle is authored independently of the manifest and
+	// producer. Keep all real parents, but never infer parents by splitting paths.
+	const counted = "TestPhase371CountedDefectReasonBytes"
+	const noCall = "TestPhase371NoCallScalarDefectNativeConformance"
+	const scalar = "TestPhase33ScalarExplicitDefectShells"
+	expected := []string{counted, counted + "/static_readonly_counted_storage", noCall, scalar}
+	lanes := []string{"O0", "O3", "O3-LTO"}
+	for _, lane := range lanes {
+		expected = append(expected, noCall+"/"+lane)
+	}
+	reasons := []string{"ascii", "control_then_hex_digit", "nul_then_a", "nul_then_z", "other_controls", "non_ascii", "replacement_character", "literal_backslash_escapes"}
+	for _, witness := range []string{"no_call", "dynamic_entry", "dynamic_helper"} {
+		parent := counted + "/" + witness
+		expected = append(expected, parent)
+		for index, reason := range reasons {
+			child := parent + "/" + reason
+			expected = append(expected, child)
+			for _, lane := range lanes {
+				if index > 3 && lane != "O0" {
+					continue
+				}
+				expected = append(expected, child+"/"+lane)
+			}
+		}
+	}
+	for _, location := range []string{"entry", "helper"} {
+		parent := scalar + "/" + location
+		expected = append(expected, parent, parent+"/native", parent+"/application")
+		for _, lane := range lanes {
+			expected = append(expected, parent+"/native/"+lane)
+		}
+	}
+	want := make(map[string]bool, len(expected))
+	for _, name := range expected {
+		want[name] = true
+	}
+	if len(expected) != 94 || len(want) != 94 {
+		return fmt.Errorf("independent C-generation oracle must contain 94 unique names, got %d rows/%d names", len(expected), len(want))
+	}
+	counts := map[string]int{}
+	for _, name := range phase38ManifestEventNames(manifest, "phase371-cgen") {
+		counts[name]++
+	}
+	var missing, unexpected []string
+	for name := range want {
+		if counts[name] == 0 {
+			missing = append(missing, name)
+		}
+	}
+	for name, count := range counts {
+		if !want[name] || count != 1 {
+			unexpected = append(unexpected, fmt.Sprintf("%s(count=%d)", name, count))
+		}
+	}
+	if len(missing) != 0 || len(unexpected) != 0 {
+		sort.Strings(missing)
+		sort.Strings(unexpected)
+		return fmt.Errorf("phase371-cgen differs from the independent 94-name contract: missing=%v unexpected=%v", missing, unexpected)
+	}
+	return nil
 }
 
 func phase38MutateGoJSONPackage(t *testing.T, raw []byte, names []string) []byte {
