@@ -402,6 +402,73 @@ intraprocedurally still holds across a function boundary.
 
 ---
 
+## Milestone: M007 — Bitwise Checksum and Composable Scalar Helpers
+
+**Shipped:** 2026-10-19
+**Phases:** 8 | **Plans:** 50 | **Planned task entries:** 133
+**Timeline:** 2026-10-13→2026-10-19 (6 elapsed days; 7 calendar dates)
+
+### What Was Built
+
+- Bound native evidence reads before allocation and replace phase-specific receipt scripts with one manifest-driven freeze/receipt gate.
+- Provide source line/column diagnostics, bounded recovery, actionable absent-form refusals, and deterministic surface discovery.
+- Admit U64 bitwise operations, literal-only shifts, and hexadecimal literals; preserve Adler/checksum answers.
+- Compose local/imported arity-one U64/Bool helpers with independent call checks, causal attribution, and preserved defects.
+- Run a shared ordinary-source CRC-32/ISO-HDLC module through two file consumers and both public engines, with an executable clean-checkout guide.
+- Close legacy terminal and hosted-regression gaps, then bind the final source to one complete Linux/macOS hosted attempt.
+
+### What Worked
+
+- Complete source programs and independently specified values kept numeric
+  claims separate from event-peer attribution and model-only evidence.
+- Exact pre-change C/source/core baselines and narrow successor amendments
+  exposed real compatibility failures without recapturing the old goldens.
+- Bound child deadlines/output, explicit infrastructure outcomes and exact Go
+  event-name inventories made hosted failures diagnosable and reproducible.
+- One complete two-host attempt, retained raw bytes and actual-descendant
+  binding allowed planning-only closeout without borrowing an older success.
+
+### What Was Inefficient
+
+- Four failed frozen hosted attempts preceded the successful run. Missing,
+  phantom and incorrectly nested inventory names escaped earlier preparation;
+  exact source-derived controls caught them without weakening acceptance.
+- Summary completion arrays missed CALL-01/02 and DX-24 despite real coverage.
+  Manual owner/consumer joins close the requirements but leave metadata debt.
+- The SDK task heuristic reports114 instead of 133plan entries. Canonical
+  per-plan actuals agree where present; record the counting method explicitly.
+- A headless historical deferred ledger was rescanned as13open items even
+  though its dated resolutions already closed both actual failures. A current
+  section records three resolved groups and preserves the old text verbatim.
+
+### Patterns Established
+
+Preserve source-bound preparation audits separately from final audits. Keep
+receipt paths stable when a generic archive move would break a named consumer.
+Archive final acceptance clarifications, requirement joins and inherited debt
+without rewriting original goldens, frozen summaries or failed histories.
+
+### Key Lessons
+
+1. Compare the complete reached event tree, including nesting and compound
+   names; totals alone cannot establish the declared evidence inventory.
+2. A historical investigation needs an explicit current disposition section.
+   Provenance tables must not become fictional new unresolved defects.
+3. Use canonical phase gates and all actual plans rather than overview counts
+   or partial summary rollups. Archive8 phases/50 plans/133 entries explicitly.
+4. Receipt consistency, causal admission, numerical answers, physical cleanup
+   and human wording judgment establish different, finite claims.
+
+### Cost Observations
+
+587 commits through the final audit; precise per-model shares and session count
+were not measured. No cold/warm loop distribution is inferred from bounded
+check durations. Stage 0 remains Go1.24 standard library with C17/Clang and no
+new dependency. The retrospective uses named historical receipts; the closeout
+runs bounded documentation and retained-evidence checks, not the hosted suites.
+
+---
+
 ## Cross-Milestone Trends
 
 ### Process Evolution
@@ -413,6 +480,8 @@ intraprocedurally still holds across a function boundary.
 | M005 | ~252 | 5 | 25 | Audit-driven decimal phases before close; pre-fix byte-identity goldens for emitter changes |
 | M006 | 373 | 6 | 63 | Wave-0 gate verdicts, code-digest-bound hosted receipts, `.planning`-only post-freeze work |
 
+| M007 | 587 through final audit | 8 | 50 | Exact event trees, source-bound compatibility amendments, preserved receipt paths and separate final/preparation audits |
+
 ### Cumulative Quality
 
 | Milestone | Requirements | Phases Verified | Nyquist | External Deps |
@@ -421,6 +490,8 @@ intraprocedurally still holds across a function boundary.
 | M002 | 29/31 (2 ratified partial) | 7/7 | 2/7 (partial) | 0 |
 | M005 | 9/9 | 5/5 | 5/5 (compliant) | 0 |
 | M006 | 16/16 | 6/6 (28–32 stale-by-successor) | 4/5 (28 missing) | 0 |
+
+| M007 | 19/19 | 8/8 current | 8/8 compliant | 0 new |
 
 ### Top Lessons (Verified Across Milestones)
 

@@ -1220,3 +1220,30 @@ syntax.Format/checked-source review still do not trigger z1g/trz/z1s: retain
 all three dormant. No new requirement, experiment, dependency or backend is
 promoted. Newly executed hosted39305431405/1, source inspection and historical
 receipts retain their distinct scopes. M007 is not archived by this update.
+
+## M007 archival transition — 2026-10-19
+
+M007 is archived with 19/19 requirements, 8 current passed phase gates and 50 plans.
+The final audit carries two summary metadata limitations, with explicit
+owner/coverage/consumer joins and no blocker. Phase 36's current deferred
+section resolves historical scanner rows from existing dated repairs; six
+prior acknowledgments remain disclosed. Original phase paths, preparation
+bytes, raw host logs and four failed histories are retained. Completion adds
+no language capability or checker guarantee; the successful historical receipt
+is 39305431405/1 at 1058d299/D096. Fresh closeout gates check consistency after
+actual planning commits; they do not re-execute full/race or broaden claims.
+
+The three ranked capabilities are now proposed wc/longest_line sharing local
+code, bounded named-schema key=value checking, and bounded JSON configuration
+validation. The [final audit's seven-field table](vM007-MILESTONE-AUDIT.md#next-capabilities-and-conditional-seeds)
+retains each user-visible program, blocker, smallest complete slice, required
+checker laws, evidence/debt, owner/next action and reprioritization condition.
+Fresh requirements ownership is `$gsd-new-milestone`; no M008 ID is promoted.
+
+Transition review read both living roadmaps, all three seed triggers and the
+local Dashbit appraisal. Retain z1g dormant at QueryCommandFile/search for
+CRC-helper review without a measured navigation gap; trz dormant at
+readApplicationCapture/replay because current evidence explains the named
+failures and Phase 33bounded reading supersedes the old allocation concern;
+z1s dormant at syntax.Format/checked-source without a contested-form consumer.
+No experiment, dependency, backend, scheduler or general framework is added.

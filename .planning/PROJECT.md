@@ -87,7 +87,7 @@ blocker: do not create an implementation gap plan or human UAT. Record the
 existing CI job as the next action, keep the phase incomplete, and resume its
 verifier after the receipt arrives without replaying completed plans.
 
-## Current Milestone: M007 Bitwise Checksum and Composable Scalar Helpers
+## Shipped Milestone: M007 Bitwise Checksum and Composable Scalar Helpers (2026-10-19)
 
 **Goal:** A developer can run an ordinary Schway `crc32` program that prints the
 exact CRC-32 of a size-limited file, built from a reusable `crc32` module
@@ -153,6 +153,43 @@ including an adversarial pass. Each gets one synthesized recommendation, which
 is auto-followed. Copy-local code is preferred over new dependencies.
 
 ## Current State
+
+M007 shipped on 2026-10-19: eight phases, 50 plans and 133 planned task entries
+(including approval checkpoints). All 19 requirements and all 8 canonical phase
+verification gates pass. The final audit has no blocking gap and retains two
+summary metadata limitations: CALL-01/02 and DX-24 completion arrays omit IDs
+whose owner, coverage and consumer evidence is explicitly reconciled.
+
+The archive is [vM007-ROADMAP.md](milestones/vM007-ROADMAP.md), with
+[requirements](milestones/vM007-REQUIREMENTS.md) and the
+[final audit](vM007-MILESTONE-AUDIT.md). Raw phase directories, the frozen
+preparation audit and all four failed hosted histories stay at their exact
+original paths because retained-evidence consumers bind those paths/bytes.
+Earlier quick tasks keep their original provenance. The local tag is vM007;
+no remote publication is implied by archival.
+
+The successful historical receipt is 39305431405/attempt1 at freeze
+1058d299827867b21f7ef0edeeda9f47fa7e5e76, codedigest
+096798cfa201b78eeb919e73783a30e2dad40ad9e2b6907dee1300f82f39e46a.
+Each host covers 106 process cases, 17 control roots and 797 required Go event
+names. Final-source checks establish retained-byte/source consistency; they
+do not re-execute the hosted full/race suites. Human scope judgment remains
+the actual approved 38-UAT response, rather than a mechanical proof.
+
+## Next Milestone Goals
+
+No M008 requirement is promoted by closeout. Start `$gsd-new-milestone` to
+select the smallest complete consumer contract. The ranked candidates are
+wc/longest_line sharing a bounded local helper; a named-schema bounded
+key=value checker; then bounded JSON configuration validation. Their exact
+programs, blockers, checker laws, evidence/debt, owners and reprioritization
+conditions remain in the final audit's seven-field table. B1/D-13-02b and
+bounded-parser obligations retain their owners. Retain z1g/trz/z1s dormant
+at QueryCommandFile/search, readApplicationCapture/replay and
+syntax.Format/checked-source until their named consumer triggers occur.
+
+<details>
+<summary>Earlier dated state records (historical)</summary>
 
 Phase38 completed on2026-10-19. EVD-17 is validated by retained same-source
 Linux/macOS receipts from39305431405/1 at freeze1058d299827867b21f7ef0edeeda9f47fa7e5e76,
@@ -356,6 +393,8 @@ is wired, not because it runs.* It is the same mode the M002 audit caught in
 the integration checker. M003 Phase 14 mechanizes the fix rather than patching
 the instances.
 
+</details>
+
 ## Shipped Milestone: M003 Computation and Honest Instruments
 
 Completed 2026-09-26: 7 phases, 85 plans, 114 tasks, 33/33 requirements, and
@@ -460,6 +499,30 @@ contract, without a speculative milestone number.
 ## Requirements
 
 ### Validated
+
+M007 final requirement dispositions (2026-10-19; dated BIT/CALL acceptance
+clarifications remain in the requirements archive):
+
+- ✓ **QLT-13**: The native app reads the evidence capture file through a reader bounded at limit+1 bytes, before it allocates anything. An oversize capture yields the named capacity outcome without allocating the full file. A seeded mutant that restores the unbounded read is caught. — M007.
+- ✓ **QLT-14**: The 32.1 review warnings are closed: — M007.
+- ✓ **QLT-15**: Phase 29 WR-02 and WR-03 are triaged, and each is either fixed with a test or recorded with a reason. Phase 28 gains VALIDATION.md and SECURITY.md built from existing evidence. — M007.
+- ✓ **EVD-16**: One milestone-agnostic freeze and receipt gate replaces the phase-specific `check-phase32-*` scripts. It takes the milestone's program list and codedigest as input, keeps all existing refusal behaviour, and needs no per-phase copy in later milestones. — M007.
+- ✓ **DX-20**: Text diagnostics show `file:line:col` and a one-line source snippet with a caret. JSON diagnostics add 1-based `line` and `col` to each span, next to the existing byte offsets. Codes are unchanged. — M007.
+- ✓ **DX-21**: A single syntax error yields one diagnostic for its recovery point, not a cascade of follow-on `expected }` / `expected declaration` errors. A pinned corpus of agent-style drafts shows the reduction. — M007.
+- ✓ **DX-22**: Constructs that remain absent are refused with a dedicated `surface.unsupported_*` code and a one-line hint. They include `&&`/`||`/`!`, more than one parameter, if without else, Bool literal tails, subtraction and dynamic shift amounts. The previous misleading parse errors no longer appear. — M007.
+- ✓ **DX-23**: `schway surface --json` prints a versioned, deterministic manifest of the admitted surface: types, operators, statements, builtins, call rules and limits. A meta-test fails if an admitted construct or `surface.unsupported_*` code is missing from the manifest, or if the manifest names one that is not admitted. — M007.
+- ✓ **BIT-01**: U64 `^`, `&` and `|` are admitted in scalar code. Interpreter and native agree with literal expected answers at -O0, -O3 and -O3 with LTO. Check, corevalidate and originvalidate derive scalar transfers independently, with a wrong-result transfer mutant per op per value-deriving peer caught. Engine wrong-result controls are caught by independently authored expected answers. Executionpeer independently validates each op's event-free causal admission and catches fabricated step/defect events; it does not prove pure numeric results. — M007.
+- ✓ **BIT-02**: U64 `<<` and `>>` are admitted only when the shift amount is an integer literal from 0 to 63. — M007.
+- ✓ **BIT-03**: Hex integer literals (`0x…`, case-insensitive digits) are admitted wherever decimal U64 literals are. Overflowing or malformed hex is refused with a named code, and the formatter keeps the source spelling. — M007.
+- ✓ **BIT-04**: `examples/checksum/adler32.schway` uses `b << 16` in place of 16 doublings. All of its pinned answers, and the checksum and `adler_low` outputs, stay byte-identical on both engines. — M007.
+- ✓ **CALL-01**: A scalar function can call another scalar function with one U64 or Bool argument and use the U64 or Bool result in an expression or assignment. This includes calls to imported module functions. Recursion stays refused by the call graph. Callee defects (overflow, remainder, bounds) surface with the callee's reason and exit 65 on both engines. — M007.
+- ✓ **CALL-02**: Calls are derived independently by check, corevalidate, originvalidate and the execution peer. Mutants that drop the argument, the result or a callee defect are caught. Programs without scalar calls keep byte-identical generated C. — M007.
+- ✓ **APP-13**: `examples/crc32/crc32.schway` reads a file of at most 65,536 bytes and prints its CRC-32/ISO-HDLC as bare decimal. It is built from an ordinary-source `crc32` module that uses a bit-at-a-time loop with no table. — M007.
+- ✓ **MOD-07**: A second consumer imports `crc32` from the module without copying it and prints a pinned answer on both engines. — M007.
+- ✓ **APP-14**: `schway run --engine=interpreter` runs file-bytes programs such as `crc32` and `checksum` from the CLI, and gives the same stdout, stderr and exit code as native for every pinned case. Interpreter/native parity for file input is no longer Go-level only. — M007.
+- ✓ **DX-24**: `examples/crc32/README.md` is an executable clean-checkout guide, run by a test the way `TestPhase32GuideCleanCheckout` runs its guide. — M007.
+- ✓ **EVD-17**: Hosted ubuntu and macOS receipts for every M007 and earlier pinned program are bound once to the final M007 codedigest, after the milestone audit and in its last plan. No per-phase hosted receipt binding is required. — M007.
+
 
 - ✓ Ordinary-source CRC-32/ISO-HDLC and an unchanged second importer, public
   interpreter/native file execution with exact pinned outcomes, and an
@@ -607,6 +670,12 @@ contract, without a speculative milestone number.
 
 ### Active
 
+No active milestone requirements. All 19 M007 IDs are validated and archived;
+new scope requires normal next-milestone requirements ownership.
+
+<details>
+<summary>Prior M006/M007 planning and phase-closeout narrative (historical)</summary>
+
 All canonical M007 requirements are complete, including EVD-17 in Phase38.
 All eight phase verification statuses pass. No new requirement is promoted;
 final milestone audit and archival remain separate lifecycle steps.
@@ -681,11 +750,14 @@ Amended 2026-10-13: Hosted run 38335175306 (headSha 9f8f878f) receipts were boun
 Atomic IDs and acceptance for M005 are archived in
 [milestones/M005-REQUIREMENTS.md](milestones/M005-REQUIREMENTS.md).
 
+</details>
+
 ### Deferred — Named Landing, Not Dropped
 
-- Arity-N, aggregates, writable views/slicing, bitwise operators, and module
-  re-exports/aliasing/exported types → the next byte-oriented library consumer
-  (read-only byte views and local modules shipped in M006).
+- Arity-N, scalar-only records, writable views/slicing, and module
+  re-exports/aliasing/exported types → the next selected byte-oriented
+  consumer. Read-only byte views/local modules shipped in M006; U64 bitwise
+  operations and literal-only shifts shipped in M007.
 - DX-06 / B1 blame → the separate-compilation contract boundary (D-13-02b).
 - General strings, recursive data, collections, and generics → promote only
   the minimum needed by a selected library/program. FizzBuzz needs none of them.
@@ -1119,3 +1191,20 @@ The full seven-field capability rows and dormant z1g/trz/z1s dispositions are
 in38-TRANSITION.md. No next-milestone requirement or experiment is promoted.
 
 *Last updated: 2026-10-19 after Phase38 receipt and human-review completion*
+
+## M007 archival decisions — 2026-10-19
+
+The final audit validates 19/19 requirements, 8/8 phase gates, 15 finite integration
+seams and 10 scoped flows; the last two are source-traced inventories, not a
+language completeness score. Retain the two summary metadata limitations
+without rewriting source-bound summaries. Phase 36's 13 scanner flags are
+resolved historical failures/provenance rows: a current Deferred Items section
+points to the existing dated repairs while retaining the old text verbatim.
+No new verification override is accepted; six earlier acknowledged items stay
+explicitly disclosed. Retain exact receipt paths with --no-archive-phases and
+skip older quick-task archival. The SDK 114-task rollup undercounts the 133 task
+entries in all 50 plans; 47 summary actuals independently agree, with 8 entries in
+the remaining 3 plans. No dependency, backend, language rule or evidence gate
+changes. Core value, constraints and current Out of Scope choices still hold.
+
+*Last updated: 2026-10-19 after M007 milestone archival*

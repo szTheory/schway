@@ -1,5 +1,64 @@
 # Milestones
 
+## M007 Bitwise Checksum and Composable Scalar Helpers (Shipped: 2026-10-19)
+
+**Delivered:** Ordinary-source CRC-32/ISO-HDLC from a shared scalar-helper
+module, run through two bounded file consumers and both public engines, with
+locatable diagnostics and final-source Linux/macOS receipts.
+
+**Phases completed:** 8 phases (33–38, including 37.1/37.2), 50 plans,
+133 planned task entries including approval checkpoints.
+
+**Closeout:** verified_closeout. All 19 requirements and 8 canonical phase gates
+pass. Final audit `tech_debt`: two non-blocking summary metadata items,
+zero requirement/integration/flow blockers, 15 finite wired seams and 10 scoped
+source-traced flows. CALL-01/02 and DX-24 owner/coverage/consumer joins resolve
+completion; retain the original summary arrays and carry their omissions.
+
+Known verification overrides: 0 newly acknowledged, 6 carried forward from a
+prior close (three old quick tasks and three dormant seeds; see STATE.md
+Deferred Items). No phase override. Phase 36's13 historical scanner flags are
+resolved by an explicit current-status section referencing the existing dated
+repairs; the old investigation body stays verbatim. They are not accepted gaps.
+
+**Key accomplishments:**
+
+- Bound native evidence reads before allocation and replace phase-specific receipt scripts with one manifest-driven freeze/receipt gate.
+- Provide source line/column diagnostics, bounded recovery, actionable absent-form refusals, and deterministic surface discovery.
+- Admit U64 bitwise operations, literal-only shifts, and hexadecimal literals; preserve Adler/checksum answers.
+- Compose local/imported arity-one U64/Bool helpers with independent call checks, causal attribution, and preserved defects.
+- Run a shared ordinary-source CRC-32/ISO-HDLC module through two file consumers and both public engines, with an executable clean-checkout guide.
+- Close legacy terminal and hosted-regression gaps, then bind the final source to one complete Linux/macOS hosted attempt.
+
+**Hosted evidence:**39305431405/attempt1, freeze 1058d299827867b21f7ef0edeeda9f47fa7e5e76,
+codedigest 096798cfa201b78eeb919e73783a30e2dad40ad9e2b6907dee1300f82f39e46a.
+All four required jobs succeeded; each host has 106 process cases, 17 control
+roots and 797required Go event names. Final binder checks after actual
+completion commits preserve the retained-byte/source/history scope. Four
+failed histories and their consumed approvals remain immutable.
+
+**Statistics through final audit 5e700d27:**587 commits from vM006;
+962 changed files,+ 304166/-1860 lines including planning/fixtures;
+2026-10-13→2026-10-19 (6 elapsed days; 7 calendar dates).133 task entries are
+counted from all 50 plans, independently matching47 summary actuals (125 tasks)
+plus 8 entries in the remaining3 plans. The SDK 114 task heuristic is incomplete.
+Tracked physical lines: 226365 Go in 614 files; 32880 C; 248 headers; 5551 Schway.
+
+**Archives:** [Roadmap](milestones/vM007-ROADMAP.md),
+[requirements](milestones/vM007-REQUIREMENTS.md),
+[final audit](milestones/vM007-MILESTONE-AUDIT.md),
+[preparation audit](milestones/vM007-PREPARATION-AUDIT.md),
+[closeout evidence](milestones/vM007-CLOSEOUT/README.md).
+Raw phase/receipt paths and older quick tasks remain in place. Local annotated
+tag: `vM007`. No remote push or new hosted dispatch occurs in this closeout.
+
+**Next:** `$gsd-new-milestone` scopes fresh requirements. Ranked candidates:
+wc/longest_line shared-module utilities, bounded named-schema key=value
+checking, then bounded JSON configuration validation. All remain conditional
+future landings; no M008 scope is silently promoted.
+
+---
+
 ## M006 Bounded Byte Utility and Local Modules (Shipped: 2026-10-12)
 
 **Phases completed:** 6 phases (28–32 plus inserted 32.1), 63 plans, 158 tasks

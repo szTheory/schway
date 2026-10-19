@@ -1,7 +1,7 @@
 {
   "contract": "1.0.0",
   "flavor": "core",
-  "milestone": "M007 — Bitwise Checksum and Composable Scalar Helpers",
+  "milestone": "M007",
   "phases": [
     {
       "number": "33",
@@ -30,7 +30,12 @@
     },
     {
       "number": "37.1",
-      "name": "Close gap: legacy terminal outcomes (INSERTED)",
+      "name": "Close gap: legacy terminal outcomes",
+      "status": "complete"
+    },
+    {
+      "number": "37.2",
+      "name": "Close gap: hosted M007 regression contracts",
       "status": "complete"
     },
     {
@@ -44,5 +49,5 @@
     "label": "Start a new milestone",
     "reason": "All phases complete — start a new milestone"
   },
-  "updated_at": "2026-10-19T20:37:56.085Z"
+  "updated_at": "2026-10-19T22:08:35.331Z"
 }

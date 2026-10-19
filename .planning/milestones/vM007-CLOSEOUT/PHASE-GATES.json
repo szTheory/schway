@@ -1,0 +1,74 @@
+[
+  {
+    "phase": "33-carried-debt-bounded-capture-read-and-generic-freeze-gate",
+    "projection": {
+      "status": "passed",
+      "next_action": "Verification passed — continue.",
+      "next_command": "",
+      "route": ""
+    }
+  },
+  {
+    "phase": "34-agent-diagnostics-floor-and-surface-manifest",
+    "projection": {
+      "status": "passed",
+      "next_action": "Verification passed — continue.",
+      "next_command": "",
+      "route": ""
+    }
+  },
+  {
+    "phase": "35-bitwise-operators-literal-shifts-and-hex-literals",
+    "projection": {
+      "status": "passed",
+      "next_action": "Verification passed — continue.",
+      "next_command": "",
+      "route": ""
+    }
+  },
+  {
+    "phase": "36-scalar-helper-calls",
+    "projection": {
+      "status": "passed",
+      "next_action": "Verification passed — continue.",
+      "next_command": "",
+      "route": ""
+    }
+  },
+  {
+    "phase": "37-crc-32-consumer-interpreter-file-route-and-guide",
+    "projection": {
+      "status": "passed",
+      "next_action": "Verification passed — continue.",
+      "next_command": "",
+      "route": ""
+    }
+  },
+  {
+    "phase": "37.1-close-gap-legacy-terminal-outcomes",
+    "projection": {
+      "status": "passed",
+      "next_action": "Verification passed — continue.",
+      "next_command": "",
+      "route": ""
+    }
+  },
+  {
+    "phase": "37.2-close-gap-hosted-m007-regression-contracts",
+    "projection": {
+      "status": "passed",
+      "next_action": "Verification passed — continue.",
+      "next_command": "",
+      "route": ""
+    }
+  },
+  {
+    "phase": "38-milestone-receipts",
+    "projection": {
+      "status": "passed",
+      "next_action": "Verification passed — continue.",
+      "next_command": "",
+      "route": ""
+    }
+  }
+]

@@ -1,0 +1,71 @@
+{
+  "schema": "schway.m007-completion-checks/1",
+  "stage": "pre-safety-commit",
+  "checked_head": "5e700d270fe40e8bc3dd5b49a7814c8add976267",
+  "scope": "Fresh bounded documentation and retained-evidence consistency checks; no hosted suite replay.",
+  "receipt_binding": {
+    "argv": [
+      "sh",
+      "scripts/check-milestone-binding.sh",
+      "final",
+      ".planning/phases/38-milestone-receipts/38-FREEZE.json",
+      ".planning/phases/38-milestone-receipts/38-HOST-RUN.json",
+      ".planning/phases/38-milestone-receipts/38-HOST-UBUNTU.log",
+      ".planning/phases/38-milestone-receipts/38-HOST-MACOS.log"
+    ],
+    "stdout": "phase38 receipt gate: status=pass hosts=Linux,macOS codedigest=096798cfa201b78eeb919e73783a30e2dad40ad9e2b6907dee1300f82f39e46a programs=checksum,adler_low,adler32_cli,adler32_fixture,byte_index_oob,sum_to_n,fizzbuzz,crc32,crc_low,helper_crc_step,helper_importer,helper_inline cases=106 digest_source=env\nphase38 final: status=pass candidate=5e700d270fe40e8bc3dd5b49a7814c8add976267",
+    "exit_code": 0
+  },
+  "closure_gate": {
+    "argv": [
+      "node",
+      ".planning/phases/37.2-close-gap-hosted-m007-regression-contracts/372-check-closure.cjs",
+      "--ledger",
+      ".planning/phases/37.2-close-gap-hosted-m007-regression-contracts/37.2-CLOSURE-LEDGER.json"
+    ],
+    "stdout": "{\"valid\":true,\"problems\":[]}",
+    "exit_code": 0
+  },
+  "phase_gates": {
+    "count": 8,
+    "status": "passed",
+    "record": "PHASE-GATES.json"
+  },
+  "preserved_files": 211,
+  "archive_local_links": 44,
+  "open_artifacts": 0,
+  "prior_acknowledgments": 6,
+  "requirements": 19,
+  "planned_task_entries": 133,
+  "sdk_task_heuristic": 114,
+  "canonical_next_command": "$gsd-new-milestone",
+  "final_commit_check": "The final actual-HEAD binder is run after the removal/handoff commit; its result is reported separately to avoid a self-referential commit record.",
+  "documentation_guards": {
+    "argv": [
+      "go",
+      "test",
+      "-json",
+      "./internal/compiler/session",
+      "-run",
+      "^(TestPhase16PublicEmitterConsumerInventory|TestPhase16EmitterInventoryMutationControls|TestPhase16EmitterInventoryRefusalWitnessesResolve|TestPhase16M004ProvenanceRegistryRejectsFaults|TestReconciliationVerdictsCarryTheirObligations|TestVerificationGroundednessFrontierIsPinned|TestVerificationGroundednessThreeClassesAreEmpty|TestVerificationGroundednessCorpusIsNotEmpty|TestVerificationGroundednessClassifier|TestVerificationGroundednessIsNotInert|TestVerificationGroundednessScopeByIllocutionaryRole|TestVerificationGroundednessPerBranch|TestEvidenceReconciliationViewIsCurrent|TestEvidenceReconciliationViewCatchesHandEdit|TestEvidenceReconciliationViewCatchesStaleEntry|TestSummaryCoverageGroundedness)$",
+      "-count=1",
+      "-timeout=120s"
+    ],
+    "GOCACHE": "writable temporary cache",
+    "parent_timeout_seconds": 150,
+    "per_stream_capacity_bytes": 8388608,
+    "returncode": 0,
+    "failure": null,
+    "elapsed_ms": 4389,
+    "roots": 16,
+    "run_names": 144,
+    "pass_names": 144,
+    "events": 2142,
+    "missing_roots": [],
+    "duplicate_names": false,
+    "fail_or_skip_events": 0,
+    "stdout_bytes": 828064,
+    "stdout_sha256": "00033628bf9320941bdd4352e19bf368b31b9300ddb72acf4b2ad38fba6c037b",
+    "stderr_bytes": 0
+  }
+}

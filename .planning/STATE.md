@@ -1,21 +1,19 @@
 ---
 gsd_state_version: "1.0"
 milestone: M007
-milestone_name: Bitwise Checksum and Composable Scalar Helpers
-current_phase: 38
-current_plan: Not started
-status: completed
-stopped_at: M007 final audit complete; 19/19 requirements; two metadata debt items; next complete-milestone M007
-last_updated: "2026-10-19T21:24:38.395Z"
+status: M007 milestone complete; awaiting next milestone
+stopped_at: M007 archived locally; next new-milestone with fresh requirements; no remote push authorized
+last_updated: "2026-10-19T22:08:35.200Z"
 last_activity: 2026-10-19
-last_activity_desc: Phase 38 complete
-state_head: 242e8cd98c8cc431ffa9c34a5911de1c690a9fec
+last_activity_desc: Milestone vM007 completed and archived
+state_head: 5e700d270fe40e8bc3dd5b49a7814c8add976267
 progress:
   total_phases: 8
   completed_phases: 8
   total_plans: 50
   completed_plans: 50
-  percent: 100
+milestone_name: Bitwise Checksum and Composable Scalar Helpers
+current_phase: 38
 ---
 
 <!-- schway-current:start -->
@@ -56,9 +54,9 @@ See: .planning/PROJECT.md (updated 2026-10-19)
 **Core value:** Give AI agents and human reviewers the shortest reliable path
 from intent to sound, reproducible evidence without wasting iteration time or
 hiding runtime costs.
-**Current focus:** M007 final audit complete; milestone archival/debt decision next
+**Current focus:** M007 archived; define the next milestone through fresh requirements
 
-Phase 33 binds no hosted receipt. M006 receipts are historical; current hosted evidence resumes in Phase 38.
+M007 closes EVD-17 with retained39305431405/1 receipts at1058d299/D096. Earlier M006 receipts retain their historical scope; final closeout checks preserve the M007 binding.
 
 **Checkout location (2026-10-03):** This is the current, canonical `schway`
 checkout, renamed from `schway-public`. The active branch is
@@ -124,18 +122,26 @@ plans.
 
 ## Current Position
 
-Phase: 38
-Current Plan: Not started
-Total Plans in Phase: 3
-Status: All phases complete
-Last activity: 2026-10-19 — Phase 38 complete
+Phase: Milestone vM007 complete
+Plan: —
+Status: M007 milestone complete; awaiting next milestone
+Last activity: 2026-10-19 — Milestone vM007 completed and archived
 
-Progress: [██████████] 100%
+M007 is archived: 8 phases, 50 plans, 133 planned task entries and 19/19 requirements.
+All 8 canonical phase gates pass with no phase override. The final audit's two
+summary metadata limitations (CALL-01/02 and DX-24) are carried with explicit
+owner/coverage/consumer joins. No requirement or integration blocker remains.
 
-Implementation: 50/50 plans have summaries; all three Phase38 plans executed. Approved39305431405/1 passed all required full/race/aggregate jobs; exact retained receipt bytes pass final binding after actual planning-only ingest commits.
-Current verification: all eight M007 phases pass. Phase38 has19/19verified truths, all3roadmap criteria,3/3plans and completed UAT1/1 from actual user yes. EVD-17 is Complete; security17/17 and deep code review0findings pass. The original scope flag is human-resolved with its history retained, not mechanically proven. Final receipt binding is checked after actual completion commits. No further remote action is authorized.
+Phase 36's13 historical scanner flags are resolved by its current-status
+section and existing dated repair evidence; no new defect is acknowledged.
+Known verification overrides: 0 newly acknowledged, 6 carried forward from a
+prior close (three old quick tasks and three dormant seeds; see Deferred Items).
+Receipt-bound phase paths, both original audits, raw host bytes and four
+failed histories remain exact. Older quick tasks stay in place. Local tag
+vM007 follows final verification; this closeout authorizes no remote push.
 
-Current final audit: `.planning/vM007-MILESTONE-AUDIT.md` records19/19 satisfied requirements,8/8 passed phase gates,15/15 wired integration seams and10/10 source-traced scoped flows. Verdict `tech_debt`: two summary-metadata items (CALL-01/02 and DX-24) are manually reconciled with explicit owner/summary-coverage/consumer evidence; no blocker remains. The dated final audit closes Phase36 WR-02 comment bookkeeping. Next: `$gsd-complete-milestone M007`, carrying the two metadata limitations. Preserve `.planning/M007-MILESTONE-AUDIT.md` byte-for-byte as frozen preparation; use the separate final audit for archival/debt review and retain both reports. Legacy state.json's generic new-milestone route does not bypass this milestone boundary. No archive, tag or remote action occurs in this audit.
+Next action: `$gsd-new-milestone` defines fresh requirements, beginning with
+selection of the next complete consumer. No active M008 scope exists.
 
 ## M007 Planning
 
@@ -647,6 +653,10 @@ subset alone.
 | Phase 37.2 P04 | 15min | 3 tasks | 6 files |
 
 ## Accumulated Context
+
+Historical decisions and blocker records below retain their dated scope.
+Current M007 blockers are resolved; the two summary metadata limitations and
+prior inherited debt retain the explicit final-audit dispositions.
 
 ### Decisions
 
@@ -1225,10 +1235,10 @@ still has. Grade requirements against the tree, not the wiring diagram.
 
 ## Session Continuity
 
-Last session: 2026-10-19T21:24:38.115Z
-Stopped at: M007 final audit complete; 19/19 requirements; two metadata debt items; next complete-milestone M007
+Last session: 2026-10-19T22:07:43.914Z
+Stopped at: M007 archived locally; next new-milestone with fresh requirements; no remote push authorized
 Resume file: None
-Next action: `$gsd-complete-milestone M007` with the final `.planning/vM007-MILESTONE-AUDIT.md` and its two non-blocking metadata items. Preserve the separate frozen preparation audit, all four failed histories, config/cache/private sibling and original prohibition history. Phase38 is complete; current8/8 verification and UAT1/1 pass; retained39305431405/1 at1058d299/D096 remains the only successful current receipt. This audit performs no archival, tag, push or dispatch. Do not bypass milestone completion through the generic new-milestone projection.
+Next action: `$gsd-new-milestone` with fresh requirements. M007 is archived; preserve its receipt-bound phase/audit paths, two metadata limitations, six carried acknowledgments, config/cache/private sibling and immutable failed histories. No further remote action is authorized.
 
 Routing resolution — 2026-10-10 (historical; superseded by the M006 line above): the Phase 27 routing notes below describe M005 and are complete.
 Routing resolution — 2026-10-03 (current): Phase 27 has eight of ten plans
@@ -1754,3 +1764,7 @@ Actual sourcebb42d9f8/digest860e92d4…f428b corrects the unused interp-test imp
 Actual user yes resolves the sole claim-scope judgment in38-UAT.md. Canonical verify-work UAT predicate and verification status pass; phase.complete38 executed once with3/3plans and0warnings. Livingroadmap/maturity, seedtriggers and localDashbit appraisal were reread. Retain z1g dormant atQueryCommandFile/search forCRChelperreview withoutmeasuredgap; trz dormant atreadApplicationCapture/replay becausecurrentevidence explainsfailures; z1s dormant atsyntax.Format/checkedsource withoutcontestedform. Three complete capability/owner/priority rows remain in38-TRANSITION: CRC/checksum receipts satisfied (nextaudit), then proposedwc/longest_line, then boundedkey=value. No requirement/experiment/dependency/backend promoted. Graduation scan found no LEARNINGS files (belowfive-item guard), so no promotion candidate. Auto-chain is alreadyfalse and protectedconfig is unchanged; stop at milestone boundary without archive.
 
 Fresh completion documentation evidence: the exact16registry/reconciliation/groundedness/summary-coverage roots passed144run/pass names/2135events in3348ms,0fail/skip/stderr, at unchangedcode1058d299/D096 and planningHEAD7757a5fd. Raw825347bytes/SHA256bbcba6175f09389b40b67622f91ea5a59777b7d9ca963728f7d0a286c799a174. This newly executed finite check follows the actual human resolution and completion-document writes. Final source/retained-byte gate is repeated against the actual last committedHEAD; no anticipated finalSHA is recorded here.
+
+## Operator Next Steps
+
+- Start the next milestone with $gsd-new-milestone

@@ -1,5 +1,40 @@
 # Phase 36 Plan 07 blocker
 
+## Deferred Items
+
+Current disposition at M007 closeout, 2026-10-19. The original investigation
+text below is retained verbatim. These dispositions use the existing dated
+resolution amendments and current passed Phase 36 verification; they do not
+claim a new execution of the historical commands or accept an unfixed defect.
+
+### Frozen no-call corpus compatibility
+
+- **Status:** resolved
+
+The three admission regressions were repaired by the authorized
+phase36-legacy-call-routes debug correction. The 2026-10-14 resolution below
+records unchanged baseline/controls and seven reached semantic mutants.
+The final M007 audit retains this compatibility boundary.
+
+### Eight legacy complete-program borrow witnesses
+
+- **Status:** resolved
+
+The 2026-10-15 resolution below records correction 1c32b347, the exact
+15-root manager/executor passes and the composed-witness control correction
+5a0df76d. All eight original witness IDs remain in the unchanged table.
+No checker-only replacement or broad refusal exception is accepted.
+
+### Four retained Phase 34/35 fixture hashes
+
+- **Status:** resolved
+
+The four original SHA-256 rows below are historical provenance, rather than
+four separate outstanding defects. The dated resolution records their
+preservation. Their original text and bytes are retained below.
+
+## Historical investigation record
+
 Plan 36-07 is not complete. The required Task 2 focused verification reaches the existing complete-program consumer controls and exposes a production PathOracle refusal in the frozen Phase 24 ownership-transfer witness. Do not mark the plan complete until the compatibility defect is repaired and the exact verification command passes.
 
 The exact failing command is:
