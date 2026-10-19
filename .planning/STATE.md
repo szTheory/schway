@@ -5,11 +5,11 @@ milestone_name: Bitwise Checksum and Composable Scalar Helpers
 current_phase: 38
 current_plan: Not started
 status: completed
-stopped_at: Phase38 complete; all M007 phases verified; next final milestone audit
-last_updated: "2026-10-19T20:39:07.454Z"
+stopped_at: M007 final audit complete; 19/19 requirements; two metadata debt items; next complete-milestone M007
+last_updated: "2026-10-19T21:24:38.395Z"
 last_activity: 2026-10-19
 last_activity_desc: Phase 38 complete
-state_head: 7757a5fd615f5a7d661410364f87eca29d5bb25a
+state_head: 242e8cd98c8cc431ffa9c34a5911de1c690a9fec
 progress:
   total_phases: 8
   completed_phases: 8
@@ -56,7 +56,7 @@ See: .planning/PROJECT.md (updated 2026-10-19)
 **Core value:** Give AI agents and human reviewers the shortest reliable path
 from intent to sound, reproducible evidence without wasting iteration time or
 hiding runtime costs.
-**Current focus:** M007 final milestone audit; Phase38 complete
+**Current focus:** M007 final audit complete; milestone archival/debt decision next
 
 Phase 33 binds no hosted receipt. M006 receipts are historical; current hosted evidence resumes in Phase 38.
 
@@ -134,6 +134,8 @@ Progress: [██████████] 100%
 
 Implementation: 50/50 plans have summaries; all three Phase38 plans executed. Approved39305431405/1 passed all required full/race/aggregate jobs; exact retained receipt bytes pass final binding after actual planning-only ingest commits.
 Current verification: all eight M007 phases pass. Phase38 has19/19verified truths, all3roadmap criteria,3/3plans and completed UAT1/1 from actual user yes. EVD-17 is Complete; security17/17 and deep code review0findings pass. The original scope flag is human-resolved with its history retained, not mechanically proven. Final receipt binding is checked after actual completion commits. No further remote action is authorized.
+
+Current final audit: `.planning/vM007-MILESTONE-AUDIT.md` records19/19 satisfied requirements,8/8 passed phase gates,15/15 wired integration seams and10/10 source-traced scoped flows. Verdict `tech_debt`: two summary-metadata items (CALL-01/02 and DX-24) are manually reconciled with explicit owner/summary-coverage/consumer evidence; no blocker remains. The dated final audit closes Phase36 WR-02 comment bookkeeping. Next: `$gsd-complete-milestone M007`, carrying the two metadata limitations. Preserve `.planning/M007-MILESTONE-AUDIT.md` byte-for-byte as frozen preparation; use the separate final audit for archival/debt review and retain both reports. Legacy state.json's generic new-milestone route does not bypass this milestone boundary. No archive, tag or remote action occurs in this audit.
 
 ## M007 Planning
 
@@ -1223,10 +1225,10 @@ still has. Grade requirements against the tree, not the wiring diagram.
 
 ## Session Continuity
 
-Last session: 2026-10-19T20:39:07.216Z
-Stopped at: Phase38 complete; all M007 phases verified; next final milestone audit
+Last session: 2026-10-19T21:24:38.115Z
+Stopped at: M007 final audit complete; 19/19 requirements; two metadata debt items; next complete-milestone M007
 Resume file: None
-Next action: Final M007 milestone audit, then normal explicit milestone-completion routing. Phase38 is canonically complete; current8/8verification and UAT1/1 pass. Retained39305431405/1 at1058d299/D096 remains the only successful current receipt. Preserve four failed histories, config/lock/cache/private sibling and original prohibition history. No new push/dispatch or archival is authorized.
+Next action: `$gsd-complete-milestone M007` with the final `.planning/vM007-MILESTONE-AUDIT.md` and its two non-blocking metadata items. Preserve the separate frozen preparation audit, all four failed histories, config/cache/private sibling and original prohibition history. Phase38 is complete; current8/8 verification and UAT1/1 pass; retained39305431405/1 at1058d299/D096 remains the only successful current receipt. This audit performs no archival, tag, push or dispatch. Do not bypass milestone completion through the generic new-milestone projection.
 
 Routing resolution — 2026-10-10 (historical; superseded by the M006 line above): the Phase 27 routing notes below describe M005 and are complete.
 Routing resolution — 2026-10-03 (current): Phase 27 has eight of ten plans

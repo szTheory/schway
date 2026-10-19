@@ -1,0 +1,89 @@
+{
+  "schema": "schway.m007-final-audit-checks/1",
+  "recorded_at": "2026-10-19T21:26:20.470596+00:00",
+  "checked_head": "242e8cd98c8cc431ffa9c34a5911de1c690a9fec",
+  "documentation_guard": {
+    "argv": [
+      "go",
+      "test",
+      "-json",
+      "./internal/compiler/session",
+      "-run",
+      "^(TestPhase16PublicEmitterConsumerInventory|TestPhase16EmitterInventoryMutationControls|TestPhase16EmitterInventoryRefusalWitnessesResolve|TestPhase16M004ProvenanceRegistryRejectsFaults|TestReconciliationVerdictsCarryTheirObligations|TestVerificationGroundednessFrontierIsPinned|TestVerificationGroundednessThreeClassesAreEmpty|TestVerificationGroundednessCorpusIsNotEmpty|TestVerificationGroundednessClassifier|TestVerificationGroundednessIsNotInert|TestVerificationGroundednessScopeByIllocutionaryRole|TestVerificationGroundednessPerBranch|TestEvidenceReconciliationViewIsCurrent|TestEvidenceReconciliationViewCatchesHandEdit|TestEvidenceReconciliationViewCatchesStaleEntry|TestSummaryCoverageGroundedness)$",
+      "-count=1",
+      "-timeout=120s"
+    ],
+    "gocache": "/tmp/ai-lang-verification-gocache",
+    "parent_timeout_seconds": 150,
+    "exit_code": 0,
+    "elapsed_ms": 3491,
+    "selected_roots": 16,
+    "run_pass_test_names": 144,
+    "json_events": 2137,
+    "stdout_bytes": 826112,
+    "stdout_sha256": "9432e0ec21927eed760f7520eb996f9e225d881c0fc2d6fa7bdbb9c42459ab48",
+    "stderr_bytes": 0,
+    "fail_or_skip_events": 0,
+    "missing_roots": [],
+    "duplicate_run_names": {},
+    "valid": true
+  },
+  "current_verification_statuses": {
+    "33": "passed",
+    "34": "passed",
+    "35": "passed",
+    "36": "passed",
+    "37": "passed",
+    "37.1": "passed",
+    "37.2": "passed",
+    "38": "passed"
+  },
+  "retained_input_hash_checks": {
+    "summaries": 50,
+    "verifications": 8,
+    "preserved_authority_files": 3,
+    "passed": true
+  },
+  "requirement_joins": {
+    "satisfied": 19,
+    "direct": 16,
+    "manual_resolved": 3,
+    "orphaned": 0
+  },
+  "local_markdown_links_checked": 34,
+  "closure_gate": {
+    "command": [
+      "node",
+      ".planning/phases/37.2-close-gap-hosted-m007-regression-contracts/372-check-closure.cjs",
+      "--ledger",
+      ".planning/phases/37.2-close-gap-hosted-m007-regression-contracts/37.2-CLOSURE-LEDGER.json"
+    ],
+    "exit_code": 0,
+    "result": {
+      "valid": true,
+      "problems": []
+    }
+  },
+  "final_binder": {
+    "command": [
+      "sh",
+      "scripts/check-milestone-binding.sh",
+      "final",
+      ".planning/phases/38-milestone-receipts/38-FREEZE.json",
+      ".planning/phases/38-milestone-receipts/38-HOST-RUN.json",
+      ".planning/phases/38-milestone-receipts/38-HOST-UBUNTU.log",
+      ".planning/phases/38-milestone-receipts/38-HOST-MACOS.log"
+    ],
+    "gocache": "/tmp/ai-lang-verification-gocache",
+    "exit_code": 0,
+    "status": "pass",
+    "candidate": "242e8cd98c8cc431ffa9c34a5911de1c690a9fec",
+    "hosts": [
+      "Linux",
+      "macOS"
+    ],
+    "cases_per_host": 106,
+    "codedigest": "096798cfa201b78eeb919e73783a30e2dad40ad9e2b6907dee1300f82f39e46a"
+  },
+  "scope": "Fresh metadata, document guards and retained-evidence consistency only. Product full/race/native-matrix execution remains historical at the frozen source."
+}

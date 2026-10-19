@@ -1,0 +1,1631 @@
+{
+  "schema": "schway.m007-final-audit-inputs/1",
+  "captured_at": "2026-10-19T21:15:13.800453+00:00",
+  "audited_head": "242e8cd98c8cc431ffa9c34a5911de1c690a9fec",
+  "runtime_identity": {
+    "packageName": "@opengsd/gsd-core",
+    "version": "1.18.0"
+  },
+  "summaries": [
+    {
+      "path": ".planning/phases/33-carried-debt-bounded-capture-read-and-generic-freeze-gate/33-01-SUMMARY.md",
+      "sha256": "a0537bbb8780ce5f41309f223f563c4c333d21526c9ab0bf06fe36005ac85881",
+      "sdk": {
+        "path": ".planning/phases/33-carried-debt-bounded-capture-read-and-generic-freeze-gate/33-01-SUMMARY.md",
+        "requirements_completed": [
+          "QLT-13",
+          "QLT-14"
+        ],
+        "key_files": {
+          "created": [
+            "internal/compiler/native/native_phase33_capture_test.go"
+          ],
+          "modified": [
+            ".planning/LANGUAGE-MATURITY.md",
+            ".planning/PRODUCT-ROADMAP.md",
+            ".planning/PROJECT.md",
+            ".planning/MILESTONES.md",
+            ".planning/STATE.md",
+            ".planning/phases/33-carried-debt-bounded-capture-read-and-generic-freeze-gate/33-RESEARCH.md",
+            "internal/compiler/native/native_app.go",
+            "cmd/schway/main_phase321_run_input_test.go",
+            "internal/compiler/session/summary_coverage_test.go"
+          ]
+        }
+      }
+    },
+    {
+      "path": ".planning/phases/33-carried-debt-bounded-capture-read-and-generic-freeze-gate/33-02-SUMMARY.md",
+      "sha256": "afb2193fe1c4166196ea026892d4369f64154423c42bec96d6f8aa203c9ae2ab",
+      "sdk": {
+        "path": ".planning/phases/33-carried-debt-bounded-capture-read-and-generic-freeze-gate/33-02-SUMMARY.md",
+        "requirements_completed": [
+          "QLT-14"
+        ],
+        "key_files": {
+          "created": [
+            "internal/compiler/native/native_phase33_defect_parity_test.go",
+            "internal/compiler/execution/defect_reasons.go",
+            "internal/compiler/interp/interp_phase33_defect_test.go",
+            ".planning/phases/33-carried-debt-bounded-capture-read-and-generic-freeze-gate/33-02-task3-red-evidence.json"
+          ],
+          "modified": [
+            "internal/compiler/interp/interp.go",
+            "internal/compiler/interp/interp_phase321_defect_test.go",
+            "internal/compiler/executionpeer/executionpeer.go",
+            "internal/compiler/cgen/cgen_program.go",
+            "internal/compiler/session/session.go"
+          ]
+        }
+      }
+    },
+    {
+      "path": ".planning/phases/33-carried-debt-bounded-capture-read-and-generic-freeze-gate/33-03-SUMMARY.md",
+      "sha256": "cfc45d079d1f00c8184a4944f677404914f0dc0e96d28ebf32d7d5eb45893652",
+      "sdk": {
+        "path": ".planning/phases/33-carried-debt-bounded-capture-read-and-generic-freeze-gate/33-03-SUMMARY.md",
+        "requirements_completed": [
+          "EVD-16",
+          "QLT-14"
+        ],
+        "key_files": {
+          "created": [
+            "scripts/check-freeze.sh",
+            "scripts/check-receipts.sh",
+            "testdata/receipts/M006.manifest",
+            "internal/compiler/session/session_freeze_gate_test.go",
+            "internal/compiler/session/session_receipt_gate_test.go",
+            "internal/compiler/session/session_gate_differential_test.go"
+          ],
+          "modified": [
+            "scripts/codedigest.sh"
+          ]
+        }
+      }
+    },
+    {
+      "path": ".planning/phases/33-carried-debt-bounded-capture-read-and-generic-freeze-gate/33-04-SUMMARY.md",
+      "sha256": "e24772f3b500a36405633c93fc5331a72d4ae1fce19fbb587bdbb3dabca246f7",
+      "sdk": {
+        "path": ".planning/phases/33-carried-debt-bounded-capture-read-and-generic-freeze-gate/33-04-SUMMARY.md",
+        "requirements_completed": [
+          "EVD-16"
+        ],
+        "key_files": {
+          "created": [
+            "internal/compiler/session/session_gate_retire_test.go"
+          ],
+          "modified": [
+            "internal/compiler/session/session_freeze_gate_test.go",
+            "internal/compiler/session/session_receipt_gate_test.go",
+            "internal/compiler/session/session_gate_differential_test.go",
+            "scripts/verify-phase32.sh",
+            "cmd/schway/main_phase32_routes_test.go",
+            ".planning/milestones/M006-phases/32.1-address-tech-debt-cli-exit-classes-and-module-aware-routes/32.1-VALIDATION.md"
+          ],
+          "deleted": [
+            "internal/compiler/session/session_phase32_freeze_test.go",
+            "internal/compiler/session/session_phase32_gate_test.go",
+            "scripts/check-phase32-freeze.sh",
+            "scripts/check-phase32-receipts.sh"
+          ]
+        }
+      }
+    },
+    {
+      "path": ".planning/phases/33-carried-debt-bounded-capture-read-and-generic-freeze-gate/33-05-SUMMARY.md",
+      "sha256": "64528b53800a25a5532d67bfd237a7b91a57939a892ef42f6a9873e99bc5c13f",
+      "sdk": {
+        "path": ".planning/phases/33-carried-debt-bounded-capture-read-and-generic-freeze-gate/33-05-SUMMARY.md",
+        "requirements_completed": [
+          "EVD-16",
+          "QLT-14",
+          "QLT-15"
+        ],
+        "key_files": {
+          "created": [
+            ".planning/milestones/M006-phases/28-exit-classes-verify-report-and-entry-pruning/28-VALIDATION.md",
+            ".planning/milestones/M006-phases/28-exit-classes-verify-report-and-entry-pruning/28-SECURITY.md",
+            ".planning/phases/33-carried-debt-bounded-capture-read-and-generic-freeze-gate/33-CARRIED-DEBT-DISPOSITION.md"
+          ],
+          "modified": [
+            "internal/compiler/session/session_phase32_receipt_test.go",
+            ".planning/milestones/M006-phases/32.1-address-tech-debt-cli-exit-classes-and-module-aware-routes/32.1-REVIEW-DISPOSITION.md",
+            ".planning/MILESTONES.md",
+            ".planning/PROJECT.md",
+            ".planning/WINDOWS.md",
+            ".planning/milestones/M006-phases/32-clean-checkout-guide-and-final-receipts/32-08-SUMMARY.md",
+            ".planning/milestones/M006-phases/32-clean-checkout-guide-and-final-receipts/32-09-SUMMARY.md",
+            ".planning/milestones/M006-phases/32-clean-checkout-guide-and-final-receipts/32-10-SUMMARY.md",
+            ".planning/milestones/M006-phases/32-clean-checkout-guide-and-final-receipts/32-11-SUMMARY.md",
+            ".planning/milestones/M006-phases/32.1-address-tech-debt-cli-exit-classes-and-module-aware-routes/32.1-06-SUMMARY.md",
+            ".planning/milestones/M006-phases/32.1-address-tech-debt-cli-exit-classes-and-module-aware-routes/32.1-09-SUMMARY.md",
+            ".planning/milestones/M006-phases/32.1-address-tech-debt-cli-exit-classes-and-module-aware-routes/32.1-10-SUMMARY.md",
+            ".planning/milestones/M006-phases/32.1-address-tech-debt-cli-exit-classes-and-module-aware-routes/32.1-11-SUMMARY.md"
+          ]
+        }
+      }
+    },
+    {
+      "path": ".planning/phases/34-agent-diagnostics-floor-and-surface-manifest/34-01-SUMMARY.md",
+      "sha256": "964ee3443fd4e6c8963754ea8ab9de624745b801dddff76c0ba6130f03670143",
+      "sdk": {
+        "path": ".planning/phases/34-agent-diagnostics-floor-and-surface-manifest/34-01-SUMMARY.md",
+        "requirements_completed": [
+          "DX-20",
+          "DX-21",
+          "DX-22",
+          "DX-23"
+        ],
+        "key_files": {
+          "created": [
+            "internal/compiler/session/session_phase34_prechange_test.go",
+            "testdata/phase34/prechange-corpus.json",
+            "internal/compiler/syntax/parser_phase34_baseline_test.go",
+            "testdata/phase34/drafts.json",
+            "testdata/phase34/draft-baseline.json",
+            "internal/compiler/session/session_phase34_compat_test.go",
+            "testdata/phase34/identity-baseline.json"
+          ],
+          "modified": []
+        }
+      }
+    },
+    {
+      "path": ".planning/phases/34-agent-diagnostics-floor-and-surface-manifest/34-02-SUMMARY.md",
+      "sha256": "da4ad443c61fea9e1d36c2caad4754851bfa7f9179061111322bf778b508cece",
+      "sdk": {
+        "path": ".planning/phases/34-agent-diagnostics-floor-and-surface-manifest/34-02-SUMMARY.md",
+        "requirements_completed": [
+          "DX-20"
+        ],
+        "key_files": {
+          "created": [
+            "internal/compiler/protocol/presentation.go",
+            "internal/compiler/diagnostic/diagnostic_phase34_test.go",
+            "internal/compiler/protocol/protocol_phase34_test.go",
+            "docs/diagnostics.md"
+          ],
+          "modified": [
+            "internal/compiler/diagnostic/diagnostic.go",
+            "internal/compiler/protocol/protocol.go",
+            "internal/compiler/session/session.go",
+            "internal/compiler/syntax/parser.go",
+            "internal/compiler/syntax/lexer.go",
+            "cmd/schway/main_phase34_diagnostics_test.go"
+          ]
+        }
+      }
+    },
+    {
+      "path": ".planning/phases/34-agent-diagnostics-floor-and-surface-manifest/34-03-SUMMARY.md",
+      "sha256": "f8444934e912166ec05aa1a50d40e4c0a86d79c11b506e59bc7d7afd04e05f02",
+      "sdk": {
+        "path": ".planning/phases/34-agent-diagnostics-floor-and-surface-manifest/34-03-SUMMARY.md",
+        "requirements_completed": [
+          "DX-20"
+        ],
+        "key_files": {
+          "created": [
+            "internal/compiler/session/session_presentation.go",
+            "internal/compiler/session/session_phase34_presentation_test.go",
+            ".planning/phases/34-agent-diagnostics-floor-and-surface-manifest/34-03-task1-tdd-red-evidence.json",
+            ".planning/phases/34-agent-diagnostics-floor-and-surface-manifest/34-03-task1-tdd-green-evidence.json",
+            ".planning/phases/34-agent-diagnostics-floor-and-surface-manifest/34-03-task1-tracer-final-evidence.json",
+            ".planning/phases/34-agent-diagnostics-floor-and-surface-manifest/34-03-task2-unexpected-green-evidence.json"
+          ],
+          "modified": [
+            "internal/compiler/session/session.go",
+            "internal/compiler/session/session_modules.go",
+            "internal/compiler/protocol/presentation.go"
+          ]
+        }
+      }
+    },
+    {
+      "path": ".planning/phases/34-agent-diagnostics-floor-and-surface-manifest/34-04-SUMMARY.md",
+      "sha256": "e44db676f702ebee9cd70a09bf23f6c44da344d64936ba8f2b63e567dd9c7a13",
+      "sdk": {
+        "path": ".planning/phases/34-agent-diagnostics-floor-and-surface-manifest/34-04-SUMMARY.md",
+        "requirements_completed": [
+          "DX-21"
+        ],
+        "key_files": {
+          "created": [
+            "internal/compiler/syntax/parser_phase34_recovery_test.go",
+            "testdata/phase34/draft-after.json",
+            ".planning/phases/34-agent-diagnostics-floor-and-surface-manifest/34-04-task1-tdd-red-evidence.json",
+            ".planning/phases/34-agent-diagnostics-floor-and-surface-manifest/34-04-task1-tdd-green-evidence.json",
+            ".planning/phases/34-agent-diagnostics-floor-and-surface-manifest/34-04-task1-tracer-final-evidence.json",
+            ".planning/phases/34-agent-diagnostics-floor-and-surface-manifest/34-04-task2-tdd-red-evidence.json",
+            ".planning/phases/34-agent-diagnostics-floor-and-surface-manifest/34-04-task2-tdd-green-evidence.json"
+          ],
+          "modified": [
+            "internal/compiler/syntax/parser.go"
+          ]
+        }
+      }
+    },
+    {
+      "path": ".planning/phases/34-agent-diagnostics-floor-and-surface-manifest/34-05-SUMMARY.md",
+      "sha256": "55f616c747826b4333c9cc3511fda512245a2ef94cd5f96e46c9f53649bbf353",
+      "sdk": {
+        "path": ".planning/phases/34-agent-diagnostics-floor-and-surface-manifest/34-05-SUMMARY.md",
+        "requirements_completed": [
+          "DX-22"
+        ],
+        "key_files": {
+          "created": [
+            "internal/compiler/surface/refusals.go",
+            "internal/compiler/syntax/parser_phase34_refusal_test.go",
+            "internal/compiler/check/check_phase34_refusal_test.go"
+          ],
+          "modified": [
+            "internal/compiler/syntax/lexer.go",
+            "internal/compiler/syntax/parser.go",
+            "internal/compiler/ast/ast.go",
+            "internal/compiler/check/check.go",
+            "internal/compiler/check/scalar.go",
+            "testdata/phase34/draft-after.json"
+          ]
+        }
+      }
+    },
+    {
+      "path": ".planning/phases/34-agent-diagnostics-floor-and-surface-manifest/34-06-SUMMARY.md",
+      "sha256": "b0f7afc75112b5d39c5d3969b933856bcdea8ed296a6acb93567d2e7251a3271",
+      "sdk": {
+        "path": ".planning/phases/34-agent-diagnostics-floor-and-surface-manifest/34-06-SUMMARY.md",
+        "requirements_completed": [
+          "DX-23"
+        ],
+        "key_files": {
+          "created": [
+            "internal/compiler/surfacemanifest/manifest.go",
+            "internal/compiler/surfacemanifest/manifest_test.go",
+            "cmd/schway/main_phase34_surface_test.go",
+            "docs/agent-surface.md"
+          ],
+          "modified": [
+            "cmd/schway/main.go",
+            "cmd/schway/main_phase32_routes_test.go",
+            "internal/compiler/syntax/parser.go",
+            "internal/compiler/check/scalar.go"
+          ]
+        }
+      }
+    },
+    {
+      "path": ".planning/phases/34-agent-diagnostics-floor-and-surface-manifest/34-07-SUMMARY.md",
+      "sha256": "faa28795b7975a86f23a0811bc22b2380cb54e4b023f9f3c6e8bdb6cbbd0a4f8",
+      "sdk": {
+        "path": ".planning/phases/34-agent-diagnostics-floor-and-surface-manifest/34-07-SUMMARY.md",
+        "requirements_completed": [
+          "DX-23"
+        ],
+        "key_files": {
+          "created": [
+            "internal/compiler/session/session_phase34_surface_test.go",
+            "internal/compiler/session/session_phase34_limit_consumers_test.go",
+            "internal/compiler/syntax/parser_phase34_limit_scope_test.go",
+            "testdata/phase34/surface-witnesses.json",
+            "testdata/phase34/surface-census.json"
+          ],
+          "modified": [
+            "internal/compiler/surfacemanifest/manifest.go",
+            "internal/compiler/surfacemanifest/manifest_test.go",
+            "docs/agent-surface.md",
+            ".planning/WINDOWS.md"
+          ]
+        }
+      }
+    },
+    {
+      "path": ".planning/phases/34-agent-diagnostics-floor-and-surface-manifest/34-08-SUMMARY.md",
+      "sha256": "6856a9e07c5f4f43d479b3c20113e67b6f5b445fbbe9f04623278d4fc607c2f4",
+      "sdk": {
+        "path": ".planning/phases/34-agent-diagnostics-floor-and-surface-manifest/34-08-SUMMARY.md",
+        "requirements_completed": [
+          "DX-20",
+          "DX-21",
+          "DX-22",
+          "DX-23"
+        ],
+        "key_files": {
+          "created": [
+            ".planning/phases/34-agent-diagnostics-floor-and-surface-manifest/34-TRANSITION-CHECK.md",
+            "internal/compiler/session/session_phase34_routes_test.go",
+            "cmd/schway/main_phase34_routes_test.go",
+            "cmd/schway-repair/repair_phase34_test.go",
+            "testdata/phase34/compat-deltas.json"
+          ],
+          "modified": [
+            "internal/compiler/session/session.go",
+            "internal/compiler/session/session_app_verify.go",
+            "internal/compiler/session/session_phase6_explain.go",
+            "internal/compiler/session/session_phase6_query.go",
+            "cmd/schway/main.go",
+            "internal/compiler/session/session_phase34_compat_test.go",
+            "testdata/phase16/public-emitter-consumers.json",
+            "internal/compiler/session/session_phase30_inventory_test.go",
+            ".planning/PRODUCT-ROADMAP.md",
+            ".planning/LANGUAGE-MATURITY.md"
+          ]
+        }
+      }
+    },
+    {
+      "path": ".planning/phases/35-bitwise-operators-literal-shifts-and-hex-literals/35-01-SUMMARY.md",
+      "sha256": "3b8da9be955226f1df020d3f5df2d50d6d4acec37fa889e350f838e7c29aff91",
+      "sdk": {
+        "path": ".planning/phases/35-bitwise-operators-literal-shifts-and-hex-literals/35-01-SUMMARY.md",
+        "requirements_completed": [],
+        "key_files": {
+          "created": [
+            "internal/compiler/session/session_phase35_prechange_test.go",
+            "testdata/phase35/prechange-corpus.json",
+            "internal/compiler/check/check_phase35_baseline_test.go",
+            "internal/compiler/syntax/parser_phase35_baseline_test.go",
+            "testdata/phase35/numeric-policy-baseline.json"
+          ],
+          "modified": []
+        }
+      }
+    },
+    {
+      "path": ".planning/phases/35-bitwise-operators-literal-shifts-and-hex-literals/35-02-SUMMARY.md",
+      "sha256": "f9294251b3cb1dda512bde277cc5dfd5543afa33653d709df428565cb880a288",
+      "sdk": {
+        "path": ".planning/phases/35-bitwise-operators-literal-shifts-and-hex-literals/35-02-SUMMARY.md",
+        "requirements_completed": [
+          "BIT-01",
+          "BIT-02",
+          "BIT-03"
+        ],
+        "key_files": {
+          "created": [
+            "internal/compiler/syntax/parser_phase34_recovery_test.go",
+            "internal/compiler/session/session_phase34_compat_test.go",
+            "internal/compiler/syntax/numeric_phase35_test.go",
+            "internal/compiler/check/check_phase35_numeric_test.go",
+            "testdata/phase35/recovery-after.json",
+            ".planning/phases/35-bitwise-operators-literal-shifts-and-hex-literals/35-02-COMPATIBILITY-NOTE.md"
+          ],
+          "modified": [
+            "internal/compiler/syntax/parser.go",
+            "internal/compiler/syntax/format.go",
+            "internal/compiler/surface/refusals.go",
+            "internal/compiler/syntax/parser_phase35_test.go",
+            "internal/compiler/check/check.go",
+            "internal/compiler/session/session_phase35_prechange_test.go",
+            "testdata/phase35/numeric-delta.json"
+          ]
+        }
+      }
+    },
+    {
+      "path": ".planning/phases/35-bitwise-operators-literal-shifts-and-hex-literals/35-03-SUMMARY.md",
+      "sha256": "a3f23ac1ee36f23bc38dc4fb01159f0f2ae4cae3afde626226f75e111a9882f5",
+      "sdk": {
+        "path": ".planning/phases/35-bitwise-operators-literal-shifts-and-hex-literals/35-03-SUMMARY.md",
+        "requirements_completed": [
+          "BIT-01",
+          "BIT-02",
+          "BIT-03"
+        ],
+        "key_files": {
+          "created": [
+            "internal/compiler/core/core_phase35_test.go",
+            "internal/compiler/check/check_phase35_test.go"
+          ],
+          "modified": [
+            "internal/compiler/core/core.go",
+            "internal/compiler/core/core_test.go",
+            "internal/compiler/check/check.go",
+            "internal/compiler/check/scalar.go"
+          ]
+        }
+      }
+    },
+    {
+      "path": ".planning/phases/35-bitwise-operators-literal-shifts-and-hex-literals/35-04-SUMMARY.md",
+      "sha256": "e9700454664f81fe46e5abdd6a5c55c110700641ed3a5cc9755c3e4635987a70",
+      "sdk": {
+        "path": ".planning/phases/35-bitwise-operators-literal-shifts-and-hex-literals/35-04-SUMMARY.md",
+        "requirements_completed": [
+          "BIT-01",
+          "BIT-02"
+        ],
+        "key_files": {
+          "created": [
+            "internal/compiler/corevalidate/corevalidate_phase35_test.go",
+            "internal/compiler/originvalidate/originvalidate_phase35_test.go"
+          ],
+          "modified": [
+            "internal/compiler/corevalidate/corevalidate.go",
+            "internal/compiler/originvalidate/originvalidate.go"
+          ]
+        }
+      }
+    },
+    {
+      "path": ".planning/phases/35-bitwise-operators-literal-shifts-and-hex-literals/35-05-SUMMARY.md",
+      "sha256": "d0032aaa525eae2b8c4e80b112eafddd7292e736efcc3fe809b458fe9fa04326",
+      "sdk": {
+        "path": ".planning/phases/35-bitwise-operators-literal-shifts-and-hex-literals/35-05-SUMMARY.md",
+        "requirements_completed": [],
+        "key_files": {
+          "created": [
+            "examples/bitwise.schway",
+            "testdata/phase35/value-vectors.json",
+            "internal/compiler/pathoracle/pathoracle_phase35_test.go",
+            "internal/compiler/executionpeer/executionpeer_phase35_test.go"
+          ],
+          "modified": [
+            "internal/compiler/interp/interp.go",
+            "internal/compiler/interp/interp_phase35_test.go",
+            "internal/compiler/core/core_test.go",
+            "internal/compiler/pathoracle/pathoracle.go",
+            "internal/compiler/executionpeer/executionpeer.go"
+          ]
+        }
+      }
+    },
+    {
+      "path": ".planning/phases/35-bitwise-operators-literal-shifts-and-hex-literals/35-06-SUMMARY.md",
+      "sha256": "315885f39f79a79d9902b5f1e9dcd62078784b7b9c005623868c873faf731318",
+      "sdk": {
+        "path": ".planning/phases/35-bitwise-operators-literal-shifts-and-hex-literals/35-06-SUMMARY.md",
+        "requirements_completed": [],
+        "key_files": {
+          "created": [
+            "internal/compiler/cgen/cgen_phase35_test.go",
+            "testdata/phase35/shift-sites.json"
+          ],
+          "modified": [
+            "internal/compiler/cgen/cgen_program.go"
+          ]
+        }
+      }
+    },
+    {
+      "path": ".planning/phases/35-bitwise-operators-literal-shifts-and-hex-literals/35-07-SUMMARY.md",
+      "sha256": "1668da5cf567fb1dfcf41d2b4d4c52053db012a4cbf6a393dce9ce40abd946f8",
+      "sdk": {
+        "path": ".planning/phases/35-bitwise-operators-literal-shifts-and-hex-literals/35-07-SUMMARY.md",
+        "requirements_completed": [],
+        "key_files": {
+          "created": [
+            "cmd/schway/main_phase35_test.go",
+            "internal/compiler/session/session_phase35_surface_test.go",
+            "testdata/phase35/surface-witnesses.json",
+            "testdata/phase35/surface-census.json"
+          ],
+          "modified": [
+            "internal/compiler/session/session_phase35_values_test.go",
+            "internal/compiler/session/session_phase34_surface_test.go",
+            "internal/compiler/session/session_phase34_limit_consumers_test.go",
+            "internal/compiler/surfacemanifest/manifest.go",
+            "internal/compiler/surfacemanifest/manifest_test.go"
+          ]
+        }
+      }
+    },
+    {
+      "path": ".planning/phases/35-bitwise-operators-literal-shifts-and-hex-literals/35-08-SUMMARY.md",
+      "sha256": "ccb75e646d83aad799c841267cef06cb42a5637bed79cd957e0ac94d8536e873",
+      "sdk": {
+        "path": ".planning/phases/35-bitwise-operators-literal-shifts-and-hex-literals/35-08-SUMMARY.md",
+        "requirements_completed": [
+          "BIT-01",
+          "BIT-02",
+          "BIT-03",
+          "BIT-04"
+        ],
+        "key_files": {
+          "created": [
+            "internal/compiler/session/session_phase35_adler_test.go",
+            "internal/compiler/session/session_phase35_closeout_test.go",
+            ".planning/phases/35-bitwise-operators-literal-shifts-and-hex-literals/35-COMPATIBILITY-DELTA.md",
+            ".planning/phases/35-bitwise-operators-literal-shifts-and-hex-literals/35-EVIDENCE.md"
+          ],
+          "modified": [
+            "examples/checksum/adler32.schway",
+            "docs/agent-surface.md",
+            ".planning/PRODUCT-ROADMAP.md",
+            ".planning/LANGUAGE-MATURITY.md",
+            ".planning/phases/35-bitwise-operators-literal-shifts-and-hex-literals/35-VALIDATION.md"
+          ]
+        }
+      }
+    },
+    {
+      "path": ".planning/phases/36-scalar-helper-calls/36-01-SUMMARY.md",
+      "sha256": "f1b22d226fc66edb271f045ac274aa66e71d36fb024befa904e4c2a088795505",
+      "sdk": {
+        "path": ".planning/phases/36-scalar-helper-calls/36-01-SUMMARY.md",
+        "requirements_completed": [],
+        "key_files": {
+          "created": [
+            "internal/compiler/session/session_phase36_prechange_test.go",
+            "testdata/phase36/prechange-corpus.json",
+            "testdata/phase36/new-fixture-ledger.json",
+            ".planning/phases/36-scalar-helper-calls/36-01-SUMMARY.md"
+          ],
+          "modified": [
+            ".planning/STATE.md",
+            ".planning/ROADMAP.md",
+            ".planning/WINDOWS.md"
+          ]
+        }
+      }
+    },
+    {
+      "path": ".planning/phases/36-scalar-helper-calls/36-02-SUMMARY.md",
+      "sha256": "ccab95cf7cad8c9816c83da72ccd59073aaf90ba7edd539053fa65ae5d912472",
+      "sdk": {
+        "path": ".planning/phases/36-scalar-helper-calls/36-02-SUMMARY.md",
+        "requirements_completed": [],
+        "key_files": {
+          "created": [
+            "internal/compiler/syntax/parser_phase36_test.go",
+            "internal/compiler/check/check_phase36_scalar_calls_test.go"
+          ],
+          "modified": [
+            "internal/compiler/ast/ast.go",
+            "internal/compiler/syntax/parser.go",
+            "internal/compiler/check/check.go",
+            "internal/compiler/check/scalar.go",
+            "internal/compiler/check/check_phase34_refusal_test.go"
+          ]
+        }
+      }
+    },
+    {
+      "path": ".planning/phases/36-scalar-helper-calls/36-03-SUMMARY.md",
+      "sha256": "6805141d057979d2fe54204b66993af993b0d978fc4483c967c045c91bcb9cf5",
+      "sdk": {
+        "path": ".planning/phases/36-scalar-helper-calls/36-03-SUMMARY.md",
+        "requirements_completed": [],
+        "key_files": {
+          "created": [
+            "internal/compiler/corevalidate/corevalidate_phase36_test.go",
+            "internal/compiler/originvalidate/originvalidate_phase36_test.go",
+            "internal/compiler/pathoracle/pathoracle_phase36_test.go",
+            ".planning/phases/36-scalar-helper-calls/36-03-pathoracle-red.json"
+          ],
+          "modified": [
+            "internal/compiler/corevalidate/corevalidate.go",
+            "internal/compiler/originvalidate/originvalidate.go",
+            "internal/compiler/pathoracle/pathoracle.go"
+          ]
+        }
+      }
+    },
+    {
+      "path": ".planning/phases/36-scalar-helper-calls/36-04-SUMMARY.md",
+      "sha256": "e4bf7065bfc8603ed70a0736865aef4b48de22a39e88d22bfd981909f1d9c8bb",
+      "sdk": {
+        "path": ".planning/phases/36-scalar-helper-calls/36-04-SUMMARY.md",
+        "requirements_completed": [],
+        "key_files": {
+          "created": [
+            "internal/compiler/interp/interp_phase36_test.go",
+            "internal/compiler/executionpeer/executionpeer_phase36_test.go"
+          ],
+          "modified": [
+            "internal/compiler/interp/interp.go",
+            "internal/compiler/executionpeer/executionpeer.go"
+          ]
+        }
+      }
+    },
+    {
+      "path": ".planning/phases/36-scalar-helper-calls/36-05-SUMMARY.md",
+      "sha256": "5d13ed2e64ff7f0373411ffa2b334fcf5ae475128c3f6863517fa6d324b97def",
+      "sdk": {
+        "path": ".planning/phases/36-scalar-helper-calls/36-05-SUMMARY.md",
+        "requirements_completed": [],
+        "key_files": {
+          "created": [
+            "internal/compiler/cgen/cgen_phase36_test.go",
+            "internal/compiler/native/native_phase36_test.go",
+            ".planning/phases/36-scalar-helper-calls/36-05-task1-red-evidence.json",
+            ".planning/phases/36-scalar-helper-calls/36-05-task2-red-evidence.json",
+            ".planning/phases/36-scalar-helper-calls/36-05-task3-red-evidence.json",
+            ".planning/phases/36-scalar-helper-calls/deferred-items.md"
+          ],
+          "modified": [
+            "internal/compiler/cgen/cgen.go",
+            "internal/compiler/cgen/cgen_program.go",
+            ".planning/WINDOWS.md"
+          ]
+        }
+      }
+    },
+    {
+      "path": ".planning/phases/36-scalar-helper-calls/36-06-SUMMARY.md",
+      "sha256": "5e92e418e6b9852a4ca5466cc0f99633ad91806826be781aff89d83f7e701f38",
+      "sdk": {
+        "path": ".planning/phases/36-scalar-helper-calls/36-06-SUMMARY.md",
+        "requirements_completed": [],
+        "key_files": {
+          "created": [
+            "examples/helper_calls/crc_step.schway",
+            "examples/helper_calls/importer.schway",
+            "examples/helper_calls/public.schway",
+            "testdata/phase36/helper-values.json",
+            "internal/compiler/session/session_phase36_byteview_test.go",
+            "internal/compiler/session/session_phase36_calls_test.go",
+            "internal/compiler/session/session_phase36_peer_mutation_test.go",
+            ".planning/phases/36-scalar-helper-calls/36-06-task1-red-evidence.json",
+            ".planning/phases/36-scalar-helper-calls/36-06-task2-red-evidence.json",
+            ".planning/phases/36-scalar-helper-calls/36-06-task3-red-evidence.json"
+          ],
+          "modified": [
+            "testdata/phase36/new-fixture-ledger.json",
+            "cmd/schway/main_phase36_test.go",
+            "internal/compiler/cgen/cgen_program.go"
+          ]
+        }
+      }
+    },
+    {
+      "path": ".planning/phases/36-scalar-helper-calls/36-07-SUMMARY.md",
+      "sha256": "fbbcbafaf2ffeb13132be74ae982fb449cecf2a4e03d2fd31f3069ca7f35f9f6",
+      "sdk": {
+        "path": ".planning/phases/36-scalar-helper-calls/36-07-SUMMARY.md",
+        "requirements_completed": [],
+        "key_files": {
+          "created": [
+            "testdata/phase36/surface-census.json",
+            "testdata/phase36/surface-witnesses.json",
+            "internal/compiler/session/session_phase36_surface_test.go",
+            ".planning/phases/36-scalar-helper-calls/36-07-task1-red-evidence.json",
+            ".planning/phases/36-scalar-helper-calls/36-07-task2-red-evidence.json"
+          ],
+          "modified": [
+            "internal/compiler/surfacemanifest/manifest.go",
+            "internal/compiler/surfacemanifest/manifest_test.go",
+            "internal/compiler/session/session_phase34_surface_test.go",
+            "internal/compiler/session/session_phase35_surface_test.go",
+            ".planning/phases/36-scalar-helper-calls/deferred-items.md"
+          ]
+        }
+      }
+    },
+    {
+      "path": ".planning/phases/36-scalar-helper-calls/36-08-SUMMARY.md",
+      "sha256": "b37ea14f9761a31d215e2d35cd222cb81227cf175f3de698d5fd61dfaefd548b",
+      "sdk": {
+        "path": ".planning/phases/36-scalar-helper-calls/36-08-SUMMARY.md",
+        "requirements_completed": [],
+        "key_files": {
+          "created": [
+            ".planning/phases/36-scalar-helper-calls/36-ACCEPTANCE-EVIDENCE.md",
+            ".planning/phases/36-scalar-helper-calls/36-prohibition-check.test.cjs",
+            ".planning/phases/36-scalar-helper-calls/prohibition-clean.json",
+            ".planning/phases/36-scalar-helper-calls/prohibition-outcome-violation.json",
+            ".planning/phases/36-scalar-helper-calls/prohibition-causal-violation.json",
+            ".planning/phases/36-scalar-helper-calls/36-PROHIBITION-EVIDENCE.md"
+          ],
+          "modified": [
+            ".planning/phases/36-scalar-helper-calls/36-08-PLAN.md",
+            ".planning/PRODUCT-ROADMAP.md",
+            ".planning/LANGUAGE-MATURITY.md"
+          ]
+        }
+      }
+    },
+    {
+      "path": ".planning/phases/37-crc-32-consumer-interpreter-file-route-and-guide/37-01-SUMMARY.md",
+      "sha256": "527a614a920d55ecf00a8e83159c76d3a82e061fa626077464ce781549503420",
+      "sdk": {
+        "path": ".planning/phases/37-crc-32-consumer-interpreter-file-route-and-guide/37-01-SUMMARY.md",
+        "requirements_completed": [
+          "APP-13",
+          "MOD-07",
+          "APP-14"
+        ],
+        "key_files": {
+          "created": [
+            "examples/crc32/lib/crc32.schway",
+            "examples/crc32/crc32.schway",
+            "examples/crc32/crc_low.schway",
+            "examples/crc32/adapter.c",
+            "examples/crc32/adapter.h",
+            "examples/crc32/file_bytes.bindings.json",
+            "testdata/phase37/new-fixture-ledger.json",
+            ".planning/phases/37-crc-32-consumer-interpreter-file-route-and-guide/37-BASELINE.md",
+            ".planning/phases/37-crc-32-consumer-interpreter-file-route-and-guide/37-01-red-evidence.json",
+            ".planning/phases/37-crc-32-consumer-interpreter-file-route-and-guide/37-prohibition-check.test.cjs",
+            ".planning/phases/37-crc-32-consumer-interpreter-file-route-and-guide/37-PROHIBITION-EVIDENCE.md",
+            ".planning/phases/37-crc-32-consumer-interpreter-file-route-and-guide/prohibition-clean.json",
+            ".planning/phases/37-crc-32-consumer-interpreter-file-route-and-guide/prohibition-outcome-violation.json",
+            ".planning/phases/37-crc-32-consumer-interpreter-file-route-and-guide/prohibition-causal-violation.json"
+          ],
+          "modified": [
+            "internal/compiler/session/session_phase37_crc32_test.go",
+            "internal/compiler/session/session_phase34_prechange_test.go",
+            "internal/compiler/session/session_phase36_prechange_test.go",
+            ".planning/phases/37-crc-32-consumer-interpreter-file-route-and-guide/37-01-PLAN.md"
+          ]
+        }
+      }
+    },
+    {
+      "path": ".planning/phases/37-crc-32-consumer-interpreter-file-route-and-guide/37-02-SUMMARY.md",
+      "sha256": "61499a3f9cdb2db9a6154c1526c04215cab5c198a708324dd1ada3d780b69a36",
+      "sdk": {
+        "path": ".planning/phases/37-crc-32-consumer-interpreter-file-route-and-guide/37-02-SUMMARY.md",
+        "requirements_completed": [],
+        "key_files": {
+          "created": [
+            "internal/compiler/interp/filebytes_reader.go",
+            "internal/compiler/interp/filebytes_reader_test.go",
+            "internal/compiler/interp/interp_phase37_test.go",
+            "internal/compiler/session/session_file_application.go",
+            "internal/compiler/session/session_phase37_file_application_test.go",
+            ".planning/phases/37-crc-32-consumer-interpreter-file-route-and-guide/prohibition-interpreter-violation.json"
+          ],
+          "modified": [
+            "internal/compiler/interp/interp.go",
+            ".planning/phases/37-crc-32-consumer-interpreter-file-route-and-guide/37-02-PLAN.md",
+            ".planning/phases/37-crc-32-consumer-interpreter-file-route-and-guide/37-prohibition-check.test.cjs",
+            ".planning/phases/37-crc-32-consumer-interpreter-file-route-and-guide/37-PROHIBITION-EVIDENCE.md"
+          ]
+        }
+      }
+    },
+    {
+      "path": ".planning/phases/37-crc-32-consumer-interpreter-file-route-and-guide/37-03-SUMMARY.md",
+      "sha256": "8fa322027ea8ad30863ad94784b266fb68354ee0554e9ac897c570bab13f1413",
+      "sdk": {
+        "path": ".planning/phases/37-crc-32-consumer-interpreter-file-route-and-guide/37-03-SUMMARY.md",
+        "requirements_completed": [],
+        "key_files": {
+          "created": [
+            "cmd/schway/main_phase37_file_run_test.go",
+            "internal/compiler/session/session_phase37_authority_test.go",
+            ".planning/phases/37-crc-32-consumer-interpreter-file-route-and-guide/37-03-task1-red-evidence.json"
+          ],
+          "modified": [
+            "cmd/schway/main.go",
+            "internal/compiler/session/session_file_application.go"
+          ]
+        }
+      }
+    },
+    {
+      "path": ".planning/phases/37-crc-32-consumer-interpreter-file-route-and-guide/37-04-SUMMARY.md",
+      "sha256": "8118c39de85b2e1685b8d3387b0beed8bbf66836eb11a87f9d3d50a4c84333d8",
+      "sdk": {
+        "path": ".planning/phases/37-crc-32-consumer-interpreter-file-route-and-guide/37-04-SUMMARY.md",
+        "requirements_completed": [],
+        "key_files": {
+          "created": [
+            "internal/compiler/native/native_phase37_filebytes_test.go"
+          ],
+          "modified": [
+            "internal/compiler/interp/filebytes_reader.go",
+            "internal/compiler/interp/filebytes_reader_test.go",
+            "internal/compiler/interp/interp_phase37_test.go"
+          ]
+        }
+      }
+    },
+    {
+      "path": ".planning/phases/37-crc-32-consumer-interpreter-file-route-and-guide/37-05-SUMMARY.md",
+      "sha256": "d3247499e1996c14d8025db135dca967ce3bb914ac56ddca7d0c4744bc77d16d",
+      "sdk": {
+        "path": ".planning/phases/37-crc-32-consumer-interpreter-file-route-and-guide/37-05-SUMMARY.md",
+        "requirements_completed": [],
+        "key_files": {
+          "created": [
+            "examples/crc32/crc32.expected.json",
+            "internal/compiler/testsupport/crc32_oracle.go",
+            "internal/compiler/testsupport/crc32_oracle_test.go",
+            "cmd/schway/main_phase37_matrix_test.go"
+          ],
+          "modified": []
+        }
+      }
+    },
+    {
+      "path": ".planning/phases/37-crc-32-consumer-interpreter-file-route-and-guide/37-06-SUMMARY.md",
+      "sha256": "569ac0ca8c5e40b3a3dbc3cceb8420966b4a2a861c08b9e1ff7e58447e79fe08",
+      "sdk": {
+        "path": ".planning/phases/37-crc-32-consumer-interpreter-file-route-and-guide/37-06-SUMMARY.md",
+        "requirements_completed": [],
+        "key_files": {
+          "created": [
+            "cmd/schway/main_phase37_crc32_controls_test.go",
+            "internal/compiler/session/session_phase37_reuse_test.go"
+          ],
+          "modified": [
+            ".planning/phases/37-crc-32-consumer-interpreter-file-route-and-guide/37-06-PLAN.md"
+          ]
+        }
+      }
+    },
+    {
+      "path": ".planning/phases/37-crc-32-consumer-interpreter-file-route-and-guide/37-07-SUMMARY.md",
+      "sha256": "b339acf077704e81c10e3b968a0ca6742fe4148c19e25b89ed8c6ce4c18f75b5",
+      "sdk": {
+        "path": ".planning/phases/37-crc-32-consumer-interpreter-file-route-and-guide/37-07-SUMMARY.md",
+        "requirements_completed": [],
+        "key_files": {
+          "created": [
+            "cmd/schway/main_phase37_inventory_test.go",
+            "internal/compiler/session/session_phase37_surface_test.go",
+            "testdata/phase37/surface-witnesses.json"
+          ],
+          "modified": [
+            "cmd/schway/main.go",
+            "cmd/schway/main_phase32_routes_test.go",
+            "cmd/schway/main_phase34_routes_test.go",
+            "README.md",
+            "internal/compiler/session/session_phase28_exitdocs_test.go",
+            "internal/compiler/session/session_phase34_limit_consumers_test.go",
+            "internal/compiler/session/session_phase34_surface_test.go",
+            "internal/compiler/surfacemanifest/manifest.go",
+            "internal/compiler/surfacemanifest/manifest_test.go"
+          ]
+        }
+      }
+    },
+    {
+      "path": ".planning/phases/37-crc-32-consumer-interpreter-file-route-and-guide/37-08-SUMMARY.md",
+      "sha256": "2cc675f60fe83868199fbd82c7f366f5b8dc444bf23ab92e25889fc07a3a56aa",
+      "sdk": {
+        "path": ".planning/phases/37-crc-32-consumer-interpreter-file-route-and-guide/37-08-SUMMARY.md",
+        "requirements_completed": [],
+        "key_files": {
+          "created": [
+            "examples/crc32/README.md",
+            "cmd/schway/main_phase37_guide_test.go",
+            ".planning/phases/37-crc-32-consumer-interpreter-file-route-and-guide/37-ACCEPTANCE-EVIDENCE.md",
+            ".planning/phases/37-crc-32-consumer-interpreter-file-route-and-guide/37-TRANSITION-CHECK.md"
+          ],
+          "modified": [
+            ".planning/phases/37-crc-32-consumer-interpreter-file-route-and-guide/37-VALIDATION.md",
+            ".planning/phases/37-crc-32-consumer-interpreter-file-route-and-guide/37-PROHIBITION-EVIDENCE.md",
+            ".planning/PRODUCT-ROADMAP.md",
+            ".planning/LANGUAGE-MATURITY.md",
+            ".planning/STATE.md",
+            ".planning/ROADMAP.md"
+          ]
+        }
+      }
+    },
+    {
+      "path": ".planning/phases/37-crc-32-consumer-interpreter-file-route-and-guide/37-09-SUMMARY.md",
+      "sha256": "04d00969c9e56adc1af9a3fc87a7c67feb5f619c7afd75160f817e57d54d1146",
+      "sdk": {
+        "path": ".planning/phases/37-crc-32-consumer-interpreter-file-route-and-guide/37-09-SUMMARY.md",
+        "requirements_completed": [],
+        "key_files": {
+          "created": [
+            ".planning/phases/37-crc-32-consumer-interpreter-file-route-and-guide/37-REMEDIATION-EVIDENCE.md"
+          ],
+          "modified": [
+            "examples/crc32/lib/crc32.schway",
+            "testdata/phase37/new-fixture-ledger.json",
+            "internal/compiler/session/session_phase37_crc32_test.go",
+            "internal/compiler/session/session_phase37_reuse_test.go",
+            "cmd/schway/main_phase37_crc32_controls_test.go",
+            "internal/compiler/interp/interp_phase37_test.go",
+            "internal/compiler/interp/filebytes_reader_test.go",
+            ".planning/phases/37-crc-32-consumer-interpreter-file-route-and-guide/37-PROHIBITION-EVIDENCE.md"
+          ]
+        }
+      }
+    },
+    {
+      "path": ".planning/phases/37.1-close-gap-legacy-terminal-outcomes/37.1-01-SUMMARY.md",
+      "sha256": "f020d66b7c35f314be4dc69c08c67c8d95d96a1cec62040a45350fd3ee85d2f6",
+      "sdk": {
+        "path": ".planning/phases/37.1-close-gap-legacy-terminal-outcomes/37.1-01-SUMMARY.md",
+        "requirements_completed": [],
+        "key_files": {
+          "created": [
+            "internal/compiler/executionpeer/executionpeer_phase371_test.go",
+            ".planning/phases/37.1-close-gap-legacy-terminal-outcomes/371-prohibition-check.test.cjs",
+            ".planning/phases/37.1-close-gap-legacy-terminal-outcomes/prohibition-clean.json",
+            ".planning/phases/37.1-close-gap-legacy-terminal-outcomes/prohibition-defect-violation.json",
+            ".planning/phases/37.1-close-gap-legacy-terminal-outcomes/371-PROHIBITION-PROJECTION.json"
+          ],
+          "modified": [
+            "internal/compiler/executionpeer/executionpeer.go"
+          ]
+        }
+      }
+    },
+    {
+      "path": ".planning/phases/37.1-close-gap-legacy-terminal-outcomes/37.1-02-SUMMARY.md",
+      "sha256": "226ec70d4b1b0626c5f96cd9d05ac657fd658af1881a30f05e9b825fad11e547",
+      "sdk": {
+        "path": ".planning/phases/37.1-close-gap-legacy-terminal-outcomes/37.1-02-SUMMARY.md",
+        "requirements_completed": [],
+        "key_files": {
+          "created": [
+            ".planning/phases/37.1-close-gap-legacy-terminal-outcomes/prohibition-failure-violation.json"
+          ],
+          "modified": [
+            "internal/compiler/executionpeer/executionpeer.go",
+            "internal/compiler/executionpeer/executionpeer_phase371_test.go",
+            "internal/compiler/executionpeer/executionpeer_phase33_terminal_test.go",
+            "internal/compiler/session/session_phase24_model_test.go",
+            ".planning/phases/37.1-close-gap-legacy-terminal-outcomes/371-prohibition-check.test.cjs",
+            ".planning/phases/37.1-close-gap-legacy-terminal-outcomes/371-PROHIBITION-PROJECTION.json"
+          ]
+        }
+      }
+    },
+    {
+      "path": ".planning/phases/37.1-close-gap-legacy-terminal-outcomes/37.1-03-SUMMARY.md",
+      "sha256": "0719d15c871f4ede9673245b83a3ee0ee10a35c347a92eb3b326a8a1103bcd90",
+      "sdk": {
+        "path": ".planning/phases/37.1-close-gap-legacy-terminal-outcomes/37.1-03-SUMMARY.md",
+        "requirements_completed": [],
+        "key_files": {
+          "created": [
+            "internal/compiler/session/session_phase371_defect_reason_test.go",
+            "internal/compiler/session/session_phase371_compatibility_test.go",
+            "testdata/phase371/pre-emitter-census.json",
+            "testdata/phase371/compatibility-amendments.json",
+            ".planning/phases/37.1-close-gap-legacy-terminal-outcomes/deferred-items.md"
+          ],
+          "modified": [
+            "internal/compiler/syntax/parser.go",
+            "internal/compiler/corevalidate/corevalidate.go",
+            "internal/compiler/session/session_phase34_prechange_test.go",
+            "internal/compiler/session/session_phase36_prechange_test.go"
+          ]
+        }
+      }
+    },
+    {
+      "path": ".planning/phases/37.1-close-gap-legacy-terminal-outcomes/37.1-04-SUMMARY.md",
+      "sha256": "e7c6be56fc37e34c2d6e38d69cfa538913af607fcc4af8ee8f5b90e3afd578a3",
+      "sdk": {
+        "path": ".planning/phases/37.1-close-gap-legacy-terminal-outcomes/37.1-04-SUMMARY.md",
+        "requirements_completed": [],
+        "key_files": {
+          "created": [
+            "internal/compiler/cgen/cgen_phase371_legacy_defect_test.go",
+            ".planning/phases/37.1-close-gap-legacy-terminal-outcomes/prohibition-baseline-violation.json",
+            ".planning/phases/37.1-close-gap-legacy-terminal-outcomes/prohibition-reason-violation.json",
+            ".planning/phases/37.1-close-gap-legacy-terminal-outcomes/371-PROHIBITION-EVIDENCE.md"
+          ],
+          "modified": [
+            "internal/compiler/cgen/cgen_program.go",
+            "internal/compiler/session/session_phase371_compatibility_test.go",
+            "testdata/phase371/compatibility-amendments.json",
+            ".planning/phases/37.1-close-gap-legacy-terminal-outcomes/371-prohibition-check.test.cjs",
+            ".planning/phases/37.1-close-gap-legacy-terminal-outcomes/371-PROHIBITION-PROJECTION.json"
+          ]
+        }
+      }
+    },
+    {
+      "path": ".planning/phases/37.2-close-gap-hosted-m007-regression-contracts/37.2-01-SUMMARY.md",
+      "sha256": "bb5480028f537ab64165f40e11121251a2710d4e2e3b4aefe575b3cdfd929775",
+      "sdk": {
+        "path": ".planning/phases/37.2-close-gap-hosted-m007-regression-contracts/37.2-01-SUMMARY.md",
+        "requirements_completed": [],
+        "key_files": {
+          "created": [],
+          "modified": [
+            "cmd/schway/main_exitcode_test.go",
+            "internal/compiler/check/check_blame_test.go",
+            "internal/compiler/check/check_ordering_stability_test.go",
+            "internal/compiler/syntax/syntax_phase30_internal_test.go",
+            "internal/compiler/syntax/syntax_test.go"
+          ]
+        }
+      }
+    },
+    {
+      "path": ".planning/phases/37.2-close-gap-hosted-m007-regression-contracts/37.2-02-SUMMARY.md",
+      "sha256": "7ee7f36be6e511fe858d7c4a93c919b47d37df1abc48f828c0aa78d38eb3ba08",
+      "sdk": {
+        "path": ".planning/phases/37.2-close-gap-hosted-m007-regression-contracts/37.2-02-SUMMARY.md",
+        "requirements_completed": [],
+        "key_files": {
+          "created": [],
+          "modified": [
+            "internal/compiler/corevalidate/corevalidate.go",
+            "internal/compiler/corevalidate/corevalidate_call_argument_consume_internal_test.go",
+            "internal/compiler/corevalidate/corevalidate_test.go",
+            "internal/compiler/session/session.go",
+            "internal/compiler/session/session_peer_gate_test.go",
+            "internal/compiler/session/session_phase272_scalar_test.go",
+            "internal/compiler/session/session_phase30_gate_test.go",
+            "internal/compiler/session/session_phase30_modules_test.go",
+            "internal/compiler/session/session_phase7_export_test.go"
+          ]
+        }
+      }
+    },
+    {
+      "path": ".planning/phases/37.2-close-gap-hosted-m007-regression-contracts/37.2-03-SUMMARY.md",
+      "sha256": "9bb0cf510417ac43c0686092e00111ce818bc5dd682d143e56f9206a4302d935",
+      "sdk": {
+        "path": ".planning/phases/37.2-close-gap-hosted-m007-regression-contracts/37.2-03-SUMMARY.md",
+        "requirements_completed": [],
+        "key_files": {
+          "created": [
+            ".planning/phases/37.2-close-gap-hosted-m007-regression-contracts/37.2-03-SUMMARY.md"
+          ],
+          "modified": [
+            "cmd/schway/main_phase37_guide_test.go",
+            "internal/compiler/cgen/cgen_phase36_test.go",
+            "internal/compiler/check/check_phase35_baseline_test.go",
+            "internal/compiler/check/check_phase36_scalar_calls_test.go",
+            "internal/compiler/interp/interp_phase37_test.go",
+            "internal/compiler/session/session_phase34_prechange_test.go",
+            "internal/compiler/session/session_phase35_peer_mutation_test.go",
+            "internal/compiler/session/session_phase35_prechange_test.go",
+            "internal/compiler/session/session_phase36_calls_test.go",
+            "internal/compiler/session/session_phase36_peer_mutation_test.go",
+            "internal/compiler/session/session_phase36_prechange_test.go",
+            "internal/compiler/session/session_phase371_compatibility_test.go",
+            "internal/compiler/session/session_phase38_receipts_test.go",
+            "internal/compiler/syntax/parser_phase35_baseline_test.go"
+          ]
+        }
+      }
+    },
+    {
+      "path": ".planning/phases/37.2-close-gap-hosted-m007-regression-contracts/37.2-04-SUMMARY.md",
+      "sha256": "e467fa3c59ba5f595a8e3d3f63e8e1eeae1efecf12133a1612becf7d386fb9d8",
+      "sdk": {
+        "path": ".planning/phases/37.2-close-gap-hosted-m007-regression-contracts/37.2-04-SUMMARY.md",
+        "requirements_completed": [],
+        "key_files": {
+          "created": [
+            ".planning/phases/37.2-close-gap-hosted-m007-regression-contracts/37.2-04-SUMMARY.md"
+          ],
+          "modified": [
+            ".planning/phases/37.2-close-gap-hosted-m007-regression-contracts/37.2-03-SUMMARY.md",
+            ".planning/phases/37.2-close-gap-hosted-m007-regression-contracts/37.2-04-PLAN.md",
+            "internal/compiler/native/native_phase31_controls_test.go",
+            "internal/compiler/session/session_phase28_manifest_test.go",
+            "internal/compiler/session/session_phase30_prechange_test.go",
+            "internal/compiler/session/session_phase31_move_test.go",
+            "internal/compiler/session/session_phase35_admission_mutation_test.go",
+            "internal/compiler/session/session_phase36_byteview_test.go"
+          ]
+        }
+      }
+    },
+    {
+      "path": ".planning/phases/37.2-close-gap-hosted-m007-regression-contracts/37.2-05-SUMMARY.md",
+      "sha256": "caa45a7255414debf77fdac4accec078ff3a2c49611409c837ab5357a5e4b2b9",
+      "sdk": {
+        "path": ".planning/phases/37.2-close-gap-hosted-m007-regression-contracts/37.2-05-SUMMARY.md",
+        "requirements_completed": [],
+        "key_files": {
+          "created": [
+            ".planning/phases/37.2-close-gap-hosted-m007-regression-contracts/372-check-closure.cjs",
+            ".planning/phases/37.2-close-gap-hosted-m007-regression-contracts/372-check-closure.test.cjs",
+            ".planning/phases/37.2-close-gap-hosted-m007-regression-contracts/37.2-CLOSURE-LEDGER.json",
+            ".planning/phases/37.2-close-gap-hosted-m007-regression-contracts/37.2-REVIEW.md",
+            ".planning/phases/37.2-close-gap-hosted-m007-regression-contracts/37.2-SECURITY.md"
+          ],
+          "modified": [
+            "internal/compiler/session/session_phase38_receipts_test.go",
+            "internal/compiler/session/session_peer_gate_test.go",
+            "internal/compiler/session/session_phase30_modules_test.go",
+            "internal/compiler/native/native_phase37_filebytes_test.go",
+            "internal/compiler/testsupport/crc32_oracle.go",
+            "internal/compiler/session/session_test.go",
+            ".planning/phases/37.2-close-gap-hosted-m007-regression-contracts/37.2-VALIDATION.md",
+            ".planning/M007-MILESTONE-AUDIT.md"
+          ]
+        }
+      }
+    },
+    {
+      "path": ".planning/phases/38-milestone-receipts/38-01-SUMMARY.md",
+      "sha256": "80359cb0da8507f995f2a7788a5f1b8eab34b702c97b93b4b2a3f65161f1a017",
+      "sdk": {
+        "path": ".planning/phases/38-milestone-receipts/38-01-SUMMARY.md",
+        "requirements_completed": [],
+        "key_files": {
+          "created": [
+            "scripts/check-milestone-binding.sh",
+            "testdata/receipts/M007.manifest",
+            "internal/compiler/session/session_phase38_receipts_test.go",
+            ".planning/phases/38-milestone-receipts/38-FREEZE.json"
+          ],
+          "modified": [
+            "scripts/verify-phase32.sh",
+            ".github/workflows/ci.yml",
+            ".planning/M007-MILESTONE-AUDIT.md",
+            ".planning/phases/38-milestone-receipts/38-VALIDATION.md"
+          ]
+        }
+      }
+    },
+    {
+      "path": ".planning/phases/38-milestone-receipts/38-02-SUMMARY.md",
+      "sha256": "362e79d91c15df6813c9fc01df2fec57e158e0b1e39a1acb9d020c55e50bb58d",
+      "sdk": {
+        "path": ".planning/phases/38-milestone-receipts/38-02-SUMMARY.md",
+        "requirements_completed": [],
+        "key_files": {
+          "created": [],
+          "modified": [
+            ".planning/phases/38-milestone-receipts/38-REMOTE-AUTHORIZATION.md",
+            ".planning/phases/38-milestone-receipts/38-HOST-OBSERVATION.md"
+          ]
+        }
+      }
+    },
+    {
+      "path": ".planning/phases/38-milestone-receipts/38-03-SUMMARY.md",
+      "sha256": "b8365d48a0251d33957256d3e602d08286198137110b7b58a1b77c1f6b15a8f9",
+      "sdk": {
+        "path": ".planning/phases/38-milestone-receipts/38-03-SUMMARY.md",
+        "requirements_completed": [
+          "EVD-17"
+        ],
+        "key_files": {
+          "created": [
+            ".planning/phases/38-milestone-receipts/38-HOST-RUN.json",
+            ".planning/phases/38-milestone-receipts/38-HOST-UBUNTU.log",
+            ".planning/phases/38-milestone-receipts/38-HOST-MACOS.log",
+            ".planning/phases/38-milestone-receipts/38-RECEIPT.md",
+            ".planning/phases/38-milestone-receipts/38-TRANSITION.md"
+          ],
+          "modified": [
+            ".planning/phases/38-milestone-receipts/38-VALIDATION.md",
+            ".planning/phases/38-milestone-receipts/38-FREEZE.json",
+            ".planning/REQUIREMENTS.md",
+            ".planning/PRODUCT-ROADMAP.md",
+            ".planning/LANGUAGE-MATURITY.md"
+          ]
+        }
+      }
+    }
+  ],
+  "verifications": [
+    {
+      "path": ".planning/phases/33-carried-debt-bounded-capture-read-and-generic-freeze-gate/33-VERIFICATION.md",
+      "sha256": "815e490afcc03c05a47992c4619a127820db888ee774d55d84a0c8ce5314c0ec",
+      "sdk": {
+        "status": "passed",
+        "next_action": "Verification passed \u2014 continue.",
+        "next_command": "",
+        "route": ""
+      }
+    },
+    {
+      "path": ".planning/phases/34-agent-diagnostics-floor-and-surface-manifest/34-VERIFICATION.md",
+      "sha256": "d75cf1af05fb7a7d6428de3b46cb288f37ced6322414e8e8bd54dabe02e22704",
+      "sdk": {
+        "status": "passed",
+        "next_action": "Verification passed \u2014 continue.",
+        "next_command": "",
+        "route": ""
+      }
+    },
+    {
+      "path": ".planning/phases/35-bitwise-operators-literal-shifts-and-hex-literals/35-VERIFICATION.md",
+      "sha256": "e96848cad1d0dfde6424f4bcfc1ef95059b79cbb3ee2f88fbeee17d19fc7c824",
+      "sdk": {
+        "status": "passed",
+        "next_action": "Verification passed \u2014 continue.",
+        "next_command": "",
+        "route": ""
+      }
+    },
+    {
+      "path": ".planning/phases/36-scalar-helper-calls/36-VERIFICATION.md",
+      "sha256": "09f678091313a39cfe9c67db9476b61bc2a3e9574d0a10bc5413001d8a41cf35",
+      "sdk": {
+        "status": "passed",
+        "next_action": "Verification passed \u2014 continue.",
+        "next_command": "",
+        "route": ""
+      }
+    },
+    {
+      "path": ".planning/phases/37-crc-32-consumer-interpreter-file-route-and-guide/37-VERIFICATION.md",
+      "sha256": "847d5a21d9e52c374b3d6f0cc160cc711d48294e601b9d96a4725c283b666302",
+      "sdk": {
+        "status": "passed",
+        "next_action": "Verification passed \u2014 continue.",
+        "next_command": "",
+        "route": ""
+      }
+    },
+    {
+      "path": ".planning/phases/37.1-close-gap-legacy-terminal-outcomes/37.1-VERIFICATION.md",
+      "sha256": "53ba0600158337fbbc49abd509ee63cc5f556f98530f16d298480ba16845497a",
+      "sdk": {
+        "status": "passed",
+        "next_action": "Verification passed \u2014 continue.",
+        "next_command": "",
+        "route": ""
+      }
+    },
+    {
+      "path": ".planning/phases/37.2-close-gap-hosted-m007-regression-contracts/37.2-VERIFICATION.md",
+      "sha256": "f28b8b336fcc75f89ef1d2facc65fd624660eabaffdc6407a126808c19bd9c51",
+      "sdk": {
+        "status": "passed",
+        "next_action": "Verification passed \u2014 continue.",
+        "next_command": "",
+        "route": ""
+      }
+    },
+    {
+      "path": ".planning/phases/38-milestone-receipts/38-VERIFICATION.md",
+      "sha256": "e2ae908b93dc62371785fb72a9840445cd93df1c5eb2dbae4f80b9018437abc2",
+      "sdk": {
+        "status": "passed",
+        "next_action": "Verification passed \u2014 continue.",
+        "next_command": "",
+        "route": ""
+      }
+    }
+  ],
+  "requirements_sha256": "45202fe2a1e1832497d5f08661069eb9ba2fd31e767392eb84a773854fa03075",
+  "audit_assembled_at": "2026-10-19T21:25:15.852667+00:00",
+  "phases": [
+    {
+      "number": "33",
+      "sdk_find_phase": {
+        "found": true,
+        "directory": ".planning/phases/33-carried-debt-bounded-capture-read-and-generic-freeze-gate",
+        "phase_number": "33",
+        "phase_name": "carried-debt-bounded-capture-read-and-generic-freeze-gate",
+        "plans": [
+          "33-01-PLAN.md",
+          "33-02-PLAN.md",
+          "33-03-PLAN.md",
+          "33-04-PLAN.md",
+          "33-05-PLAN.md"
+        ],
+        "summaries": [
+          "33-01-SUMMARY.md",
+          "33-02-SUMMARY.md",
+          "33-03-SUMMARY.md",
+          "33-04-SUMMARY.md",
+          "33-05-SUMMARY.md"
+        ],
+        "plan_count": 5,
+        "summary_count": 5,
+        "plan_count_all": 5
+      },
+      "validation_path": ".planning/phases/33-carried-debt-bounded-capture-read-and-generic-freeze-gate/33-VALIDATION.md",
+      "validation_sha256": "a1c28643351257af24d85bbeb71863cb6b62f861648817a85ae799b840799e65",
+      "validation_fields": {
+        "phase": "33",
+        "slug": "carried-debt-bounded-capture-read-and-generic-freeze-gate",
+        "status": "validated",
+        "nyquist_compliant": "true",
+        "wave_0_complete": "true",
+        "created": "2026-10-13"
+      },
+      "nyquist": "COMPLIANT"
+    },
+    {
+      "number": "34",
+      "sdk_find_phase": {
+        "found": true,
+        "directory": ".planning/phases/34-agent-diagnostics-floor-and-surface-manifest",
+        "phase_number": "34",
+        "phase_name": "agent-diagnostics-floor-and-surface-manifest",
+        "plans": [
+          "34-01-PLAN.md",
+          "34-02-PLAN.md",
+          "34-03-PLAN.md",
+          "34-04-PLAN.md",
+          "34-05-PLAN.md",
+          "34-06-PLAN.md",
+          "34-07-PLAN.md",
+          "34-08-PLAN.md"
+        ],
+        "summaries": [
+          "34-01-SUMMARY.md",
+          "34-02-SUMMARY.md",
+          "34-03-SUMMARY.md",
+          "34-04-SUMMARY.md",
+          "34-05-SUMMARY.md",
+          "34-06-SUMMARY.md",
+          "34-07-SUMMARY.md",
+          "34-08-SUMMARY.md"
+        ],
+        "plan_count": 8,
+        "summary_count": 8,
+        "plan_count_all": 8
+      },
+      "validation_path": ".planning/phases/34-agent-diagnostics-floor-and-surface-manifest/34-VALIDATION.md",
+      "validation_sha256": "edb5ea828e4bb4cd62f3d0151b6d472d20d77e6fd8e6fa9255930f6e4c6ef580",
+      "validation_fields": {
+        "phase": "34",
+        "slug": "agent-diagnostics-floor-and-surface-manifest",
+        "status": "validated",
+        "nyquist_compliant": "true",
+        "wave_0_complete": "true",
+        "created": "2026-10-13"
+      },
+      "nyquist": "COMPLIANT"
+    },
+    {
+      "number": "35",
+      "sdk_find_phase": {
+        "found": true,
+        "directory": ".planning/phases/35-bitwise-operators-literal-shifts-and-hex-literals",
+        "phase_number": "35",
+        "phase_name": "bitwise-operators-literal-shifts-and-hex-literals",
+        "plans": [
+          "35-01-PLAN.md",
+          "35-02-PLAN.md",
+          "35-03-PLAN.md",
+          "35-04-PLAN.md",
+          "35-05-PLAN.md",
+          "35-06-PLAN.md",
+          "35-07-PLAN.md",
+          "35-08-PLAN.md"
+        ],
+        "summaries": [
+          "35-01-SUMMARY.md",
+          "35-02-SUMMARY.md",
+          "35-03-SUMMARY.md",
+          "35-04-SUMMARY.md",
+          "35-05-SUMMARY.md",
+          "35-06-SUMMARY.md",
+          "35-07-SUMMARY.md",
+          "35-08-SUMMARY.md"
+        ],
+        "plan_count": 8,
+        "summary_count": 8,
+        "plan_count_all": 8,
+        "warning": "Found 1 plan-shaped file(s) in this phase that don't match the canonical naming convention \"{padded_phase}-{NN}-PLAN.md\" (or bare \"PLAN.md\") and were skipped: \"35-PLAN-CHECK.md\". Rename to the canonical form (e.g. \"01-01-PLAN.md\") so the executor can detect them. See agents/gsd-planner.md write_phase_prompt step for the full contract."
+      },
+      "validation_path": ".planning/phases/35-bitwise-operators-literal-shifts-and-hex-literals/35-VALIDATION.md",
+      "validation_sha256": "12ea44354323f46a0b8df66368f97c93dea08f9261c42235a79113307d51b4d5",
+      "validation_fields": {
+        "phase": "35",
+        "slug": "bitwise-operators-literal-shifts-and-hex-literals",
+        "status": "validated",
+        "nyquist_compliant": "true",
+        "wave_0_complete": "true",
+        "created": "2026-10-14"
+      },
+      "nyquist": "COMPLIANT"
+    },
+    {
+      "number": "36",
+      "sdk_find_phase": {
+        "found": true,
+        "directory": ".planning/phases/36-scalar-helper-calls",
+        "phase_number": "36",
+        "phase_name": "scalar-helper-calls",
+        "plans": [
+          "36-01-PLAN.md",
+          "36-02-PLAN.md",
+          "36-03-PLAN.md",
+          "36-04-PLAN.md",
+          "36-05-PLAN.md",
+          "36-06-PLAN.md",
+          "36-07-PLAN.md",
+          "36-08-PLAN.md"
+        ],
+        "summaries": [
+          "36-01-SUMMARY.md",
+          "36-02-SUMMARY.md",
+          "36-03-SUMMARY.md",
+          "36-04-SUMMARY.md",
+          "36-05-SUMMARY.md",
+          "36-06-SUMMARY.md",
+          "36-07-SUMMARY.md",
+          "36-08-SUMMARY.md"
+        ],
+        "plan_count": 8,
+        "summary_count": 8,
+        "plan_count_all": 8
+      },
+      "validation_path": ".planning/phases/36-scalar-helper-calls/36-VALIDATION.md",
+      "validation_sha256": "b931268e28a4ca3777d83c6b68fa23660998234cf0138fbc1f9dfb3f449a724f",
+      "validation_fields": {
+        "phase": "36",
+        "slug": "scalar-helper-calls",
+        "status": "validated",
+        "nyquist_compliant": "true",
+        "wave_0_complete": "true",
+        "created": "2026-10-14",
+        "validated": "2026-10-16",
+        "source_revision": "52cdc9954297e0d002d4fa8ca20fe444ddb32f85"
+      },
+      "nyquist": "COMPLIANT"
+    },
+    {
+      "number": "37",
+      "sdk_find_phase": {
+        "found": true,
+        "directory": ".planning/phases/37-crc-32-consumer-interpreter-file-route-and-guide",
+        "phase_number": "37",
+        "phase_name": "crc-32-consumer-interpreter-file-route-and-guide",
+        "plans": [
+          "37-01-PLAN.md",
+          "37-02-PLAN.md",
+          "37-03-PLAN.md",
+          "37-04-PLAN.md",
+          "37-05-PLAN.md",
+          "37-06-PLAN.md",
+          "37-07-PLAN.md",
+          "37-08-PLAN.md",
+          "37-09-PLAN.md"
+        ],
+        "summaries": [
+          "37-01-SUMMARY.md",
+          "37-02-SUMMARY.md",
+          "37-03-SUMMARY.md",
+          "37-04-SUMMARY.md",
+          "37-05-SUMMARY.md",
+          "37-06-SUMMARY.md",
+          "37-07-SUMMARY.md",
+          "37-08-SUMMARY.md",
+          "37-09-SUMMARY.md"
+        ],
+        "plan_count": 9,
+        "summary_count": 9,
+        "plan_count_all": 9,
+        "warning": "Found 1 plan-shaped file(s) in this phase that don't match the canonical naming convention \"{padded_phase}-{NN}-PLAN.md\" (or bare \"PLAN.md\") and were skipped: \"37-PLAN-CHECK.md\". Rename to the canonical form (e.g. \"01-01-PLAN.md\") so the executor can detect them. See agents/gsd-planner.md write_phase_prompt step for the full contract."
+      },
+      "validation_path": ".planning/phases/37-crc-32-consumer-interpreter-file-route-and-guide/37-VALIDATION.md",
+      "validation_sha256": "fcd4ccedb7f5abdd0e486f7e7837a7776daa5d6ce6c9e40c8591be5f962b3bbf",
+      "validation_fields": {
+        "phase": "37",
+        "slug": "crc-32-consumer-interpreter-file-route-and-guide",
+        "status": "validated",
+        "nyquist_compliant": "true",
+        "wave_0_complete": "true",
+        "created": "2026-10-15"
+      },
+      "nyquist": "COMPLIANT"
+    },
+    {
+      "number": "37.1",
+      "sdk_find_phase": {
+        "found": true,
+        "directory": ".planning/phases/37.1-close-gap-legacy-terminal-outcomes",
+        "phase_number": "37.1",
+        "phase_name": "close-gap-legacy-terminal-outcomes",
+        "plans": [
+          "37.1-01-PLAN.md",
+          "37.1-02-PLAN.md",
+          "37.1-03-PLAN.md",
+          "37.1-04-PLAN.md"
+        ],
+        "summaries": [
+          "37.1-01-SUMMARY.md",
+          "37.1-02-SUMMARY.md",
+          "37.1-03-SUMMARY.md",
+          "37.1-04-SUMMARY.md"
+        ],
+        "plan_count": 4,
+        "summary_count": 4,
+        "plan_count_all": 4
+      },
+      "validation_path": ".planning/phases/37.1-close-gap-legacy-terminal-outcomes/37.1-VALIDATION.md",
+      "validation_sha256": "ad03f7ed453b9f492c24af58ab61e4d416fdd6850e5ee8eb228a987d84bc1cd6",
+      "validation_fields": {
+        "phase": "37.1",
+        "slug": "close-gap-legacy-terminal-outcomes",
+        "status": "validated",
+        "nyquist_compliant": "true",
+        "wave_0_complete": "true",
+        "created": "2026-10-16"
+      },
+      "nyquist": "COMPLIANT"
+    },
+    {
+      "number": "37.2",
+      "sdk_find_phase": {
+        "found": true,
+        "directory": ".planning/phases/37.2-close-gap-hosted-m007-regression-contracts",
+        "phase_number": "37.2",
+        "phase_name": "close-gap-hosted-m007-regression-contracts",
+        "plans": [
+          "37.2-01-PLAN.md",
+          "37.2-02-PLAN.md",
+          "37.2-03-PLAN.md",
+          "37.2-04-PLAN.md",
+          "37.2-05-PLAN.md"
+        ],
+        "summaries": [
+          "37.2-01-SUMMARY.md",
+          "37.2-02-SUMMARY.md",
+          "37.2-03-SUMMARY.md",
+          "37.2-04-SUMMARY.md",
+          "37.2-05-SUMMARY.md"
+        ],
+        "plan_count": 5,
+        "summary_count": 5,
+        "plan_count_all": 5
+      },
+      "validation_path": ".planning/phases/37.2-close-gap-hosted-m007-regression-contracts/37.2-VALIDATION.md",
+      "validation_sha256": "f1db6a73952e3f02f2be1786c69087b050dc7577c41a65fbcd112eb44e8e80aa",
+      "validation_fields": {
+        "phase": "37.2",
+        "slug": "close-gap-hosted-m007-regression-contracts",
+        "status": "validated",
+        "nyquist_compliant": "true",
+        "wave_0_complete": "true",
+        "created": "2026-10-16"
+      },
+      "nyquist": "COMPLIANT"
+    },
+    {
+      "number": "38",
+      "sdk_find_phase": {
+        "found": true,
+        "directory": ".planning/phases/38-milestone-receipts",
+        "phase_number": "38",
+        "phase_name": "milestone-receipts",
+        "plans": [
+          "38-01-PLAN.md",
+          "38-02-PLAN.md",
+          "38-03-PLAN.md"
+        ],
+        "summaries": [
+          "38-01-SUMMARY.md",
+          "38-02-SUMMARY.md",
+          "38-03-SUMMARY.md"
+        ],
+        "plan_count": 3,
+        "summary_count": 3,
+        "plan_count_all": 3
+      },
+      "validation_path": ".planning/phases/38-milestone-receipts/38-VALIDATION.md",
+      "validation_sha256": "576f7b8271a29b0fbe1dd647768d064eeb44584ae6b47224d76f882897b0801c",
+      "validation_fields": {
+        "phase": "38",
+        "slug": "milestone-receipts",
+        "status": "validated",
+        "nyquist_compliant": "true",
+        "wave_0_complete": "true",
+        "created": "2026-10-16"
+      },
+      "nyquist": "COMPLIANT"
+    }
+  ],
+  "requirements_cross_reference": {
+    "count": 19,
+    "satisfied": 19,
+    "direct_completion_ids": 16,
+    "manual_resolved_ids": [
+      "CALL-01",
+      "CALL-02",
+      "DX-24"
+    ],
+    "orphaned_ids": []
+  },
+  "preserved_files": {
+    ".planning/config.json": "148ccc4c56db8516788c264216ae277d9860d43e00b92de299d8ccff2fd59521",
+    ".planning/M007-MILESTONE-AUDIT.md": "2c018a2f323ceef8d044620df33c1b2e5a3c5e078a086d961bdc7afee708548e",
+    ".planning/phases/38-milestone-receipts/38-FREEZE.json": "f95d4f2aa88760b39c5c3d163754615cc49ee26b1a83371ade2ee88b3e196b41"
+  },
+  "independent_integration": {
+    "agent_type": "gsd-integration-checker",
+    "dispatch_model": "gpt-6-luna",
+    "reasoning_effort": "xhigh",
+    "audited_head": "242e8cd98c8cc431ffa9c34a5911de1c690a9fec",
+    "original_report_sha256": "f0ae3d27e92ad7362efedde38cb93a57b2ef47c21995dcd540fdf09e9ba27fd1",
+    "retained_report_sha256": "3df75e5e54d5e2795178c90727bd8dd5be9c057366919902b5db4173e8be6f1c",
+    "retention_transform": "Absolute checkout link targets normalized to relative repository links; report wording unchanged.",
+    "seams_wired": 15,
+    "seams_broken": 0,
+    "flows_source_traced_complete": 10,
+    "flows_broken": 0,
+    "blockers": 0,
+    "warnings": 2
+  }
+}

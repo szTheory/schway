@@ -1,0 +1,389 @@
+[
+  {
+    "id": "QLT-13",
+    "owner": "33",
+    "checked": true,
+    "requirements_status": "Complete",
+    "verification_path": ".planning/phases/33-carried-debt-bounded-capture-read-and-generic-freeze-gate/33-VERIFICATION.md",
+    "verification_status": "passed",
+    "verification_rows": [
+      "| QLT-13 | 33-01 | SATISFIED | Opened-handle limit+1 read and named capacity outcome; exact/+1/sparse allocation behavior is covered by the previous named test run, with current source unchanged. |"
+    ],
+    "completed_by_summaries": [
+      ".planning/phases/33-carried-debt-bounded-capture-read-and-generic-freeze-gate/33-01-SUMMARY.md"
+    ],
+    "initial_matrix_status": "satisfied",
+    "join": "direct_three_source",
+    "final_status": "satisfied"
+  },
+  {
+    "id": "QLT-14",
+    "owner": "33",
+    "checked": true,
+    "requirements_status": "Complete",
+    "verification_path": ".planning/phases/33-carried-debt-bounded-capture-read-and-generic-freeze-gate/33-VERIFICATION.md",
+    "verification_status": "passed",
+    "verification_rows": [
+      "| QLT-14 | 33-01 through 33-05 | SATISFIED | Exact owner/reason predicate and mutant; freeze cwd parity; 32.1 IN-01..03 and coverage-kind items fixed or dispositioned with witnesses. |"
+    ],
+    "completed_by_summaries": [
+      ".planning/phases/33-carried-debt-bounded-capture-read-and-generic-freeze-gate/33-01-SUMMARY.md",
+      ".planning/phases/33-carried-debt-bounded-capture-read-and-generic-freeze-gate/33-02-SUMMARY.md",
+      ".planning/phases/33-carried-debt-bounded-capture-read-and-generic-freeze-gate/33-03-SUMMARY.md",
+      ".planning/phases/33-carried-debt-bounded-capture-read-and-generic-freeze-gate/33-05-SUMMARY.md"
+    ],
+    "initial_matrix_status": "satisfied",
+    "join": "direct_three_source",
+    "final_status": "satisfied"
+  },
+  {
+    "id": "QLT-15",
+    "owner": "33",
+    "checked": true,
+    "requirements_status": "Complete",
+    "verification_path": ".planning/phases/33-carried-debt-bounded-capture-read-and-generic-freeze-gate/33-VERIFICATION.md",
+    "verification_status": "passed",
+    "verification_rows": [
+      "| QLT-15 | 33-05 | SATISFIED | Phase 29 WR-02/WR-03 retain distinct named witnesses; Phase 28 retroactive validation/security records are supported by current lifecycle/groundedness guards. |"
+    ],
+    "completed_by_summaries": [
+      ".planning/phases/33-carried-debt-bounded-capture-read-and-generic-freeze-gate/33-05-SUMMARY.md"
+    ],
+    "initial_matrix_status": "satisfied",
+    "join": "direct_three_source",
+    "final_status": "satisfied"
+  },
+  {
+    "id": "EVD-16",
+    "owner": "33",
+    "checked": true,
+    "requirements_status": "Complete",
+    "verification_path": ".planning/phases/33-carried-debt-bounded-capture-read-and-generic-freeze-gate/33-VERIFICATION.md",
+    "verification_status": "passed",
+    "verification_rows": [
+      "| EVD-16 | 33-03/33-04 | SATISFIED | Manifest-driven generic gates, ordered refusal controls, archived M006 acceptance, shared producer inputs, and no retired caller. M006/default compatibility is credited from unchanged historical checks; the current run adds direct ordinary/merge freeze-commit config refusal evidence. |"
+    ],
+    "completed_by_summaries": [
+      ".planning/phases/33-carried-debt-bounded-capture-read-and-generic-freeze-gate/33-03-SUMMARY.md",
+      ".planning/phases/33-carried-debt-bounded-capture-read-and-generic-freeze-gate/33-04-SUMMARY.md",
+      ".planning/phases/33-carried-debt-bounded-capture-read-and-generic-freeze-gate/33-05-SUMMARY.md"
+    ],
+    "initial_matrix_status": "satisfied",
+    "join": "direct_three_source",
+    "final_status": "satisfied"
+  },
+  {
+    "id": "DX-20",
+    "owner": "34",
+    "checked": true,
+    "requirements_status": "Complete",
+    "verification_path": ".planning/phases/34-agent-diagnostics-floor-and-surface-manifest/34-VERIFICATION.md",
+    "verification_status": "passed",
+    "verification_rows": [
+      "| DX-20 | 34-01, 34-02, 34-03, 34-08 | Locatable text and additive JSON coordinates with unchanged byte authority | \u2713 SATISFIED | Location, rendering, imported-source, identity and public-route selectors pass. |",
+      "| DX-20 | \u2713 SATISFIED | Coordinate, rendering, identity, imported-source, route, and repair-compatibility tests; see current rows and prior exact goldens. |",
+      "| DX-20 | `diagnostic_phase34_test.go`, `protocol_phase34_test.go`, `session_phase34_presentation_test.go`, `main_phase34_diagnostics_test.go`, route/repair tests | Yes | 0 | 0 | Exact coordinate/value and rendered-output assertions | PASS |"
+    ],
+    "completed_by_summaries": [
+      ".planning/phases/34-agent-diagnostics-floor-and-surface-manifest/34-01-SUMMARY.md",
+      ".planning/phases/34-agent-diagnostics-floor-and-surface-manifest/34-02-SUMMARY.md",
+      ".planning/phases/34-agent-diagnostics-floor-and-surface-manifest/34-03-SUMMARY.md",
+      ".planning/phases/34-agent-diagnostics-floor-and-surface-manifest/34-08-SUMMARY.md"
+    ],
+    "initial_matrix_status": "satisfied",
+    "join": "direct_three_source",
+    "final_status": "satisfied"
+  },
+  {
+    "id": "DX-21",
+    "owner": "34",
+    "checked": true,
+    "requirements_status": "Complete",
+    "verification_path": ".planning/phases/34-agent-diagnostics-floor-and-surface-manifest/34-VERIFICATION.md",
+    "verification_status": "passed",
+    "verification_rows": [
+      "| DX-21 | 34-01, 34-04, 34-08 | Pinned draft corpus reduces one-cause cascades and retains independent causes | \u2713 SATISFIED | Twenty explicitly reconstructed fixtures with immutable before rows; recovery corpus/controls pass. |",
+      "| DX-21 | \u2713 SATISFIED | Reconstructed 20-draft before/after baselines and current recovery corpus/negative controls. |",
+      "| DX-21 | `parser_phase34_baseline_test.go`, `parser_phase34_recovery_test.go`, `session_phase34_compat_test.go` | Yes | 0 | 0 | Literal before/after codes, counts, spans, causes and sibling behavior | PASS |"
+    ],
+    "completed_by_summaries": [
+      ".planning/phases/34-agent-diagnostics-floor-and-surface-manifest/34-01-SUMMARY.md",
+      ".planning/phases/34-agent-diagnostics-floor-and-surface-manifest/34-04-SUMMARY.md",
+      ".planning/phases/34-agent-diagnostics-floor-and-surface-manifest/34-08-SUMMARY.md"
+    ],
+    "initial_matrix_status": "satisfied",
+    "join": "direct_three_source",
+    "final_status": "satisfied"
+  },
+  {
+    "id": "DX-22",
+    "owner": "34",
+    "checked": true,
+    "requirements_status": "Complete",
+    "verification_path": ".planning/phases/34-agent-diagnostics-floor-and-surface-manifest/34-VERIFICATION.md",
+    "verification_status": "passed",
+    "verification_rows": [
+      "| DX-22 | 34-01, 34-05, 34-06, 34-07, 34-08 | Dedicated absent-form refusals with one-line hints | \u2713 SATISFIED FOR PHASE 34 SCOPE | Seven current forms and their manifest controls pass. Dynamic-shift amount is tracked as the explicit Phase 35/BIT-02 deferred sub-item above, not claimed as already implemented. |",
+      "| DX-22 | \u2713 SATISFIED | Seven Phase 34 unsupported forms are tested; Phase 35 owns the subsequently added shift-amount refusal, now listed by the current manifest. |",
+      "| DX-22 | `parser_phase34_refusal_test.go`, `check_phase34_refusal_test.go`, `manifest_test.go`, surface witness controls | Yes | 0 | 0 | Exact refusal code, hint, span, near-miss and admission assertions | PASS |"
+    ],
+    "completed_by_summaries": [
+      ".planning/phases/34-agent-diagnostics-floor-and-surface-manifest/34-01-SUMMARY.md",
+      ".planning/phases/34-agent-diagnostics-floor-and-surface-manifest/34-05-SUMMARY.md",
+      ".planning/phases/34-agent-diagnostics-floor-and-surface-manifest/34-08-SUMMARY.md"
+    ],
+    "initial_matrix_status": "satisfied",
+    "join": "direct_three_source",
+    "final_status": "satisfied"
+  },
+  {
+    "id": "DX-23",
+    "owner": "34",
+    "checked": true,
+    "requirements_status": "Complete",
+    "verification_path": ".planning/phases/34-agent-diagnostics-floor-and-surface-manifest/34-VERIFICATION.md",
+    "verification_status": "passed",
+    "verification_rows": [
+      "| DX-23 | 34-01, 34-06, 34-07, 34-08 | Deterministic source-free surface manifest and two-way drift controls | \u2713 SATISFIED | Source-free CLI, canonical JSON and independent admission/refusal comparisons pass. |",
+      "| DX-23 | \u2713 SATISFIED | Versioned canonical manifest, source-free command route, current admission/refusal witnesses and finite bidirectional controls. |",
+      "| DX-23 | `manifest_test.go`, `main_phase34_surface_test.go`, `session_phase34_surface_test.go` | Yes | 0 | 0 | Canonical bytes plus independent witnesses and armed drift controls | PASS |"
+    ],
+    "completed_by_summaries": [
+      ".planning/phases/34-agent-diagnostics-floor-and-surface-manifest/34-01-SUMMARY.md",
+      ".planning/phases/34-agent-diagnostics-floor-and-surface-manifest/34-06-SUMMARY.md",
+      ".planning/phases/34-agent-diagnostics-floor-and-surface-manifest/34-07-SUMMARY.md",
+      ".planning/phases/34-agent-diagnostics-floor-and-surface-manifest/34-08-SUMMARY.md"
+    ],
+    "initial_matrix_status": "satisfied",
+    "join": "direct_three_source",
+    "final_status": "satisfied"
+  },
+  {
+    "id": "BIT-01",
+    "owner": "35",
+    "checked": true,
+    "requirements_status": "Complete",
+    "verification_path": ".planning/phases/35-bitwise-operators-literal-shifts-and-hex-literals/35-VERIFICATION.md",
+    "verification_status": "passed",
+    "verification_rows": [
+      "| BIT-01 | 03, 05, 06, 07 | U64 `^`, `&`, `|`; independent scalar transfers and literal answers across engines/optimization levels; causal event-free checks remain distinct from numeric proof. | \u2713 SATISFIED | Independent vector and optimization tests pass; 15/15 parent-reported transfer mutants killed; causal adapter controls pass. |",
+      "| BIT-01 | Engine agreement or causal event admission is independent numeric proof. | Violation fixture plus clean Phase 35 evidence subject; named adapter test passed. | \u2713 VERIFIED |"
+    ],
+    "completed_by_summaries": [
+      ".planning/phases/35-bitwise-operators-literal-shifts-and-hex-literals/35-02-SUMMARY.md",
+      ".planning/phases/35-bitwise-operators-literal-shifts-and-hex-literals/35-03-SUMMARY.md",
+      ".planning/phases/35-bitwise-operators-literal-shifts-and-hex-literals/35-04-SUMMARY.md",
+      ".planning/phases/35-bitwise-operators-literal-shifts-and-hex-literals/35-08-SUMMARY.md"
+    ],
+    "initial_matrix_status": "satisfied",
+    "join": "direct_three_source",
+    "final_status": "satisfied"
+  },
+  {
+    "id": "BIT-02",
+    "owner": "35",
+    "checked": true,
+    "requirements_status": "Complete",
+    "verification_path": ".planning/phases/35-bitwise-operators-literal-shifts-and-hex-literals/35-VERIFICATION.md",
+    "verification_status": "passed",
+    "verification_rows": [
+      "| BIT-02 | 02, 03, 04, 06, 07 | Literal U64 shifts only for counts 0..63; named refusals for invalid/nonliteral shifts; defined low64 behavior and no unsafe generated C. | \u2713 SATISFIED | Literal admission, unsigned C-site inspection, 33-vector matrix, positive unsafe-site controls and 16-case UBSan pass. |",
+      "| BIT-02 | Historical hosted receipts or skipped optimization/sanitizer lanes are fresh Phase 35 evidence. | Lane-claim violation fixture plus clean Phase 35 evidence subject; named adapter test passed. | \u2713 VERIFIED |"
+    ],
+    "completed_by_summaries": [
+      ".planning/phases/35-bitwise-operators-literal-shifts-and-hex-literals/35-02-SUMMARY.md",
+      ".planning/phases/35-bitwise-operators-literal-shifts-and-hex-literals/35-03-SUMMARY.md",
+      ".planning/phases/35-bitwise-operators-literal-shifts-and-hex-literals/35-04-SUMMARY.md",
+      ".planning/phases/35-bitwise-operators-literal-shifts-and-hex-literals/35-08-SUMMARY.md"
+    ],
+    "initial_matrix_status": "satisfied",
+    "join": "direct_three_source",
+    "final_status": "satisfied"
+  },
+  {
+    "id": "BIT-03",
+    "owner": "35",
+    "checked": true,
+    "requirements_status": "Complete",
+    "verification_path": ".planning/phases/35-bitwise-operators-literal-shifts-and-hex-literals/35-VERIFICATION.md",
+    "verification_status": "passed",
+    "verification_rows": [
+      "| BIT-03 | 02, 07 | Case-insensitive hex digits, exact spelling retention, malformed/overflow refusal with named codes. | \u2713 SATISFIED | Lexer/parser/formatter and named refusal tests pass. |"
+    ],
+    "completed_by_summaries": [
+      ".planning/phases/35-bitwise-operators-literal-shifts-and-hex-literals/35-02-SUMMARY.md",
+      ".planning/phases/35-bitwise-operators-literal-shifts-and-hex-literals/35-03-SUMMARY.md",
+      ".planning/phases/35-bitwise-operators-literal-shifts-and-hex-literals/35-08-SUMMARY.md"
+    ],
+    "initial_matrix_status": "satisfied",
+    "join": "direct_three_source",
+    "final_status": "satisfied"
+  },
+  {
+    "id": "BIT-04",
+    "owner": "35",
+    "checked": true,
+    "requirements_status": "Complete",
+    "verification_path": ".planning/phases/35-bitwise-operators-literal-shifts-and-hex-literals/35-VERIFICATION.md",
+    "verification_status": "passed",
+    "verification_rows": [
+      "| BIT-04 | 08 | Adler uses `b << 16`; pinned outputs remain identical on interpreter and native. | \u2713 SATISFIED | Direct `TestPhase35ExistingAdlerAnswers` passed for both engines. |"
+    ],
+    "completed_by_summaries": [
+      ".planning/phases/35-bitwise-operators-literal-shifts-and-hex-literals/35-08-SUMMARY.md"
+    ],
+    "initial_matrix_status": "satisfied",
+    "join": "direct_three_source",
+    "final_status": "satisfied"
+  },
+  {
+    "id": "CALL-01",
+    "owner": "36",
+    "checked": true,
+    "requirements_status": "Complete",
+    "verification_path": ".planning/phases/36-scalar-helper-calls/36-VERIFICATION.md",
+    "verification_status": "passed",
+    "verification_rows": [
+      "| CALL-01 | 36-02 through 36-06 | One-argument U64/Bool calls use returned values across local/imported helper paths, preserving defect behavior and recursion refusal. | \u2713 SATISFIED | Both-engine answer/defect tests and parser/checker/runtime/native evidence. |"
+    ],
+    "completed_by_summaries": [],
+    "initial_matrix_status": "partial",
+    "join": "manual_owner_summary_coverage_consumer",
+    "final_status": "satisfied",
+    "manual_evidence": {
+      "summary_paths": [
+        ".planning/phases/36-scalar-helper-calls/36-06-SUMMARY.md",
+        ".planning/phases/36-scalar-helper-calls/36-08-SUMMARY.md"
+      ],
+      "witnesses": [
+        "internal/compiler/session/session_phase36_calls_test.go#TestPhase36HelperAnswersAndDefects",
+        "cmd/schway/main_phase36_test.go#TestPhase36PublicHelperConformance"
+      ],
+      "resolution": "Summary coverage/accomplishments, current owner verification and independent local/imported call tracing establish completion under the dated CALL acceptance clarification.",
+      "independent_recheck": ".planning/audits/M007-final/INTEGRATION.md"
+    }
+  },
+  {
+    "id": "CALL-02",
+    "owner": "36",
+    "checked": true,
+    "requirements_status": "Complete",
+    "verification_path": ".planning/phases/36-scalar-helper-calls/36-VERIFICATION.md",
+    "verification_status": "passed",
+    "verification_rows": [
+      "| CALL-02 | 36-01 through 36-08 | Every peer independently derives call constraints; compatibility and bounded public surface are checked. | \u2713 SATISFIED | Source/core/origin/path/peer tests, mutation controls, manifest and literal baseline. |"
+    ],
+    "completed_by_summaries": [],
+    "initial_matrix_status": "partial",
+    "join": "manual_owner_summary_coverage_consumer",
+    "final_status": "satisfied",
+    "manual_evidence": {
+      "summary_paths": [
+        ".planning/phases/36-scalar-helper-calls/36-06-SUMMARY.md",
+        ".planning/phases/36-scalar-helper-calls/36-08-SUMMARY.md"
+      ],
+      "witnesses": [
+        "internal/compiler/corevalidate/corevalidate.go#consumeCallArgument",
+        "internal/compiler/session/session_phase36_calls_test.go",
+        "internal/compiler/session/session_phase36_peer_mutation_test.go"
+      ],
+      "resolution": "Summary coverage, current owner verification and independent argument/result/defect controls establish completion; causal peer attribution does not replay numeric results.",
+      "independent_recheck": ".planning/audits/M007-final/INTEGRATION.md"
+    }
+  },
+  {
+    "id": "APP-13",
+    "owner": "37",
+    "checked": true,
+    "requirements_status": "Complete",
+    "verification_path": ".planning/phases/37-crc-32-consumer-interpreter-file-route-and-guide/37-VERIFICATION.md",
+    "verification_status": "passed",
+    "verification_rows": [
+      "| APP-13 | 37-01, 37-05, 37-06, 37-09 | Ordinary-source CRC-32/ISO-HDLC consumer with pinned values and bounded file behavior | SATISFIED | Truths 1, 2, 4, and 10; independent oracle, helper activation, mutation controls, and public matrix evidence. |"
+    ],
+    "completed_by_summaries": [
+      ".planning/phases/37-crc-32-consumer-interpreter-file-route-and-guide/37-01-SUMMARY.md"
+    ],
+    "initial_matrix_status": "satisfied",
+    "join": "direct_three_source",
+    "final_status": "satisfied"
+  },
+  {
+    "id": "MOD-07",
+    "owner": "37",
+    "checked": true,
+    "requirements_status": "Complete",
+    "verification_path": ".planning/phases/37-crc-32-consumer-interpreter-file-route-and-guide/37-VERIFICATION.md",
+    "verification_status": "passed",
+    "verification_rows": [
+      "| MOD-07 | 37-01, 37-06 | A second consumer imports the shared module and produces the pinned answer on both engines | SATISFIED | Truths 3 and 10; current shared-consumer test and preserved library-flip controls. |"
+    ],
+    "completed_by_summaries": [
+      ".planning/phases/37-crc-32-consumer-interpreter-file-route-and-guide/37-01-SUMMARY.md"
+    ],
+    "initial_matrix_status": "satisfied",
+    "join": "direct_three_source",
+    "final_status": "satisfied"
+  },
+  {
+    "id": "APP-14",
+    "owner": "37",
+    "checked": true,
+    "requirements_status": "Complete",
+    "verification_path": ".planning/phases/37-crc-32-consumer-interpreter-file-route-and-guide/37-VERIFICATION.md",
+    "verification_status": "passed",
+    "verification_rows": [
+      "| APP-14 | 37-02 through 37-08 | Public interpreter file route and native route produce identical pinned streams/status | SATISFIED | Truths 4\u20139 and 11\u201312; current CLI smoke and prior matrix, reader, outcome, cleanup, and guide evidence. |"
+    ],
+    "completed_by_summaries": [
+      ".planning/phases/37-crc-32-consumer-interpreter-file-route-and-guide/37-01-SUMMARY.md"
+    ],
+    "initial_matrix_status": "satisfied",
+    "join": "direct_three_source",
+    "final_status": "satisfied"
+  },
+  {
+    "id": "DX-24",
+    "owner": "37",
+    "checked": true,
+    "requirements_status": "Complete",
+    "verification_path": ".planning/phases/37-crc-32-consumer-interpreter-file-route-and-guide/37-VERIFICATION.md",
+    "verification_status": "passed",
+    "verification_rows": [
+      "| DX-24 | 37-08 | Executable clean-checkout CRC guide | SATISFIED | Truth 12; preserved clean-checkout test receipt. |"
+    ],
+    "completed_by_summaries": [],
+    "initial_matrix_status": "partial",
+    "join": "manual_owner_summary_coverage_consumer",
+    "final_status": "satisfied",
+    "manual_evidence": {
+      "summary_paths": [
+        ".planning/phases/37-crc-32-consumer-interpreter-file-route-and-guide/37-08-SUMMARY.md"
+      ],
+      "witnesses": [
+        "cmd/schway/main_phase37_guide_test.go#TestPhase37GuideCleanCheckout",
+        "cmd/schway/main_phase37_guide_test.go#TestPhase37GuideMatchesExpectedJSON",
+        "cmd/schway/main_phase37_guide_test.go#TestPhase37GuideParserNegativeControls"
+      ],
+      "resolution": "DX-24 summary coverage, README commands, clean-checkout runner/tuple/drift controls and passed owner verification establish completion.",
+      "independent_recheck": ".planning/audits/M007-final/INTEGRATION.md"
+    }
+  },
+  {
+    "id": "EVD-17",
+    "owner": "38",
+    "checked": true,
+    "requirements_status": "Complete",
+    "verification_path": ".planning/phases/38-milestone-receipts/38-VERIFICATION.md",
+    "verification_status": "passed",
+    "verification_rows": [
+      "| EVD-17 | 38-01, 38-02, 38-03 | Same-source two-host receipts for pinned programs, bound in the final audited planning-only plan | \u2713 SATISFIED | Checked complete after actual retained-byte and final-drift acceptance; only Plan03 claims completion. |"
+    ],
+    "completed_by_summaries": [
+      ".planning/phases/38-milestone-receipts/38-03-SUMMARY.md"
+    ],
+    "initial_matrix_status": "satisfied",
+    "join": "direct_three_source",
+    "final_status": "satisfied"
+  }
+]
