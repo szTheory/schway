@@ -1,0 +1,37 @@
+{
+  "observed_at": "2026-10-19T00:38:01.306079+00:00",
+  "endpoint": "/repos/szTheory/schway/actions/runs/39181251608/artifacts?per_page=100&page=1",
+  "pagination_complete": true,
+  "artifacts": [
+    {
+      "id": 12156551603,
+      "name": "phase38-receipt-ubuntu-latest-93f80a43e57ce505209f5805d822ce40bdaad018-39181251608-1",
+      "size_in_bytes": 47751,
+      "digest": "sha256:556a03d813ed2894ae3b2ca564cd7005a5333fe175d0dd2202adf4547936dc3d",
+      "expires_at": "2026-11-02T00:36:53Z",
+      "expired": false,
+      "host": "Linux",
+      "run_id": 39181251608,
+      "attempt": 1,
+      "member": "receipt-ubuntu-latest-39181251608-1.log",
+      "log_file": "receipt-ubuntu-latest.log",
+      "log_bytes": 1233546,
+      "log_sha256": "36d458d18886307fa9b093047c35d3a5b590afb36bb726b13680de7fabe59c09"
+    },
+    {
+      "id": 12156138442,
+      "name": "phase38-receipt-macos-latest-93f80a43e57ce505209f5805d822ce40bdaad018-39181251608-1",
+      "size_in_bytes": 41826,
+      "digest": "sha256:f96b9df0bfc4b21812c578b5792be2e0eddfb88f40d92860e75e4ef0186fdf4f",
+      "expires_at": "2026-11-02T00:37:13Z",
+      "expired": false,
+      "host": "macOS",
+      "run_id": 39181251608,
+      "attempt": 1,
+      "member": "receipt-macos-latest-39181251608-1.log",
+      "log_file": "receipt-macos-latest.log",
+      "log_bytes": 1217329,
+      "log_sha256": "9b464d43432146b2a28fd5cd1d049c483b68be8ccf1cab8cd1d887e966339b0d"
+    }
+  ]
+}

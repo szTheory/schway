@@ -1,0 +1,159 @@
+{
+  "run_id": 39181251608,
+  "attempt": 1,
+  "source_sha": "93f80a43e57ce505209f5805d822ce40bdaad018",
+  "diagnosis": "deterministic",
+  "retry_used": 0,
+  "observed_at": "2026-10-19T00:48:34.386364+00:00",
+  "jobs": [
+    {
+      "job_id": 117834276564,
+      "name": "current evidence aggregate (macos-latest)",
+      "conclusion": "failure",
+      "raw_job_log_sha256": "e41aae336d54267c8be79bd74147bc2a1a7d4da6487eae001ac79ad42a459e0b",
+      "failed_roots": [],
+      "failure_blocks": [],
+      "relevant_lines": [
+        "unexpected test event TestPhase371NoCallScalarDefectNativeConformance/O0 in phase371-cgen",
+        "phase38 host result status=fail reason=control_inventory_failed",
+        "##[error]Process completed with exit code 1."
+      ]
+    },
+    {
+      "job_id": 117834276737,
+      "name": "current evidence aggregate (ubuntu-latest)",
+      "conclusion": "failure",
+      "raw_job_log_sha256": "4d0dc47d96e2f79c7d366bc5fbdde10d9254537b9d9aa21ccb5db889545cce0a",
+      "failed_roots": [],
+      "failure_blocks": [],
+      "relevant_lines": [
+        "unexpected test event TestPhase371NoCallScalarDefectNativeConformance/O0 in phase371-cgen",
+        "phase38 host result status=fail reason=control_inventory_failed",
+        "##[error]Process completed with exit code 1."
+      ]
+    },
+    {
+      "job_id": 117834276798,
+      "name": "checks (ubuntu-latest)",
+      "conclusion": "failure",
+      "raw_job_log_sha256": "0e11b3052d944d3e1b45939545c9b14163bd1a768f5e969400e586e3a1ff1f42",
+      "failed_roots": [
+        "TestPhase16PublicEmitterConsumerInventory",
+        "TestReconciliationVerdictsCarryTheirObligations",
+        "TestVerificationGroundednessFrontierIsPinned",
+        "TestVerificationGroundednessThreeClassesAreEmpty"
+      ],
+      "failure_blocks": [
+        {
+          "root": "TestPhase16PublicEmitterConsumerInventory",
+          "lines": [
+            "--- FAIL: TestPhase16PublicEmitterConsumerInventory (0.35s)",
+            "    session_phase16_emitter_inventory_test.go:114: missing registry entry for source call internal/compiler/cgen/cgen_phase36_test.go:EmitNative:994",
+            "        missing registry entry for source call internal/compiler/session/session.go:EmitNative:3203",
+            "        missing registry entry for source call internal/compiler/session/session_phase34_prechange_test.go:Emit:376",
+            "        missing registry entry for source call internal/compiler/session/session_phase34_prechange_test.go:EmitNative:378",
+            "        missing registry entry for source call internal/compiler/session/session_phase35_prechange_test.go:Emit:288",
+            "        missing registry entry for source call internal/compiler/session/session_phase35_prechange_test.go:EmitNative:289",
+            "        missing registry entry for source call internal/compiler/session/session_phase36_peer_mutation_test.go:EmitNative:334",
+            "        missing registry entry for source call internal/compiler/session/session_phase36_prechange_test.go:Emit:341",
+            "        missing registry entry for source call internal/compiler/session/session_phase36_prechange_test.go:EmitNative:342",
+            "        missing registry entry for source call internal/compiler/session/session_phase371_compatibility_test.go:Emit:820",
+            "        missing registry entry for source call internal/compiler/session/session_phase371_compatibility_test.go:EmitNative:822",
+            "        stale registry entry internal/compiler/cgen/cgen_phase36_test.go:EmitNative:997",
+            "        stale registry entry internal/compiler/session/session.go:EmitNative:3192",
+            "        stale registry entry internal/compiler/session/session_phase34_prechange_test.go:Emit:379",
+            "        stale registry entry internal/compiler/session/session_phase34_prechange_test.go:EmitNative:381",
+            "        stale registry entry internal/compiler/session/session_phase35_prechange_test.go:Emit:289",
+            "        stale registry entry internal/compiler/session/session_phase35_prechange_test.go:EmitNative:290",
+            "        stale registry entry internal/compiler/session/session_phase36_peer_mutation_test.go:EmitNative:273",
+            "        stale registry entry internal/compiler/session/session_phase36_prechange_test.go:Emit:342",
+            "        stale registry entry internal/compiler/session/session_phase36_prechange_test.go:EmitNative:343",
+            "        stale registry entry internal/compiler/session/session_phase371_compatibility_test.go:Emit:782",
+            "        stale registry entry internal/compiler/session/session_phase371_compatibility_test.go:EmitNative:784"
+          ]
+        },
+        {
+          "root": "TestReconciliationVerdictsCarryTheirObligations",
+          "lines": [
+            "--- FAIL: TestReconciliationVerdictsCarryTheirObligations (0.56s)",
+            "    --- FAIL: TestReconciliationVerdictsCarryTheirObligations/the_reconciliation_ledger_exactly_covers_the_live_corpus's_R1/R2/R3_findings (0.41s)",
+            "        session_test.go:4612: live R1/R2/R3 finding has no reconciliation entry: R1 .planning/phases/37.2-close-gap-hosted-m007-regression-contracts/37.2-HARNESS-COMPAT-TRIAGE.md:11: git -C root ...",
+            "        session_test.go:4612: live R1/R2/R3 finding has no reconciliation entry: R1 .planning/phases/37.2-close-gap-hosted-m007-regression-contracts/37.2-VERIFICATION.md:195: go test -json ... -count=1 -timeout=120s",
+            "        session_test.go:4627: 73 live R1/R2/R3 findings, 71 reconciliation entries"
+          ]
+        },
+        {
+          "root": "TestVerificationGroundednessFrontierIsPinned",
+          "lines": [
+            "--- FAIL: TestVerificationGroundednessFrontierIsPinned (0.42s)",
+            "    verification_groundedness_test.go:1453: unexpected extra violation not in the pinned frontier: R1 .planning/phases/37.2-close-gap-hosted-m007-regression-contracts/37.2-HARNESS-COMPAT-TRIAGE.md:11: git -C root ...",
+            "    verification_groundedness_test.go:1453: unexpected extra violation not in the pinned frontier: R2b .planning/phases/37.2-close-gap-hosted-m007-regression-contracts/37.2-HARNESS-COMPAT-TRIAGE.md:11: go test ./internal/compiler/native -run '^(TestSourceNeverSpawnsUnboundedProcesses|TestSpawnGuardCatchesKnownEvasions)$' -count=1 -timeout=120s",
+            "    verification_groundedness_test.go:1453: unexpected extra violation not in the pinned frontier: R2b .planning/phases/37.2-close-gap-hosted-m007-regression-contracts/37.2-HARNESS-COMPAT-TRIAGE.md:13: go test ./internal/compiler/session -run '^(TestPhase28EntryExitClassManifest|TestPhase28EntryExitClassManifestIsNotInert)$' -count=1 -timeout=120s",
+            "    verification_groundedness_test.go:1453: unexpected extra violation not in the pinned frontier: R2b .planning/phases/37.2-close-gap-hosted-m007-regression-contracts/37.2-HARNESS-COMPAT-TRIAGE.md:15: go test ./internal/compiler/session -run '^(TestPhase30PreChangeGolden|TestPhase30PreChangeGoldenIsNotInert|TestPhase371CompatibilityAmendmentControls)$' -count=1 -timeout=120s",
+            "    verification_groundedness_test.go:1453: unexpected extra violation not in the pinned frontier: R2b .planning/phases/37.2-close-gap-hosted-m007-regression-contracts/37.2-HARNESS-COMPAT-TRIAGE.md:21: go test ./internal/compiler/session -run '^(TestNoSuppressionOutlivesItsWitness|TestSuppressionWitnessGuardIsNotInert|TestSuppressionWitnessOnlyInStringLiteralIsFound)$' -count=1 -timeout=120s",
+            "    verification_groundedness_test.go:1453: unexpected extra violation not in the pinned frontier: R1 .planning/phases/37.2-close-gap-hosted-m007-regression-contracts/37.2-VERIFICATION.md:195: go test -json ... -count=1 -timeout=120s"
+          ]
+        },
+        {
+          "root": "TestVerificationGroundednessThreeClassesAreEmpty",
+          "lines": [
+            "--- FAIL: TestVerificationGroundednessThreeClassesAreEmpty (0.60s)",
+            "    verification_groundedness_test.go:2323: unreconciled R1 finding remains: .planning/phases/37.2-close-gap-hosted-m007-regression-contracts/37.2-HARNESS-COMPAT-TRIAGE.md:11: git -C root ...",
+            "    verification_groundedness_test.go:2333: R2b finding has no landing phase: .planning/phases/37.2-close-gap-hosted-m007-regression-contracts/37.2-HARNESS-COMPAT-TRIAGE.md:11: go test ./internal/compiler/native -run '^(TestSourceNeverSpawnsUnboundedProcesses|TestSpawnGuardCatchesKnownEvasions)$' -count=1 -timeout=120s",
+            "    verification_groundedness_test.go:2333: R2b finding has no landing phase: .planning/phases/37.2-close-gap-hosted-m007-regression-contracts/37.2-HARNESS-COMPAT-TRIAGE.md:13: go test ./internal/compiler/session -run '^(TestPhase28EntryExitClassManifest|TestPhase28EntryExitClassManifestIsNotInert)$' -count=1 -timeout=120s",
+            "    verification_groundedness_test.go:2333: R2b finding has no landing phase: .planning/phases/37.2-close-gap-hosted-m007-regression-contracts/37.2-HARNESS-COMPAT-TRIAGE.md:15: go test ./internal/compiler/session -run '^(TestPhase30PreChangeGolden|TestPhase30PreChangeGoldenIsNotInert|TestPhase371CompatibilityAmendmentControls)$' -count=1 -timeout=120s",
+            "    verification_groundedness_test.go:2333: R2b finding has no landing phase: .planning/phases/37.2-close-gap-hosted-m007-regression-contracts/37.2-HARNESS-COMPAT-TRIAGE.md:21: go test ./internal/compiler/session -run '^(TestNoSuppressionOutlivesItsWitness|TestSuppressionWitnessGuardIsNotInert|TestSuppressionWitnessOnlyInStringLiteralIsFound)$' -count=1 -timeout=120s",
+            "    verification_groundedness_test.go:2323: unreconciled R1 finding remains: .planning/phases/37.2-close-gap-hosted-m007-regression-contracts/37.2-VERIFICATION.md:195: go test -json ... -count=1 -timeout=120s",
+            "    verification_groundedness_test.go:2354: post-reconciliation: R1=2 R2=0 R3=0 (all must be 0), R2b=49 (non-zero, every member owned)",
+            "    verification_groundedness_test.go:2374: corpus floors held in the same run: 1398 enforced-tier documents, 999 verification commands"
+          ]
+        }
+      ],
+      "relevant_lines": [
+        "##[error]Process completed with exit code 1."
+      ]
+    },
+    {
+      "job_id": 117834276823,
+      "name": "checks (macos-latest)",
+      "conclusion": "failure",
+      "raw_job_log_sha256": "5371de60703adbaa14795f8ee2e8eef8467d84b5de413e1747cd6c9b6eedb79c",
+      "failed_roots": [
+        "TestPhase16PublicEmitterConsumerInventory"
+      ],
+      "failure_blocks": [
+        {
+          "root": "TestPhase16PublicEmitterConsumerInventory",
+          "lines": [
+            "--- FAIL: TestPhase16PublicEmitterConsumerInventory (0.59s)",
+            "    session_phase16_emitter_inventory_test.go:114: missing registry entry for source call internal/compiler/cgen/cgen_phase36_test.go:EmitNative:994",
+            "        missing registry entry for source call internal/compiler/session/session.go:EmitNative:3203",
+            "        missing registry entry for source call internal/compiler/session/session_phase34_prechange_test.go:Emit:376",
+            "        missing registry entry for source call internal/compiler/session/session_phase34_prechange_test.go:EmitNative:378",
+            "        missing registry entry for source call internal/compiler/session/session_phase35_prechange_test.go:Emit:288",
+            "        missing registry entry for source call internal/compiler/session/session_phase35_prechange_test.go:EmitNative:289",
+            "        missing registry entry for source call internal/compiler/session/session_phase36_peer_mutation_test.go:EmitNative:334",
+            "        missing registry entry for source call internal/compiler/session/session_phase36_prechange_test.go:Emit:341",
+            "        missing registry entry for source call internal/compiler/session/session_phase36_prechange_test.go:EmitNative:342",
+            "        missing registry entry for source call internal/compiler/session/session_phase371_compatibility_test.go:Emit:820",
+            "        missing registry entry for source call internal/compiler/session/session_phase371_compatibility_test.go:EmitNative:822",
+            "        stale registry entry internal/compiler/cgen/cgen_phase36_test.go:EmitNative:997",
+            "        stale registry entry internal/compiler/session/session.go:EmitNative:3192",
+            "        stale registry entry internal/compiler/session/session_phase34_prechange_test.go:Emit:379",
+            "        stale registry entry internal/compiler/session/session_phase34_prechange_test.go:EmitNative:381",
+            "        stale registry entry internal/compiler/session/session_phase35_prechange_test.go:Emit:289",
+            "        stale registry entry internal/compiler/session/session_phase35_prechange_test.go:EmitNative:290",
+            "        stale registry entry internal/compiler/session/session_phase36_peer_mutation_test.go:EmitNative:273",
+            "        stale registry entry internal/compiler/session/session_phase36_prechange_test.go:Emit:342",
+            "        stale registry entry internal/compiler/session/session_phase36_prechange_test.go:EmitNative:343",
+            "        stale registry entry internal/compiler/session/session_phase371_compatibility_test.go:Emit:782",
+            "        stale registry entry internal/compiler/session/session_phase371_compatibility_test.go:EmitNative:784"
+          ]
+        }
+      ],
+      "relevant_lines": [
+        "##[error]Process completed with exit code 1."
+      ]
+    }
+  ]
+}

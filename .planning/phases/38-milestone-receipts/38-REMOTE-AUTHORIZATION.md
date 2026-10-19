@@ -48,3 +48,7 @@ Actual user response: **“yes”**, replying to the displayed exact replacement
 ## Authorized writes executed — 2026-10-19
 
 The exact approved non-force push succeeded. Live ref equality was independently rechecked immediately before the false-input dispatch, which succeeded and selected39181251608/1. Both commands and authenticated run identity are retained privately and described in38-HOST-OBSERVATION. No retry or different-source/ref/workflow action occurred. Hosted result and EVD-17 remain pending.
+
+## Consumed authorization — deterministic result
+
+Run39181251608/1 completed/failure with4requiredfailedjobs. Linuxfullsuite failed4existingguards andmacOSfullsuite failedthe emitterinventoryguard; bothaggregates failedmissingphase371-cgen events. Race didnotrun, no retryused. This approval is consumed and cannot authorize any changed source SHA;EVD-17staysPending. Exactterminalhistoryis38-FAILED-FREEZE-93f80a43.

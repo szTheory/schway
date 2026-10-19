@@ -1,0 +1,553 @@
+{
+  "id": 39181251608,
+  "workflow_id": 369735719,
+  "event": "workflow_dispatch",
+  "path": ".github/workflows/ci.yml",
+  "head_branch": "phase26-validation",
+  "head_sha": "93f80a43e57ce505209f5805d822ce40bdaad018",
+  "run_attempt": 1,
+  "status": "completed",
+  "conclusion": "failure",
+  "created_at": "2026-10-19T00:32:45Z",
+  "updated_at": "2026-10-19T00:46:15Z",
+  "html_url": "https://github.com/szTheory/schway/actions/runs/39181251608",
+  "observed_at": "2026-10-19T00:48:00.727933+00:00",
+  "jobs": [
+    {
+      "id": 117834276564,
+      "name": "current evidence aggregate (macos-latest)",
+      "status": "completed",
+      "conclusion": "failure",
+      "head_sha": "93f80a43e57ce505209f5805d822ce40bdaad018",
+      "run_attempt": 1,
+      "started_at": "2026-10-19T00:32:53Z",
+      "completed_at": "2026-10-19T00:37:18Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-10-19T00:32:53Z",
+          "completed_at": "2026-10-19T00:32:55Z"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-10-19T00:32:55Z",
+          "completed_at": "2026-10-19T00:33:00Z"
+        },
+        {
+          "name": "Run actions/setup-go@v5",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-10-19T00:33:00Z",
+          "completed_at": "2026-10-19T00:33:02Z"
+        },
+        {
+          "name": "Require clang",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-10-19T00:33:02Z",
+          "completed_at": "2026-10-19T00:33:02Z"
+        },
+        {
+          "name": "Install libc++ for sanitizer evidence",
+          "status": "completed",
+          "conclusion": "skipped",
+          "started_at": "2026-10-19T00:33:02Z",
+          "completed_at": "2026-10-19T00:33:02Z"
+        },
+        {
+          "name": "scripts/verify-phase27.sh",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-10-19T00:33:02Z",
+          "completed_at": "2026-10-19T00:33:21Z"
+        },
+        {
+          "name": "Upload Phase 27 host receipt",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-10-19T00:33:21Z",
+          "completed_at": "2026-10-19T00:33:23Z"
+        },
+        {
+          "name": "scripts/verify-phase32.sh",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-10-19T00:33:23Z",
+          "completed_at": "2026-10-19T00:33:38Z"
+        },
+        {
+          "name": "Upload Phase 32 host receipt",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-10-19T00:33:38Z",
+          "completed_at": "2026-10-19T00:33:40Z"
+        },
+        {
+          "name": "scripts/verify-phase32.sh M007",
+          "status": "completed",
+          "conclusion": "failure",
+          "started_at": "2026-10-19T00:33:40Z",
+          "completed_at": "2026-10-19T00:37:13Z"
+        },
+        {
+          "name": "Upload M007 host receipt",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-10-19T00:37:13Z",
+          "completed_at": "2026-10-19T00:37:14Z"
+        },
+        {
+          "name": "scripts/verify-phase24.sh",
+          "status": "completed",
+          "conclusion": "skipped",
+          "started_at": "2026-10-19T00:37:14Z",
+          "completed_at": "2026-10-19T00:37:14Z"
+        },
+        {
+          "name": "scripts/verify-phase25.sh",
+          "status": "completed",
+          "conclusion": "skipped",
+          "started_at": "2026-10-19T00:37:14Z",
+          "completed_at": "2026-10-19T00:37:14Z"
+        },
+        {
+          "name": "scripts/verify-phase23.sh",
+          "status": "completed",
+          "conclusion": "skipped",
+          "started_at": "2026-10-19T00:37:14Z",
+          "completed_at": "2026-10-19T00:37:14Z"
+        },
+        {
+          "name": "scripts/verify-phase6.sh",
+          "status": "completed",
+          "conclusion": "skipped",
+          "started_at": "2026-10-19T00:37:14Z",
+          "completed_at": "2026-10-19T00:37:14Z"
+        },
+        {
+          "name": "Phase 15 native admission seam",
+          "status": "completed",
+          "conclusion": "skipped",
+          "started_at": "2026-10-19T00:37:14Z",
+          "completed_at": "2026-10-19T00:37:14Z"
+        },
+        {
+          "name": "Phase 15 session evidence seams",
+          "status": "completed",
+          "conclusion": "skipped",
+          "started_at": "2026-10-19T00:37:14Z",
+          "completed_at": "2026-10-19T00:37:14Z"
+        },
+        {
+          "name": "Post Run actions/setup-go@v5",
+          "status": "completed",
+          "conclusion": "skipped",
+          "started_at": "2026-10-19T00:37:14Z",
+          "completed_at": "2026-10-19T00:37:14Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-10-19T00:37:14Z",
+          "completed_at": "2026-10-19T00:37:15Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-10-19T00:37:15Z",
+          "completed_at": "2026-10-19T00:37:16Z"
+        }
+      ]
+    },
+    {
+      "id": 117834276737,
+      "name": "current evidence aggregate (ubuntu-latest)",
+      "status": "completed",
+      "conclusion": "failure",
+      "head_sha": "93f80a43e57ce505209f5805d822ce40bdaad018",
+      "run_attempt": 1,
+      "started_at": "2026-10-19T00:32:48Z",
+      "completed_at": "2026-10-19T00:36:57Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-10-19T00:32:48Z",
+          "completed_at": "2026-10-19T00:32:50Z"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-10-19T00:32:51Z",
+          "completed_at": "2026-10-19T00:32:55Z"
+        },
+        {
+          "name": "Run actions/setup-go@v5",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-10-19T00:32:55Z",
+          "completed_at": "2026-10-19T00:32:56Z"
+        },
+        {
+          "name": "Require clang",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-10-19T00:32:56Z",
+          "completed_at": "2026-10-19T00:32:58Z"
+        },
+        {
+          "name": "Install libc++ for sanitizer evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-10-19T00:32:58Z",
+          "completed_at": "2026-10-19T00:33:20Z"
+        },
+        {
+          "name": "scripts/verify-phase27.sh",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-10-19T00:33:20Z",
+          "completed_at": "2026-10-19T00:33:41Z"
+        },
+        {
+          "name": "Upload Phase 27 host receipt",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-10-19T00:33:41Z",
+          "completed_at": "2026-10-19T00:33:42Z"
+        },
+        {
+          "name": "scripts/verify-phase32.sh",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-10-19T00:33:42Z",
+          "completed_at": "2026-10-19T00:33:52Z"
+        },
+        {
+          "name": "Upload Phase 32 host receipt",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-10-19T00:33:52Z",
+          "completed_at": "2026-10-19T00:33:53Z"
+        },
+        {
+          "name": "scripts/verify-phase32.sh M007",
+          "status": "completed",
+          "conclusion": "failure",
+          "started_at": "2026-10-19T00:33:53Z",
+          "completed_at": "2026-10-19T00:36:53Z"
+        },
+        {
+          "name": "Upload M007 host receipt",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-10-19T00:36:53Z",
+          "completed_at": "2026-10-19T00:36:54Z"
+        },
+        {
+          "name": "scripts/verify-phase24.sh",
+          "status": "completed",
+          "conclusion": "skipped",
+          "started_at": "2026-10-19T00:36:54Z",
+          "completed_at": "2026-10-19T00:36:54Z"
+        },
+        {
+          "name": "scripts/verify-phase25.sh",
+          "status": "completed",
+          "conclusion": "skipped",
+          "started_at": "2026-10-19T00:36:54Z",
+          "completed_at": "2026-10-19T00:36:54Z"
+        },
+        {
+          "name": "scripts/verify-phase23.sh",
+          "status": "completed",
+          "conclusion": "skipped",
+          "started_at": "2026-10-19T00:36:54Z",
+          "completed_at": "2026-10-19T00:36:54Z"
+        },
+        {
+          "name": "scripts/verify-phase6.sh",
+          "status": "completed",
+          "conclusion": "skipped",
+          "started_at": "2026-10-19T00:36:54Z",
+          "completed_at": "2026-10-19T00:36:54Z"
+        },
+        {
+          "name": "Phase 15 native admission seam",
+          "status": "completed",
+          "conclusion": "skipped",
+          "started_at": "2026-10-19T00:36:54Z",
+          "completed_at": "2026-10-19T00:36:54Z"
+        },
+        {
+          "name": "Phase 15 session evidence seams",
+          "status": "completed",
+          "conclusion": "skipped",
+          "started_at": "2026-10-19T00:36:54Z",
+          "completed_at": "2026-10-19T00:36:54Z"
+        },
+        {
+          "name": "Post Run actions/setup-go@v5",
+          "status": "completed",
+          "conclusion": "skipped",
+          "started_at": "2026-10-19T00:36:54Z",
+          "completed_at": "2026-10-19T00:36:54Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-10-19T00:36:54Z",
+          "completed_at": "2026-10-19T00:36:54Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-10-19T00:36:54Z",
+          "completed_at": "2026-10-19T00:36:54Z"
+        }
+      ]
+    },
+    {
+      "id": 117834276798,
+      "name": "checks (ubuntu-latest)",
+      "status": "completed",
+      "conclusion": "failure",
+      "head_sha": "93f80a43e57ce505209f5805d822ce40bdaad018",
+      "run_attempt": 1,
+      "started_at": "2026-10-19T00:32:48Z",
+      "completed_at": "2026-10-19T00:43:33Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-10-19T00:32:49Z",
+          "completed_at": "2026-10-19T00:32:50Z"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-10-19T00:32:50Z",
+          "completed_at": "2026-10-19T00:32:54Z"
+        },
+        {
+          "name": "Run actions/setup-go@v5",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-10-19T00:32:54Z",
+          "completed_at": "2026-10-19T00:32:56Z"
+        },
+        {
+          "name": "Require clang",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-10-19T00:32:56Z",
+          "completed_at": "2026-10-19T00:32:59Z"
+        },
+        {
+          "name": "Install libc++ for sanitizer evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-10-19T00:32:59Z",
+          "completed_at": "2026-10-19T00:33:18Z"
+        },
+        {
+          "name": "Run go vet ./...",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-10-19T00:33:18Z",
+          "completed_at": "2026-10-19T00:33:53Z"
+        },
+        {
+          "name": "Run go build ./...",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-10-19T00:33:53Z",
+          "completed_at": "2026-10-19T00:33:55Z"
+        },
+        {
+          "name": "Run go test ./...",
+          "status": "completed",
+          "conclusion": "failure",
+          "started_at": "2026-10-19T00:33:55Z",
+          "completed_at": "2026-10-19T00:43:30Z"
+        },
+        {
+          "name": "Run go test -race -timeout=20m ./...",
+          "status": "completed",
+          "conclusion": "skipped",
+          "started_at": "2026-10-19T00:43:30Z",
+          "completed_at": "2026-10-19T00:43:30Z"
+        },
+        {
+          "name": "spike 008 strict budget",
+          "status": "completed",
+          "conclusion": "skipped",
+          "started_at": "2026-10-19T00:43:30Z",
+          "completed_at": "2026-10-19T00:43:30Z"
+        },
+        {
+          "name": "Post Run actions/setup-go@v5",
+          "status": "completed",
+          "conclusion": "skipped",
+          "started_at": "2026-10-19T00:43:30Z",
+          "completed_at": "2026-10-19T00:43:30Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-10-19T00:43:30Z",
+          "completed_at": "2026-10-19T00:43:30Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-10-19T00:43:31Z",
+          "completed_at": "2026-10-19T00:43:31Z"
+        }
+      ]
+    },
+    {
+      "id": 117834276823,
+      "name": "checks (macos-latest)",
+      "status": "completed",
+      "conclusion": "failure",
+      "head_sha": "93f80a43e57ce505209f5805d822ce40bdaad018",
+      "run_attempt": 1,
+      "started_at": "2026-10-19T00:32:55Z",
+      "completed_at": "2026-10-19T00:46:15Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-10-19T00:32:56Z",
+          "completed_at": "2026-10-19T00:32:57Z"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-10-19T00:32:57Z",
+          "completed_at": "2026-10-19T00:33:02Z"
+        },
+        {
+          "name": "Run actions/setup-go@v5",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-10-19T00:33:02Z",
+          "completed_at": "2026-10-19T00:33:04Z"
+        },
+        {
+          "name": "Require clang",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-10-19T00:33:04Z",
+          "completed_at": "2026-10-19T00:33:05Z"
+        },
+        {
+          "name": "Install libc++ for sanitizer evidence",
+          "status": "completed",
+          "conclusion": "skipped",
+          "started_at": "2026-10-19T00:33:05Z",
+          "completed_at": "2026-10-19T00:33:05Z"
+        },
+        {
+          "name": "Run go vet ./...",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-10-19T00:33:05Z",
+          "completed_at": "2026-10-19T00:33:33Z"
+        },
+        {
+          "name": "Run go build ./...",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-10-19T00:33:33Z",
+          "completed_at": "2026-10-19T00:33:36Z"
+        },
+        {
+          "name": "Run go test ./...",
+          "status": "completed",
+          "conclusion": "failure",
+          "started_at": "2026-10-19T00:33:36Z",
+          "completed_at": "2026-10-19T00:46:06Z"
+        },
+        {
+          "name": "Run go test -race -timeout=20m ./...",
+          "status": "completed",
+          "conclusion": "skipped",
+          "started_at": "2026-10-19T00:46:06Z",
+          "completed_at": "2026-10-19T00:46:06Z"
+        },
+        {
+          "name": "spike 008 strict budget",
+          "status": "completed",
+          "conclusion": "skipped",
+          "started_at": "2026-10-19T00:46:06Z",
+          "completed_at": "2026-10-19T00:46:06Z"
+        },
+        {
+          "name": "Post Run actions/setup-go@v5",
+          "status": "completed",
+          "conclusion": "skipped",
+          "started_at": "2026-10-19T00:46:06Z",
+          "completed_at": "2026-10-19T00:46:06Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-10-19T00:46:06Z",
+          "completed_at": "2026-10-19T00:46:08Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-10-19T00:46:08Z",
+          "completed_at": "2026-10-19T00:46:12Z"
+        }
+      ]
+    },
+    {
+      "id": 117834277371,
+      "name": "Phase 26 checked scalar sum (${{ matrix.os }})",
+      "status": "completed",
+      "conclusion": "skipped",
+      "head_sha": "93f80a43e57ce505209f5805d822ce40bdaad018",
+      "run_attempt": 1,
+      "started_at": "2026-10-19T00:32:46Z",
+      "completed_at": "2026-10-19T00:32:46Z",
+      "steps": []
+    },
+    {
+      "id": 117834277517,
+      "name": "validation corpus receipt (macos-latest)",
+      "status": "completed",
+      "conclusion": "skipped",
+      "head_sha": "93f80a43e57ce505209f5805d822ce40bdaad018",
+      "run_attempt": 1,
+      "started_at": "2026-10-19T00:32:46Z",
+      "completed_at": "2026-10-19T00:32:46Z",
+      "steps": []
+    }
+  ],
+  "endpoints": [
+    "/repos/szTheory/schway/actions/runs/39181251608",
+    "/repos/szTheory/schway/actions/runs/39181251608/attempts/1/jobs?per_page=100&page=1"
+  ]
+}
