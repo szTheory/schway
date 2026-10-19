@@ -1,0 +1,157 @@
+# Roadmap: Schway
+
+## Proposed M008 — Composable Byte Scans and File Utilities
+
+**Status:** Proposed, awaiting final user approval through `$gsd-new-milestone`. This file does not activate M008, replace the canonical roadmap, switch state or create phase directories.  
+**Date:** 2026-10-19  
+**Granularity:** standard; sequential phase IDs, continuing after 38.  
+**Requirements:** [14 proposed IDs](REQUIREMENTS-PROPOSAL.md), assigned exactly once.  
+**Research:** [Synthesis](SUMMARY.md), [language boundary](LANGUAGE.md), [quality/security/evidence](QUALITY.md).
+
+The milestone grows a runnable scalar `longest_line` into two file utilities using the same ordinary-source one-pass scan. Flat product/type semantics and file-backed Unit output are separate semantic capabilities; each feature phase ends with a running program. The final phase owns source-stable evidence, not an additional language feature.
+
+## Phases
+
+- [ ] **Phase 39: Scalar longest_line** — Deliver exact byte-defined output through the current unary file/U64 route.
+- [ ] **Phase 40: Shared ScanStats and product types** — Return and project flat U64 products across explicit local-module type boundaries; refactor the running utility.
+- [ ] **Phase 41: Explicit file output and wc** — Admit bounded file-backed Unit output and run full byte-defined wc from the shared scan.
+- [ ] **Phase 42: Final-source evidence** — Bind accepted evidence after the implementation, metadata and audit stabilize.
+
+Unchecked entries express proposed future scope; no phase criterion or plan is complete.
+
+## Phase Details
+
+### Phase 39: Scalar longest_line
+
+**Goal:** A developer can run `longest_line PATH` and obtain the exact maximum byte length between LF delimiters on both public engines without introducing product or new output semantics.
+
+**Depends on:** Shipped M007 unary helpers, ByteView and bounded file/U64 application route; M008 scope approval.
+
+**Requirements:** APP-15, APP-16.
+
+**Success Criteria** (proposed observable behaviors):
+
+1. Public interpreter and native runs print the independently expected decimal plus LF for empty, LF-only, CRLF, NUL-containing and final-unterminated inputs; CR contributes one byte and LF contributes none to length. (APP-15, APP-16)
+2. A 65,536-byte file runs; 65,537-byte, missing and unreadable files produce the existing exact file-error stdout/stderr/exit outcomes, with no acquisition-failure stdout and exactly-once acquired-owner discharge. (APP-16)
+3. Independently authored expected answers and reached wrong-delimiter/final-suffix controls catch plausible wrong implementations on the interpreter/native routes. (APP-15)
+
+**Plans:** TBD; proposed allocation 2, subject to planning review.
+
+**Owner / next action:** Language/checker and utility phase owner plans the ordinary-source algorithm, existing file adapter composition and focused byte/lifecycle controls.
+
+**Runnable witness:** `longest_line PATH`, initially `ByteView -> U64` on the current acquire/view/unary-helper/release/U64-return route. No counting primitive is implemented in the host adapter.
+
+**Launch gate:** Confirm existing byte/scalar operations express the algorithm and preserve the binding cap and exact file-error table. An unexpected language requirement returns to scope review before implementation expands.
+
+### Phase 40: Shared ScanStats and product types
+
+**Goal:** A developer can import one source scan returning complete immutable U64 metrics and run `longest_line` by projecting that result through the bounded file-owner route.
+
+**Depends on:** Phase 39.
+
+**Requirements:** REC-01, REC-02, MOD-08, APP-17, MOD-09, DX-25.
+
+**Success Criteria** (proposed observable behaviors):
+
+1. A unary ordinary-source `scan(ByteView) -> ScanStats` computes independently expected lines, words, bytes and longest-line metrics in one pass, keeps scalar loop state and constructs the complete product only after the loop. Returned values and projections agree on both engines. (REC-01, MOD-09)
+2. `longest_line PATH` still runs on both public engines after importing the explicitly exported type and scan function, receiving `ScanStats`, projecting `longest_line_bytes`, releasing its owner and returning U64. A scan implementation change reaches this consumer without copying the algorithm. (MOD-08, APP-17, MOD-09)
+3. Missing/duplicate/unknown/wrongly typed fields, forged projections/type identities, hidden or mismatched imports, authority-bearing or nested fields and product loop carries are refused by the relevant independent peers; ordinary product returns never conceal a view or owner. (REC-02, MOD-08, APP-17)
+4. Users receive locatable actionable product/type-import diagnostics and a truthful installed surface manifest; independent swapped-field/wrong-count and manifest-drift controls detect misleading results or capability claims. (REC-01, MOD-09, DX-25)
+
+**Plans:** TBD; proposed allocation 4, subject to planning review.
+
+**Owner / next action:** Language/checker owner chooses canonical product syntax and core representation; module owner derives explicit imported identity; execution/lifetime peers implement the narrow route with the running utility as acceptance witness. These are responsibilities for one implementer, not new teams.
+
+**Required route widening:** The current `checkFileBytesOwnerPostAssembly` family admits acquire/view/one-ByteView-call/release/optional-U64-tail/U64-return. Phase 40 must explicitly allow that call to return `ScanStats`, a checked field projection to U64 and owner release in a valid order. Corresponding core/origin validators, path oracle, interpreter and native emitter must independently agree. Pure product returns alone cannot satisfy this phase. No Unit entry, product loop carry, borrowed escape or general owner/scalar interleaving is implied.
+
+**Runnable witness:** The already-shipped-in-Phase-39 `longest_line PATH` now consumes `scan` and its returned product. The scan contains all four metrics for `wc`; its exact byte contract is the requirements proposal's contract. A second file consumer is delivered in Phase 41.
+
+**Launch gate:** Before widening, enumerate construct/project/import/owner-route guarantees and independent forged-fact controls within the remaining plan ceiling. Choose syntax and deterministic type/field admission limits here, retaining flat immutable U64-only complete initialization. Check by-value construction/projection at the existing native optimization levels; use the existing sanitizer lane where the changed lowering introduces a memory-safety subject. Do not defer the running refactor to make this an enabling-only phase.
+
+### Phase 41: Explicit file output and wc
+
+**Goal:** A developer can run `wc PATH` with exact three-field byte semantics using the same scan as `longest_line`, through a file-backed Unit entry whose stdout consists solely of explicit writes.
+
+**Depends on:** Phase 40, including product return/projection through the owner path.
+
+**Requirements:** APP-18, APP-19, APP-20, DX-26, DX-27.
+
+**Success Criteria** (proposed observable behaviors):
+
+1. `wc PATH` prints exactly `LINES WORDS BYTES\n`, no filename, using LF count, runs outside ASCII bytes 9–13 and 32, and total raw bytes. Both public engines match independently expected empty/whitespace/final-word/CRLF/NUL/non-ASCII/maximum-size cases, and reached wrong-whitespace/last-word/field-order controls fail. (APP-18, APP-19)
+2. Both final utilities import the same `scan` implementation and consume its returned `ScanStats`; no separate counting loop or duplicated algorithm substitutes for the shared scan. (APP-19)
+3. Unit execution emits only explicit writes, with no implicit Unit serialization or newline. File/write/output-limit cases match the resolved exact outcome table, retain the binding cap, perform effects once and discharge each acquired owner exactly once on success and admitted failures. (APP-18, APP-20)
+4. The installed surface and actionable diagnostics accurately identify the newly admitted Unit route and refused neighbors while U64 file behavior remains intact. A deterministic clean-checkout guide runs both utilities and their exact output/error examples without dirtying tracked files. (DX-26, DX-27)
+
+**Plans:** TBD; proposed allocation 4, subject to planning review.
+
+**Owner / next action:** Application/output and independent execution/lifetime peer owner resolves stream contracts, then admits the narrow Unit route with the `wc` source consumer; utility/DX owner supplies the executable guide and discovery controls.
+
+**Runnable witness:** `wc PATH`, `main(PathToken) -> Unit`, importing `scan(ByteView) -> ScanStats`; explicit decimal and separator writes format its three projected fields. `longest_line` remains a second consumer of that exact scan module.
+
+**Launch gate:** Resolve existing interpreter/native write failures, output-bound failures and file cleanup contracts into a precise stdout/stderr/exit/partial-output table before widening. Cite source and pin independently expected outcomes; do not borrow the acquisition-failure empty-stdout rule to imply transactional writes. If those peers disagree, decide and review the scoped contract before admission. Do not silently introduce stream-error semantics or broaden file authority.
+
+### Phase 42: Final-source evidence
+
+**Goal:** A reviewer can trace the accepted utility behavior and inherited program coverage to one complete final-source macOS/Linux evidence set with explicit limits and retained raw receipts.
+
+**Depends on:** Phases 39–41 complete, source/manifests/acceptance metadata stabilized, milestone audit and any blocking gaps resolved.
+
+**Requirements:** EVD-18.
+
+**Success Criteria** (proposed observable behaviors):
+
+1. Before an expensive run, a reviewer can verify the M008 producer inventory against independently enumerated exact subjects; missing/extra/duplicate controls reject bad inventories, and all claimed requirement completions resolve to owning summary/coverage and consumer evidence. (EVD-18)
+2. One accepted final-source attempt has the required macOS and Ubuntu full/race and evidence aggregate successes for M008 and inherited pinned programs; retained receipt bytes and source/fixture identity validate through the existing freeze/receipt machinery. A failed or partial attempt cannot pass by mixing receipts. (EVD-18)
+3. Closeout clearly distinguishes source inspection, actual executed results and historical M007 evidence, records residual limitations and reports no unmeasured readability or feedback-latency improvement. (EVD-18)
+
+**Plans:** TBD; proposed allocation 2, subject to accepted evidence scope and planning review.
+
+**Owner / next action:** Existing evidence/receipt owner builds the M008 manifest using existing tooling, validates inventory cheaply, completes audit closure and prepares the concrete final-source remote checkpoint. Final remote actions still require their applicable exact authorization.
+
+**Evidence witness:** Both running utilities plus inherited pinned programs; this is a final evidence closure phase, not an enabling feature phase or justification for extra language surface.
+
+## Proposed progress
+
+| Phase | Requirements | Plan allocation | Status | Completed |
+|-------|--------------|-----------------|--------|-----------|
+| 39. Scalar longest_line | 2 | 2, provisional | Proposed | — |
+| 40. Shared ScanStats and product types | 6 | 4, provisional | Proposed | — |
+| 41. Explicit file output and wc | 5 | 4, provisional | Proposed | — |
+| 42. Final-source evidence | 1 | 2, provisional | Proposed | — |
+| Total | 14 | 12 review ceiling | Awaiting scope approval | — |
+
+## Scope control and smaller cuts
+
+Twelve plans is an unvalidated review ceiling. Four phases follow three runnable boundaries and final evidence: current scalar route, product/type/owner-route semantics, then distinct Unit-output semantics. This reconciles the quality lens's three-phase scalar-cut budget with the wider capability proposal. It does not waive controls or justify plan inflation. All feature phases must end runnable; a second consecutive enabling-only phase requires scope review. A split that moves all useful consumers to a later phase is not this proposal.
+
+At phase planning, any predicted total above twelve requires a named runnable or safety obligation and explicit scope review before the wider slice. The default alternative for review is scalar `longest_line` plus applicable guide/final evidence, deferring products, type exports and `wc`. If the product slice is already accepted and complete, review retaining its running `longest_line` while deferring the Unit/wc slice. Update requirements and roadmap before either cut; neither satisfies the present full two-consumer contract. Do not reduce independent validation, call two rescans a shared scan, or call line-only output `wc`.
+
+Focused controls stay with their owning feature phases. Existing anchors include `TestPhase36ScalarCallLoweringAndTypePairs`, `TestPhase36CallImportAndRefusalBoundaries`, `TestPhase37InterpreterFileApplication`, `TestPhase37FileReaderFaults`, `TestPhase37CRC32PhysicalCleanup`, and `TestPhase31FileErrorStderrTable`. They are source-inspected precedents, not newly executed M008 evidence. Phase 42 reuses `scripts/check-freeze.sh`, `scripts/check-receipts.sh`, digest tooling and existing full/race jobs; it does not build another evidence framework.
+
+## Activation and retained M007 evidence
+
+Final user scope approval is pending. After approval, the orchestrator can promote the accepted requirements/roadmap, use explicit M008/Phase 39 routing and `state.milestone-switch`, and reconcile the current phase set. This proposal performs none of those actions.
+
+Retain M007 raw phase directories, preparation audit, receipt bytes, four failed histories and older quick-task provenance at their exact paths. Skip the standard new-milestone `phases.clear` narrowly for this retained evidence; do not reset numbering, move archived phases or restore retired root REQUIREMENTS.md. The SDK currently selects stale Phase 33/7-of-8 progress because its historical fingerprint declares the removed root path and M007 headings are not recognized consistently by completed-version parsing. This is documented in [archival presence](../../milestones/vM007-CLOSEOUT/ARCHIVAL-PRESENCE.json), not new implementation debt or a reason to replay Phase 33. Preserve historical summaries and their two disclosed completion-array omissions.
+
+## Rolling direction and conditional seeds
+
+| Horizon | User-visible gain | Blocker and smallest complete slice | Guarantee / evidence / owner / reprioritization |
+|---------|-------------------|-------------------------------------|------------------------------------------------|
+| Immediate | `longest_line PATH` | M008 approval; Phase 39 on current unary file/U64 route | Byte/scalar laws and bounded lifecycle; APP-15/16, literal answers and delimiter/suffix controls; Phase 39 owner; reprioritize if existing operations cannot express it or a reproduced defect blocks it. |
+| Near | Shared scan used by `longest_line` and full `wc` | Flat products, imported identity, product owner-route and Unit output; Phases 40–41 | Complete scalar fields, by-value identity, no borrowed escape, explicit effects; REC/MOD/APP/DX IDs and forged-field/lifetime/output controls; phase owners; reprioritize if complete controls exceed the ceiling. |
+| Mid | Named fixed-schema key=value checker | No actual tool/schema yet; one bounded parser with exact outcomes | Only required byte/index/control-flow laws, malformed/truncated/limit controls; bounded-parser roadmap debt, future named consumer owner; direct JSON demand may change priority. |
+| Long | Named-schema bounded JSON validator | No tool/schema/byte-depth/error contract; one fixed consumer slice first | Consumer-derived parser/data guarantees with independent positive/negative answers; B1/D-13-02b remain separately owned; promote for concrete friction, not ecosystem forecasts. |
+
+Top three capability families remain byte utilities, named-schema key=value and bounded JSON; immediate/near split the first family's delivery. No additional backend, dependency, package ecosystem or general planning system is implied.
+
+Transition read the living product/maturity documents, seed trigger metadata and local [Dashbit appraisal](../../sources/DASHBIT-AI-ERA.md). Dispositions:
+
+| Seed | Current source witness and consumer | Disposition / next trigger |
+|------|------------------------------------|----------------------------|
+| z1g | `QueryCommandFile`/ordinary search, CRC helper and forthcoming scan navigation | Retain dormant; no measured reviewer/agent accuracy or cost gap. The selected phase owner must name and measure a gap before promotion. |
+| trz | Bounded `readApplicationCapture`, replay and physical observers, retained M007 failures | Retain dormant; existing source/inventory/logs explain failures. Phase 33 bounded reading supersedes the old allocation concern. Require one unexplained named utility failure. |
+| z1s | `syntax.Format` and checked-source review, forthcoming product syntax | Retain dormant; choosing product syntax alone is not a contested-form experiment. Require a real consumer/reviewer dispute with independent obligations. |
+
+No M008 runtime checks, hosted execution or performance measurements are claimed by this proposal. The historical M007 success is 39305431405/1 at freeze 1058d299/D096; it proves its own source/program scope only.
