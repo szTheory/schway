@@ -5,12 +5,12 @@ milestone_name: Bitwise Checksum and Composable Scalar Helpers
 current_phase: 38
 current_phase_name: Milestone Receipts
 current_plan: 2
-status: "Plan01 reopened: deterministic failures in run39177462726/1; EVD-17 pending"
-stopped_at: "Phase 38 Plan 02: awaiting explicit approval for freeze cdd959fd77ce285c5770172c51e1530ead9968de"
-last_updated: "2026-10-18T23:43:10.244Z"
+status: executing
+stopped_at: "Phase38 Plan02: awaiting approval for freeze93f80a43e57ce505209f5805d822ce40bdaad018"
+last_updated: "2026-10-19T00:17:23.922Z"
 last_activity: 2026-10-18
 last_activity_desc: approved freeze pushed and CI dispatched
-state_head: be5c16517b7a715e7befb75822e818cd851e9e3d
+state_head: d741ce0dfb7dd95b55b46cb21c77fe0226d344d6
 progress:
   total_phases: 8
   completed_phases: 7
@@ -128,13 +128,13 @@ plans.
 Phase: 38 (Milestone Receipts) — EXECUTING
 Current Plan: 2
 Total Plans in Phase: 3
-Status: Plan01 reopened: deterministic failures in run39177462726/1; EVD-17 pending
+Status: Awaiting explicit approval at Phase38 Plan02 corrective freeze checkpoint
 Last activity: 2026-10-18 — approved freeze pushed and CI dispatched
 
 Progress: [█████████░] 88%
 
-Implementation: 38/38 authored plans complete; Phases 37.1 and 38 remain unplanned.
-Current verification: phases 33/34/35/36/37 passed; Phases 37.1 and 38 unplanned.
+Implementation: 48/50 plans have summaries; Phase37.2 is complete. Phase38 Plan01 corrective preparation is verified; Plan02 awaits the new exact-SHA approval and Plan03 remains pending.
+Current verification: phases33/34/35/36/37/37.1/37.2 passed. Phase38 is incomplete; EVD-17 stays Pending at the actual-freeze approval checkpoint.
 
 ## M007 Planning
 
@@ -1223,10 +1223,10 @@ still has. Grade requirements against the tree, not the wiring diagram.
 
 ## Session Continuity
 
-Last session: 2026-10-17T08:12:17.556Z
-Stopped at: Phase 38 Plan 02: awaiting explicit approval for freeze cdd959fd77ce285c5770172c51e1530ead9968de
+Last session: 2026-10-19T00:17:02.083Z
+Stopped at: Phase38 Plan02: awaiting approval for freeze93f80a43e57ce505209f5805d822ce40bdaad018
 Resume file: .planning/phases/38-milestone-receipts/38-REMOTE-AUTHORIZATION.md
-Next action: Await user approval of the concrete47-commit fast-forward to cdd959fd77ce285c5770172c51e1530ead9968de and named ci.yml dispatch; then recheck live scope and execute only that approval. EVD-17 remains Pending.
+Next action: Await user approval of the concrete10-commit/42-path non-force fast-forward from cdd959fd77ce285c5770172c51e1530ead9968de to93f80a43e57ce505209f5805d822ce40bdaad018 and ci.yml dispatch with all three inputsfalse. The consumed cdd approval produced failed run39177462726/1; both failed-freeze archives remain immutable. Recheck live scope/preflight/config before executing only new explicit approval. EVD-17 remains Pending.
 
 Routing resolution — 2026-10-10 (historical; superseded by the M006 line above): the Phase 27 routing notes below describe M005 and are complete.
 Routing resolution — 2026-10-03 (current): Phase 27 has eight of ten plans
@@ -1742,3 +1742,7 @@ Next: `$gsd-discuss-phase 38`. Preserve completed plans/UAT, original goldens/re
 Last session: 2026-10-16
 Stopped at: Phase 37.1 complete; ready to discuss Phase 38
 Resume file: None
+
+## Current corrective-freeze checkpoint — 2026-10-19
+
+Actual sourcebb42d9f8/digest860e92d4…f428b corrects the unused interp-test import and797-event M007inventory, including actual source NUL comparison; production/gate/workflow unchanged. Independent review/security/integration clear the correction;24freshbounded captures/198names/958events,46finite validator controls and currentledgergate pass. Fresh audit18/19leaves onlyEVD17. Allseven canonical verifications pass beforeactualFbinding; final37.2metadata refresh follows audit-marker/ledger-byte change. Actualfreeze93f80a43e57ce505209f5805d822ce40bdaad018/preflightpass, oldremotetipcdd959fd,10newcommits/42paths, threefalseinputs. No replacementremoteapproval exists; waitforthatconcretecheckpoint. The priorhostrun failedvet/aggregate, full/racedidnotexecute, no retry. No Plan03ingest orEVD17completion. Protectedconfig/lock/cache/private siblingpreserved.
