@@ -4,13 +4,13 @@ milestone: M007
 milestone_name: Bitwise Checksum and Composable Scalar Helpers
 current_phase: 38
 current_phase_name: Milestone Receipts
-current_plan: 1
+current_plan: 2
 status: executing
-stopped_at: Phase38 Plan01 removing three phantom counted-reason manifest rows after run39195111181/1 producer failure; old hosted checks still observed separately
-last_updated: "2026-10-19T03:41:21.343Z"
+stopped_at: Phase38 Plan02 awaiting exact complete-tree freeze1058d299 remote approval
+last_updated: "2026-10-19T04:01:45.084Z"
 last_activity: 2026-10-18
 last_activity_desc: Phase 38 execution started
-state_head: 6a7749ca2c5e72718ac3b279184e0274e17a9010
+state_head: 72c286ada990f27dce2d94d7be2089300f6628c3
 progress:
   total_phases: 8
   completed_phases: 7
@@ -126,9 +126,9 @@ plans.
 ## Current Position
 
 Phase: 38 (Milestone Receipts) — EXECUTING
-Current Plan: 1
+Current Plan: 2
 Total Plans in Phase: 3
-Status: Executing Phase 38
+Status: executing
 Last activity: 2026-10-18 — Phase 38 execution started
 
 Progress: [█████████░] 88%
@@ -1223,10 +1223,10 @@ still has. Grade requirements against the tree, not the wiring diagram.
 
 ## Session Continuity
 
-Last session: 2026-10-19T03:41:21.207Z
-Stopped at: Phase38 Plan01 removing three phantom counted-reason manifest rows after run39195111181/1 producer failure; old hosted checks still observed separately
-Resume file: .planning/phases/38-milestone-receipts/38-HOST-OBSERVATION.md
-Next action: Finalize the actual replacement freeze and exact approval checkpoint for source7a576104/D096. Both old full/race jobs passed and both M007 aggregates failed at5e0cd0ee/run39195111181/1; terminal archive sealed next. EVD-17Pending; no new remote authority.
+Last session: 2026-10-19T04:01:44.095Z
+Stopped at: Phase38 Plan02 awaiting exact complete-tree freeze1058d299 remote approval
+Resume file: .planning/phases/38-milestone-receipts/38-REMOTE-AUTHORIZATION.md
+Next action: Await actual human approval for freeze1058d299827867b21f7ef0edeeda9f47fa7e5e76, digest096798cfa201b78eeb919e73783a30e2dad40ad9e2b6907dee1300f82f39e46a; exact non-force scope is38-REMOTE-AUTHORIZATION.md/38-PUSH-SCOPE.json. Prior5e0run completed/failure despite both full/race jobs passing; both M007 producers failed. No new remote authority; EVD-17Pending and Plan03unstarted.
 
 Routing resolution — 2026-10-10 (historical; superseded by the M006 line above): the Phase 27 routing notes below describe M005 and are complete.
 Routing resolution — 2026-10-03 (current): Phase 27 has eight of ten plans
