@@ -180,6 +180,7 @@ func TestPhase38ManifestConsumerBindings(t *testing.T) {
 	// A slash inside one T.Run name does not create an intermediate testing.T.
 	// Keep these source-confirmed compound names atomic in the event inventory.
 	compoundNamePrefixes := map[string]map[string]bool{
+		"crc-public": {},
 		"bitwise-public": {
 			"TestPhase35PublicConformanceWitness/interpreter": true,
 			"TestPhase35PublicConformanceWitness/native":      true,
@@ -191,6 +192,19 @@ func TestPhase38ManifestConsumerBindings(t *testing.T) {
 			"TestPhase371DefectReasonUTF8Admission/source": true,
 			"TestPhase371DefectReasonUTF8Admission/valid":  true,
 		},
+	}
+	crcConsumers, err := testsupport.CRC32Consumers()
+	if err != nil {
+		t.Fatal(err)
+	}
+	// phase37RunDirectNULControls creates one compound T.Run per dispatch,
+	// unlike the nested case/consumer/engine runs for ordinary file inputs.
+	for _, consumer := range crcConsumers {
+		prefix := "TestPhase37PublicFileMatrix/nul-direct-dispatch/" + consumer.ID
+		compoundNamePrefixes["crc-public"][prefix] = true
+		for _, engine := range []string{"interpreter", "native"} {
+			compoundNamePrefixes["crc-public"][prefix+"/"+engine] = true
+		}
 	}
 	for _, control := range controls {
 		names := eventNames[control]
@@ -232,6 +246,20 @@ func TestPhase38ManifestConsumerBindings(t *testing.T) {
 				t.Errorf("manifest control %s package %s has no compound T.Run event below %s", control, packageName, prefix)
 			}
 		}
+	}
+	// Compare the inexpensive compound-name branch to actual source events;
+	// inventory self-consistency cannot establish which parents T.Run emits.
+	_, nulSourceNames := phase38CaptureGoJSON(t, "./cmd/schway", "^TestPhase37PublicFileMatrix$/^nul-direct-dispatch$")
+	var nulManifestNames []string
+	for name := range eventNames["crc-public"] {
+		if name == "TestPhase37PublicFileMatrix" || name == "TestPhase37PublicFileMatrix/nul-direct-dispatch" || strings.HasPrefix(name, "TestPhase37PublicFileMatrix/nul-direct-dispatch/") {
+			nulManifestNames = append(nulManifestNames, name)
+		}
+	}
+	sort.Strings(nulManifestNames)
+	sort.Strings(nulSourceNames)
+	if !reflect.DeepEqual(nulManifestNames, nulSourceNames) {
+		t.Fatalf("crc-public NUL manifest events differ from source Go JSON: manifest=%v source=%v", nulManifestNames, nulSourceNames)
 	}
 	for _, source := range []struct{ control, packageName, pattern string }{
 		{"route-audit", "./cmd/schway", "^TestPhase32PublicRouteAudit$"},
