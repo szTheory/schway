@@ -35,7 +35,7 @@
     },
     "validation": {
       "path": ".planning/phases/38-milestone-receipts/38-VALIDATION.md",
-      "sha256": "dea8e2444879f5c402d5b006fd2c4f9deea7c2013784e058a71909e32d60dabe",
+      "sha256": "3b46a6be1adcc97a091c55cb85f95f223c598efb8127e4aa090c8b5ec573fdd8",
       "source_sha": "1058d299827867b21f7ef0edeeda9f47fa7e5e76",
       "codedigest": "096798cfa201b78eeb919e73783a30e2dad40ad9e2b6907dee1300f82f39e46a",
       "disposition": "focused"

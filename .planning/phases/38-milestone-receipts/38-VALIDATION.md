@@ -256,3 +256,7 @@ Nyquist cross-reference of EVD-17 across all8task rows finds0MISSING/0PARTIAL: p
 ### Fresh ingest documentation guards
 
 The exact15registry/reconciliation/groundedness guard roots passed72run/pass names/1841events in5006ms, no fail/skip/stderr, at code1058d299 with planning HEAD9fc7f4a. Private raw /tmp/schway-phase38-ingest-doc-guards.jsonl is754796bytes/SHA2565dcc9f222ba02f7292adc16609b294da2caa950fa593098853c86bbdd4ec39ea. This newly executed finite documentation check follows retained receipt/transition/status writes; it is not another whole suite or matrix.
+
+### Final security and UI applicability hooks
+
+Independent final security audited all17unique planned threats (T-38-01..16 plus sharedSC once): SECURED17/17,0open, ASVS1/high.38-SECURITY.md retains dispositions and fresh authenticated run/job/artifact plus ZIP/private/durable equality checks, with fresh freeze/final pass atbae41aaf. This is separate from the original seven-threat preparation record. Canonical UI applicability returned frontend:false/hasFrontendEvidence:false/hasUiSpec:false/block:false; no graphical interface audit applies to this CLI/evidence phase.
