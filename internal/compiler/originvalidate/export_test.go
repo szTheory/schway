@@ -89,3 +89,15 @@ func SetDisableFileBytesProductOriginRouteForTest(disable bool) (restore func())
 	disableFileBytesProductOriginRouteForTest = disable
 	return func() { disableFileBytesProductOriginRouteForTest = previous }
 }
+
+// SetPhase40ProductWorkLimitForTest forces one validator call to observe a
+// lower product-work reservation; callers must restore the previous value.
+func SetPhase40ProductWorkLimitForTest(limit int) (restore func()) {
+	previous := phase40ProductWorkLimitForTest
+	phase40ProductWorkLimitForTest = limit
+	return func() { phase40ProductWorkLimitForTest = previous }
+}
+
+// Phase40ProductWorkObservedForTest returns visits reserved by the most
+// recent ValidatePublished call.
+func Phase40ProductWorkObservedForTest() int { return phase40ProductWorkObservedForTest }

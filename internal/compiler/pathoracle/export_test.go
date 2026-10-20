@@ -37,3 +37,15 @@ func SetDisableFileBytesProductRoutePeerForTest(disable bool) (restore func()) {
 	disableFileBytesProductRoutePeerForTest = disable
 	return func() { disableFileBytesProductRoutePeerForTest = previous }
 }
+
+// SetPhase40ProductWorkLimitForTest forces one path validation call to
+// observe a lower product-work reservation; callers must restore it.
+func SetPhase40ProductWorkLimitForTest(limit int) (restore func()) {
+	previous := phase40ProductWorkLimitForTest
+	phase40ProductWorkLimitForTest = limit
+	return func() { phase40ProductWorkLimitForTest = previous }
+}
+
+// Phase40ProductWorkObservedForTest returns visits reserved by the most
+// recent ValidateLocalOwnerPaths call.
+func Phase40ProductWorkObservedForTest() int { return phase40ProductWorkObservedForTest }

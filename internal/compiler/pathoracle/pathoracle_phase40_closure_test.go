@@ -38,3 +38,26 @@ func TestPhase40IllegalProductPayloadKindRefusesAtPathBoundary(t *testing.T) {
 		t.Fatalf("illegal product payload kind escaped pathoracle boundary: %v", err)
 	}
 }
+
+func TestPhase40ProductWorkUsesPathOracleVisits(t *testing.T) {
+	program := phase40PathProgram(t, "let count = Count { value: input }\ncount", "Count")
+	if err := pathoracle.ValidateLocalOwnerPaths(program); err != nil {
+		t.Fatalf("baseline product program failed: %v", err)
+	}
+	observed := pathoracle.Phase40ProductWorkObservedForTest()
+	if observed <= 0 || observed > core.ProductWorkLimit(core.MaxProductRawCells) {
+		t.Fatalf("pathoracle did not report bounded owning-code work: %d", observed)
+	}
+	setExact := pathoracle.SetPhase40ProductWorkLimitForTest(observed)
+	if err := pathoracle.ValidateLocalOwnerPaths(program); err != nil || pathoracle.Phase40ProductWorkObservedForTest() != observed {
+		setExact()
+		t.Fatalf("exact observed-work reservation failed: err=%v observed=%d want=%d", err, pathoracle.Phase40ProductWorkObservedForTest(), observed)
+	}
+	setExact()
+	setShort := pathoracle.SetPhase40ProductWorkLimitForTest(observed - 1)
+	err := pathoracle.ValidateLocalOwnerPaths(program)
+	setShort()
+	if err == nil || !strings.Contains(err.Error(), "pathoracle.product_limit") || pathoracle.Phase40ProductWorkObservedForTest() != observed-1 {
+		t.Fatalf("one-visit-short pathoracle reservation did not stop at its reached guard: err=%v observed=%d want=%d", err, pathoracle.Phase40ProductWorkObservedForTest(), observed-1)
+	}
+}

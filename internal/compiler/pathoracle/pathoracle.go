@@ -56,6 +56,13 @@ import (
 	"github.com/szTheory/schway/internal/compiler/core"
 )
 
+// Phase40 product-work controls are test-only fault seams; zero leaves the
+// independent path peer's production reservation unchanged.
+var (
+	phase40ProductWorkLimitForTest    int
+	phase40ProductWorkObservedForTest int
+)
+
 // ValidateLocalOwnerPaths independently replays the Phase 23 straight-line
 // local-owner path. Acquisition seeds obligations; a borrow must observe the
 // live owner and exactly one matching consuming release must discharge it.

@@ -27,6 +27,13 @@ import (
 // only by originvalidate's local return-side lookup.
 var phase17ReturnLookupFaultForTest bool
 
+// Phase40 product-work controls are test-only fault seams; zero leaves the
+// independent validator's production reservation unchanged.
+var (
+	phase40ProductWorkLimitForTest    int
+	phase40ProductWorkObservedForTest int
+)
+
 // SetPhase17ReturnLookupFaultForTest is the fact-free test control used by
 // the cross-package agreement matrix. Its idempotent restore closure makes
 // the narrow seam safe for both defer and t.Cleanup callers.
