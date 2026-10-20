@@ -874,7 +874,7 @@ func TestPhase30PreChangeGoldenIsNotInert(t *testing.T) {
 			rows[0].Fields[0].NewValue = strings.Repeat("0", 64)
 			return rows
 		})
-		check("removed-successor", "diagnostic successor table has 3 paths", func(rows []phase30DiagnosticSuccessor) []phase30DiagnosticSuccessor {
+		check("removed-successor", fmt.Sprintf("diagnostic successor table has %d paths, want %d", len(phase30DiagnosticSuccessors)-1, len(phase30ExpectedDiagnosticPaths)), func(rows []phase30DiagnosticSuccessor) []phase30DiagnosticSuccessor {
 			return rows[1:]
 		})
 		check("duplicate-successor", "duplicate diagnostic successor path", func(rows []phase30DiagnosticSuccessor) []phase30DiagnosticSuccessor {
