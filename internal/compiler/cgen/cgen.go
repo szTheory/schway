@@ -228,6 +228,7 @@ var (
 	disablePhase40LocalProductAdmissionForTest bool
 	phase40ProductWorkLimitForTest             int
 	phase40ProductWorkObservedForTest          int
+	phase40SerializationSizingVisitsForTest    int
 )
 
 // validateLocalProductFacts is filled by the C emitter's independent product

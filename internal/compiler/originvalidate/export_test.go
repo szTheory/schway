@@ -1,5 +1,7 @@
 package originvalidate
 
+import "github.com/szTheory/schway/internal/compiler/core"
+
 // This file is compiled ONLY into test binaries (Go excludes every
 // "_test.go" file from a non-test build, so none of these symbols exist in
 // the compiled originvalidate library at all -- stronger than D-07-42's
@@ -101,3 +103,10 @@ func SetPhase40ProductWorkLimitForTest(limit int) (restore func()) {
 // Phase40ProductWorkObservedForTest returns visits reserved by the most
 // recent ValidatePublished call.
 func Phase40ProductWorkObservedForTest() int { return phase40ProductWorkObservedForTest }
+
+// RawProductCellsForTest returns the production raw preflight count.
+func RawProductCellsForTest(program core.Program) (int, string) {
+	var cells int
+	code := preflightProductFacts(program, &cells)
+	return cells, code
+}

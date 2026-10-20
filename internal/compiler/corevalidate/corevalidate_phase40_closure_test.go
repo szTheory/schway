@@ -51,6 +51,49 @@ func TestPhase40IllegalProductPayloadKindRefusesBeforeClone(t *testing.T) {
 	}
 }
 
+func TestPhase40ProductCallResultReferenceCountsRawCellBeforeClone(t *testing.T) {
+	exact := phase40ProductCallResultRawProgram(0)
+	cells, code := corevalidate.RawProductCellsForTest(exact)
+	if code != "" || cells != core.MaxProductRawCells {
+		t.Fatalf("exact product-call result raw boundary = (%d, %q), want (%d, empty)", cells, code, core.MaxProductRawCells)
+	}
+	result := corevalidate.Validate(exact)
+	if !corevalidate.Phase40ProductCloneReachedForTest() {
+		t.Fatalf("exact product-call result count stopped before clone: %+v", result.Problems)
+	}
+
+	over := phase40ProductCallResultRawProgram(1)
+	cells, code = corevalidate.RawProductCellsForTest(over)
+	if cells != 0 || code != "core.product_limit" {
+		t.Fatalf("one-over product-call result raw boundary = (%d, %q), want (0, core.product_limit)", cells, code)
+	}
+	result = corevalidate.Validate(over)
+	if result.Valid || len(result.Problems) == 0 || result.Problems[0].Code != "core.product_limit" || corevalidate.Phase40ProductCloneReachedForTest() {
+		t.Fatalf("one-over product-call result reached clone or escaped the raw limit: %+v", result.Problems)
+	}
+}
+
+func phase40ProductCallResultRawProgram(extraFieldCells int) core.Program {
+	const functionID = "s1:m:function:f"
+	const productID = "s1:m:record:R"
+	const typeFactID = functionID + ":type:0"
+	fields := make([]core.ProductFieldValue, core.MaxProductRawCells-5+extraFieldCells)
+	return core.Program{
+		Schema: core.Schema1, Module: "m", ModuleID: "s1:m:module:m",
+		ProductTypes: []core.ProductType{{ID: productID, Module: "m", Name: "R", Fields: []core.ProductField{{Name: "value", Type: "U64"}}}},
+		Functions: []core.Function{{
+			ID: functionID, Name: "f", Parameter: core.Parameter{ID: "arg", Name: "arg", Type: "U64"}, ReturnType: "U64",
+			Linear: &core.LinearBody{
+				Types: []core.TypeFact{{ID: typeFactID, Shape: core.TypeRef{Constructor: productID}}},
+				Operations: []core.LinearOperation{
+					{ID: "construct", Kind: core.OpConstructProduct, TypeID: typeFactID, TargetID: "made", ProductID: productID, ProductFields: fields},
+					{ID: "call", Kind: core.OpCall, TypeID: typeFactID, CalleeID: "s1:m:function:callee"},
+				},
+			},
+		}},
+	}
+}
+
 func TestPhase40ProductWorkLimitStopsValidate(t *testing.T) {
 	program := phase40CoreProduct(t)
 	if result := corevalidate.Validate(program); !result.Valid {

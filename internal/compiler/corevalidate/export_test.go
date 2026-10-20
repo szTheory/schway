@@ -1,5 +1,7 @@
 package corevalidate
 
+import "github.com/szTheory/schway/internal/compiler/core"
+
 // This file is compiled ONLY into test binaries (Go excludes every
 // "_test.go" file from a non-test build, so none of these symbols exist in
 // the compiled corevalidate library at all -- stronger than D-07-42's
@@ -219,3 +221,10 @@ func SetDisableReleaseWhileViewLiveLawForTest(disable bool) (restore func()) {
 // Phase40ProductCloneReachedForTest reports whether the latest Validate call
 // crossed the independent product preflight and began cloning its input.
 func Phase40ProductCloneReachedForTest() bool { return phase40ProductCloneReachedForTest }
+
+// RawProductCellsForTest returns the production raw preflight count and code.
+func RawProductCellsForTest(program core.Program) (int, string) {
+	var cells int
+	code := preflightProductFacts(program, &cells)
+	return cells, code
+}

@@ -658,6 +658,7 @@ func emitProgramWithShell(program core.Program, shell programEntryShell, executi
 	// Every caller observes whether THIS attempt crossed into C
 	// serialization; ordered-refusal tests must not inherit a prior success.
 	invocationSerializationReachedForTest = false
+	phase40SerializationSizingVisitsForTest = 0
 
 	order, err := callgraph.Order(program)
 	if err != nil {
@@ -1011,6 +1012,7 @@ func emitProgramWithShell(program core.Program, shell programEntryShell, executi
 	if work != nil {
 		serializationVisits := len(program.ProductTypes)
 		for _, product := range program.ProductTypes {
+			phase40SerializationSizingVisitsForTest++
 			if len(product.Fields) > core.MaxProductRawCells-serializationVisits {
 				return "", fmt.Errorf("cgen.product_limit: product serialization exceeds the charged-work bound")
 			}

@@ -25,6 +25,16 @@ func ProductWorkAdmissionObservedForTest(program core.Program) int {
 	return work.Observed()
 }
 
+// RawProductCellsForTest returns the production preflight count at the raw
+// admission boundary.
+func RawProductCellsForTest(program core.Program) (int, error) {
+	var cells int
+	if err := preflightProductFacts(program, &cells); err != nil {
+		return cells, err
+	}
+	return cells, nil
+}
+
 // SetPhase40ProductWorkLimitForTest forces one Run call to use a smaller
 // product-work reservation. Callers must restore it immediately.
 func SetPhase40ProductWorkLimitForTest(limit int) (restore func()) {

@@ -122,6 +122,22 @@ func ProductWorkAdmissionObservedForTest(program core.Program) int {
 	return work.Observed()
 }
 
+// RawProductCellsForTest returns the exact production preflight count and
+// refuses at the same pre-clone boundary as the public emitter.
+func RawProductCellsForTest(program core.Program) (int, error) {
+	var cells int
+	if err := preflightProductFacts(program, &cells); err != nil {
+		return cells, err
+	}
+	return cells, nil
+}
+
+// Phase40SerializationSizingVisitsForTest reports visits from the redundant
+// serialization sizing pass, so owning-emitter controls can prove it is gone.
+func Phase40SerializationSizingVisitsForTest() int {
+	return phase40SerializationSizingVisitsForTest
+}
+
 // SetPhase40ProductWorkLimitForTest forces a single Emit* call to use a
 // smaller product-work reservation. Callers must restore it immediately.
 func SetPhase40ProductWorkLimitForTest(limit int) (restore func()) {
