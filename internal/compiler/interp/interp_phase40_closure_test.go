@@ -28,3 +28,13 @@ func TestPhase40RawProductMetadataOnUnrelatedOperationIsCounted(t *testing.T) {
 		t.Fatalf("unrelated product metadata escaped interpreter raw gate: %v", err)
 	}
 }
+
+func TestPhase40IllegalProductPayloadKindRefusesAtInterpreterBoundary(t *testing.T) {
+	program := core.Program{Schema: core.Schema1, Module: "m", ModuleID: "s1:m:module:m", Functions: []core.Function{{
+		ID: "s1:m:function:f", Name: "f", Linear: &core.LinearBody{Operations: []core.LinearOperation{{ID: "op", Kind: core.OpCopy, ProductField: "field"}}},
+	}}}
+	_, err := interp.Run(program, "f", "0")
+	if err == nil || !strings.Contains(err.Error(), "interp.product_payload_kind") {
+		t.Fatalf("illegal product payload kind escaped interpreter boundary: %v", err)
+	}
+}

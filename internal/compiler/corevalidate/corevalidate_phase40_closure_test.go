@@ -37,3 +37,16 @@ func TestPhase40RawProductMetadataOnUnrelatedOperationIsCounted(t *testing.T) {
 		t.Fatalf("unrelated oversized product metadata escaped the pre-clone gate: problems=%+v clone=%v", result.Problems, corevalidate.Phase40ProductCloneReachedForTest())
 	}
 }
+
+func TestPhase40IllegalProductPayloadKindRefusesBeforeClone(t *testing.T) {
+	program := core.Program{
+		Schema: core.Schema1, Module: "m", ModuleID: "s1:m:module:m",
+		Functions: []core.Function{{ID: "s1:m:function:f", Name: "f", Linear: &core.LinearBody{Operations: []core.LinearOperation{{
+			ID: "op", Kind: core.OpCopy, ProductField: "field",
+		}}}}},
+	}
+	result := corevalidate.Validate(program)
+	if result.Valid || len(result.Problems) == 0 || result.Problems[0].Code != "core.product_payload_kind_invalid" || corevalidate.Phase40ProductCloneReachedForTest() {
+		t.Fatalf("illegal product payload kind was not refused before clone: problems=%+v clone=%v", result.Problems, corevalidate.Phase40ProductCloneReachedForTest())
+	}
+}
