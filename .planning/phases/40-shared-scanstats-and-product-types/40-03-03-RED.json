@@ -1,0 +1,10 @@
+{
+  "command": "GOCACHE=/tmp/ai-lang-verification-gocache go test ./internal/compiler/native -run '^(TestPhase40ProductOwnerSanitizer)$' -count=1 -v -timeout=600s",
+  "exitCode": 1,
+  "output": "=== RUN   TestPhase40ProductOwnerSanitizer\n    native_phase40_product_test.go:353: build Phase40 product-owner application with [-std=c17 -Wall -Wextra -Werror -pedantic -O1 -g -fno-omit-frame-pointer -fsanitize=address,undefined]: diagnostics=[] err=native.bindings_invalid: bindings-probe-0.c includes out-of-root or undeclared header \"/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/clang/21/share/asan_ignorelist.txt\"\n--- FAIL: TestPhase40ProductOwnerSanitizer (0.07s)\nFAIL\nFAIL\tgithub.com/szTheory/schway/internal/compiler/native\t0.078s\nFAIL\n",
+  "targetTest": "TestPhase40ProductOwnerSanitizer",
+  "targetFile": "internal/compiler/native/native_phase40_product_test.go",
+  "expected": "The focused required sanitizer subject should build the real product-through-owner program and reach both the faithful and injected product-slot cases.",
+  "actual": "The named target executed and failed before either subject ran because Clang 21 added its own asan_ignorelist.txt as an implicit dependency outside the normal system-header roots.",
+  "semanticAssessment": "The Plan 40-03-03 sanitizer build requirement is blocked by a binding dependency classifier that rejects one exact compiler-owned sanitizer resource. This is a deterministic toolchain-path behavior failure, not a Go test load/compile failure, missing Clang, malformed source, or skipped subject. The GREEN change will allow only the exact resource file reported by the active Clang driver while leaving project inputs under manifest confinement."
+}
