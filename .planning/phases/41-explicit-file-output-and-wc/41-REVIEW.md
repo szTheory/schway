@@ -1,88 +1,43 @@
 ---
 phase: 41-explicit-file-output-and-wc
-reviewed: 2026-10-20T21:57:21Z
+reviewed: 2026-10-20T22:03:23Z
 depth: standard
-files_reviewed: 48
+files_reviewed: 3
 files_reviewed_list:
-  - cmd/schway/main.go
-  - cmd/schway/main_phase41_diagnostics_test.go
-  - cmd/schway/main_phase41_discovery_test.go
-  - cmd/schway/main_phase41_guide_test.go
-  - cmd/schway/main_phase41_wc_test.go
   - examples/longest_line/README.md
-  - examples/longest_line/wc.schway
-  - internal/compiler/cgen/cgen.go
-  - internal/compiler/cgen/cgen_phase40_product_test.go
-  - internal/compiler/cgen/cgen_phase41_output_test.go
-  - internal/compiler/cgen/cgen_phase41_unit_internal_test.go
-  - internal/compiler/cgen/cgen_program.go
-  - internal/compiler/cgen/export_test.go
-  - internal/compiler/cgen/product_admission.go
-  - internal/compiler/check/check.go
-  - internal/compiler/check/check_phase41_unit_internal_test.go
-  - internal/compiler/corevalidate/corevalidate.go
-  - internal/compiler/corevalidate/corevalidate_phase41_unit_internal_test.go
-  - internal/compiler/corevalidate/export_test.go
-  - internal/compiler/interp/export_test.go
-  - internal/compiler/interp/interp.go
-  - internal/compiler/interp/interp_phase40_owner_controls_internal_test.go
-  - internal/compiler/interp/interp_phase41_output_test.go
-  - internal/compiler/interp/interp_phase41_unit_internal_test.go
-  - internal/compiler/interp/product_admission.go
-  - internal/compiler/native/native_phase41_unit_test.go
-  - internal/compiler/originvalidate/export_test.go
-  - internal/compiler/originvalidate/originvalidate.go
-  - internal/compiler/originvalidate/originvalidate_phase41_unit_internal_test.go
-  - internal/compiler/pathoracle/export_test.go
-  - internal/compiler/pathoracle/pathoracle.go
-  - internal/compiler/pathoracle/pathoracle_phase40_product_test.go
-  - internal/compiler/pathoracle/pathoracle_phase41_unit_internal_test.go
-  - internal/compiler/session/session.go
-  - internal/compiler/session/session_phase34_prechange_test.go
-  - internal/compiler/session/session_phase36_prechange_test.go
-  - internal/compiler/session/session_phase40_product_test.go
-  - internal/compiler/session/session_phase41_fixture_ledger_test.go
-  - internal/compiler/session/session_phase41_identity_test.go
-  - internal/compiler/session/session_phase41_unit_test.go
-  - internal/compiler/surfacemanifest/manifest.go
-  - internal/compiler/surfacemanifest/manifest_phase40_product_test.go
-  - internal/compiler/syntax/parser.go
-  - scripts/phase41-receipt-validator.js
-  - scripts/verify-phase41.sh
-  - testdata/phase41/diagnostic-examples.md
-  - testdata/phase41/new-fixture-ledger.json
+  - cmd/schway/main_phase41_guide_test.go
   - testdata/phase41/required-subjects.json
 findings:
   critical: 0
-  warning: 1
+  warning: 0
   info: 0
-  total: 1
-status: issues_found
+  total: 0
+status: clean
 ---
 
 # Phase 41: Code Review Report
 
-**Reviewed:** 2026-10-20T21:57:21Z  
-**Depth:** standard  
-**Files Reviewed:** 48  
-**Status:** issues_found
+**Reviewed:** 2026-10-20T22:03:23Z
+**Depth:** standard
+**Files Reviewed:** 3 in the targeted incremental re-review
+**Status:** clean
 
 ## Summary
 
-Reviewed the 48-file Phase 41 source scope against the resolver-provided base. The ownership, output routing, independent admission checks, and bounded evidence paths were traced through their changed call paths. One user-facing documentation defect remains: the example guide describes a type and field names that do not exist in the checked example source.
+This re-review covered the three-file source and subject-inventory delta that followed the initial 48-file audit committed as `0644850e`. The guide now matches the scanner declaration and both entry projections. The new fixed-source assertions and scanner-result drift control guard those names, and the required-subject inventory includes that control. No findings remain outstanding. This is not a fresh reread of the original 48-file scope.
 
 ## Narrative Findings (AI reviewer)
 
-## Warnings
+All three files in the incremental re-review meet quality standards. No outstanding issues found.
 
-### WR-01: [WARNING] Guide names a nonexistent scanner result type and field
+## Resolution History
 
-**File:** `examples/longest_line/README.md:6-8, 131`
-**Issue:** The guide says the scanner returns `Stats` with a `longest` field and that `longest_line` selects `longest`. The actual shared scanner declares `ScanStats` with a `longest_line_bytes` field, and the entry imports `ScanStats` and projects `stats.longest_line_bytes`. The repair instructions later refer to `Stats.bytes`, which also misnames the imported type. A reader using the guide's type or longest-field names cannot match the documented source.
-**Fix:** Describe the result as `ScanStats` with fields `lines`, `words`, `bytes`, and `longest_line_bytes`; say that `longest_line` selects `longest_line_bytes`, and change `Stats.bytes` to `ScanStats.bytes`.
+**WR-01: [WARNING] Guide names a nonexistent scanner result type and field — closed.** The original finding remains in the initial report at commit `0644850e` (`41-REVIEW.md`); its fix and verification record remains in [41-REVIEW-FIX.md](41-REVIEW-FIX.md). The current guide names `ScanStats` and `longest_line_bytes` at lines 6–9 and `ScanStats.bytes` at lines 124–132. Those names match the tracked declaration, import and projections. The guide test pins those source facts with literal expectations at lines 242–273, rejects each of the three stale descriptions in its drift control at lines 512–529, and the required-subject inventory includes that control at line 147.
+
+The fix record reports an exact 35/35 receipt. I independently confirmed its 35 terminal events, the passing `scanner-result-drift-control` event, and that the receipt's Git blob hashes match the current README, guide test, subject inventory and runner. This receipt is fix-time evidence; the broad test command was not rerun during this targeted review.
 
 ---
 
-_Reviewed: 2026-10-20T21:57:21Z_  
-_Reviewer: the agent (gsd-code-reviewer)_  
+_Reviewed: 2026-10-20T22:03:23Z_
+_Reviewer: the agent (gsd-code-reviewer)_
 _Depth: standard_
