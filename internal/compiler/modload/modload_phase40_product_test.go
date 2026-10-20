@@ -382,9 +382,13 @@ func TestPhase40ProductVisibleTypeNamespace(t *testing.T) {
 					t.Fatalf("import/local-data collision diagnostics=%+v, want one refusal", result.Diagnostics)
 				}
 				problem := result.Diagnostics[0]
-				start := strings.Index(source, "type Count") + len("type ")
-				if problem.Code != "module.product_type_collision" || problem.Primary.Start != start || problem.Primary.End != start+len("Count") || problem.Unit != "" {
-					t.Fatalf("import/local-data diagnostic=%+v, want module.product_type_collision at import item [%d:%d] in the entry unit", problem, start, start+len("Count"))
+				parsed := syntax.Parse([]byte(source))
+				if len(parsed.Diagnostics) != 0 || len(parsed.Program.Imports) != 1 || len(parsed.Program.Imports[0].Items) != 1 {
+					t.Fatalf("import collision span fixture parse: %+v", parsed.Diagnostics)
+				}
+				itemSpan := parsed.Program.Imports[0].Items[0].Span
+				if problem.Code != "module.product_type_collision" || problem.Primary != itemSpan || problem.Unit != "" {
+					t.Fatalf("import/local-data diagnostic=%+v, want module.product_type_collision at import item %+v in the entry unit", problem, itemSpan)
 				}
 				if !strings.Contains(problem.Message, "Count") || len(problem.Repairs) != 0 {
 					t.Fatalf("import/local-data diagnostic lacks its visible type or adds a semantic repair: %+v", problem)
