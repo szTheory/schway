@@ -1,0 +1,10 @@
+{
+  "command": "GOCACHE=/tmp/ai-lang-verification-gocache go test -v -count=1 -run '^TestPhase41UnitDiagnosticExamples$' ./cmd/schway",
+  "exitCode": 1,
+  "output": "=== RUN   TestPhase41UnitDiagnosticExamples\n    main_phase41_diagnostics_test.go:365: tracked diagnostic examples are required: open testdata/phase41/diagnostic-examples.md: no such file or directory\n--- FAIL: TestPhase41UnitDiagnosticExamples (0.00s)\nFAIL\nFAIL\tgithub.com/szTheory/schway/cmd/schway\t0.005s\nFAIL\n",
+  "targetTest": "TestPhase41UnitDiagnosticExamples",
+  "targetFile": "cmd/schway/main_phase41_diagnostics_test.go",
+  "expected": "The tracked diagnostic examples contain the exact refused forms, locatable spans, and checked corrections.",
+  "actual": "The target assertion reports the required tracked diagnostic examples are absent.",
+  "semanticAssessment": "The named target test ran and failed because the planned guide artifact is missing; it was not a build, setup, fixture, or collection failure."
+}
