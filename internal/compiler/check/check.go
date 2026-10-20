@@ -217,6 +217,7 @@ func Program(program ast.Program) Result {
 		if len(product.Fields) == len(declaration.Fields) {
 			productsByID[product.ID] = product
 			result.Program.ProductTypes = append(result.Program.ProductTypes, product)
+			result.Program.Schema = core.Schema1
 		}
 	}
 	productsByUnit := make(map[string]map[string]core.ProductType, len(program.Units)+1)
