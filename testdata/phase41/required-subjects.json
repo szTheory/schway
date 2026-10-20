@@ -968,6 +968,78 @@
         "scripts/verify-phase41.sh",
         "testdata/phase41/required-subjects.json"
       ]
+    },
+    "41-03-03": {
+      "packages": [
+        {
+          "package": "./internal/compiler/session",
+          "import_path": "github.com/szTheory/schway/internal/compiler/session",
+          "roots": [
+            {
+              "name": "TestPhase41WCSharedScanIdentity",
+              "completed": [
+                "TestPhase41WCSharedScanIdentity",
+                "TestPhase41WCSharedScanIdentity/tracked-four-source-census",
+                "TestPhase41WCSharedScanIdentity/entry-delegation-only",
+                "TestPhase41WCSharedScanIdentity/entry-delegation-only/clean",
+                "TestPhase41WCSharedScanIdentity/entry-delegation-only/copied-scanner",
+                "TestPhase41WCSharedScanIdentity/entry-delegation-only/entry-local-loop",
+                "TestPhase41WCSharedScanIdentity/entry-delegation-only/compatibility-helper-local-loop",
+                "TestPhase41WCSharedScanIdentity/shared-scan-module-identity",
+                "TestPhase41WCSharedScanIdentity/shared-scan-module-identity/clean",
+                "TestPhase41WCSharedScanIdentity/shared-scan-module-identity/alternate-module-root",
+                "TestPhase41WCSharedScanIdentity/shared-scan-module-identity/stale-identity",
+                "TestPhase41WCSharedScanIdentity/shared-scan-module-identity/missing-consumer",
+                "TestPhase41WCSharedScanIdentity/shared-scan-mutates-both-consumers"
+              ]
+            },
+            {
+              "name": "TestPhase41ControlInventoryIntegrity",
+              "completed": [
+                "TestPhase41ControlInventoryIntegrity",
+                "TestPhase41ControlInventoryIntegrity/clean",
+                "TestPhase41ControlInventoryIntegrity/missing-name",
+                "TestPhase41ControlInventoryIntegrity/extra-name",
+                "TestPhase41ControlInventoryIntegrity/duplicate-name",
+                "TestPhase41ControlInventoryIntegrity/skipped-native",
+                "TestPhase41ControlInventoryIntegrity/zero-roots",
+                "TestPhase41ControlInventoryIntegrity/malformed-completion",
+                "TestPhase41ControlInventoryIntegrity/stale-hash",
+                "TestPhase41ControlInventoryIntegrity/runner-uses-shared-validator"
+              ]
+            },
+            {
+              "name": "TestPhase40SharedScanSourceIdentity",
+              "completed": [
+                "TestPhase40SharedScanSourceIdentity",
+                "TestPhase40SharedScanSourceIdentity/entry-imports-and-projects-product-directly",
+                "TestPhase40SharedScanSourceIdentity/compatibility-helper-only-delegates",
+                "TestPhase40SharedScanSourceIdentity/single-scalar-loop-then-complete-product",
+                "TestPhase40SharedScanSourceIdentity/wc-direct-unit-entry"
+              ]
+            }
+          ]
+        }
+      ],
+      "source_files": [
+        "examples/longest_line/lib/longest_line.schway",
+        "examples/longest_line/lib/scan.schway",
+        "examples/longest_line/longest_line.schway",
+        "examples/longest_line/wc.schway",
+        "examples/longest_line/adapter.c",
+        "examples/longest_line/adapter.h",
+        "examples/longest_line/file_bytes.bindings.json",
+        "internal/compiler/native/bindings.go",
+        "internal/compiler/native/native_app.go",
+        "internal/compiler/session/session.go",
+        "internal/compiler/session/session_file_application.go",
+        "internal/compiler/session/session_moduledigests.go",
+        "internal/compiler/session/session_phase40_product_test.go",
+        "internal/compiler/session/session_phase41_identity_test.go",
+        "scripts/phase41-receipt-validator.js",
+        "scripts/verify-phase41.sh",
+        "testdata/phase41/required-subjects.json"
+      ]
     }
   }
 }

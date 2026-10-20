@@ -1,0 +1,811 @@
+{
+  "schema": "schway.phase41.local-controls/1",
+  "created": "2026-10-20",
+  "scope": "bounded local execution only; these records do not claim hosted macOS/Linux coverage, final dual-host evidence, a full suite, race evidence, capture-pressure results, timing, or cleanup outside named cases",
+  "host": "Darwin 25.6.0 arm64",
+  "signal_boundary": "Approved 2026-10-20 D-07 amendment: direct ignored native reaches EPIPE/status 3 and transport diagnostic; Go 1.24 public launch resets inherited ignored SIGPIPE, so both public cases return 141 without an application diagnostic and include a positive launcher-disposition witness. No production signal preservation is added.",
+  "passing_runs": [
+    {
+      "task": "41-03-01",
+      "command": "GOCACHE=/tmp/ai-lang-verification-gocache go test -json -count=1 -timeout 165s -run '^(TestPhase41WCIndependentByteAnswers|TestPhase41WCReachedMutationControls)$' ./cmd/schway",
+      "package": "./cmd/schway",
+      "import_path": "github.com/szTheory/schway/cmd/schway",
+      "expected_roots": [
+        "TestPhase41WCIndependentByteAnswers",
+        "TestPhase41WCReachedMutationControls"
+      ],
+      "expected_completed_tests": [
+        "TestPhase41WCIndependentByteAnswers",
+        "TestPhase41WCIndependentByteAnswers/adjacent-whitespace-09-10-11-12-13-32/interpreter",
+        "TestPhase41WCIndependentByteAnswers/adjacent-whitespace-09-10-11-12-13-32/native",
+        "TestPhase41WCIndependentByteAnswers/ascii-separator-09/interpreter",
+        "TestPhase41WCIndependentByteAnswers/ascii-separator-09/native",
+        "TestPhase41WCIndependentByteAnswers/ascii-separator-10/interpreter",
+        "TestPhase41WCIndependentByteAnswers/ascii-separator-10/native",
+        "TestPhase41WCIndependentByteAnswers/ascii-separator-11/interpreter",
+        "TestPhase41WCIndependentByteAnswers/ascii-separator-11/native",
+        "TestPhase41WCIndependentByteAnswers/ascii-separator-12/interpreter",
+        "TestPhase41WCIndependentByteAnswers/ascii-separator-12/native",
+        "TestPhase41WCIndependentByteAnswers/ascii-separator-13/interpreter",
+        "TestPhase41WCIndependentByteAnswers/ascii-separator-13/native",
+        "TestPhase41WCIndependentByteAnswers/ascii-separator-32/interpreter",
+        "TestPhase41WCIndependentByteAnswers/ascii-separator-32/native",
+        "TestPhase41WCIndependentByteAnswers/crlf-lines/interpreter",
+        "TestPhase41WCIndependentByteAnswers/crlf-lines/native",
+        "TestPhase41WCIndependentByteAnswers/empty/interpreter",
+        "TestPhase41WCIndependentByteAnswers/empty/native",
+        "TestPhase41WCIndependentByteAnswers/final-unterminated-word/interpreter",
+        "TestPhase41WCIndependentByteAnswers/final-unterminated-word/native",
+        "TestPhase41WCIndependentByteAnswers/lf-only/interpreter",
+        "TestPhase41WCIndependentByteAnswers/lf-only/native",
+        "TestPhase41WCIndependentByteAnswers/maximum-adjacent-pairs/interpreter",
+        "TestPhase41WCIndependentByteAnswers/maximum-adjacent-pairs/native",
+        "TestPhase41WCIndependentByteAnswers/maximum-lf-bytes/interpreter",
+        "TestPhase41WCIndependentByteAnswers/maximum-lf-bytes/native",
+        "TestPhase41WCIndependentByteAnswers/maximum-minus-one/interpreter",
+        "TestPhase41WCIndependentByteAnswers/maximum-minus-one/native",
+        "TestPhase41WCIndependentByteAnswers/maximum-non-whitespace-bytes/interpreter",
+        "TestPhase41WCIndependentByteAnswers/maximum-non-whitespace-bytes/native",
+        "TestPhase41WCIndependentByteAnswers/maximum-plus-one/interpreter",
+        "TestPhase41WCIndependentByteAnswers/maximum-plus-one/native",
+        "TestPhase41WCIndependentByteAnswers/non-ascii-bytes/interpreter",
+        "TestPhase41WCIndependentByteAnswers/non-ascii-bytes/native",
+        "TestPhase41WCIndependentByteAnswers/nul-bytes/interpreter",
+        "TestPhase41WCIndependentByteAnswers/nul-bytes/native",
+        "TestPhase41WCIndependentByteAnswers/one-byte/interpreter",
+        "TestPhase41WCIndependentByteAnswers/one-byte/native",
+        "TestPhase41WCReachedMutationControls",
+        "TestPhase41WCReachedMutationControls/faithful-after/lost_final_word/interpreter",
+        "TestPhase41WCReachedMutationControls/faithful-after/lost_final_word/native",
+        "TestPhase41WCReachedMutationControls/faithful-after/swapped_output_field/interpreter",
+        "TestPhase41WCReachedMutationControls/faithful-after/swapped_output_field/native",
+        "TestPhase41WCReachedMutationControls/faithful-after/wrong_whitespace/interpreter",
+        "TestPhase41WCReachedMutationControls/faithful-after/wrong_whitespace/native",
+        "TestPhase41WCReachedMutationControls/faithful-before/lost_final_word/interpreter",
+        "TestPhase41WCReachedMutationControls/faithful-before/lost_final_word/native",
+        "TestPhase41WCReachedMutationControls/faithful-before/swapped_output_field/interpreter",
+        "TestPhase41WCReachedMutationControls/faithful-before/swapped_output_field/native",
+        "TestPhase41WCReachedMutationControls/faithful-before/wrong_whitespace/interpreter",
+        "TestPhase41WCReachedMutationControls/faithful-before/wrong_whitespace/native",
+        "TestPhase41WCReachedMutationControls/lost-final-word/interpreter",
+        "TestPhase41WCReachedMutationControls/lost-final-word/native",
+        "TestPhase41WCReachedMutationControls/swapped-words-and-bytes-projections/interpreter",
+        "TestPhase41WCReachedMutationControls/swapped-words-and-bytes-projections/native",
+        "TestPhase41WCReachedMutationControls/wrong-whitespace-vt11/interpreter",
+        "TestPhase41WCReachedMutationControls/wrong-whitespace-vt11/native"
+      ],
+      "actual_completed_tests": [
+        "TestPhase41WCIndependentByteAnswers",
+        "TestPhase41WCIndependentByteAnswers/adjacent-whitespace-09-10-11-12-13-32/interpreter",
+        "TestPhase41WCIndependentByteAnswers/adjacent-whitespace-09-10-11-12-13-32/native",
+        "TestPhase41WCIndependentByteAnswers/ascii-separator-09/interpreter",
+        "TestPhase41WCIndependentByteAnswers/ascii-separator-09/native",
+        "TestPhase41WCIndependentByteAnswers/ascii-separator-10/interpreter",
+        "TestPhase41WCIndependentByteAnswers/ascii-separator-10/native",
+        "TestPhase41WCIndependentByteAnswers/ascii-separator-11/interpreter",
+        "TestPhase41WCIndependentByteAnswers/ascii-separator-11/native",
+        "TestPhase41WCIndependentByteAnswers/ascii-separator-12/interpreter",
+        "TestPhase41WCIndependentByteAnswers/ascii-separator-12/native",
+        "TestPhase41WCIndependentByteAnswers/ascii-separator-13/interpreter",
+        "TestPhase41WCIndependentByteAnswers/ascii-separator-13/native",
+        "TestPhase41WCIndependentByteAnswers/ascii-separator-32/interpreter",
+        "TestPhase41WCIndependentByteAnswers/ascii-separator-32/native",
+        "TestPhase41WCIndependentByteAnswers/crlf-lines/interpreter",
+        "TestPhase41WCIndependentByteAnswers/crlf-lines/native",
+        "TestPhase41WCIndependentByteAnswers/empty/interpreter",
+        "TestPhase41WCIndependentByteAnswers/empty/native",
+        "TestPhase41WCIndependentByteAnswers/final-unterminated-word/interpreter",
+        "TestPhase41WCIndependentByteAnswers/final-unterminated-word/native",
+        "TestPhase41WCIndependentByteAnswers/lf-only/interpreter",
+        "TestPhase41WCIndependentByteAnswers/lf-only/native",
+        "TestPhase41WCIndependentByteAnswers/maximum-adjacent-pairs/interpreter",
+        "TestPhase41WCIndependentByteAnswers/maximum-adjacent-pairs/native",
+        "TestPhase41WCIndependentByteAnswers/maximum-lf-bytes/interpreter",
+        "TestPhase41WCIndependentByteAnswers/maximum-lf-bytes/native",
+        "TestPhase41WCIndependentByteAnswers/maximum-minus-one/interpreter",
+        "TestPhase41WCIndependentByteAnswers/maximum-minus-one/native",
+        "TestPhase41WCIndependentByteAnswers/maximum-non-whitespace-bytes/interpreter",
+        "TestPhase41WCIndependentByteAnswers/maximum-non-whitespace-bytes/native",
+        "TestPhase41WCIndependentByteAnswers/maximum-plus-one/interpreter",
+        "TestPhase41WCIndependentByteAnswers/maximum-plus-one/native",
+        "TestPhase41WCIndependentByteAnswers/non-ascii-bytes/interpreter",
+        "TestPhase41WCIndependentByteAnswers/non-ascii-bytes/native",
+        "TestPhase41WCIndependentByteAnswers/nul-bytes/interpreter",
+        "TestPhase41WCIndependentByteAnswers/nul-bytes/native",
+        "TestPhase41WCIndependentByteAnswers/one-byte/interpreter",
+        "TestPhase41WCIndependentByteAnswers/one-byte/native",
+        "TestPhase41WCReachedMutationControls",
+        "TestPhase41WCReachedMutationControls/faithful-after/lost_final_word/interpreter",
+        "TestPhase41WCReachedMutationControls/faithful-after/lost_final_word/native",
+        "TestPhase41WCReachedMutationControls/faithful-after/swapped_output_field/interpreter",
+        "TestPhase41WCReachedMutationControls/faithful-after/swapped_output_field/native",
+        "TestPhase41WCReachedMutationControls/faithful-after/wrong_whitespace/interpreter",
+        "TestPhase41WCReachedMutationControls/faithful-after/wrong_whitespace/native",
+        "TestPhase41WCReachedMutationControls/faithful-before/lost_final_word/interpreter",
+        "TestPhase41WCReachedMutationControls/faithful-before/lost_final_word/native",
+        "TestPhase41WCReachedMutationControls/faithful-before/swapped_output_field/interpreter",
+        "TestPhase41WCReachedMutationControls/faithful-before/swapped_output_field/native",
+        "TestPhase41WCReachedMutationControls/faithful-before/wrong_whitespace/interpreter",
+        "TestPhase41WCReachedMutationControls/faithful-before/wrong_whitespace/native",
+        "TestPhase41WCReachedMutationControls/lost-final-word/interpreter",
+        "TestPhase41WCReachedMutationControls/lost-final-word/native",
+        "TestPhase41WCReachedMutationControls/swapped-words-and-bytes-projections/interpreter",
+        "TestPhase41WCReachedMutationControls/swapped-words-and-bytes-projections/native",
+        "TestPhase41WCReachedMutationControls/wrong-whitespace-vt11/interpreter",
+        "TestPhase41WCReachedMutationControls/wrong-whitespace-vt11/native"
+      ],
+      "go_exit_code": 0,
+      "source_hashes": {
+        "cmd/schway/main_phase41_wc_test.go": "a84297233180ddffbbb33807a6430e6be3abc8c4",
+        "cmd/schway/main_phase39_longest_line_test.go": "091e4e926abb551c99ed7201b51bf530dbf454a2",
+        "cmd/schway/main_phase40_longest_line_test.go": "c976b23e54e9273e798e862ca89049144afc2adf",
+        "cmd/schway/main_phase37_file_run_test.go": "537185899fa37fa0fe89dc4d7da6d1d09ca65bb9",
+        "examples/longest_line/wc.schway": "5a0669e0f6052373a8baad32418ebe9101e0b70d",
+        "examples/longest_line/lib/scan.schway": "f6cf3508c3e875062500997b447d695aef7072e4",
+        "examples/longest_line/adapter.c": "bd06781a064e3963be2942adc772c355dadc88b9",
+        "examples/longest_line/adapter.h": "949ebd772e16e54ffa877ae6c06224cbe05614fc",
+        "examples/longest_line/file_bytes.bindings.json": "9cd926738357fe2cecbd22c233a7f1211a8f6898",
+        "scripts/verify-phase41.sh": "c19f8b5d8de1b496a604a1c17e9678ec3fa593d1",
+        "testdata/phase41/required-subjects.json": "4d181dbf78ea59949fa6a2379feb1d9baa690702"
+      },
+      "raw_log": {
+        "path": "/tmp/schway-phase41-41-03-01.IRqiH8/__cmd_schway.jsonl",
+        "sha256": "0e4b66c20605a88b569c65ef0645b72dc79cf301ef2355214e7e65a863866809"
+      },
+      "runner_receipt": {
+        "path": "/tmp/schway-phase41-41-03-01.IRqiH8/receipt.json",
+        "status": "pass",
+        "run_directory": "/tmp/schway-phase41-41-03-01.IRqiH8"
+      }
+    },
+    {
+      "task": "41-03-02",
+      "command": "GOCACHE=/tmp/ai-lang-verification-gocache go test -json -count=1 -timeout 55s -run '^(TestPhase41UnitFileSinkTransportControls)$' ./internal/compiler/interp",
+      "package": "./internal/compiler/interp",
+      "import_path": "github.com/szTheory/schway/internal/compiler/interp",
+      "expected_roots": [
+        "TestPhase41UnitFileSinkTransportControls"
+      ],
+      "expected_completed_tests": [
+        "TestPhase41UnitFileSinkTransportControls",
+        "TestPhase41UnitFileSinkTransportControls/exact-cap",
+        "TestPhase41UnitFileSinkTransportControls/no-effect-replay",
+        "TestPhase41UnitFileSinkTransportControls/rejected-crossing-chunk",
+        "TestPhase41UnitFileSinkTransportControls/retained-prefix",
+        "TestPhase41UnitFileSinkTransportControls/zero-writes"
+      ],
+      "actual_completed_tests": [
+        "TestPhase41UnitFileSinkTransportControls",
+        "TestPhase41UnitFileSinkTransportControls/exact-cap",
+        "TestPhase41UnitFileSinkTransportControls/no-effect-replay",
+        "TestPhase41UnitFileSinkTransportControls/rejected-crossing-chunk",
+        "TestPhase41UnitFileSinkTransportControls/retained-prefix",
+        "TestPhase41UnitFileSinkTransportControls/zero-writes"
+      ],
+      "go_exit_code": 0,
+      "source_hashes": {
+        "cmd/schway/main.go": "8809ee28b5d454524ab4217a7ce11e515ca5a418",
+        "cmd/schway/main_phase37_file_run_test.go": "537185899fa37fa0fe89dc4d7da6d1d09ca65bb9",
+        "cmd/schway/main_phase39_longest_line_test.go": "091e4e926abb551c99ed7201b51bf530dbf454a2",
+        "cmd/schway/main_phase41_wc_test.go": "280d271bd9e051a91dea675d2a34813eb3c3625f",
+        "examples/longest_line/wc.schway": "5a0669e0f6052373a8baad32418ebe9101e0b70d",
+        "examples/longest_line/longest_line.schway": "0e9eefd73089be9438794865ec209d640506e569",
+        "examples/longest_line/lib/longest_line.schway": "334c07d7672767e9f4643d03b3a9f6b1c33dc55c",
+        "examples/longest_line/lib/scan.schway": "f6cf3508c3e875062500997b447d695aef7072e4",
+        "examples/longest_line/adapter.c": "bd06781a064e3963be2942adc772c355dadc88b9",
+        "examples/longest_line/adapter.h": "949ebd772e16e54ffa877ae6c06224cbe05614fc",
+        "examples/longest_line/file_bytes.bindings.json": "9cd926738357fe2cecbd22c233a7f1211a8f6898",
+        "internal/compiler/cgen/cgen.go": "e11a6aeea8574c99a3786b341be6dac3a518d1cf",
+        "internal/compiler/cgen/cgen_program.go": "b88a11b9d43ea5f39ad16f966b4ced15be5cc2b6",
+        "internal/compiler/cgen/export_test.go": "721a55b494776687ef009f2b92a83f0d0a8b3d92",
+        "internal/compiler/cgen/cgen_phase40_product_test.go": "4f25b9770ddd7386393a30e3e55014cd2007adaa",
+        "internal/compiler/cgen/cgen_phase41_unit_internal_test.go": "b50407d0b935faa3d0b9cb848c15011c33428446",
+        "internal/compiler/cgen/cgen_phase41_output_test.go": "738fce7b696ae71ff49c9670dafd3270cc1cd3aa",
+        "internal/compiler/interp/interp.go": "eb7d8c68ba1428906bc3601948327cc0596c6b36",
+        "internal/compiler/interp/product_admission.go": "abca440d38375f2f60d1b01288bb6a83b9a49056",
+        "internal/compiler/interp/export_test.go": "b25f4a530e8e911d867434732d769c255594274f",
+        "internal/compiler/interp/interp_phase40_owner_controls_internal_test.go": "5b620e16dad174bac430bac933ae1dd7b81f1495",
+        "internal/compiler/interp/interp_phase41_unit_internal_test.go": "6909d79d3ff314d5e34ba5cace35bdc967bb1816",
+        "internal/compiler/interp/interp_phase41_output_test.go": "20f7f3c4fcb293dc1447a9528e77a155fc091491",
+        "internal/compiler/native/native_app.go": "4a3c4bfd7a3eb632b7d068db8ecc100c77a8aa51",
+        "internal/compiler/native/native_phase39_longest_line_test.go": "6cece6d7534353427b5e5c7253d084e81796cd1b",
+        "internal/compiler/native/native_phase40_product_test.go": "86034d00fec12b0ce86cffddf804721ade749ec3",
+        "internal/compiler/native/native_phase41_unit_test.go": "1bbfead03ed3aef9bb01fce6ee328ab0cb0de624",
+        "internal/compiler/native/testdata/phase31_observer.c": "856584775d81fb09ad2e7d1db8d0f51709a1ea2c",
+        "internal/compiler/session/session.go": "ea82ae28bfda336e2831beb121f68060c0e764c3",
+        "internal/compiler/session/session_file_application.go": "5fcc0d069742e9283600d548ccbcb733328d267c",
+        "scripts/verify-phase41.sh": "f395592fede3118a0a0c17273744d881d77b5a3c",
+        "testdata/phase41/required-subjects.json": "83b8f3957a95bf98ef9f22c1d1b83284150fe0b7"
+      },
+      "raw_log": {
+        "path": "/tmp/schway-phase41-41-03-02.QvHzwc/__internal_compiler_interp.jsonl",
+        "sha256": "5c4199ee3589e14df0d14fe044179d3547ea79f6973e4a6f4c636ddf4c89399d"
+      },
+      "runner_receipt": {
+        "path": "/tmp/schway-phase41-41-03-02.QvHzwc/receipt-1.json",
+        "status": "pass",
+        "run_directory": "/tmp/schway-phase41-41-03-02.QvHzwc"
+      }
+    },
+    {
+      "task": "41-03-02",
+      "command": "GOCACHE=/tmp/ai-lang-verification-gocache go test -json -count=1 -timeout 165s -run '^(TestPhase41GeneratedCWriteAndFlushFailures)$' ./internal/compiler/cgen",
+      "package": "./internal/compiler/cgen",
+      "import_path": "github.com/szTheory/schway/internal/compiler/cgen",
+      "expected_roots": [
+        "TestPhase41GeneratedCWriteAndFlushFailures"
+      ],
+      "expected_completed_tests": [
+        "TestPhase41GeneratedCWriteAndFlushFailures",
+        "TestPhase41GeneratedCWriteAndFlushFailures/cap-healthy-prefix",
+        "TestPhase41GeneratedCWriteAndFlushFailures/cap-prefix-flush-fails",
+        "TestPhase41GeneratedCWriteAndFlushFailures/exact-cap",
+        "TestPhase41GeneratedCWriteAndFlushFailures/failed-final-fflush",
+        "TestPhase41GeneratedCWriteAndFlushFailures/failed-fwrite",
+        "TestPhase41GeneratedCWriteAndFlushFailures/short-fwrite"
+      ],
+      "actual_completed_tests": [
+        "TestPhase41GeneratedCWriteAndFlushFailures",
+        "TestPhase41GeneratedCWriteAndFlushFailures/cap-healthy-prefix",
+        "TestPhase41GeneratedCWriteAndFlushFailures/cap-prefix-flush-fails",
+        "TestPhase41GeneratedCWriteAndFlushFailures/exact-cap",
+        "TestPhase41GeneratedCWriteAndFlushFailures/failed-final-fflush",
+        "TestPhase41GeneratedCWriteAndFlushFailures/failed-fwrite",
+        "TestPhase41GeneratedCWriteAndFlushFailures/short-fwrite"
+      ],
+      "go_exit_code": 0,
+      "source_hashes": {
+        "cmd/schway/main.go": "8809ee28b5d454524ab4217a7ce11e515ca5a418",
+        "cmd/schway/main_phase37_file_run_test.go": "537185899fa37fa0fe89dc4d7da6d1d09ca65bb9",
+        "cmd/schway/main_phase39_longest_line_test.go": "091e4e926abb551c99ed7201b51bf530dbf454a2",
+        "cmd/schway/main_phase41_wc_test.go": "280d271bd9e051a91dea675d2a34813eb3c3625f",
+        "examples/longest_line/wc.schway": "5a0669e0f6052373a8baad32418ebe9101e0b70d",
+        "examples/longest_line/longest_line.schway": "0e9eefd73089be9438794865ec209d640506e569",
+        "examples/longest_line/lib/longest_line.schway": "334c07d7672767e9f4643d03b3a9f6b1c33dc55c",
+        "examples/longest_line/lib/scan.schway": "f6cf3508c3e875062500997b447d695aef7072e4",
+        "examples/longest_line/adapter.c": "bd06781a064e3963be2942adc772c355dadc88b9",
+        "examples/longest_line/adapter.h": "949ebd772e16e54ffa877ae6c06224cbe05614fc",
+        "examples/longest_line/file_bytes.bindings.json": "9cd926738357fe2cecbd22c233a7f1211a8f6898",
+        "internal/compiler/cgen/cgen.go": "e11a6aeea8574c99a3786b341be6dac3a518d1cf",
+        "internal/compiler/cgen/cgen_program.go": "b88a11b9d43ea5f39ad16f966b4ced15be5cc2b6",
+        "internal/compiler/cgen/export_test.go": "721a55b494776687ef009f2b92a83f0d0a8b3d92",
+        "internal/compiler/cgen/cgen_phase40_product_test.go": "4f25b9770ddd7386393a30e3e55014cd2007adaa",
+        "internal/compiler/cgen/cgen_phase41_unit_internal_test.go": "b50407d0b935faa3d0b9cb848c15011c33428446",
+        "internal/compiler/cgen/cgen_phase41_output_test.go": "738fce7b696ae71ff49c9670dafd3270cc1cd3aa",
+        "internal/compiler/interp/interp.go": "eb7d8c68ba1428906bc3601948327cc0596c6b36",
+        "internal/compiler/interp/product_admission.go": "abca440d38375f2f60d1b01288bb6a83b9a49056",
+        "internal/compiler/interp/export_test.go": "b25f4a530e8e911d867434732d769c255594274f",
+        "internal/compiler/interp/interp_phase40_owner_controls_internal_test.go": "5b620e16dad174bac430bac933ae1dd7b81f1495",
+        "internal/compiler/interp/interp_phase41_unit_internal_test.go": "6909d79d3ff314d5e34ba5cace35bdc967bb1816",
+        "internal/compiler/interp/interp_phase41_output_test.go": "20f7f3c4fcb293dc1447a9528e77a155fc091491",
+        "internal/compiler/native/native_app.go": "4a3c4bfd7a3eb632b7d068db8ecc100c77a8aa51",
+        "internal/compiler/native/native_phase39_longest_line_test.go": "6cece6d7534353427b5e5c7253d084e81796cd1b",
+        "internal/compiler/native/native_phase40_product_test.go": "86034d00fec12b0ce86cffddf804721ade749ec3",
+        "internal/compiler/native/native_phase41_unit_test.go": "1bbfead03ed3aef9bb01fce6ee328ab0cb0de624",
+        "internal/compiler/native/testdata/phase31_observer.c": "856584775d81fb09ad2e7d1db8d0f51709a1ea2c",
+        "internal/compiler/session/session.go": "ea82ae28bfda336e2831beb121f68060c0e764c3",
+        "internal/compiler/session/session_file_application.go": "5fcc0d069742e9283600d548ccbcb733328d267c",
+        "scripts/verify-phase41.sh": "f395592fede3118a0a0c17273744d881d77b5a3c",
+        "testdata/phase41/required-subjects.json": "83b8f3957a95bf98ef9f22c1d1b83284150fe0b7"
+      },
+      "raw_log": {
+        "path": "/tmp/schway-phase41-41-03-02.QvHzwc/__internal_compiler_cgen.jsonl",
+        "sha256": "f9524abe6f4eeb940c4cd9d9c5626b0772a3fc49d315efdd0af215583cb67cbb"
+      },
+      "runner_receipt": {
+        "path": "/tmp/schway-phase41-41-03-02.QvHzwc/receipt-2.json",
+        "status": "pass",
+        "run_directory": "/tmp/schway-phase41-41-03-02.QvHzwc"
+      }
+    },
+    {
+      "task": "41-03-02",
+      "command": "GOCACHE=/tmp/ai-lang-verification-gocache go test -json -count=1 -timeout 165s -run '^(TestPhase41UnitFilePhysicalCleanup|TestPhase41UnitFileBrokenPipeOutcomes|TestPhase40SharedScanPhysicalCleanup)$' ./internal/compiler/native",
+      "package": "./internal/compiler/native",
+      "import_path": "github.com/szTheory/schway/internal/compiler/native",
+      "expected_roots": [
+        "TestPhase41UnitFilePhysicalCleanup",
+        "TestPhase41UnitFileBrokenPipeOutcomes",
+        "TestPhase40SharedScanPhysicalCleanup"
+      ],
+      "expected_completed_tests": [
+        "TestPhase40SharedScanPhysicalCleanup",
+        "TestPhase40SharedScanPhysicalCleanup/cap-65536",
+        "TestPhase40SharedScanPhysicalCleanup/cap-plus-one-65537",
+        "TestPhase40SharedScanPhysicalCleanup/early-release-core-refusal",
+        "TestPhase40SharedScanPhysicalCleanup/malloc-null",
+        "TestPhase40SharedScanPhysicalCleanup/missing-file",
+        "TestPhase40SharedScanPhysicalCleanup/physical-missing-free-mutant-reached",
+        "TestPhase40SharedScanPhysicalCleanup/read-eio",
+        "TestPhase40SharedScanPhysicalCleanup/short-read-mutant-reached",
+        "TestPhase40SharedScanPhysicalCleanup/success-one-release",
+        "TestPhase40SharedScanPhysicalCleanup/unreadable-file",
+        "TestPhase41UnitFileBrokenPipeOutcomes",
+        "TestPhase41UnitFileBrokenPipeOutcomes/default-direct",
+        "TestPhase41UnitFileBrokenPipeOutcomes/default-public",
+        "TestPhase41UnitFileBrokenPipeOutcomes/evidence-raw-signal-wrapper125",
+        "TestPhase41UnitFileBrokenPipeOutcomes/ignored-direct",
+        "TestPhase41UnitFileBrokenPipeOutcomes/ignored-public",
+        "TestPhase41UnitFilePhysicalCleanup",
+        "TestPhase41UnitFilePhysicalCleanup/alloc-failed",
+        "TestPhase41UnitFilePhysicalCleanup/cap",
+        "TestPhase41UnitFilePhysicalCleanup/default-sigpipe",
+        "TestPhase41UnitFilePhysicalCleanup/file-too-large",
+        "TestPhase41UnitFilePhysicalCleanup/file-unavailable",
+        "TestPhase41UnitFilePhysicalCleanup/flush-failure",
+        "TestPhase41UnitFilePhysicalCleanup/ignored-sigpipe",
+        "TestPhase41UnitFilePhysicalCleanup/short-write",
+        "TestPhase41UnitFilePhysicalCleanup/success"
+      ],
+      "actual_completed_tests": [
+        "TestPhase40SharedScanPhysicalCleanup",
+        "TestPhase40SharedScanPhysicalCleanup/cap-65536",
+        "TestPhase40SharedScanPhysicalCleanup/cap-plus-one-65537",
+        "TestPhase40SharedScanPhysicalCleanup/early-release-core-refusal",
+        "TestPhase40SharedScanPhysicalCleanup/malloc-null",
+        "TestPhase40SharedScanPhysicalCleanup/missing-file",
+        "TestPhase40SharedScanPhysicalCleanup/physical-missing-free-mutant-reached",
+        "TestPhase40SharedScanPhysicalCleanup/read-eio",
+        "TestPhase40SharedScanPhysicalCleanup/short-read-mutant-reached",
+        "TestPhase40SharedScanPhysicalCleanup/success-one-release",
+        "TestPhase40SharedScanPhysicalCleanup/unreadable-file",
+        "TestPhase41UnitFileBrokenPipeOutcomes",
+        "TestPhase41UnitFileBrokenPipeOutcomes/default-direct",
+        "TestPhase41UnitFileBrokenPipeOutcomes/default-public",
+        "TestPhase41UnitFileBrokenPipeOutcomes/evidence-raw-signal-wrapper125",
+        "TestPhase41UnitFileBrokenPipeOutcomes/ignored-direct",
+        "TestPhase41UnitFileBrokenPipeOutcomes/ignored-public",
+        "TestPhase41UnitFilePhysicalCleanup",
+        "TestPhase41UnitFilePhysicalCleanup/alloc-failed",
+        "TestPhase41UnitFilePhysicalCleanup/cap",
+        "TestPhase41UnitFilePhysicalCleanup/default-sigpipe",
+        "TestPhase41UnitFilePhysicalCleanup/file-too-large",
+        "TestPhase41UnitFilePhysicalCleanup/file-unavailable",
+        "TestPhase41UnitFilePhysicalCleanup/flush-failure",
+        "TestPhase41UnitFilePhysicalCleanup/ignored-sigpipe",
+        "TestPhase41UnitFilePhysicalCleanup/short-write",
+        "TestPhase41UnitFilePhysicalCleanup/success"
+      ],
+      "go_exit_code": 0,
+      "source_hashes": {
+        "cmd/schway/main.go": "8809ee28b5d454524ab4217a7ce11e515ca5a418",
+        "cmd/schway/main_phase37_file_run_test.go": "537185899fa37fa0fe89dc4d7da6d1d09ca65bb9",
+        "cmd/schway/main_phase39_longest_line_test.go": "091e4e926abb551c99ed7201b51bf530dbf454a2",
+        "cmd/schway/main_phase41_wc_test.go": "280d271bd9e051a91dea675d2a34813eb3c3625f",
+        "examples/longest_line/wc.schway": "5a0669e0f6052373a8baad32418ebe9101e0b70d",
+        "examples/longest_line/longest_line.schway": "0e9eefd73089be9438794865ec209d640506e569",
+        "examples/longest_line/lib/longest_line.schway": "334c07d7672767e9f4643d03b3a9f6b1c33dc55c",
+        "examples/longest_line/lib/scan.schway": "f6cf3508c3e875062500997b447d695aef7072e4",
+        "examples/longest_line/adapter.c": "bd06781a064e3963be2942adc772c355dadc88b9",
+        "examples/longest_line/adapter.h": "949ebd772e16e54ffa877ae6c06224cbe05614fc",
+        "examples/longest_line/file_bytes.bindings.json": "9cd926738357fe2cecbd22c233a7f1211a8f6898",
+        "internal/compiler/cgen/cgen.go": "e11a6aeea8574c99a3786b341be6dac3a518d1cf",
+        "internal/compiler/cgen/cgen_program.go": "b88a11b9d43ea5f39ad16f966b4ced15be5cc2b6",
+        "internal/compiler/cgen/export_test.go": "721a55b494776687ef009f2b92a83f0d0a8b3d92",
+        "internal/compiler/cgen/cgen_phase40_product_test.go": "4f25b9770ddd7386393a30e3e55014cd2007adaa",
+        "internal/compiler/cgen/cgen_phase41_unit_internal_test.go": "b50407d0b935faa3d0b9cb848c15011c33428446",
+        "internal/compiler/cgen/cgen_phase41_output_test.go": "738fce7b696ae71ff49c9670dafd3270cc1cd3aa",
+        "internal/compiler/interp/interp.go": "eb7d8c68ba1428906bc3601948327cc0596c6b36",
+        "internal/compiler/interp/product_admission.go": "abca440d38375f2f60d1b01288bb6a83b9a49056",
+        "internal/compiler/interp/export_test.go": "b25f4a530e8e911d867434732d769c255594274f",
+        "internal/compiler/interp/interp_phase40_owner_controls_internal_test.go": "5b620e16dad174bac430bac933ae1dd7b81f1495",
+        "internal/compiler/interp/interp_phase41_unit_internal_test.go": "6909d79d3ff314d5e34ba5cace35bdc967bb1816",
+        "internal/compiler/interp/interp_phase41_output_test.go": "20f7f3c4fcb293dc1447a9528e77a155fc091491",
+        "internal/compiler/native/native_app.go": "4a3c4bfd7a3eb632b7d068db8ecc100c77a8aa51",
+        "internal/compiler/native/native_phase39_longest_line_test.go": "6cece6d7534353427b5e5c7253d084e81796cd1b",
+        "internal/compiler/native/native_phase40_product_test.go": "86034d00fec12b0ce86cffddf804721ade749ec3",
+        "internal/compiler/native/native_phase41_unit_test.go": "1bbfead03ed3aef9bb01fce6ee328ab0cb0de624",
+        "internal/compiler/native/testdata/phase31_observer.c": "856584775d81fb09ad2e7d1db8d0f51709a1ea2c",
+        "internal/compiler/session/session.go": "ea82ae28bfda336e2831beb121f68060c0e764c3",
+        "internal/compiler/session/session_file_application.go": "5fcc0d069742e9283600d548ccbcb733328d267c",
+        "scripts/verify-phase41.sh": "f395592fede3118a0a0c17273744d881d77b5a3c",
+        "testdata/phase41/required-subjects.json": "83b8f3957a95bf98ef9f22c1d1b83284150fe0b7"
+      },
+      "raw_log": {
+        "path": "/tmp/schway-phase41-41-03-02.QvHzwc/__internal_compiler_native.jsonl",
+        "sha256": "3ae106de05d22a77ead60ebed3f06155ff95a8eb2b9cd0a025e9161371ba5614"
+      },
+      "runner_receipt": {
+        "path": "/tmp/schway-phase41-41-03-02.QvHzwc/receipt-3.json",
+        "status": "pass",
+        "run_directory": "/tmp/schway-phase41-41-03-02.QvHzwc"
+      }
+    },
+    {
+      "task": "41-03-02",
+      "command": "GOCACHE=/tmp/ai-lang-verification-gocache go test -json -count=1 -timeout 55s -run '^(TestPhase41UnitFilePublicOutcomes)$' ./cmd/schway",
+      "package": "./cmd/schway",
+      "import_path": "github.com/szTheory/schway/cmd/schway",
+      "expected_roots": [
+        "TestPhase41UnitFilePublicOutcomes"
+      ],
+      "expected_completed_tests": [
+        "TestPhase41UnitFilePublicOutcomes",
+        "TestPhase41UnitFilePublicOutcomes/cap-healthy-prefix",
+        "TestPhase41UnitFilePublicOutcomes/cap-prefix-transport-fails",
+        "TestPhase41UnitFilePublicOutcomes/failed-write",
+        "TestPhase41UnitFilePublicOutcomes/interpreter-missing",
+        "TestPhase41UnitFilePublicOutcomes/interpreter-success",
+        "TestPhase41UnitFilePublicOutcomes/interpreter-too-large",
+        "TestPhase41UnitFilePublicOutcomes/native-missing",
+        "TestPhase41UnitFilePublicOutcomes/native-success",
+        "TestPhase41UnitFilePublicOutcomes/native-too-large",
+        "TestPhase41UnitFilePublicOutcomes/no-effect-replay",
+        "TestPhase41UnitFilePublicOutcomes/short-nil-error",
+        "TestPhase41UnitFilePublicOutcomes/zero-accepted-prefix"
+      ],
+      "actual_completed_tests": [
+        "TestPhase41UnitFilePublicOutcomes",
+        "TestPhase41UnitFilePublicOutcomes/cap-healthy-prefix",
+        "TestPhase41UnitFilePublicOutcomes/cap-prefix-transport-fails",
+        "TestPhase41UnitFilePublicOutcomes/failed-write",
+        "TestPhase41UnitFilePublicOutcomes/interpreter-missing",
+        "TestPhase41UnitFilePublicOutcomes/interpreter-success",
+        "TestPhase41UnitFilePublicOutcomes/interpreter-too-large",
+        "TestPhase41UnitFilePublicOutcomes/native-missing",
+        "TestPhase41UnitFilePublicOutcomes/native-success",
+        "TestPhase41UnitFilePublicOutcomes/native-too-large",
+        "TestPhase41UnitFilePublicOutcomes/no-effect-replay",
+        "TestPhase41UnitFilePublicOutcomes/short-nil-error",
+        "TestPhase41UnitFilePublicOutcomes/zero-accepted-prefix"
+      ],
+      "go_exit_code": 0,
+      "source_hashes": {
+        "cmd/schway/main.go": "8809ee28b5d454524ab4217a7ce11e515ca5a418",
+        "cmd/schway/main_phase37_file_run_test.go": "537185899fa37fa0fe89dc4d7da6d1d09ca65bb9",
+        "cmd/schway/main_phase39_longest_line_test.go": "091e4e926abb551c99ed7201b51bf530dbf454a2",
+        "cmd/schway/main_phase41_wc_test.go": "280d271bd9e051a91dea675d2a34813eb3c3625f",
+        "examples/longest_line/wc.schway": "5a0669e0f6052373a8baad32418ebe9101e0b70d",
+        "examples/longest_line/longest_line.schway": "0e9eefd73089be9438794865ec209d640506e569",
+        "examples/longest_line/lib/longest_line.schway": "334c07d7672767e9f4643d03b3a9f6b1c33dc55c",
+        "examples/longest_line/lib/scan.schway": "f6cf3508c3e875062500997b447d695aef7072e4",
+        "examples/longest_line/adapter.c": "bd06781a064e3963be2942adc772c355dadc88b9",
+        "examples/longest_line/adapter.h": "949ebd772e16e54ffa877ae6c06224cbe05614fc",
+        "examples/longest_line/file_bytes.bindings.json": "9cd926738357fe2cecbd22c233a7f1211a8f6898",
+        "internal/compiler/cgen/cgen.go": "e11a6aeea8574c99a3786b341be6dac3a518d1cf",
+        "internal/compiler/cgen/cgen_program.go": "b88a11b9d43ea5f39ad16f966b4ced15be5cc2b6",
+        "internal/compiler/cgen/export_test.go": "721a55b494776687ef009f2b92a83f0d0a8b3d92",
+        "internal/compiler/cgen/cgen_phase40_product_test.go": "4f25b9770ddd7386393a30e3e55014cd2007adaa",
+        "internal/compiler/cgen/cgen_phase41_unit_internal_test.go": "b50407d0b935faa3d0b9cb848c15011c33428446",
+        "internal/compiler/cgen/cgen_phase41_output_test.go": "738fce7b696ae71ff49c9670dafd3270cc1cd3aa",
+        "internal/compiler/interp/interp.go": "eb7d8c68ba1428906bc3601948327cc0596c6b36",
+        "internal/compiler/interp/product_admission.go": "abca440d38375f2f60d1b01288bb6a83b9a49056",
+        "internal/compiler/interp/export_test.go": "b25f4a530e8e911d867434732d769c255594274f",
+        "internal/compiler/interp/interp_phase40_owner_controls_internal_test.go": "5b620e16dad174bac430bac933ae1dd7b81f1495",
+        "internal/compiler/interp/interp_phase41_unit_internal_test.go": "6909d79d3ff314d5e34ba5cace35bdc967bb1816",
+        "internal/compiler/interp/interp_phase41_output_test.go": "20f7f3c4fcb293dc1447a9528e77a155fc091491",
+        "internal/compiler/native/native_app.go": "4a3c4bfd7a3eb632b7d068db8ecc100c77a8aa51",
+        "internal/compiler/native/native_phase39_longest_line_test.go": "6cece6d7534353427b5e5c7253d084e81796cd1b",
+        "internal/compiler/native/native_phase40_product_test.go": "86034d00fec12b0ce86cffddf804721ade749ec3",
+        "internal/compiler/native/native_phase41_unit_test.go": "1bbfead03ed3aef9bb01fce6ee328ab0cb0de624",
+        "internal/compiler/native/testdata/phase31_observer.c": "856584775d81fb09ad2e7d1db8d0f51709a1ea2c",
+        "internal/compiler/session/session.go": "ea82ae28bfda336e2831beb121f68060c0e764c3",
+        "internal/compiler/session/session_file_application.go": "5fcc0d069742e9283600d548ccbcb733328d267c",
+        "scripts/verify-phase41.sh": "f395592fede3118a0a0c17273744d881d77b5a3c",
+        "testdata/phase41/required-subjects.json": "83b8f3957a95bf98ef9f22c1d1b83284150fe0b7"
+      },
+      "raw_log": {
+        "path": "/tmp/schway-phase41-41-03-02.QvHzwc/__cmd_schway.jsonl",
+        "sha256": "c2ab2119ffc9ff0f36d982f44242606a4428e08326e8782ba4887a878c1997cf"
+      },
+      "runner_receipt": {
+        "path": "/tmp/schway-phase41-41-03-02.QvHzwc/receipt-4.json",
+        "status": "pass",
+        "run_directory": "/tmp/schway-phase41-41-03-02.QvHzwc"
+      }
+    },
+    {
+      "task": "41-03-03",
+      "command": "GOCACHE=/tmp/ai-lang-verification-gocache go test -json -count=1 -timeout 165s -run '^(TestPhase41WCSharedScanIdentity|TestPhase41ControlInventoryIntegrity|TestPhase40SharedScanSourceIdentity)$' ./internal/compiler/session",
+      "package": "./internal/compiler/session",
+      "import_path": "github.com/szTheory/schway/internal/compiler/session",
+      "expected_roots": [
+        "TestPhase41WCSharedScanIdentity",
+        "TestPhase41ControlInventoryIntegrity",
+        "TestPhase40SharedScanSourceIdentity"
+      ],
+      "expected_completed_tests": [
+        "TestPhase40SharedScanSourceIdentity",
+        "TestPhase40SharedScanSourceIdentity/compatibility-helper-only-delegates",
+        "TestPhase40SharedScanSourceIdentity/entry-imports-and-projects-product-directly",
+        "TestPhase40SharedScanSourceIdentity/single-scalar-loop-then-complete-product",
+        "TestPhase40SharedScanSourceIdentity/wc-direct-unit-entry",
+        "TestPhase41ControlInventoryIntegrity",
+        "TestPhase41ControlInventoryIntegrity/clean",
+        "TestPhase41ControlInventoryIntegrity/duplicate-name",
+        "TestPhase41ControlInventoryIntegrity/extra-name",
+        "TestPhase41ControlInventoryIntegrity/malformed-completion",
+        "TestPhase41ControlInventoryIntegrity/missing-name",
+        "TestPhase41ControlInventoryIntegrity/runner-uses-shared-validator",
+        "TestPhase41ControlInventoryIntegrity/skipped-native",
+        "TestPhase41ControlInventoryIntegrity/stale-hash",
+        "TestPhase41ControlInventoryIntegrity/zero-roots",
+        "TestPhase41WCSharedScanIdentity",
+        "TestPhase41WCSharedScanIdentity/entry-delegation-only",
+        "TestPhase41WCSharedScanIdentity/entry-delegation-only/clean",
+        "TestPhase41WCSharedScanIdentity/entry-delegation-only/compatibility-helper-local-loop",
+        "TestPhase41WCSharedScanIdentity/entry-delegation-only/copied-scanner",
+        "TestPhase41WCSharedScanIdentity/entry-delegation-only/entry-local-loop",
+        "TestPhase41WCSharedScanIdentity/shared-scan-module-identity",
+        "TestPhase41WCSharedScanIdentity/shared-scan-module-identity/alternate-module-root",
+        "TestPhase41WCSharedScanIdentity/shared-scan-module-identity/clean",
+        "TestPhase41WCSharedScanIdentity/shared-scan-module-identity/missing-consumer",
+        "TestPhase41WCSharedScanIdentity/shared-scan-module-identity/stale-identity",
+        "TestPhase41WCSharedScanIdentity/shared-scan-mutates-both-consumers",
+        "TestPhase41WCSharedScanIdentity/tracked-four-source-census"
+      ],
+      "actual_completed_tests": [
+        "TestPhase40SharedScanSourceIdentity",
+        "TestPhase40SharedScanSourceIdentity/compatibility-helper-only-delegates",
+        "TestPhase40SharedScanSourceIdentity/entry-imports-and-projects-product-directly",
+        "TestPhase40SharedScanSourceIdentity/single-scalar-loop-then-complete-product",
+        "TestPhase40SharedScanSourceIdentity/wc-direct-unit-entry",
+        "TestPhase41ControlInventoryIntegrity",
+        "TestPhase41ControlInventoryIntegrity/clean",
+        "TestPhase41ControlInventoryIntegrity/duplicate-name",
+        "TestPhase41ControlInventoryIntegrity/extra-name",
+        "TestPhase41ControlInventoryIntegrity/malformed-completion",
+        "TestPhase41ControlInventoryIntegrity/missing-name",
+        "TestPhase41ControlInventoryIntegrity/runner-uses-shared-validator",
+        "TestPhase41ControlInventoryIntegrity/skipped-native",
+        "TestPhase41ControlInventoryIntegrity/stale-hash",
+        "TestPhase41ControlInventoryIntegrity/zero-roots",
+        "TestPhase41WCSharedScanIdentity",
+        "TestPhase41WCSharedScanIdentity/entry-delegation-only",
+        "TestPhase41WCSharedScanIdentity/entry-delegation-only/clean",
+        "TestPhase41WCSharedScanIdentity/entry-delegation-only/compatibility-helper-local-loop",
+        "TestPhase41WCSharedScanIdentity/entry-delegation-only/copied-scanner",
+        "TestPhase41WCSharedScanIdentity/entry-delegation-only/entry-local-loop",
+        "TestPhase41WCSharedScanIdentity/shared-scan-module-identity",
+        "TestPhase41WCSharedScanIdentity/shared-scan-module-identity/alternate-module-root",
+        "TestPhase41WCSharedScanIdentity/shared-scan-module-identity/clean",
+        "TestPhase41WCSharedScanIdentity/shared-scan-module-identity/missing-consumer",
+        "TestPhase41WCSharedScanIdentity/shared-scan-module-identity/stale-identity",
+        "TestPhase41WCSharedScanIdentity/shared-scan-mutates-both-consumers",
+        "TestPhase41WCSharedScanIdentity/tracked-four-source-census"
+      ],
+      "actual_terminal_events": [
+        {
+          "test": "TestPhase40SharedScanSourceIdentity/entry-imports-and-projects-product-directly",
+          "action": "pass"
+        },
+        {
+          "test": "TestPhase40SharedScanSourceIdentity/compatibility-helper-only-delegates",
+          "action": "pass"
+        },
+        {
+          "test": "TestPhase40SharedScanSourceIdentity/single-scalar-loop-then-complete-product",
+          "action": "pass"
+        },
+        {
+          "test": "TestPhase40SharedScanSourceIdentity/wc-direct-unit-entry",
+          "action": "pass"
+        },
+        {
+          "test": "TestPhase40SharedScanSourceIdentity",
+          "action": "pass"
+        },
+        {
+          "test": "TestPhase41WCSharedScanIdentity/tracked-four-source-census",
+          "action": "pass"
+        },
+        {
+          "test": "TestPhase41WCSharedScanIdentity/entry-delegation-only/clean",
+          "action": "pass"
+        },
+        {
+          "test": "TestPhase41WCSharedScanIdentity/entry-delegation-only/copied-scanner",
+          "action": "pass"
+        },
+        {
+          "test": "TestPhase41WCSharedScanIdentity/entry-delegation-only/entry-local-loop",
+          "action": "pass"
+        },
+        {
+          "test": "TestPhase41WCSharedScanIdentity/entry-delegation-only/compatibility-helper-local-loop",
+          "action": "pass"
+        },
+        {
+          "test": "TestPhase41WCSharedScanIdentity/entry-delegation-only",
+          "action": "pass"
+        },
+        {
+          "test": "TestPhase41WCSharedScanIdentity/shared-scan-module-identity/clean",
+          "action": "pass"
+        },
+        {
+          "test": "TestPhase41WCSharedScanIdentity/shared-scan-module-identity/alternate-module-root",
+          "action": "pass"
+        },
+        {
+          "test": "TestPhase41WCSharedScanIdentity/shared-scan-module-identity/stale-identity",
+          "action": "pass"
+        },
+        {
+          "test": "TestPhase41WCSharedScanIdentity/shared-scan-module-identity/missing-consumer",
+          "action": "pass"
+        },
+        {
+          "test": "TestPhase41WCSharedScanIdentity/shared-scan-module-identity",
+          "action": "pass"
+        },
+        {
+          "test": "TestPhase41WCSharedScanIdentity/shared-scan-mutates-both-consumers",
+          "action": "pass"
+        },
+        {
+          "test": "TestPhase41WCSharedScanIdentity",
+          "action": "pass"
+        },
+        {
+          "test": "TestPhase41ControlInventoryIntegrity/clean",
+          "action": "pass"
+        },
+        {
+          "test": "TestPhase41ControlInventoryIntegrity/missing-name",
+          "action": "pass"
+        },
+        {
+          "test": "TestPhase41ControlInventoryIntegrity/extra-name",
+          "action": "pass"
+        },
+        {
+          "test": "TestPhase41ControlInventoryIntegrity/duplicate-name",
+          "action": "pass"
+        },
+        {
+          "test": "TestPhase41ControlInventoryIntegrity/skipped-native",
+          "action": "pass"
+        },
+        {
+          "test": "TestPhase41ControlInventoryIntegrity/zero-roots",
+          "action": "pass"
+        },
+        {
+          "test": "TestPhase41ControlInventoryIntegrity/malformed-completion",
+          "action": "pass"
+        },
+        {
+          "test": "TestPhase41ControlInventoryIntegrity/stale-hash",
+          "action": "pass"
+        },
+        {
+          "test": "TestPhase41ControlInventoryIntegrity/runner-uses-shared-validator",
+          "action": "pass"
+        },
+        {
+          "test": "TestPhase41ControlInventoryIntegrity",
+          "action": "pass"
+        }
+      ],
+      "go_exit_code": 0,
+      "source_hashes": {
+        "examples/longest_line/lib/longest_line.schway": "334c07d7672767e9f4643d03b3a9f6b1c33dc55c",
+        "examples/longest_line/lib/scan.schway": "f6cf3508c3e875062500997b447d695aef7072e4",
+        "examples/longest_line/longest_line.schway": "0e9eefd73089be9438794865ec209d640506e569",
+        "examples/longest_line/wc.schway": "5a0669e0f6052373a8baad32418ebe9101e0b70d",
+        "examples/longest_line/adapter.c": "bd06781a064e3963be2942adc772c355dadc88b9",
+        "examples/longest_line/adapter.h": "949ebd772e16e54ffa877ae6c06224cbe05614fc",
+        "examples/longest_line/file_bytes.bindings.json": "9cd926738357fe2cecbd22c233a7f1211a8f6898",
+        "internal/compiler/native/bindings.go": "ac4314d6f5e5aea4faf31ff06981703627353f94",
+        "internal/compiler/native/native_app.go": "4a3c4bfd7a3eb632b7d068db8ecc100c77a8aa51",
+        "internal/compiler/session/session.go": "ea82ae28bfda336e2831beb121f68060c0e764c3",
+        "internal/compiler/session/session_file_application.go": "5fcc0d069742e9283600d548ccbcb733328d267c",
+        "internal/compiler/session/session_moduledigests.go": "fb6e6302d2c6e1b53ac541c4a6b9d993735967d7",
+        "internal/compiler/session/session_phase40_product_test.go": "2dcaf7bf4b4f7d8dce5847bbdc2b1039a2131dc5",
+        "internal/compiler/session/session_phase41_identity_test.go": "10ab324832b1a52810fb216d78cb16f8852b5eee",
+        "scripts/phase41-receipt-validator.js": "ea5035d27d1d2fa52183cc974a570f61102b5ad4",
+        "scripts/verify-phase41.sh": "90a82b0ab7326b5b3546f860a190446d8ac1a5c8",
+        "testdata/phase41/required-subjects.json": "35dab763b44d1a482db2110c3012fcb301c68ffb"
+      },
+      "raw_log": {
+        "path": "/tmp/schway-phase41-41-03-03.udIPkg/__internal_compiler_session.jsonl",
+        "sha256": "2a11fbe2d40c6b58ba44397bfbea638644dcbd17ba116d7c5c143eb633dd734b"
+      },
+      "runner_receipt": {
+        "path": "/tmp/schway-phase41-41-03-03.udIPkg/receipt.json",
+        "status": "pass",
+        "run_directory": "/tmp/schway-phase41-41-03-03.udIPkg"
+      }
+    }
+  ],
+  "historical_failures": [
+    {
+      "task": "41-03-01",
+      "status": "failed-historical",
+      "expected_count": 58,
+      "actual_count": 49,
+      "go_exit_code": 1,
+      "receipt_path": "/tmp/schway-phase41-41-03-01.ORG3CX/receipt.json",
+      "raw_log": {
+        "path": "/tmp/schway-phase41-41-03-01.ORG3CX/__cmd_schway.jsonl",
+        "sha256": "e968de9d62e3b1d49ed62df0afd76c7ab5a412733549c193d21e18bdc7a8045a"
+      }
+    },
+    {
+      "task": "41-03-01",
+      "status": "failed-historical",
+      "expected_count": 58,
+      "actual_count": 50,
+      "go_exit_code": 1,
+      "receipt_path": "/tmp/schway-phase41-41-03-01.YGGh0P/receipt.json",
+      "raw_log": {
+        "path": "/tmp/schway-phase41-41-03-01.YGGh0P/__cmd_schway.jsonl",
+        "sha256": "35a8502511479104074703ab53c7fb9288d0d258674686616dfa57a64a9417fc"
+      }
+    },
+    {
+      "task": "41-03-01",
+      "status": "failed-historical",
+      "expected_count": 58,
+      "actual_count": 48,
+      "go_exit_code": 1,
+      "receipt_path": "/tmp/schway-phase41-41-03-01.oPjwIl/receipt.json",
+      "raw_log": {
+        "path": "/tmp/schway-phase41-41-03-01.oPjwIl/__cmd_schway.jsonl",
+        "sha256": "e6fe44168aa08f781549fd738569b35bf747ba2bde77be823f6af03a7f8a7287"
+      }
+    },
+    {
+      "task": "41-03-01",
+      "status": "failed-historical",
+      "expected_count": 58,
+      "actual_count": 50,
+      "go_exit_code": 1,
+      "receipt_path": "/tmp/schway-phase41-41-03-01.rrGkv9/receipt.json",
+      "raw_log": {
+        "path": "/tmp/schway-phase41-41-03-01.rrGkv9/__cmd_schway.jsonl",
+        "sha256": "c239bd8305340600670d5710b2d5a3e35f9e2854b20911f45b6ae657d3e50c32"
+      }
+    },
+    {
+      "task": "41-03-02 pre-amendment ignored-public checkpoint",
+      "status": "failed-historical",
+      "classification": "old contract expectation retained as failure; never a passing receipt",
+      "raw_log": {
+        "path": "/tmp/schway41-sigpipe-checkpoint.log",
+        "sha256": "5df08878d4b1c1b46e4ae57816bd90cf2b4d6b3a0edc5350d3c63c7b2db52fbf"
+      }
+    }
+  ],
+  "shared_scan_mutation": {
+    "source_path": "lib/scan.schway",
+    "mutation": "index = index + 1 -> index = index + 2 in one temporary clone",
+    "input_hex": "61620a63640a",
+    "baseline_source_sha256": "b5efd71d8c5bd7aca4be70c1257cedd7afe192089c030cc5763fd5334040ea4b",
+    "mutated_source_sha256": "1e1d1ef1c10c19ef59c3d2b9e34a161be2175cfe96e2a91cbca1bb5bd09272a3",
+    "consumers": [
+      {
+        "entry": "longest_line.schway",
+        "baseline_output": "2\n",
+        "mutated_output": "1\n",
+        "engines": [
+          "interpreter",
+          "native"
+        ],
+        "identities_changed": [
+          "InputID",
+          "BuildID"
+        ]
+      },
+      {
+        "entry": "wc.schway",
+        "baseline_output": "2 2 6\n",
+        "mutated_output": "1 2 6\n",
+        "engines": [
+          "interpreter",
+          "native"
+        ],
+        "identities_changed": [
+          "InputID",
+          "BuildID"
+        ]
+      }
+    ]
+  },
+  "limitations": [
+    "Final macOS/Linux source-bound confirmation belongs to Phase 42.",
+    "Historical Phase 39/40 scopes remain unchanged.",
+    "Physical discharge claims are limited to the named admitted success and output-failure cases; the inherited pre-release defect exception remains."
+  ]
+}

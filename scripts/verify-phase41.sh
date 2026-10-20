@@ -49,6 +49,11 @@ case "$task" in
 		timeout_seconds=180
 		go_timeout=165s
 		;;
+	41-03-03)
+		package_count=1
+		timeout_seconds=180
+		go_timeout=165s
+		;;
 	*) fail "unknown or not-yet-enabled task id: $task" ;;
 esac
 
@@ -164,6 +169,11 @@ while [ "$package_index" -le "$package_count" ]; do
 			timeout_seconds=60
 			go_timeout=55s
 			;;
+		41-03-03:1)
+			package=./internal/compiler/session
+			import_path=github.com/szTheory/schway/internal/compiler/session
+			roots='TestPhase41WCSharedScanIdentity TestPhase41ControlInventoryIntegrity TestPhase40SharedScanSourceIdentity'
+			;;
 		*) fail "fixed task/package mapping is incomplete for $task package $package_index" ;;
 	esac
 
@@ -185,7 +195,9 @@ while [ "$package_index" -le "$package_count" ]; do
 	set +e
 	PHASE41_EXPECTED_ROOTS="$roots" node - "$expected" "$log" "$receipt" "$task" "$package_index" "$package_count" "$package" "$import_path" "$go_status" "$go_command" "$run_dir" <<'NODE'
 const fs = require("node:fs");
+const crypto = require("node:crypto");
 const { spawnSync } = require("node:child_process");
+const validateReceipt = require("./scripts/phase41-receipt-validator.js");
 
 const [inventoryPath, logPath, receiptPath, taskId, indexText, countText, packagePath, importPath, statusText, command, runDir] = process.argv.slice(2);
 const errors = [];
@@ -268,21 +280,36 @@ for (const file of sourceFiles) {
   }
   sourceHashes[file] = result.stdout.trim();
 }
+let rawLogSHA256 = "";
+try {
+  rawLogSHA256 = crypto.createHash("sha256").update(fs.readFileSync(logPath)).digest("hex");
+} catch (error) {
+  errors.push(`raw log digest failed: ${error.message}`);
+}
 const receipt = {
   schema: "schway.phase41.task-run/1",
   task: taskId,
   command,
   package: packagePath,
   import_path: importPath,
+  expected_roots: expectedRoots,
   expected_completed_tests: sorted(expectedNames),
   actual_completed_tests: sorted(actualNames),
+  actual_terminal_events: terminal.map((event) => ({ test: event.Test || "", action: event.Action })),
   go_exit_code: goStatus,
+  source_files: sourceFiles,
   source_hashes: sourceHashes,
   raw_log: logPath,
+  raw_log_sha256: rawLogSHA256,
   run_directory: runDir,
   status: errors.length === 0 ? "pass" : "fail",
-  errors,
+  errors: [...errors],
 };
+for (const error of validateReceipt(receipt, sourceHashes)) {
+  if (!errors.includes(error)) errors.push(error);
+}
+receipt.status = errors.length === 0 ? "pass" : "fail";
+receipt.errors = errors;
 fs.writeFileSync(receiptPath, `${JSON.stringify(receipt, null, 2)}\n`);
 if (errors.length) {
   for (const error of errors) process.stderr.write(`phase41 verify: ${error}\n`);
