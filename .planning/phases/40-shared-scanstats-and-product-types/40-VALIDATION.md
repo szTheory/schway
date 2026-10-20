@@ -1,8 +1,8 @@
 ---
 phase: "40"
 slug: "shared-scanstats-and-product-types"
-status: validated
-nyquist_compliant: true
+status: partial
+nyquist_compliant: false
 wave_0_complete: true
 created: "2026-10-19"
 ---
@@ -322,3 +322,7 @@ Status: validated. All eleven task rows have automated final-source evidence. Ob
 The parent independently ran the final plan union: 48 exact roots / 719 passing test and subtest names across 13 packages, then four composition roots / seven names and six historical/doc roots / 31 names. No selected test failed or skipped. `go build ./...` passed. Durable raw logs, exact selector, hashes and source revisions are in `evidence/40-LOCAL-ACCEPTANCE.json`. These are local macOS arm64 results, not host-matrix, full-race or latency-distribution evidence.
 
 All six requirements have runnable automated controls; no objective coverage gap was found in the requirement/task map. The earlier planning matrix is retained above as intent provenance. The anonymous MOD-08 probe has no predicate and stays flagged unresolved; this audit does not turn it into a passed test. A newly run historical negative control exposed a stale removed-row count; commit `d108bc6d` fixes only that test expectation, and the six historical/doc roots then passed. Frozen golden and historical receipts were not regenerated. Code review, security and canonical goal verification follow this validation audit.
+
+## Security audit coverage correction — 2026-10-20
+
+The independent audit found that the passing selectors do not prove interpreter/emitter independent product admission or actual semantic traversal-work accounting. REC-02 and the associated T-40-01/02/07/15 defenses therefore have coverage gaps despite the existing green tests. Nyquist compliance is withdrawn until the scoped `40-QUALITY-FIX.md` work adds reached independent-guard, malformed-before-clone and observed consumer-work controls and independent re-audit closes them. Existing raw logs remain valid records of their selected tests, not proof of these missing guarantees.
