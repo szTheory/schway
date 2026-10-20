@@ -78,9 +78,9 @@ status: issues_found
 
 # Phase 40: Code Review Report
 
-**Reviewed:** 2026-10-20T06:44:47Z  
-**Depth:** standard  
-**Files Reviewed:** 64  
+**Reviewed:** 2026-10-20T06:44:47Z
+**Depth:** standard
+**Files Reviewed:** 64
 **Status:** issues_found
 
 ## Summary
@@ -93,7 +93,7 @@ Reviewed the 62-file canonical Phase40 scope and the two connected consumer admi
 
 ### CR-01: BLOCKER — Product declarations can retain the incompatible core schema
 
-**File:** `internal/compiler/check/check.go:184-219`  
+**File:** `internal/compiler/check/check.go:184-219`
 **Issue:** The checker appends each valid declaration to `Program.ProductTypes` without upgrading `Program.Schema`; the program starts as `lang.core/0` at line 97. The schema is upgraded later only on selected function-lowering paths. A module with a product declaration and only a legacy match-bodied function therefore returns `lang.core/0` with product facts, which `corevalidate` rejects as `core.product_schema_required` (`corevalidate.go:547-549`). This makes otherwise accepted source fail at downstream validation/emission based on an unrelated function body shape.
 **Fix:** Upgrade the program schema when the first product declaration is retained (or perform an equivalent post-declaration check), while preserving the existing `/1` schema rules:
 
@@ -107,12 +107,12 @@ if len(product.Fields) == len(declaration.Fields) {
 
 ### CR-02: BLOCKER — Record names can shadow sum-type names
 
-**File:** `internal/compiler/check/check.go:156-203, 351-353, 2670-2700`  
+**File:** `internal/compiler/check/check.go:156-203, 351-353, 2670-2700`
 **Issue:** Data declarations and records are indexed in separate maps, and record identity checks only detect duplicate records. The import collision map likewise contains only records. A `data Count` and `record Count` can therefore coexist, although source type references use the unqualified spelling `Count`. Match-bodied functions resolve it through the data-type map, while product lowering resolves it through `productsByUnit`; `functionContract` also assigns the product return identity to any function whose return spelling matches a record. The same type name can consequently denote different nominal identities based on body form, or an imported product can shadow a local sum type. This violates the declared no-shadowing rule and can produce inconsistent call/type facts.
 **Fix:** Build one per-unit namespace for all type declarations before resolving imports or function contracts. Reject a record/data duplicate and reject imported product names that collide with any local visible type; only then populate the product lookup used for lowering.
 
 ---
 
-_Reviewed: 2026-10-20T06:44:47Z_  
-_Reviewer: the agent (gsd-code-reviewer)_  
+_Reviewed: 2026-10-20T06:44:47Z_
+_Reviewer: the agent (gsd-code-reviewer)_
 _Depth: standard_

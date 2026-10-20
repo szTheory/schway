@@ -78,9 +78,9 @@ status: clean
 
 # Phase 40: Code Review Report
 
-**Reviewed:** 2026-10-20T06:57:30Z  
-**Depth:** standard  
-**Files Reviewed:** 64  
+**Reviewed:** 2026-10-20T06:57:30Z
+**Depth:** standard
+**Files Reviewed:** 64
 **Status:** clean
 
 ## Summary
@@ -98,6 +98,6 @@ Together these cover unchanged legacy no-product schema output, unused-product s
 
 ---
 
-_Reviewed: 2026-10-20T06:57:30Z_  
-_Reviewer: the agent (gsd-code-reviewer)_  
+_Reviewed: 2026-10-20T06:57:30Z_
+_Reviewer: the agent (gsd-code-reviewer)_
 _Depth: standard_
