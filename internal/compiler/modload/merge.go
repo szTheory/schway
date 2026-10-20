@@ -39,9 +39,9 @@ var mergeInImportOrderForTest bool
 
 // merge composes one whole program (D-12, D-20, D-21). The entry's functions
 // come first in source order with Module "", then every imported module sorted
-// by name with its functions in source order and FuncDecl.Module set. Units[0]
-// is the entry. The entry's data, foreign blocks, imports and exports stay on
-// the Program; an imported module's data or foreign declarations are refused.
+// by name with its functions and records in source order and their defining
+// module stamped. Units[0] is the entry. Imported data and foreign declarations
+// remain refused.
 func merge(entry parsedModule, imported []parsedModule) (ast.Program, []diagnostic.Diagnostic) {
 	ordered := append([]parsedModule(nil), imported...)
 	if !mergeInImportOrderForTest {
@@ -54,7 +54,7 @@ func merge(entry parsedModule, imported []parsedModule) (ast.Program, []diagnost
 
 	var diags []diagnostic.Diagnostic
 	functions := len(entry.program.Funcs)
-	declarations := functions + len(entry.program.Data)
+	declarations := functions + len(entry.program.Data) + len(entry.program.Records)
 	limited := false
 	check := func(module parsedModule, before, beforeDecls int) {
 		if limited {
@@ -62,7 +62,7 @@ func merge(entry parsedModule, imported []parsedModule) (ast.Program, []diagnost
 		}
 		program := module.program
 		overFunctions := before+len(program.Funcs) > syntax.MaxFunctions
-		overDeclarations := beforeDecls+len(program.Funcs)+len(program.Data) > syntax.MaxDeclarations
+		overDeclarations := beforeDecls+len(program.Funcs)+len(program.Data)+len(program.Records) > syntax.MaxDeclarations
 		if !overFunctions && !overDeclarations {
 			return
 		}
@@ -79,8 +79,10 @@ func merge(entry parsedModule, imported []parsedModule) (ast.Program, []diagnost
 			case remaining < 0:
 			case remaining < len(program.Data):
 				span = program.Data[remaining].Span
-			case remaining-len(program.Data) < len(program.Funcs):
-				span = program.Funcs[remaining-len(program.Data)].Span
+			case remaining-len(program.Data) < len(program.Records):
+				span = program.Records[remaining-len(program.Data)].Span
+			case remaining-len(program.Data)-len(program.Records) < len(program.Funcs):
+				span = program.Funcs[remaining-len(program.Data)-len(program.Records)].Span
 			}
 		}
 		diags = append(diags, diagnostic.Error(codeProgramLimit, span,
@@ -103,7 +105,11 @@ func merge(entry parsedModule, imported []parsedModule) (ast.Program, []diagnost
 		}
 		check(module, functions, declarations)
 		functions += len(program.Funcs)
-		declarations += len(program.Funcs) + len(program.Data)
+		declarations += len(program.Funcs) + len(program.Data) + len(program.Records)
+		for _, record := range program.Records {
+			record.Module = module.name
+			merged.Records = append(merged.Records, record)
+		}
 		for _, function := range program.Funcs {
 			function.Module = module.name
 			merged.Funcs = append(merged.Funcs, function)

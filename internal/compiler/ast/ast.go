@@ -51,8 +51,7 @@ type ImportDecl struct {
 	ModuleSpan diagnostic.Span
 }
 
-// ImportItem is one imported name. Kind is "fn" or "type"; `type` items are
-// kept so check refuses them by name (plan 30-05).
+// ImportItem is one imported name. Kind is "fn" or "type".
 type ImportItem struct {
 	Kind string
 	Name string

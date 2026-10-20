@@ -115,6 +115,12 @@ func Program(program ast.Program) Result {
 		return result
 	}
 	result.Program.Imports = resolvedImports
+	resolvedTypeImports, typeImportDiagnostics := resolveTypeImports(program)
+	if len(typeImportDiagnostics) > 0 {
+		result.Diagnostics = append(result.Diagnostics, typeImportDiagnostics...)
+		return result
+	}
+	result.Program.TypeImports = resolvedTypeImports
 	// spanByOperationID is D-07-35's program-wide merge of every checked
 	// function's own CallSpans: check's OWN emission-time bookkeeping,
 	// consulted only when a core.call_graph_cycle diagnostic must project
@@ -169,18 +175,27 @@ func Program(program ast.Program) Result {
 		types[declaration.Name] = dataType
 		result.Program.DataTypes = append(result.Program.DataTypes, dataType)
 	}
-	productsByName := make(map[string]core.ProductType, len(program.Records))
+	productsByID := make(map[string]core.ProductType, len(program.Records))
 	productNames := make(map[string]bool, len(program.Records))
+	exportedProducts := map[string]bool{}
+	for _, unit := range program.Units {
+		for _, export := range unit.Exports {
+			if export.Kind == "type" {
+				exportedProducts[unit.Name+"\x00"+export.Name] = true
+			}
+		}
+	}
 	for _, declaration := range program.Records {
 		module := declaration.Module
 		if module == "" {
 			module = program.Module
 		}
-		if productNames[declaration.Name] || declaration.Name == "" {
+		identity := module + "\x00" + declaration.Name
+		if productNames[identity] || declaration.Name == "" {
 			result.Diagnostics = append(result.Diagnostics, stampUnit(diagnostic.Error("check.product_identity", declaration.NameSpan, "record identity is duplicated or empty"), module))
 			continue
 		}
-		productNames[declaration.Name] = true
+		productNames[identity] = true
 		if len(declaration.Fields) == 0 {
 			result.Diagnostics = append(result.Diagnostics, stampUnit(diagnostic.Error("check.product_identity", declaration.NameSpan, "record identity requires at least one named field"), module))
 			continue
@@ -189,7 +204,7 @@ func Program(program ast.Program) Result {
 			result.Diagnostics = append(result.Diagnostics, stampUnit(diagnostic.Error("check.product_limit", declaration.NameSpan, "record has more than 64 fields"), module))
 			continue
 		}
-		product := core.ProductType{ID: semanticID(module, "record", declaration.Name), Module: module, Name: declaration.Name}
+		product := core.ProductType{ID: semanticID(module, "record", declaration.Name), Module: module, Name: declaration.Name, Exported: exportedProducts[declaration.Module+"\x00"+declaration.Name]}
 		seenFields := map[string]bool{}
 		for _, field := range declaration.Fields {
 			if seenFields[field.Name] || field.Name == "" {
@@ -204,8 +219,31 @@ func Program(program ast.Program) Result {
 			product.Fields = append(product.Fields, core.ProductField{Name: field.Name, Type: "U64"})
 		}
 		if len(product.Fields) == len(declaration.Fields) {
-			productsByName[declaration.Name] = product
+			productsByID[product.ID] = product
 			result.Program.ProductTypes = append(result.Program.ProductTypes, product)
+		}
+	}
+	productsByUnit := make(map[string]map[string]core.ProductType, len(program.Units)+1)
+	unitNames := map[string]bool{"": true}
+	for _, unit := range program.Units {
+		unitNames[unit.Name] = true
+	}
+	for unit := range unitNames {
+		productsByUnit[unit] = map[string]core.ProductType{}
+	}
+	for _, product := range result.Program.ProductTypes {
+		unit := product.Module
+		if product.Module == program.Module {
+			unit = ""
+		}
+		// Imported modules use their path as their unit name. The entry uses
+		// the empty unit even though its nominal IDs use the module header.
+		productsByUnit[unit][product.Name] = product
+	}
+	for _, imported := range resolvedTypeImports {
+		product, ok := productsByID[imported.TypeID]
+		if ok {
+			productsByUnit[imported.From][imported.Name] = product
 		}
 	}
 	if len(result.Diagnostics) > 0 {
@@ -312,6 +350,17 @@ func Program(program ast.Program) Result {
 	// *core.LinearBody or *core.Match, so SEM-05's body-blindness holds on
 	// this path too.
 	scopes := buildScopedCalleeContracts(program)
+	for _, function := range program.Funcs {
+		contract := functionContract(program, function)
+		if product, ok := productsByUnit[function.Module][function.ReturnType.Constructor]; ok {
+			contract.ReturnProductID = product.ID
+		}
+		for _, scope := range scopes {
+			if existing, ok := scope[function.Name]; ok && existing.ID == contract.ID {
+				scope[function.Name] = contract
+			}
+		}
+	}
 	scopeNames := make(map[string]map[string]bool, len(scopes))
 	for unit, scope := range scopes {
 		names := make(map[string]bool, len(scope))
@@ -404,8 +453,9 @@ func Program(program ast.Program) Result {
 			continue
 		}
 		if function.Body.Linear != nil {
-			if productFunction(function, productsByName) {
-				checked, diagnostics, work, callSpans := checkProductFunction(functionID, function, calleeContracts, productsByName, program)
+			visibleProducts := productsByUnit[function.Module]
+			if productFunction(function, visibleProducts) {
+				checked, diagnostics, work, callSpans := checkProductFunction(functionID, function, calleeContracts, visibleProducts, program)
 				result.Work += work
 				for _, problem := range diagnostics {
 					result.Diagnostics = append(result.Diagnostics, stampUnit(problem, function.Module))
@@ -2172,9 +2222,10 @@ func SetCallArgumentConsumeSeamForTest(disabled bool) (restore func()) {
 // ParameterType/ReturnType strings, which the admission gate below treats
 // as the REFUSING case (D-07-09): absence never admits.
 type calleeContract struct {
-	ID            string
-	ParameterType string
-	ReturnType    string
+	ID              string
+	ParameterType   string
+	ReturnType      string
+	ReturnProductID string
 	// ReturnsBorrowOfParam is Task 3(b)'s widening (D-08-09): true iff the
 	// callee's AST declares a borrowed return origin (function.ReturnOrigin
 	// != nil) -- a genuinely PRE-BODY, syntactic fact, exactly like
@@ -2216,6 +2267,7 @@ func functionContract(program ast.Program, function ast.FuncDecl) calleeContract
 		ID:                   semanticID(idModule(program, function), "fn", function.Name),
 		ParameterType:        function.Parameter.Type.Constructor,
 		ReturnType:           function.ReturnType.Constructor,
+		ReturnProductID:      "",
 		ReturnsBorrowOfParam: function.ReturnOrigin != nil,
 	}
 }
@@ -2461,8 +2513,9 @@ func resolveImports(program ast.Program) ([]core.ModuleImport, []diagnostic.Diag
 			for _, item := range declaration.Items {
 				switch {
 				case item.Kind == "type":
-					refuse(unit.Name, "module.type_import_unsupported", item.Span,
-						fmt.Sprintf("a type import %q from module %s is not supported; only fn items can be imported", item.Name, declaration.Module))
+					// Product-type imports have their own independent nominal
+					// resolver and lang.core fact; they do not enter the function
+					// namespace or alter the legacy Imports array.
 					continue
 				case item.Name == "main":
 					refuse(unit.Name, "module.main_not_importable", item.Span,
@@ -2551,6 +2604,93 @@ func resolveImports(program ast.Program) ([]core.ModuleImport, []diagnostic.Diag
 		unique = append(unique, item)
 	}
 	return unique, nil
+}
+
+// resolveTypeImports derives the explicit product-type visibility facts from
+// parsed module declarations. It intentionally does not consult function
+// imports or infer visibility from same-named declarations.
+func resolveTypeImports(program ast.Program) ([]core.ModuleTypeImport, []diagnostic.Diagnostic) {
+	if len(program.Units) == 0 {
+		return nil, nil
+	}
+	unitByName := make(map[string]ast.Unit, len(program.Units))
+	for _, unit := range program.Units {
+		unitByName[unit.Name] = unit
+	}
+	declared := map[string]bool{}
+	localSpan := map[string]diagnostic.Span{}
+	for _, record := range program.Records {
+		module := record.Module
+		declared[module+"\x00"+record.Name] = true
+		localSpan[module+"\x00"+record.Name] = record.NameSpan
+	}
+	var imports []core.ModuleTypeImport
+	var diagnostics []diagnostic.Diagnostic
+	refuse := func(unit string, code string, span diagnostic.Span, message string) {
+		diagnostics = append(diagnostics, diagnostic.Error(code, span, message).InUnit(unit))
+	}
+	for _, unit := range program.Units {
+		seen := map[string]core.ModuleTypeImport{}
+		for _, declaration := range unit.Imports {
+			target, loaded := unitByName[declaration.Module]
+			for _, item := range declaration.Items {
+				if item.Kind != "type" {
+					continue
+				}
+				if !loaded {
+					refuse(unit.Name, "module.imports_not_loaded", item.Span,
+						fmt.Sprintf("module %s was not loaded, so type %q cannot be resolved", declaration.Module, item.Name))
+					continue
+				}
+				if span, local := localSpan[unit.Name+"\x00"+item.Name]; local {
+					_ = span
+					refuse(unit.Name, "module.product_type_collision", item.Span,
+						fmt.Sprintf("type %q imported from module %s collides with a type declared in this module", item.Name, declaration.Module))
+					continue
+				}
+				exported := false
+				for _, export := range target.Exports {
+					if export.Kind == "type" && export.Name == item.Name {
+						exported = true
+						break
+					}
+				}
+				if !exported {
+					refuse(unit.Name, "module.not_exported", item.Span,
+						fmt.Sprintf("module %s does not export type %q", declaration.Module, item.Name))
+					continue
+				}
+				if !declared[declaration.Module+"\x00"+item.Name] {
+					refuse(unit.Name, "module.product_type_import", item.Span,
+						fmt.Sprintf("module %s exports type %q but does not declare that product type", declaration.Module, item.Name))
+					continue
+				}
+				fact := core.ModuleTypeImport{From: unit.Name, Module: declaration.Module, Name: item.Name, TypeID: semanticID(declaration.Module, "record", item.Name)}
+				if prior, exists := seen[item.Name]; exists {
+					if prior.Module != fact.Module || prior.TypeID != fact.TypeID {
+						refuse(unit.Name, "module.product_type_collision", item.Span,
+							fmt.Sprintf("type %q is imported from both module %s and module %s", item.Name, prior.Module, fact.Module))
+					}
+					continue
+				}
+				seen[item.Name] = fact
+				imports = append(imports, fact)
+			}
+		}
+	}
+	if len(diagnostics) > 0 {
+		return nil, diagnostics
+	}
+	sort.SliceStable(imports, func(i, j int) bool {
+		if imports[i].From != imports[j].From {
+			return imports[i].From < imports[j].From
+		}
+		if imports[i].Module != imports[j].Module {
+			return imports[i].Module < imports[j].Module
+		}
+		return imports[i].Name < imports[j].Name
+	})
+	return imports, nil
 }
 
 // callSignatureTable is D-07-34's immutable signature table: a same-package,
@@ -4091,7 +4231,7 @@ func checkProductFunction(functionID string, function ast.FuncDecl, callees map[
 		if binding.RHS.Kind == "call" {
 			contract, ok := callees[binding.RHS.Callee]
 			if ok {
-				if value, yes := products[contract.ReturnType]; yes {
+				if value, yes := products[contract.ReturnType]; yes && (contract.ReturnProductID == "" || value.ID == contract.ReturnProductID) {
 					needProduct(value)
 				}
 			}
@@ -4254,6 +4394,12 @@ func checkProductFunction(functionID string, function ast.FuncDecl, callees map[
 			}
 			if contract.ParameterType != "U64" {
 				return fail("check.call_argument_type_mismatch", binding.RHS.ArgumentSpans[0], "call argument must have type U64")
+			}
+			if contract.ReturnProductID != "" {
+				visibleProduct, imported := products[contract.ReturnType]
+				if !imported || visibleProduct.ID != contract.ReturnProductID {
+					return fail("module.product_type_identity", binding.RHS.Span, "callee returns a product type that is not explicitly imported with its defining identity")
+				}
 			}
 			targetTypeID = typeFor(contract.ReturnType)
 			if targetTypeID == "" {

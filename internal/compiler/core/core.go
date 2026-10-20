@@ -32,6 +32,9 @@ type Program struct {
 	// Name). Additive and omitempty, so a program with no imports keeps its
 	// serialized bytes unchanged (D-15).
 	Imports []ModuleImport `json:"imports,omitempty"`
+	// TypeImports records each explicitly imported product type's defining
+	// nominal identity. Additive and omitted when empty for byte-stable old IR.
+	TypeImports []ModuleTypeImport `json:"type_imports,omitempty"`
 }
 
 // ProductWorkLimit returns the saturating charged-visit ceiling for a raw
@@ -60,10 +63,11 @@ func ProductWorkWithin(limit, charged, amount int) bool {
 // ProductType is a flat nominal record declaration. Fields are always in
 // declaration order and each field has the fixed U64 type in this phase.
 type ProductType struct {
-	ID     string         `json:"id"`
-	Module string         `json:"module"`
-	Name   string         `json:"name"`
-	Fields []ProductField `json:"fields"`
+	ID       string         `json:"id"`
+	Module   string         `json:"module"`
+	Name     string         `json:"name"`
+	Exported bool           `json:"exported,omitempty"`
+	Fields   []ProductField `json:"fields"`
 }
 
 type ProductField struct {
@@ -83,6 +87,15 @@ type ModuleImport struct {
 	From   string `json:"from"`
 	Module string `json:"module"`
 	Name   string `json:"name"`
+}
+
+// ModuleTypeImport is one resolved explicit product-type import. TypeID is
+// the nominal identity of the declaration in Module, never a copy-local ID.
+type ModuleTypeImport struct {
+	From   string `json:"from"`
+	Module string `json:"module"`
+	Name   string `json:"name"`
+	TypeID string `json:"type_id"`
 }
 
 type DataType struct {
