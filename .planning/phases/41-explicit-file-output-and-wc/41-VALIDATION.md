@@ -1,18 +1,21 @@
 ---
 phase: "41"
 slug: "explicit-file-output-and-wc"
-status: draft
-nyquist_compliant: false
-wave_0_complete: false
+status: validated
+nyquist_compliant: true
+wave_0_complete: true
 created: "2026-10-20"
 ---
 
 # Phase 41 — Validation Strategy
 
-Planning contract only. No Phase41 behavior checks have run. The twelve
-tasks below own their exact package/root pairs, required descendant inventories
-and phase-unique threat references. Draft/compliance fields remain false until
-execution and the validation audit produce actual evidence.
+Validation completed on 2026-10-20. All twelve fixed task groups passed after
+the independent inventory for task 41-01-02 was repaired from its plan and
+source contract. The fresh evidence contains 23 package receipts and 628 exact
+completed subjects, bound to current source hashes and raw-log digests in
+[41-final-local-controls.json](evidence/41-final-local-controls.json). Scope is
+local Darwin/Go 1.24 only; the backstop truths and descriptor-less prohibition
+flags below remain explicitly unverified.
 
 ## Test Infrastructure
 
@@ -45,26 +48,27 @@ owning task before its guard can pass.
 
 | Task / command argument | Requirements | Exact package → roots | Required evidence | Threat refs | Status |
 | --- | --- | --- | --- | --- | --- |
-| 41-01-01 | APP-18, APP-19, APP-20 | `./cmd/schway` → `TestPhase41WCPublicTracer`, existing `TestPhase40SharedScanPublicTracer` | Actual wc interpreter/native and legacy U64, safe independent peers active before admission | T-41-01, T-41-02 | Pending; new root |
-| 41-01-02 | APP-18, APP-20 | `./internal/compiler/interp` → new `TestPhase41UnitFileApplicationTracer`, `TestPhase41UnitFileApplicationOutputCap`; existing `TestPhase27OutputExactLimit`, `TestPhase27OutputCrossingWrite`, `TestPhase27OutputProductionLimit`. `./internal/compiler/cgen` → new `TestPhase41UnitFileOutputLowering`; existing same three Phase27 roots plus `TestPhase27OutputFailureStopsExecution`, `TestPhase31FileErrorStderrTable`. `./cmd/schway` → new `TestPhase41UnitFilePublicOutcomes`; existing `TestPhase39LongestLinePublicFileMatrix`, `TestPhase39FileRunOutcomes` | Zero writes/no implicit LF, reduced cap C-1/C/C+1, short-count/Go transport precedence, exact file tuples and legacy bytes | T-41-02, T-41-03 | Pending; new roots |
-| 41-01-03 | APP-19 | `./internal/compiler/session` → new `TestPhase41FixtureLedgerAdmissions`, `TestPhase41FixtureLedgerControls`; existing `TestPhase40SharedScanSourceIdentity` | Both current census consumers; exact additive wc ledger; historical bytes unchanged; missing/extra/duplicate/hash/frozen controls | T-41-04 | Pending; new roots |
-| 41-02-01 | APP-18, APP-20 | `./internal/compiler/session` → new `TestPhase41UnitGenericRouteTracer`, `TestPhase41PreReleaseDefectLimit`. `./cmd/schway` → `TestPhase41WCPublicTracer` (created41-01) | Renamed product/fields/order and zero-write routes on both engines; reached designated pre-release defect with no universal unwind claim | T-41-05, T-41-08 | Pending; new roots |
-| 41-02-02 | APP-18, APP-20 | `./internal/compiler/check` → new `TestPhase41UnitFileOwnerRoute`, existing `TestPhase40ProductFileOwnerRoute`. `./internal/compiler/corevalidate` → new `TestPhase41UnitFileOwnerLifecycle`, existing `TestPhase40ProductCoreOwnerLifecycle`. `./internal/compiler/originvalidate` → new `TestPhase41UnitFileOwnerOriginControls`, existing `TestPhase40ProductOriginAndOwnerControls` | Independently authored local forgery/effect/closure/bounds tables, malformed-before-clone, clean before/after | T-41-05, T-41-06, T-41-07 | Pending; new roots |
-| 41-02-03 | APP-18, APP-20 | `./internal/compiler/pathoracle` → new `TestPhase41UnitFileOwnerPaths`, existing `TestPhase40ProductFileOwnerPaths`. `./internal/compiler/interp` → new `TestPhase41UnitFileInterpreterControls`, existing `TestPhase40ProductInterpreterOwnerControls`. `./internal/compiler/cgen` → new `TestPhase41UnitFileEmitterControls`, existing `TestPhase40ProductEmitterOwnerControls` | Raw facts directly reach each intended consumer; source effects/C emission cannot precede local refusal; bounded work/clone controls | T-41-05, T-41-06, T-41-07 | Pending; new roots |
-| 41-03-01 | APP-19 | `./cmd/schway` → new `TestPhase41WCIndependentByteAnswers`, `TestPhase41WCReachedMutationControls` | Every ASCII whitespace byte, adjacency/final-word/CRLF/NUL/non-ASCII/empty/max literal answer, actual three mutant executions, both engines | T-41-09 | Pending; new roots |
-| 41-03-02 | APP-18, APP-20 | `./internal/compiler/interp` → new `TestPhase41UnitFileSinkTransportControls`. `./internal/compiler/cgen` → new `TestPhase41GeneratedCWriteAndFlushFailures`. `./internal/compiler/native` → new `TestPhase41UnitFilePhysicalCleanup`, `TestPhase41UnitFileBrokenPipeOutcomes`, existing `TestPhase40SharedScanPhysicalCleanup`. `./cmd/schway` → `TestPhase41UnitFilePublicOutcomes` (created41-01) | Actual compiled C fwrite/fflush faults; Go sink separate from CLI writer; physical release-before-output; default/ignored pipe and raw-signal/wrapper125 distinction | T-41-10, T-41-11, T-41-12 | Pending; new roots |
-| 41-03-03 | APP-19, APP-20 | `./internal/compiler/session` → new `TestPhase41WCSharedScanIdentity`, `TestPhase41ControlInventoryIntegrity`; existing `TestPhase40SharedScanSourceIdentity` | One physical source mutation changes both consumer identities and outputs; strict missing/extra/duplicate/skip/empty/stale-hash receipt controls | T-41-12, T-41-13 | Pending; new roots |
-| 41-04-01 | DX-26 | `./internal/compiler/surfacemanifest` → new `TestPhase41UnitOwnerRouteSurface`. `./cmd/schway` → new `TestPhase41InstalledUnitSurface` | Actual installed surface and runnable described route; independent stale/overbroad/missing-refusal/wrong-cap controls | T-41-14 | Pending; new roots |
-| 41-04-02 | DX-26 | `./cmd/schway` → new `TestPhase41UnitFileDiagnosticGuidance`, `TestPhase41UnitDiagnosticExamples`; existing `TestPhase40ProductDiagnosticGuidance` | Offending form/field coordinates, short multiline snippets, minimal correction actually checks; staging language | T-41-15 | Pending; new roots |
-| 41-04-03 | DX-27 | `./cmd/schway` → new `TestPhase41WCCleanCheckoutGuide`; existing `TestPhase37GuideCleanCheckout` | Tracked-only clean checkout, both utilities/engines, exact empty/success/file-error tuples, ignored artifacts, negative guide controls | T-41-15, T-41-16 | Pending; new root |
+| 41-01-01 | APP-18, APP-19, APP-20 | `./cmd/schway` → `TestPhase41WCPublicTracer`, existing `TestPhase40SharedScanPublicTracer` | Actual wc interpreter/native and legacy U64, safe independent peers active before admission | T-41-01, T-41-02 | green — 9/9 exact subjects |
+| 41-01-02 | APP-18, APP-20 | `./internal/compiler/interp` → new `TestPhase41UnitFileApplicationTracer`, `TestPhase41UnitFileApplicationOutputCap`; existing `TestPhase27OutputExactLimit`, `TestPhase27OutputCrossingWrite`, `TestPhase27OutputProductionLimit`. `./internal/compiler/cgen` → new `TestPhase41UnitFileOutputLowering`; existing same three Phase27 roots plus `TestPhase27OutputFailureStopsExecution`, `TestPhase31FileErrorStderrTable`. `./cmd/schway` → new `TestPhase41UnitFilePublicOutcomes`; existing `TestPhase39LongestLinePublicFileMatrix`, `TestPhase39FileRunOutcomes` | Zero writes/no implicit LF, reduced cap C-1/C/C+1, short-count/Go transport precedence, exact file tuples and legacy bytes | T-41-02, T-41-03 | green — 86/86 exact subjects, including 12 public outcome children |
+| 41-01-03 | APP-19 | `./internal/compiler/session` → new `TestPhase41FixtureLedgerAdmissions`, `TestPhase41FixtureLedgerControls`; existing `TestPhase40SharedScanSourceIdentity` | Both current census consumers; exact additive wc ledger; historical bytes unchanged; missing/extra/duplicate/hash/frozen controls | T-41-04 | green — 35/35 exact subjects |
+| 41-02-01 | APP-18, APP-20 | `./internal/compiler/session` → new `TestPhase41UnitGenericRouteTracer`, `TestPhase41PreReleaseDefectLimit`. `./cmd/schway` → `TestPhase41WCPublicTracer` (created41-01) | Renamed product/fields/order and zero-write routes on both engines; reached designated pre-release defect with no universal unwind claim | T-41-05, T-41-08 | green — 12/12 exact subjects |
+| 41-02-02 | APP-18, APP-20 | `./internal/compiler/check` → new `TestPhase41UnitFileOwnerRoute`, existing `TestPhase40ProductFileOwnerRoute`. `./internal/compiler/corevalidate` → new `TestPhase41UnitFileOwnerLifecycle`, existing `TestPhase40ProductCoreOwnerLifecycle`. `./internal/compiler/originvalidate` → new `TestPhase41UnitFileOwnerOriginControls`, existing `TestPhase40ProductOriginAndOwnerControls` | Independently authored local forgery/effect/closure/bounds tables, malformed-before-clone, clean before/after | T-41-05, T-41-06, T-41-07 | green — 130/130 exact subjects |
+| 41-02-03 | APP-18, APP-20 | `./internal/compiler/pathoracle` → new `TestPhase41UnitFileOwnerPaths`, existing `TestPhase40ProductFileOwnerPaths`. `./internal/compiler/interp` → new `TestPhase41UnitFileInterpreterControls`, existing `TestPhase40ProductInterpreterOwnerControls`. `./internal/compiler/cgen` → new `TestPhase41UnitFileEmitterControls`, existing `TestPhase40ProductEmitterOwnerControls` | Raw facts directly reach each intended consumer; source effects/C emission cannot precede local refusal; bounded work/clone controls | T-41-05, T-41-06, T-41-07 | green — 148/148 exact subjects |
+| 41-03-01 | APP-19 | `./cmd/schway` → new `TestPhase41WCIndependentByteAnswers`, `TestPhase41WCReachedMutationControls` | Every ASCII whitespace byte, adjacency/final-word/CRLF/NUL/non-ASCII/empty/max literal answer, actual three mutant executions, both engines | T-41-09 | green — 58/58 exact subjects |
+| 41-03-02 | APP-18, APP-20 | `./internal/compiler/interp` → new `TestPhase41UnitFileSinkTransportControls`. `./internal/compiler/cgen` → new `TestPhase41GeneratedCWriteAndFlushFailures`. `./internal/compiler/native` → new `TestPhase41UnitFilePhysicalCleanup`, `TestPhase41UnitFileBrokenPipeOutcomes`, existing `TestPhase40SharedScanPhysicalCleanup`. `./cmd/schway` → `TestPhase41UnitFilePublicOutcomes` (created41-01) | Actual compiled C fwrite/fflush faults; Go sink separate from CLI writer; physical release-before-output; default/ignored pipe and raw-signal/wrapper125 distinction | T-41-10, T-41-11, T-41-12 | green — 53/53 exact subjects |
+| 41-03-03 | APP-19, APP-20 | `./internal/compiler/session` → new `TestPhase41WCSharedScanIdentity`, `TestPhase41ControlInventoryIntegrity`; existing `TestPhase40SharedScanSourceIdentity` | One physical source mutation changes both consumer identities and outputs; strict missing/extra/duplicate/skip/empty/stale-hash receipt controls | T-41-12, T-41-13 | green — 28/28 exact subjects |
+| 41-04-01 | DX-26 | `./internal/compiler/surfacemanifest` → new `TestPhase41UnitOwnerRouteSurface`. `./cmd/schway` → new `TestPhase41InstalledUnitSurface` | Actual installed surface and runnable described route; independent stale/overbroad/missing-refusal/wrong-cap controls | T-41-14 | green — 10/10 exact subjects |
+| 41-04-02 | DX-26 | `./cmd/schway` → new `TestPhase41UnitFileDiagnosticGuidance`, `TestPhase41UnitDiagnosticExamples`; existing `TestPhase40ProductDiagnosticGuidance` | Offending form/field coordinates, short multiline snippets, minimal correction actually checks; staging language | T-41-15 | green — 26/26 exact subjects |
+| 41-04-03 | DX-27 | `./cmd/schway` → new `TestPhase41WCCleanCheckoutGuide`; existing `TestPhase37GuideCleanCheckout` | Tracked-only clean checkout, both utilities/engines, exact empty/success/file-error tuples, ignored artifacts, negative guide controls | T-41-15, T-41-16 | green — 33/33 exact subjects |
 
 The runner must immediately fail on nonzero Go/process status, malformed JSON,
 missing/extra/duplicate completed test names, any skip, no-tests/empty selection,
 or a required native subject that never executes. Each task's `<verify>` has the
 specific observable `fails_when` condition. The independently authored expected
 root/descendant set lives in `testdata/phase41/required-subjects.json`; it is not
-generated from the passing log. Later tasks expand this fixed inventory before
-running. The phase has28 new roots, all declared in PLAN artifact lists.
+generated from the passing log. Each owning task expanded this fixed inventory
+before running, and the final run matched every expected terminal name. The
+phase has28 new roots, all declared in PLAN artifact lists.
 
 The exact outcome table is copied into41-01-PLAN.md and remains owned by
 41-CONTEXT.md D-06/D-07. Existing Phase39/40
@@ -75,12 +79,15 @@ every reused existing root and declares every new one.
 
 ## Wave 0 and Controls
 
-Use the existing framework; no installation is needed. Each plan creates
-its named tests before the change they guard, observes a meaningful red
-direction where applicable, and records reached mutant/control inventories.
-No empty selector or skipped required native subject passes. A Go failing
-writer is distinct from emitted C stdio failure. Exactly-once cleanup needs
-physical observation; event agreement alone is insufficient.
+The existing Go 1.24 standard-library runner, installed Clang, C fault seams,
+and physical observers executed successfully; no dependency installation or
+new framework was needed. The fixed inventory contains 28 unique Phase41 roots.
+All twelve exact groups passed after the task 41-01-02 child inventory repair,
+with 23 package receipts covering 628 exact terminal subjects. The project
+receipt validator confirmed current source hashes, exact expected/actual
+terminal names, and matching raw-log SHA-256 values. A Go failing writer is
+distinct from emitted C stdio failure. Exactly-once cleanup needs physical
+observation; event agreement alone is insufficient.
 
 Required output controls distinguish prior complete cap-accepted chunks from
 arbitrary transport-accepted prefixes; failing prefix flush overrides cap
@@ -100,6 +107,19 @@ Fresh receipts record exact source hashes, commands, root/child inventories,
 statuses and scoped raw outputs/digests. Historical ledgers/reports/receipts/
 goldens are byte-preserved. Final host/full/race evidence remains Phase42.
 
+## Requirement Coverage
+
+| Requirement | Passing tasks and named roots |
+| --- | --- |
+| APP-18 | 41-01-01 `TestPhase41WCPublicTracer`; 41-01-02 `TestPhase41UnitFileApplicationTracer`, `TestPhase41UnitFileApplicationOutputCap`, `TestPhase41UnitFilePublicOutcomes`; 41-02-01 `TestPhase41UnitGenericRouteTracer`, `TestPhase41PreReleaseDefectLimit`; 41-02-02/03 independent Unit owner-route consumers; 41-03-02 sink, emitted-C, native cleanup/pipe and CLI outcome roots |
+| APP-19 | 41-01-01/03 public tracer and current source-census roots; 41-03-01 `TestPhase41WCIndependentByteAnswers`, `TestPhase41WCReachedMutationControls`; 41-03-03 `TestPhase41WCSharedScanIdentity`; 41-04-03 clean-checkout guide |
+| APP-20 | 41-01-01/02 output route and exact outcome roots; 41-02-01/02/03 generic route and independent consumers; 41-03-02 emitted-C/Go transport/physical process controls |
+| DX-26 | 41-04-01 installed surface roots; 41-04-02 `TestPhase41UnitFileDiagnosticGuidance`, `TestPhase41UnitDiagnosticExamples` |
+| DX-27 | 41-04-03 `TestPhase41WCCleanCheckoutGuide` and `TestPhase37GuideCleanCheckout` |
+
+All listed task commands and full expected/actual subject inventories are
+retained in [41-final-local-controls.json](evidence/41-final-local-controls.json).
+
 ## Spec-less Probe and Source Coverage
 
 All22 applicable raw edge questions are authored:19 explicit truths and3
@@ -110,21 +130,34 @@ Two descriptor-less prohibition-recall transparency items remain unresolved
 and flagged-unverified; the phase verifier must preserve those flags without
 inventing enforcement metadata or automatic dismissals. The four-source audit
 and recall/disposition details are in41-04-PLAN.md. Requirements5/5 and locked
-decisions12/12 have explicit planned task owners; no runtime pass is claimed.
+decisions12/12 have explicit task owners. All twelve local task groups passed;
+the three backstop truths and two prohibition flags remain unverified.
 
 ## Manual-Only Verification
 
-No objective phase criterion requires manual UAT. Preserve genuine wording
+No objective phase criterion requires manual UAT. Three concurrency/backstop
+truths remain human-needed and unverified, as shown above; do not claim
+arbitrary-interruption or shared-output guarantees. Preserve genuine wording
 feedback if reported; do not claim an unassisted readability study. Concrete
 remote actions/final hosted binding remain Phase42 authority checkpoints.
 
 ## Validation Sign-Off
 
-- [ ] Every real task is mapped to exact automated verification and threat refs.
-- [ ] Every new selector's test is created by its owning task; legacy names exist.
-- [ ] Required controls are actually reached and accepted inventories checked.
-- [ ] No implicit Unit/LF, legacy U64 drift, helper effect or cleanup gap is hidden.
-- [ ] No watch mode, broad local suite or unmeasured latency claim.
-- [ ] Post-execution audit sets validated/compliance fields from actual evidence.
+- [x] Every real task is mapped to exact automated verification and threat refs.
+- [x] Every new selector's test is created by its owning task; legacy names exist.
+- [x] Required controls are actually reached and accepted inventories checked.
+- [x] No implicit Unit/LF, legacy U64 drift, helper effect or cleanup gap is hidden.
+- [x] No watch mode, broad local suite or unmeasured latency claim.
+- [x] Post-execution audit sets validated/compliance fields from actual evidence.
 
-Approval: pending execution and validation audit.
+Validation sign-off is complete for the five requirements and twelve planned task
+groups. The three backstop truths and two descriptor-less prohibitions remain
+visible as unverified flags and do not gain mechanical-proof claims.
+
+## Validation Audit 2026-10-20
+
+| Metric | Count |
+|---|---|
+| Gaps found | 1 |
+| Resolved | 1 |
+| Escalated | 0 |

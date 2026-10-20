@@ -265,7 +265,24 @@
           "package": "./cmd/schway",
           "import_path": "github.com/szTheory/schway/cmd/schway",
           "roots": [
-            { "name": "TestPhase41UnitFilePublicOutcomes", "completed": ["TestPhase41UnitFilePublicOutcomes"] },
+            {
+              "name": "TestPhase41UnitFilePublicOutcomes",
+              "completed": [
+                "TestPhase41UnitFilePublicOutcomes",
+                "TestPhase41UnitFilePublicOutcomes/interpreter-success",
+                "TestPhase41UnitFilePublicOutcomes/native-success",
+                "TestPhase41UnitFilePublicOutcomes/interpreter-missing",
+                "TestPhase41UnitFilePublicOutcomes/native-missing",
+                "TestPhase41UnitFilePublicOutcomes/interpreter-too-large",
+                "TestPhase41UnitFilePublicOutcomes/native-too-large",
+                "TestPhase41UnitFilePublicOutcomes/short-nil-error",
+                "TestPhase41UnitFilePublicOutcomes/failed-write",
+                "TestPhase41UnitFilePublicOutcomes/zero-accepted-prefix",
+                "TestPhase41UnitFilePublicOutcomes/cap-healthy-prefix",
+                "TestPhase41UnitFilePublicOutcomes/cap-prefix-transport-fails",
+                "TestPhase41UnitFilePublicOutcomes/no-effect-replay"
+              ]
+            },
             {
               "name": "TestPhase39LongestLinePublicFileMatrix",
               "completed": [
