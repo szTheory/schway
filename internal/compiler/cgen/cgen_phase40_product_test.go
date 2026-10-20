@@ -8,6 +8,7 @@ import (
 	"github.com/szTheory/schway/internal/compiler/cgen"
 	"github.com/szTheory/schway/internal/compiler/check"
 	"github.com/szTheory/schway/internal/compiler/core"
+	"github.com/szTheory/schway/internal/compiler/phase40productfixture"
 	"github.com/szTheory/schway/internal/compiler/syntax"
 )
 
@@ -183,4 +184,79 @@ func TestPhase40ProductC17FieldMapping(t *testing.T) {
 	if len(seen) != len(children) {
 		t.Fatalf("children=%d seen=%d", len(children), len(seen))
 	}
+}
+
+func TestPhase40ProductEmitterOwnerControls(t *testing.T) {
+	children := []string{
+		"valid-route", "early-release", "double-release", "missing-release", "projection-after-release", "forged-product-identity",
+		"forged-field-mapping", "wrong-view-owner", "authority-escape", "unsupported-interleaving", "pure-product-not-file-authority",
+		"Unit-entry-refused", "product-parameter-refused", "route-guard-fault-reached",
+	}
+	fixture := phase40productfixture.NewPhase40ProductOwnerFixture(t)
+	seen := map[string]bool{}
+	for _, child := range children {
+		child := child
+		t.Run(child, func(t *testing.T) {
+			if seen[child] {
+				t.Fatalf("duplicate emitter product-owner subject %q", child)
+			}
+			seen[child] = true
+			switch child {
+			case "valid-route":
+				if err := cgen.Phase31FileBytesOwnerProgram(fixture.Program, phase40CFileEntry(t, fixture.Program)); err != nil {
+					t.Fatalf("emitter peer refused product-owner route: %v", err)
+				}
+			case "pure-product-not-file-authority":
+				program := phase40productfixture.NewPhase40PureProductProgram(t)
+				if err := cgen.Phase31FileBytesOwnerProgram(program, phase40CFileEntry(t, program)); err != nil {
+					t.Fatalf("pure product route acquired file-owner refusal: %v", err)
+				}
+			case "route-guard-fault-reached":
+				program := phase40productfixture.MutatePhase40ProductOwnerProgram(t, fixture.Program, "forged-product-identity")
+				function := phase40CFileEntry(t, program)
+				normal := cgen.ValidateFileBytesOwnerFunctionForTest(function)
+				if normal == nil || !strings.Contains(normal.Error(), "call result is not followed by one named U64 product projection") {
+					t.Fatalf("unarmed emitter did not reject forged identity at its product route guard: %v", normal)
+				}
+				restore := cgen.SetDisableFileBytesProductRouteEmitterForTest(true)
+				defer restore()
+				if armed := cgen.ValidateFileBytesOwnerFunctionForTest(function); armed != nil {
+					t.Fatalf("armed direct emitter route-fault control did not change result: %v", armed)
+				}
+			default:
+				program := phase40productfixture.MutatePhase40ProductOwnerProgram(t, fixture.Program, child)
+				err := cgen.Phase31FileBytesOwnerProgram(program, phase40CFileEntry(t, program))
+				wantSuffix := map[string]string{
+					"early-release":             "release contract does not match the file bytes owner ABI",
+					"double-release":            "trailing operation is not a call over the library result",
+					"missing-release":           "release contract does not match the file bytes owner ABI",
+					"projection-after-release":  "trailing operation is not a call over the library result",
+					"forged-product-identity":   "call result is not followed by one named U64 product projection",
+					"forged-field-mapping":      "call result is not an imported product with a declared U64 projection",
+					"wrong-view-owner":          "operation sources, targets or order do not form the acquire-view-call-release-return path",
+					"authority-escape":          "operation sources, targets or order do not form the acquire-view-call-release-return path",
+					"unsupported-interleaving":  "entry operation count is outside the bounded owner route",
+					"Unit-entry-refused":        "entry is not a bounded PathToken-to-U64 owner body",
+					"product-parameter-refused": "entry is not a bounded PathToken-to-U64 owner body",
+				}[child]
+				if err == nil || !strings.HasSuffix(err.Error(), wantSuffix) {
+					t.Fatalf("emitter peer refusal=%v for %s, want suffix %q", err, child, wantSuffix)
+				}
+			}
+		})
+	}
+	if len(seen) != len(children) {
+		t.Fatalf("emitter product-owner subjects=%d seen=%d", len(children), len(seen))
+	}
+}
+
+func phase40CFileEntry(t *testing.T, program core.Program) core.Function {
+	t.Helper()
+	for _, function := range program.Functions {
+		if function.Name == "main" && function.Module == "" {
+			return function
+		}
+	}
+	t.Fatal("product-owner fixture has no entry main")
+	return core.Function{}
 }

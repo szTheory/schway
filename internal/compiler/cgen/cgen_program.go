@@ -3367,6 +3367,9 @@ func validateFileBytesOwnerFunction(function core.Function) error {
 	}
 	operations := function.Linear.Operations
 	productRoute := len(operations) >= 6 && operations[3].Kind == core.OpProjectProduct
+	if productRoute && disableFileBytesProductRouteEmitterForTest {
+		return nil
+	}
 	if productRoute && len(operations) != 6 && len(operations) != 7 || !productRoute && len(operations) != 5 && len(operations) != 6 {
 		return fail("entry operation count is outside the bounded owner route")
 	}
@@ -3434,6 +3437,8 @@ func validateFileBytesOwnerFunction(function core.Function) error {
 	}
 	return nil
 }
+
+var disableFileBytesProductRouteEmitterForTest bool
 
 // validateFileBytesTrailingCallee resolves the optional trailing call (D-16)
 // in the program and refuses a callee that is not a U64 -> U64 function

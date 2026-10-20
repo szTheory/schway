@@ -5765,6 +5765,9 @@ func checkFileBytesOwnerPostAssembly(function core.Function) []diagnostic.Diagno
 			return []diagnostic.Diagnostic{cfgBackEdgeDiagnostic(function.ID, cycleBlockID, cfgBackEdgeCategory(allOps), function.Span)}
 		}
 	}
+	if disableFileBytesProductOwnerRouteForTest && len(operations) > 3 && operations[3].Kind == core.OpProjectProduct {
+		return nil
+	}
 	core5 := []core.OperationKind{core.OpForeignCall, core.OpForeignCall, core.OpCall, core.OpRelease, core.OpReturn}
 	core6 := []core.OperationKind{core.OpForeignCall, core.OpForeignCall, core.OpCall, core.OpRelease, core.OpCall, core.OpReturn}
 	shaped := len(function.Linear.Blocks) == 0
@@ -5794,6 +5797,8 @@ func checkFileBytesOwnerPostAssembly(function core.Function) []diagnostic.Diagno
 	}
 	return nil
 }
+
+var disableFileBytesProductOwnerRouteForTest bool
 
 func discardedFileByteOwnerAcquisition(body *ast.LinearBody, symbols map[string]foreignSymbolInfo) *diagnostic.Diagnostic {
 	if body == nil {

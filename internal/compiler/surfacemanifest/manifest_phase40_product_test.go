@@ -279,6 +279,7 @@ func TestPhase40OwnerRouteSurface(t *testing.T) {
 				for index := range manifest.Restrictions {
 					if manifest.Restrictions[index].ID == "product_owner_route" {
 						manifest.Restrictions[index].Syntax = "PathToken -> U64 main calls scan and releases"
+						manifest.Restrictions[index].Constraints = []string{"Product values are not admitted on a file-owner route."}
 					}
 				}
 				if issues := phase40ProductOwnerSurfaceIssues(manifest); len(issues) == 0 {

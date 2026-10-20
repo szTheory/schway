@@ -110,3 +110,17 @@ func SetExecutionOutputLimitForTest(limit int) (restore func()) {
 func EmitProgramForTest(program core.Program) (string, error) {
 	return emitProgram(program, false)
 }
+
+// SetDisableFileBytesProductRouteEmitterForTest installs the Phase 40 product
+// owner emitter fault and returns a restore func. Callers MUST defer it.
+func SetDisableFileBytesProductRouteEmitterForTest(disable bool) (restore func()) {
+	previous := disableFileBytesProductRouteEmitterForTest
+	disableFileBytesProductRouteEmitterForTest = disable
+	return func() { disableFileBytesProductRouteEmitterForTest = previous }
+}
+
+// ValidateFileBytesOwnerFunctionForTest reaches the emitter's own closed
+// route matcher without upstream whole-program validators.
+func ValidateFileBytesOwnerFunctionForTest(function core.Function) error {
+	return validateFileBytesOwnerFunction(function)
+}

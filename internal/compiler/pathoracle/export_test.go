@@ -28,3 +28,12 @@ func SetDisableReleaseWhileViewLiveLawForTest(disable bool) (restore func()) {
 	disableReleaseWhileViewLiveLawForTest = disable
 	return func() { disableReleaseWhileViewLiveLawForTest = previous }
 }
+
+// SetDisableFileBytesProductRoutePeerForTest installs the Phase 40 product
+// owner path-peer fault and returns a restore func. Callers MUST defer the
+// restore immediately.
+func SetDisableFileBytesProductRoutePeerForTest(disable bool) (restore func()) {
+	previous := disableFileBytesProductRoutePeerForTest
+	disableFileBytesProductRoutePeerForTest = disable
+	return func() { disableFileBytesProductRoutePeerForTest = previous }
+}

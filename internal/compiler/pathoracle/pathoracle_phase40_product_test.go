@@ -8,6 +8,7 @@ import (
 	"github.com/szTheory/schway/internal/compiler/check"
 	"github.com/szTheory/schway/internal/compiler/core"
 	"github.com/szTheory/schway/internal/compiler/pathoracle"
+	"github.com/szTheory/schway/internal/compiler/phase40productfixture"
 	"github.com/szTheory/schway/internal/compiler/syntax"
 )
 
@@ -184,5 +185,75 @@ func TestPhase40ProductPathFactsAndBounds(t *testing.T) {
 	}
 	if len(seen) != len(children) {
 		t.Fatalf("children=%d seen=%d", len(children), len(seen))
+	}
+}
+
+func TestPhase40ProductFileOwnerPaths(t *testing.T) {
+	children := []string{
+		"valid-route", "early-release", "double-release", "missing-release", "projection-after-release", "forged-product-identity",
+		"forged-field-mapping", "wrong-view-owner", "authority-escape", "unsupported-interleaving", "pure-product-not-file-authority",
+		"Unit-entry-refused", "product-parameter-refused", "route-guard-fault-reached",
+	}
+	fixture := phase40productfixture.NewPhase40ProductOwnerFixture(t)
+	seen := map[string]bool{}
+	for _, child := range children {
+		child := child
+		t.Run(child, func(t *testing.T) {
+			if seen[child] {
+				t.Fatalf("duplicate independent path-owner subject %q", child)
+			}
+			seen[child] = true
+			switch child {
+			case "valid-route":
+				if err := pathoracle.ValidateFileBytesOwnerPaths(fixture.Program); err != nil {
+					t.Fatalf("path peer refused product-owner route: %v", err)
+				}
+			case "pure-product-not-file-authority":
+				program := phase40productfixture.NewPhase40PureProductProgram(t)
+				if err := pathoracle.ValidateLocalOwnerPaths(program); err != nil {
+					t.Fatalf("pure product acquired an owner-path refusal: %v", err)
+				}
+				for _, function := range program.Functions {
+					for _, operation := range function.Linear.Operations {
+						if operation.Foreign != nil && operation.Foreign.ParameterType == "FileBytes" {
+							t.Fatal("pure product route unexpectedly contains file-owner authority")
+						}
+					}
+				}
+			case "route-guard-fault-reached":
+				program := phase40productfixture.MutatePhase40ProductOwnerProgram(t, fixture.Program, "wrong-view-owner")
+				normal := pathoracle.ValidateFileBytesOwnerPaths(program)
+				if normal == nil || strings.SplitN(normal.Error(), ":", 2)[0] != "pathoracle.file_bytes_owner_borrow" {
+					t.Fatalf("unarmed path peer code for wrong view owner = %v", normal)
+				}
+				restore := pathoracle.SetDisableFileBytesProductRoutePeerForTest(true)
+				defer restore()
+				armed := pathoracle.ValidateFileBytesOwnerPaths(program)
+				if armed != nil {
+					t.Fatalf("armed direct path route-fault control did not change the result: %v", armed)
+				}
+			default:
+				program := phase40productfixture.MutatePhase40ProductOwnerProgram(t, fixture.Program, child)
+				err := pathoracle.ValidateFileBytesOwnerPaths(program)
+				wantCode := map[string]string{
+					"early-release": "pathoracle.release_while_view_live", "double-release": "pathoracle.file_bytes_owner_product_route",
+					"missing-release": "pathoracle.file_bytes_owner_product_route", "projection-after-release": "pathoracle.file_bytes_owner_borrow",
+					"forged-product-identity": "pathoracle.file_bytes_owner_product_projection", "forged-field-mapping": "pathoracle.file_bytes_owner_product_projection",
+					"wrong-view-owner": "pathoracle.file_bytes_owner_borrow", "authority-escape": "pathoracle.release_while_view_live",
+					"unsupported-interleaving": "pathoracle.file_bytes_owner_borrow", "Unit-entry-refused": "pathoracle.file_bytes_owner_product_route",
+					"product-parameter-refused": "pathoracle.file_bytes_owner_product_route",
+				}[child]
+				gotCode := ""
+				if err != nil {
+					gotCode = strings.SplitN(err.Error(), ":", 2)[0]
+				}
+				if gotCode != wantCode {
+					t.Fatalf("path peer code=%s for %s, want %s (err=%v)", gotCode, child, wantCode, err)
+				}
+			}
+		})
+	}
+	if len(seen) != len(children) {
+		t.Fatalf("independent path-owner subjects=%d seen=%d", len(children), len(seen))
 	}
 }

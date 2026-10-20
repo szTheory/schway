@@ -80,3 +80,12 @@ func SetDisableScalarAnalysisLawForTest(disable bool) (restore func()) {
 	disableScalarAnalysisLawForTest = disable
 	return func() { disableScalarAnalysisLawForTest = previous }
 }
+
+// SetDisableFileBytesProductOriginRouteForTest installs the Phase 40
+// product-owner route peer fault and returns a restore func. Callers MUST
+// defer the restore immediately.
+func SetDisableFileBytesProductOriginRouteForTest(disable bool) (restore func()) {
+	previous := disableFileBytesProductOriginRouteForTest
+	disableFileBytesProductOriginRouteForTest = disable
+	return func() { disableFileBytesProductOriginRouteForTest = previous }
+}

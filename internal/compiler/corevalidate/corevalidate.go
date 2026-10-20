@@ -972,8 +972,9 @@ func (v *validator) chainPeerClosureDigests() {
 // purposed foreignClosureJoinSeam/failsClosureJoinSeam on the producer
 // side, with no shared implementation.
 var (
-	disableForeignClosureJoinPeerForTest bool
-	disableFailsClosureJoinPeerForTest   bool
+	disableForeignClosureJoinPeerForTest    bool
+	disableFailsClosureJoinPeerForTest      bool
+	disableFileBytesProductRoutePeerForTest bool
 )
 
 // peerJoinReachPolicy independently re-derives originvalidate's
@@ -1864,6 +1865,13 @@ func (v *validator) fileBytesOwnerLifecycleValid(function *core.Function) bool {
 		return false
 	}
 	operations := function.Linear.Operations
+	if disableFileBytesProductRoutePeerForTest {
+		for _, operation := range operations {
+			if operation.Kind == core.OpProjectProduct {
+				return true
+			}
+		}
+	}
 	if len(operations) != 5 && len(operations) != 6 && len(operations) != 7 {
 		return false
 	}

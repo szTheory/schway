@@ -1501,7 +1501,7 @@ func PublishProblemsFor(function core.Function, calleeContracts map[string]calle
 		return []Problem{*problem}
 	}
 	if fileBytesOwnerPresent(function) {
-		if function.Linear == nil || len(function.Linear.Operations) <= 3 || function.Linear.Operations[3].Kind != core.OpProjectProduct {
+		if !fileBytesProductOwnerCandidate(function) {
 			if problem := fileBytesOwnerOriginProblem(function); problem != nil {
 				return []Problem{*problem}
 			}
@@ -2186,6 +2186,9 @@ func fileBytesOwnerOriginProblem(function core.Function) *Problem {
 }
 
 func fileBytesProductOwnerOriginProblem(program core.Program, function core.Function) *Problem {
+	if disableFileBytesProductOriginRouteForTest {
+		return nil
+	}
 	fail := func(operationID string) *Problem {
 		return &Problem{Code: "core.file_bytes_owner_origin", Detail: fmt.Sprintf("%s: invalid file bytes product owner operation %q", function.ID, operationID), FunctionID: function.ID}
 	}
@@ -2279,6 +2282,20 @@ func fileBytesProductOwnerOriginProblem(program core.Program, function core.Func
 	return nil
 }
 
+var disableFileBytesProductOriginRouteForTest bool
+
+func fileBytesProductOwnerCandidate(function core.Function) bool {
+	if function.Linear == nil || !fileBytesOwnerPresent(function) {
+		return false
+	}
+	for _, operation := range function.Linear.Operations {
+		if operation.Kind == core.OpProjectProduct {
+			return true
+		}
+	}
+	return false
+}
+
 // fileBytesTrailingCalleeProblem is the program-level half of the file-bytes
 // owner/origin matcher (D-16). fileBytesOwnerOriginProblem sees one function,
 // so it can only key the trailing callee by its entry-module ID prefix; this
@@ -2345,7 +2362,7 @@ func ValidatePublished(program core.Program) []Problem {
 		return []Problem{*problem}
 	}
 	for _, function := range program.Functions {
-		if function.Linear != nil && len(function.Linear.Operations) > 3 && function.Linear.Operations[3].Kind == core.OpProjectProduct {
+		if fileBytesProductOwnerCandidate(function) {
 			if problem := fileBytesProductOwnerOriginProblem(program, function); problem != nil {
 				return []Problem{*problem}
 			}

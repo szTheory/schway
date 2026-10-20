@@ -2070,6 +2070,9 @@ func validateFileBytesOwnerFunction(program core.Program, function core.Function
 }
 
 func validateFileBytesProductOwnerFunction(program core.Program, function core.Function) error {
+	if disableFileBytesProductRoutePeerForTest {
+		return nil
+	}
 	fail := func(code, reason string) error {
 		return fmt.Errorf("pathoracle.%s: function %q %s", code, function.ID, reason)
 	}
@@ -2151,6 +2154,8 @@ func validateFileBytesProductOwnerFunction(program core.Program, function core.F
 	}
 	return nil
 }
+
+var disableFileBytesProductRoutePeerForTest bool
 
 func validateFixtureOwnerFunction(program core.Program, function core.Function) error {
 	if function.Parameter.Type != "U64" || function.ReturnType != "U64" || len(function.Linear.Blocks) != 0 || len(function.Linear.Edges) != 0 {

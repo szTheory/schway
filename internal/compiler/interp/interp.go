@@ -819,6 +819,9 @@ func validateFileApplicationEntry(program core.Program, function core.Function) 
 		return "", fmt.Errorf("file application must call one checked ByteView consumer")
 	}
 	productRoute := len(ops) >= 6 && ops[3].Kind == core.OpProjectProduct
+	if productRoute && disableFileBytesProductEntryRouteForTest {
+		return acquire.ID, nil
+	}
 	if productRoute && len(ops) != 6 && len(ops) != 7 || !productRoute && len(ops) != 5 && len(ops) != 6 {
 		return "", fmt.Errorf("file application requires the exact checked FileBytes entry shape")
 	}
@@ -879,6 +882,8 @@ func validateFileApplicationEntry(program core.Program, function core.Function) 
 	}
 	return acquire.ID, nil
 }
+
+var disableFileBytesProductEntryRouteForTest bool
 
 // fileForeignCall replays one file-bytes foreign operation. It returns a
 // terminal Execution (done == true) only for the typed acquire failure.
