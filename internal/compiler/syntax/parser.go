@@ -73,11 +73,12 @@ type recoveryTokenSpan struct {
 }
 
 const (
-	MaxExpressionDepth    = 64
-	MaxProductFields      = core.MaxProductFields
-	MaxProductSourceCells = core.MaxProductSourceCells
-	maxTypeDepth          = 64
-	maxTypeNodes          = 4096
+	MaxExpressionDepth          = 64
+	MaxProductFields            = core.MaxProductFields
+	MaxProductSourceCells       = core.MaxProductSourceCells
+	MaxMergedProductSourceCells = core.MaxMergedProductSourceCells
+	maxTypeDepth                = 64
+	maxTypeNodes                = 4096
 )
 
 // AuthoringBounds exposes the parser's current structural caps to a named

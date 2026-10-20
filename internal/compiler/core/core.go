@@ -13,11 +13,12 @@ const (
 
 	// Product limits are inert shared values. Independent consumers still
 	// compute their own counts and make their own admission decisions.
-	MaxProductFields        = 64
-	MaxProductSourceCells   = 16384
-	MaxProductRawCells      = 65536
-	MaxProductMetadataBytes = 4 << 20
-	MaxProductChargedWork   = 262160
+	MaxProductFields            = 64
+	MaxProductSourceCells       = 16384
+	MaxProductRawCells          = 65536
+	MaxMergedProductSourceCells = 65536
+	MaxProductMetadataBytes     = 4 << 20
+	MaxProductChargedWork       = 262160
 )
 
 type Program struct {

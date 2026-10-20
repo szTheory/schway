@@ -352,5 +352,3 @@ func phase40HasCode(codes []string, wanted string) bool {
 	}
 	return false
 }
-
-var mergeProductCellLimitOffByOneForTest bool

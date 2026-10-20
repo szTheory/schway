@@ -298,6 +298,11 @@ func preflightProductFacts(program core.Program) string {
 			}
 		}
 	}
+	for _, imported := range program.TypeImports {
+		if !addCell() || !addMetadata(imported.From) || !addMetadata(imported.Module) || !addMetadata(imported.Name) || !addMetadata(imported.TypeID) {
+			return "core.product_limit"
+		}
+	}
 	for _, function := range program.Functions {
 		if productRef(function.Parameter.Type) {
 			if !addCell() || !addMetadata(function.Parameter.Type) {
@@ -519,6 +524,9 @@ func (v *validator) run() {
 			fieldNames[field.Name] = true
 		}
 	}
+	if !v.validateProductImports() {
+		return
+	}
 	for index := range v.program.Functions {
 		function := &v.program.Functions[index]
 		if !v.unique(functionIDs, function.ID, "core.duplicate_function_id") {
@@ -620,6 +628,69 @@ func (v *validator) run() {
 	if !disableCyclePeerForTest {
 		v.chainPeerClosureDigests()
 	}
+}
+
+func (v *validator) validateProductImports() bool {
+	products := make(map[string]core.ProductType, len(v.program.ProductTypes))
+	for _, product := range v.program.ProductTypes {
+		products[product.ID] = product
+	}
+	seenNames := map[string]bool{}
+	seenFacts := map[string]bool{}
+	unitExists := map[string]bool{"": true}
+	for _, function := range v.program.Functions {
+		unitExists[function.Module] = true
+	}
+	previous := core.ModuleTypeImport{}
+	for index, imported := range v.program.TypeImports {
+		product, productExists := products[imported.TypeID]
+		nameKey := imported.From + "\x00" + imported.Name
+		factKey := nameKey + "\x00" + imported.Module + "\x00" + imported.TypeID
+		ordered := index == 0 || previous.From < imported.From || previous.From == imported.From && (previous.Module < imported.Module || previous.Module == imported.Module && previous.Name < imported.Name)
+		if !unitExists[imported.From] || imported.Module == "" || imported.Module == imported.From || imported.Name == "" || imported.TypeID == "" || !ordered || seenNames[nameKey] || seenFacts[factKey] || !productExists || !product.Exported || product.Module != imported.Module || product.Name != imported.Name || product.ID != "s1:"+imported.Module+":record:"+imported.Name {
+			return v.check(false, "core.product_type_import_invalid", imported.TypeID)
+		}
+		seenNames[nameKey], seenFacts[factKey] = true, true
+		previous = imported
+	}
+	visible := func(importer string, product core.ProductType) bool {
+		localModule := importer
+		if localModule == "" {
+			localModule = v.program.Module
+		}
+		if product.Module == localModule {
+			return true
+		}
+		for _, imported := range v.program.TypeImports {
+			if imported.From == importer && imported.Module == product.Module && imported.Name == product.Name && imported.TypeID == product.ID && product.Exported {
+				return true
+			}
+		}
+		return false
+	}
+	for _, function := range v.program.Functions {
+		checkRef := func(typeID string) bool {
+			product, ok := products[typeID]
+			return !ok || visible(function.Module, product)
+		}
+		if !checkRef(function.ReturnType) || !checkRef(function.Parameter.Type) {
+			return v.check(false, "core.product_type_import_missing", function.ID)
+		}
+		if function.Linear == nil {
+			continue
+		}
+		for _, fact := range function.Linear.Types {
+			if !checkRef(fact.Shape.Constructor) {
+				return v.check(false, "core.product_type_import_missing", function.ID)
+			}
+		}
+		for _, operation := range function.Linear.Operations {
+			if product, ok := products[operation.ProductID]; ok && !visible(function.Module, product) {
+				return v.check(false, "core.product_type_import_missing", operation.ID)
+			}
+		}
+	}
+	return true
 }
 
 // disableCyclePeerForTest is Task 3's D-07-42 independent-disable seam

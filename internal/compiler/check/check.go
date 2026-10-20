@@ -110,16 +110,12 @@ func Program(program ast.Program) Result {
 		return result
 	}
 	resolvedImports, importDiagnostics := resolveImports(program)
-	if len(importDiagnostics) > 0 {
-		result.Diagnostics = append(result.Diagnostics, importDiagnostics...)
+	resolvedTypeImports, typeImportDiagnostics := resolveTypeImports(program)
+	if len(importDiagnostics) > 0 || len(typeImportDiagnostics) > 0 {
+		result.Diagnostics = append(result.Diagnostics, orderModuleImportDiagnostics(program, importDiagnostics, typeImportDiagnostics)...)
 		return result
 	}
 	result.Program.Imports = resolvedImports
-	resolvedTypeImports, typeImportDiagnostics := resolveTypeImports(program)
-	if len(typeImportDiagnostics) > 0 {
-		result.Diagnostics = append(result.Diagnostics, typeImportDiagnostics...)
-		return result
-	}
 	result.Program.TypeImports = resolvedTypeImports
 	// spanByOperationID is D-07-35's program-wide merge of every checked
 	// function's own CallSpans: check's OWN emission-time bookkeeping,
@@ -811,45 +807,75 @@ func Program(program ast.Program) Result {
 // productSourceLimitSpan re-counts product-only AST fan-out at the checker
 // boundary so an in-memory AST cannot bypass the parser's per-file quota.
 func productSourceLimitSpan(program ast.Program) (diagnostic.Span, bool) {
-	remaining := core.MaxProductSourceCells
-	charge := func(amount int, span diagnostic.Span) (diagnostic.Span, bool) {
-		if amount < 0 || amount > remaining {
-			return span, true
-		}
-		remaining -= amount
-		return diagnostic.Span{}, false
+	type sourceCell struct {
+		module string
+		span   diagnostic.Span
 	}
+	var cells []sourceCell
 	for _, record := range program.Records {
-		if span, over := charge(1, record.NameSpan); over {
-			return span, true
+		module := record.Module
+		if module == "" {
+			module = program.Module
 		}
+		cells = append(cells, sourceCell{module: module, span: record.NameSpan})
 		for _, field := range record.Fields {
-			if span, over := charge(1, field.Span); over {
-				return span, true
-			}
+			cells = append(cells, sourceCell{module: module, span: field.NameSpan})
 		}
 	}
 	for _, function := range program.Funcs {
 		if function.Body.Linear == nil {
 			continue
 		}
+		module := function.Module
+		if module == "" {
+			module = program.Module
+		}
 		for _, binding := range function.Body.Linear.Bindings {
 			switch binding.RHS.Kind {
 			case "construct_product":
-				if span, over := charge(1, binding.RHS.ProductNameSpan); over {
-					return span, true
-				}
-				if span, over := charge(len(binding.RHS.ProductFields), binding.RHS.Span); over {
-					return span, true
+				cells = append(cells, sourceCell{module: module, span: binding.RHS.ProductNameSpan})
+				for _, field := range binding.RHS.ProductFields {
+					cells = append(cells, sourceCell{module: module, span: field.NameSpan})
 				}
 			case "project_product":
-				if span, over := charge(1, binding.RHS.ProjectionFieldSpan); over {
-					return span, true
-				}
+				cells = append(cells, sourceCell{module: module, span: binding.RHS.ProjectionFieldSpan})
 			}
 		}
 	}
+	sort.SliceStable(cells, func(i, j int) bool {
+		if cells[i].module != cells[j].module {
+			return cells[i].module < cells[j].module
+		}
+		return cells[i].span.Start < cells[j].span.Start
+	})
+	chargedByModule := map[string]int{}
+	for _, cell := range cells {
+		if chargedByModule[cell.module] >= core.MaxProductSourceCells {
+			return cell.span, true
+		}
+		chargedByModule[cell.module]++
+	}
 	return diagnostic.Span{}, false
+}
+
+func orderModuleImportDiagnostics(program ast.Program, groups ...[]diagnostic.Diagnostic) []diagnostic.Diagnostic {
+	unitOrder := make(map[string]int, len(program.Units)+1)
+	unitOrder[""] = 0
+	for index, unit := range program.Units {
+		unitOrder[unit.Name] = index
+	}
+	var diagnostics []diagnostic.Diagnostic
+	for _, group := range groups {
+		diagnostics = append(diagnostics, group...)
+	}
+	sort.SliceStable(diagnostics, func(i, j int) bool {
+		left, right := diagnostics[i], diagnostics[j]
+		if unitOrder[left.Unit] != unitOrder[right.Unit] {
+			return unitOrder[left.Unit] < unitOrder[right.Unit]
+		}
+		return left.Primary.Start < right.Primary.Start
+	})
+	return diagnostics
 }
 
 // disableInterproceduralLoanLivenessForTest is Phase 09's own D-09-24/D-09-25
@@ -2626,6 +2652,7 @@ func resolveTypeImports(program ast.Program) ([]core.ModuleTypeImport, []diagnos
 	}
 	var imports []core.ModuleTypeImport
 	var diagnostics []diagnostic.Diagnostic
+	importedNames := map[string]bool{}
 	refuse := func(unit string, code string, span diagnostic.Span, message string) {
 		diagnostics = append(diagnostics, diagnostic.Error(code, span, message).InUnit(unit))
 	}
@@ -2675,6 +2702,15 @@ func resolveTypeImports(program ast.Program) ([]core.ModuleTypeImport, []diagnos
 				}
 				seen[item.Name] = fact
 				imports = append(imports, fact)
+				importedNames[unit.Name+"\x00"+item.Name] = true
+			}
+		}
+	}
+	for _, unit := range program.Units {
+		for _, export := range unit.Exports {
+			if export.Kind == "type" && importedNames[unit.Name+"\x00"+export.Name] {
+				refuse(unit.Name, "module.product_type_import", export.Span,
+					fmt.Sprintf("type %q cannot be re-exported from an importing module", export.Name))
 			}
 		}
 	}
@@ -4397,8 +4433,11 @@ func checkProductFunction(functionID string, function ast.FuncDecl, callees map[
 			}
 			if contract.ReturnProductID != "" {
 				visibleProduct, imported := products[contract.ReturnType]
-				if !imported || visibleProduct.ID != contract.ReturnProductID {
-					return fail("module.product_type_identity", binding.RHS.Span, "callee returns a product type that is not explicitly imported with its defining identity")
+				if !imported {
+					return fail("module.product_type_import", binding.RHS.Span, "callee product result requires an explicit import of its defining type")
+				}
+				if visibleProduct.ID != contract.ReturnProductID {
+					return fail("module.product_type_identity", binding.RHS.Span, "callee product result has a different defining identity from the imported type")
 				}
 			}
 			targetTypeID = typeFor(contract.ReturnType)

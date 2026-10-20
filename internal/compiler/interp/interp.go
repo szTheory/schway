@@ -1335,6 +1335,11 @@ func preflightProductFacts(program core.Program) error {
 			}
 		}
 	}
+	for _, imported := range program.TypeImports {
+		if !addCell() || !addMetadata(imported.From) || !addMetadata(imported.Module) || !addMetadata(imported.Name) || !addMetadata(imported.TypeID) {
+			return limit()
+		}
+	}
 	for _, function := range program.Functions {
 		if productRef(function.Parameter.Type) && (!addCell() || !addMetadata(function.Parameter.Type)) {
 			return limit()

@@ -2291,6 +2291,11 @@ func preflightProductFacts(program core.Program) string {
 			}
 		}
 	}
+	for _, imported := range program.TypeImports {
+		if !addCell() || !addMetadata(imported.From) || !addMetadata(imported.Module) || !addMetadata(imported.Name) || !addMetadata(imported.TypeID) {
+			return "raw product metadata or cells exceed the bound"
+		}
+	}
 	for _, function := range program.Functions {
 		if productRef(function.Parameter.Type) && (!addCell() || !addMetadata(function.Parameter.Type)) {
 			return "raw product metadata or cells exceed the bound"
@@ -2340,7 +2345,7 @@ func preflightProductFacts(program core.Program) string {
 }
 
 func validateProductFacts(program core.Program) string {
-	if len(program.ProductTypes) == 0 {
+	if len(program.ProductTypes) == 0 && len(program.TypeImports) == 0 {
 		return ""
 	}
 	if program.Schema != core.Schema1 {
@@ -2367,7 +2372,28 @@ func validateProductFacts(program core.Program) string {
 		}
 		products[product.ID] = product
 	}
+	if detail := validateImportedProductFacts(program, products); detail != "" {
+		return detail
+	}
 	for _, function := range program.Functions {
+		visible := func(product core.ProductType) bool {
+			localModule := function.Module
+			if localModule == "" {
+				localModule = program.Module
+			}
+			if product.Module == localModule {
+				return true
+			}
+			for _, imported := range program.TypeImports {
+				if imported.From == function.Module && imported.Module == product.Module && imported.Name == product.Name && imported.TypeID == product.ID && product.Exported {
+					return true
+				}
+			}
+			return false
+		}
+		if product, ok := products[function.ReturnType]; ok && !visible(product) {
+			return "product result type is not explicitly visible in the defining unit"
+		}
 		if _, productParameter := products[function.Parameter.Type]; productParameter || productNames[function.Parameter.Type] {
 			return "product parameters are not admitted"
 		}
@@ -2390,6 +2416,9 @@ func validateProductFacts(program core.Program) string {
 				return "duplicate product type fact identity"
 			}
 			types[fact.ID] = fact
+			if product, ok := products[fact.Shape.Constructor]; ok && !visible(product) {
+				return "product type fact is not explicitly visible in the defining unit"
+			}
 			if product, productFact := products[fact.Shape.Constructor]; productFact {
 				sealed := map[string]bool{product.ID: true}
 				derived, err := ability.DeriveSealed(fact.Shape, sealed)
@@ -2405,6 +2434,9 @@ func validateProductFacts(program core.Program) string {
 			places[place.ID] = place
 		}
 		for _, operation := range function.Linear.Operations {
+			if product, ok := products[operation.ProductID]; ok && !visible(product) {
+				return "product operation type is not explicitly visible in the defining unit"
+			}
 			if operation.Kind != core.OpConstructProduct && operation.Kind != core.OpProjectProduct && (operation.ProductID != "" || operation.ProductField != "" || len(operation.ProductFields) != 0) {
 				return "product operation facts appear on an unrelated operation"
 			}
@@ -2444,6 +2476,26 @@ func validateProductFacts(program core.Program) string {
 				}
 			}
 		}
+	}
+	return ""
+}
+
+func validateImportedProductFacts(program core.Program, products map[string]core.ProductType) string {
+	seen := map[string]bool{}
+	units := map[string]bool{"": true}
+	for _, function := range program.Functions {
+		units[function.Module] = true
+	}
+	previous := core.ModuleTypeImport{}
+	for index, imported := range program.TypeImports {
+		product, known := products[imported.TypeID]
+		nameKey := imported.From + "\x00" + imported.Name
+		ordered := index == 0 || previous.From < imported.From || previous.From == imported.From && (previous.Module < imported.Module || previous.Module == imported.Module && previous.Name < imported.Name)
+		if !units[imported.From] || imported.From == imported.Module || imported.Name == "" || imported.Module == "" || imported.TypeID == "" || !ordered || seen[nameKey] || !known || !product.Exported || product.Module != imported.Module || product.Name != imported.Name || product.ID != "s1:"+imported.Module+":record:"+imported.Name {
+			return "invalid, forged, duplicate, collided, or hidden product-type import"
+		}
+		seen[nameKey] = true
+		previous = imported
 	}
 	return ""
 }

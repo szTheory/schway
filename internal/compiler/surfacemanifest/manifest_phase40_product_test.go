@@ -61,7 +61,7 @@ func phase40ProductSurfaceIssues(manifest Manifest) []string {
 		}
 		for _, context := range product.Contexts {
 			lower := strings.ToLower(context)
-			if strings.Contains(lower, "parameter") || strings.Contains(lower, "import") || strings.Contains(lower, "owner") || strings.Contains(lower, "unit") {
+			if strings.Contains(lower, "parameter") || strings.Contains(lower, "owner") || strings.Contains(lower, "unit") {
 				issues = append(issues, "record type overstates an unadmitted context: "+context)
 			}
 		}
@@ -84,11 +84,12 @@ func phase40ProductSurfaceIssues(manifest Manifest) []string {
 		}
 	}
 	for id, want := range map[string]int64{
-		"product.fields_per_record": 64,
-		"product.source_cells":      16384,
-		"product.raw_cells":         65536,
-		"product.metadata_bytes":    4194304,
-		"product.charged_work":      262160,
+		"product.fields_per_record":   64,
+		"product.source_cells":        16384,
+		"product.raw_cells":           65536,
+		"product.metadata_bytes":      4194304,
+		"product.charged_work":        262160,
+		"product.merged_source_cells": 65536,
 	} {
 		got, found := phase40ProductSurfaceLimit(manifest.Limits, id)
 		if !found || got.Value != want {
@@ -96,8 +97,7 @@ func phase40ProductSurfaceIssues(manifest Manifest) []string {
 		}
 	}
 	for id, phrase := range map[string]string{
-		"product_type_imports": "not admitted",
-		"product_owner_route":  "not admitted",
+		"product_owner_route": "not admitted",
 	} {
 		entry, found := phase40ProductSurfaceEntry(manifest.Restrictions, id)
 		if !found || !phase40HasSurfaceText(entry.Constraints, phrase) {
@@ -132,7 +132,7 @@ func contains(values []string, expected string) bool {
 func TestPhase40LocalProductSurface(t *testing.T) {
 	children := []string{
 		"complete-construction", "let-projection", "bound-local-return", "arbitrary-field-order", "current-budgets",
-		"product-parameters-refused", "nested-authority-refused", "type-import-not-yet-admitted", "owner-product-not-yet-admitted",
+		"product-parameters-refused", "nested-authority-refused", "explicit-type-imports", "owner-product-not-yet-admitted",
 		"Unit-entry-absent", "stale-manifest-control", "overstated-form-control",
 	}
 	seen := map[string]bool{}
@@ -145,7 +145,7 @@ func TestPhase40LocalProductSurface(t *testing.T) {
 			seen[child] = true
 			manifest := Current()
 			switch child {
-			case "complete-construction", "let-projection", "bound-local-return", "arbitrary-field-order", "current-budgets", "product-parameters-refused", "nested-authority-refused", "type-import-not-yet-admitted", "owner-product-not-yet-admitted", "Unit-entry-absent":
+			case "complete-construction", "let-projection", "bound-local-return", "arbitrary-field-order", "current-budgets", "product-parameters-refused", "nested-authority-refused", "explicit-type-imports", "owner-product-not-yet-admitted", "Unit-entry-absent":
 				if issues := phase40ProductSurfaceIssues(manifest); len(issues) != 0 {
 					t.Fatalf("current product surface is inaccurate: %s", strings.Join(issues, "; "))
 				}
@@ -184,7 +184,7 @@ func phase40TypeImportSurfaceIssues(manifest Manifest) []string {
 	if !contains(product.Contexts, "explicitly imported product types") {
 		issues = append(issues, "record type omits explicit imported-type context")
 	}
-	if !phase40HasSurfaceText(product.Constraints, "all fields") || !phase40HasSurfaceText(product.Constraints, "projection") {
+	if !phase40HasSurfaceText(product.Constraints, "all fields") || !phase40HasSurfaceText(product.Constraints, "projection") || !phase40HasSurfaceText(product.Constraints, "no per-field privacy") {
 		issues = append(issues, "record type does not expose all fields for construction and projection")
 	}
 	imports, found := phase40ProductSurfaceEntry(manifest.Restrictions, "product_type_imports")
@@ -195,7 +195,7 @@ func phase40TypeImportSurfaceIssues(manifest Manifest) []string {
 	if !strings.Contains(imports.Syntax, "type Name") || !strings.Contains(imports.Syntax, "fn name") || !phase40HasSurfaceText(imports.Contexts, "explicit product type import") {
 		issues = append(issues, "type/function import syntax or visibility context is missing")
 	}
-	if phase40HasSurfaceText(imports.Constraints, "not admitted") || !phase40HasSurfaceText(imports.Constraints, "inferred result") || !phase40HasSurfaceText(imports.Constraints, "re-export") || !phase40HasSurfaceText(imports.Constraints, "ABI") {
+	if phase40HasSurfaceText(imports.Constraints, "not admitted") || phase40HasSurfaceText(imports.Constraints, "inferred result imports its type implicitly") || !phase40HasSurfaceText(imports.Constraints, "inferred result") || !phase40HasSurfaceText(imports.Constraints, "re-export") || !phase40HasSurfaceText(imports.Constraints, "ABI") {
 		issues = append(issues, "import constraints omit inferred-result, re-export or ABI boundaries")
 	}
 	return issues

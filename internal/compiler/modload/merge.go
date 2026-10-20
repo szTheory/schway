@@ -11,6 +11,7 @@ import (
 
 const (
 	codeProgramLimit      = "module.program_limit"
+	codeProductCellLimit  = "module.product_cell_limit"
 	codeImportedData      = "module.imported_data_unsupported"
 	codeImportedForeign   = "module.imported_foreign_unsupported"
 	codeInvalidImportName = "module.invalid_import_name"
@@ -37,6 +38,10 @@ type parsedModule struct {
 // instead of canonical sorted order (D-12 control). Production leaves it false.
 var mergeInImportOrderForTest bool
 
+// mergeProductCellLimitOffByOneForTest shifts only the merged-source gate
+// down by one to prove the exact boundary is load-bearing.
+var mergeProductCellLimitOffByOneForTest bool
+
 // merge composes one whole program (D-12, D-20, D-21). The entry's functions
 // come first in source order with Module "", then every imported module sorted
 // by name with its functions and records in source order and their defining
@@ -53,6 +58,31 @@ func merge(entry parsedModule, imported []parsedModule) (ast.Program, []diagnost
 	merged.Units = []ast.Unit{{Name: "", Imports: entry.program.Imports, Exports: entry.program.Exports}}
 
 	var diags []diagnostic.Diagnostic
+	mergedProductCells := 0
+	productCellsLimited := false
+	productCellLimit := syntax.MaxMergedProductSourceCells
+	if mergeProductCellLimitOffByOneForTest {
+		productCellLimit--
+	}
+	checkProductCells := func(module parsedModule) {
+		if productCellsLimited {
+			return
+		}
+		cells := productSourceCellSpans(module.program)
+		if mergedProductCells+len(cells) > productCellLimit {
+			overAt := productCellLimit - mergedProductCells
+			span := diagnostic.Span{}
+			if overAt >= 0 && overAt < len(cells) {
+				span = cells[overAt]
+			}
+			diags = append(diags, diagnostic.Error(codeProductCellLimit, span,
+				fmt.Sprintf("the merged modules exceed the limit of %d product source cells", syntax.MaxMergedProductSourceCells),
+			).InUnit(module.name))
+			productCellsLimited = true
+			return
+		}
+		mergedProductCells += len(cells)
+	}
 	functions := len(entry.program.Funcs)
 	declarations := functions + len(entry.program.Data) + len(entry.program.Records)
 	limited := false
@@ -90,6 +120,7 @@ func merge(entry parsedModule, imported []parsedModule) (ast.Program, []diagnost
 		).InUnit(module.name))
 	}
 	check(entry, 0, 0)
+	checkProductCells(entry)
 
 	for _, module := range ordered {
 		program := module.program
@@ -104,6 +135,7 @@ func merge(entry parsedModule, imported []parsedModule) (ast.Program, []diagnost
 			).InUnit(module.name))
 		}
 		check(module, functions, declarations)
+		checkProductCells(module)
 		functions += len(program.Funcs)
 		declarations += len(program.Funcs) + len(program.Data) + len(program.Records)
 		for _, record := range program.Records {
@@ -117,4 +149,32 @@ func merge(entry parsedModule, imported []parsedModule) (ast.Program, []diagnost
 		merged.Units = append(merged.Units, ast.Unit{Name: module.name, Imports: program.Imports, Exports: program.Exports})
 	}
 	return merged, diags
+}
+
+func productSourceCellSpans(program ast.Program) []diagnostic.Span {
+	var cells []diagnostic.Span
+	for _, record := range program.Records {
+		cells = append(cells, record.NameSpan)
+		for _, field := range record.Fields {
+			cells = append(cells, field.NameSpan)
+		}
+	}
+	for _, function := range program.Funcs {
+		if function.Body.Linear == nil {
+			continue
+		}
+		for _, binding := range function.Body.Linear.Bindings {
+			switch binding.RHS.Kind {
+			case "construct_product":
+				cells = append(cells, binding.RHS.ProductNameSpan)
+				for _, field := range binding.RHS.ProductFields {
+					cells = append(cells, field.NameSpan)
+				}
+			case "project_product":
+				cells = append(cells, binding.RHS.ProjectionFieldSpan)
+			}
+		}
+	}
+	sort.SliceStable(cells, func(i, j int) bool { return cells[i].Start < cells[j].Start })
+	return cells
 }
