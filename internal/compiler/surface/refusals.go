@@ -43,6 +43,11 @@ var refusals = [...]Refusal{
 		Hint: "Declarations require exactly one parameter; pass one admitted value.",
 	},
 	{
+		Code: "surface.unsupported_product_form",
+		Form: "unsupported product form",
+		Hint: "Use a fully initialized local U64 record with named fields bound to U64 locals; product parameters, nested/resource fields and general record expressions are not admitted.",
+	},
+	{
 		Code: "surface.unsupported_if_without_else",
 		Form: "if statement without else block",
 		Hint: "An if statement requires an else block.",

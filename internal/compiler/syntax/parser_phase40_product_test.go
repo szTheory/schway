@@ -88,7 +88,7 @@ func TestPhase40ProductSyntaxAndBounds(t *testing.T) {
 				}
 				source := phase40WideSource(projections)
 				parsed := phase40Parse([]byte(source))
-				refused := hasCode(parsed.Diagnostics, "syntax.product_source_limit")
+				refused := hasCode(parsed.Diagnostics, "check.product_limit")
 				if refused != wantRefusal {
 					cells := 65 + 250*65 + projections
 					t.Fatalf("product source cells=%d refused=%v diagnostics=%v", cells, refused, parsed.Diagnostics)

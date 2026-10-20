@@ -13,6 +13,7 @@ import (
 	"github.com/szTheory/schway/internal/compiler/core"
 	"github.com/szTheory/schway/internal/compiler/diagnostic"
 	"github.com/szTheory/schway/internal/compiler/originvalidate"
+	"github.com/szTheory/schway/internal/compiler/surface"
 )
 
 // testOnlyForceUniformLoanJoin is a fault-injection seam for
@@ -176,28 +177,28 @@ func Program(program ast.Program) Result {
 			module = program.Module
 		}
 		if productNames[declaration.Name] || declaration.Name == "" {
-			result.Diagnostics = append(result.Diagnostics, diagnostic.Error("check.product_duplicate_type", declaration.NameSpan, "record type name is duplicated or empty"))
+			result.Diagnostics = append(result.Diagnostics, stampUnit(diagnostic.Error("check.product_identity", declaration.NameSpan, "record identity is duplicated or empty"), module))
 			continue
 		}
 		productNames[declaration.Name] = true
 		if len(declaration.Fields) == 0 {
-			result.Diagnostics = append(result.Diagnostics, diagnostic.Error("check.product_empty", declaration.NameSpan, "record must declare at least one field"))
+			result.Diagnostics = append(result.Diagnostics, stampUnit(diagnostic.Error("check.product_identity", declaration.NameSpan, "record identity requires at least one named field"), module))
 			continue
 		}
 		if len(declaration.Fields) > 64 {
-			result.Diagnostics = append(result.Diagnostics, diagnostic.Error("check.product_field_limit", declaration.NameSpan, "record has more than 64 fields"))
+			result.Diagnostics = append(result.Diagnostics, stampUnit(diagnostic.Error("check.product_limit", declaration.NameSpan, "record has more than 64 fields"), module))
 			continue
 		}
 		product := core.ProductType{ID: semanticID(module, "record", declaration.Name), Module: module, Name: declaration.Name}
 		seenFields := map[string]bool{}
 		for _, field := range declaration.Fields {
 			if seenFields[field.Name] || field.Name == "" {
-				result.Diagnostics = append(result.Diagnostics, diagnostic.Error("check.product_duplicate_field", field.NameSpan, "record field name is duplicated or empty"))
+				result.Diagnostics = append(result.Diagnostics, stampUnit(diagnostic.Error("check.product_duplicate_field", field.NameSpan, "record field name is duplicated or empty"), module))
 				continue
 			}
 			seenFields[field.Name] = true
 			if field.Type.Constructor != "U64" || len(field.Type.Arguments) != 0 {
-				result.Diagnostics = append(result.Diagnostics, diagnostic.Error("check.product_field_type", field.TypeSpan, "record fields must have type U64 in this phase"))
+				result.Diagnostics = append(result.Diagnostics, stampUnit(diagnostic.Error("check.product_field_type_unsupported", field.TypeSpan, "record fields must have type U64 in this phase"), module))
 				continue
 			}
 			product.Fields = append(product.Fields, core.ProductField{Name: field.Name, Type: "U64"})
@@ -406,7 +407,9 @@ func Program(program ast.Program) Result {
 			if productFunction(function, productsByName) {
 				checked, diagnostics, work, callSpans := checkProductFunction(functionID, function, calleeContracts, productsByName, program)
 				result.Work += work
-				result.Diagnostics = append(result.Diagnostics, diagnostics...)
+				for _, problem := range diagnostics {
+					result.Diagnostics = append(result.Diagnostics, stampUnit(problem, function.Module))
+				}
 				if len(diagnostics) == 0 {
 					result.Program.Schema = core.Schema1
 					result.Program.Functions = append(result.Program.Functions, checked)
@@ -4032,6 +4035,14 @@ func productFunction(function ast.FuncDecl, products map[string]core.ProductType
 	return false
 }
 
+func unsupportedProductForm(span diagnostic.Span) diagnostic.Diagnostic {
+	refusal, ok := surface.LookupRefusal("surface.unsupported_product_form")
+	if !ok {
+		panic("product checker requested an unknown surface refusal")
+	}
+	return diagnostic.Error(refusal.Code, span, refusal.Hint)
+}
+
 // checkProductFunction lowers the deliberately small local product subset.
 // Its closed binding loop is separate from general expressions so admitting
 // this syntax cannot widen scalar or ownership expression contexts.
@@ -4044,11 +4055,13 @@ func checkProductFunction(functionID string, function ast.FuncDecl, callees map[
 		return core.Function{}, problems, len(body.Bindings) + 1, nil
 	}
 	if function.Parameter.Type.Constructor != "U64" || len(function.Parameter.Type.Arguments) != 0 {
-		return fail("check.product_parameter_refused", function.Parameter.Span, "product functions require a U64 parameter in this phase")
+		problem := unsupportedProductForm(function.Parameter.Span)
+		return core.Function{}, []diagnostic.Diagnostic{problem}, len(body.Bindings) + 1, nil
 	}
 	product, returnsProduct := products[function.ReturnType.Constructor]
 	if !returnsProduct && (function.ReturnType.Constructor != "U64" || len(function.ReturnType.Arguments) != 0) {
-		return fail("check.product_return_refused", function.Span, "product functions may return only U64 or a local record")
+		problem := unsupportedProductForm(function.Span)
+		return core.Function{}, []diagnostic.Diagnostic{problem}, len(body.Bindings) + 1, nil
 	}
 	typeShapes := []core.TypeRef{{Constructor: "U64"}}
 	shapeIDs := map[string]string{"U64": functionID + ":type:0"}
@@ -4056,7 +4069,7 @@ func checkProductFunction(functionID string, function ast.FuncDecl, callees map[
 		shapeIDs[product.ID] = functionID + ":type:1"
 		typeShapes = append(typeShapes, core.TypeRef{Constructor: product.ID})
 	} else if function.ReturnType.Constructor != "U64" {
-		return fail("check.product_return_refused", function.Span, "product return type is not locally declared")
+		return fail("check.product_identity", function.Span, "product return type is not locally declared")
 	}
 	needProduct := func(value core.ProductType) string {
 		if id, ok := shapeIDs[value.ID]; ok {
@@ -4092,7 +4105,7 @@ func checkProductFunction(functionID string, function ast.FuncDecl, callees map[
 		}
 		derived, err := ability.DeriveSealed(shape, sealed)
 		if err != nil {
-			return fail("check.product_type_unknown", function.Span, err.Error())
+			return fail("check.product_identity", function.Span, err.Error())
 		}
 		linear.Types = append(linear.Types, core.TypeFact{ID: functionID + ":type:" + strconv.Itoa(index), Shape: shape, Abilities: derived.Granted, NegativeWitnesses: derived.NegativeWitnesses})
 	}
@@ -4126,7 +4139,8 @@ func checkProductFunction(functionID string, function ast.FuncDecl, callees map[
 		case "assign", "assign_literal":
 			target, exists := visible[binding.Name]
 			if !exists || !target.Mutable || target.TypeID != shapeIDs["U64"] {
-				return fail("check.product_mutation", binding.Span, "assignment requires a mutable local U64")
+				problem := unsupportedProductForm(binding.Span)
+				return core.Function{}, []diagnostic.Diagnostic{problem}, len(body.Bindings) + 1, nil
 			}
 			targetMutable = true
 			targetTypeID = shapeIDs["U64"]
@@ -4149,10 +4163,11 @@ func checkProductFunction(functionID string, function ast.FuncDecl, callees map[
 		case "construct_product":
 			decl, ok := products[binding.RHS.ProductName]
 			if !ok {
-				return fail("check.product_unknown_type", binding.RHS.ProductNameSpan, "record constructor names no local record")
+				return fail("check.product_identity", binding.RHS.ProductNameSpan, "record constructor names no local record")
 			}
 			if binding.Mutable {
-				return fail("check.product_mutation", binding.RHS.ProductNameSpan, "record values are immutable in this phase")
+				problem := unsupportedProductForm(binding.RHS.ProductNameSpan)
+				return core.Function{}, []diagnostic.Diagnostic{problem}, len(body.Bindings) + 1, nil
 			}
 			declared := make(map[string]bool, len(decl.Fields))
 			for _, field := range decl.Fields {
@@ -4183,13 +4198,17 @@ func checkProductFunction(functionID string, function ast.FuncDecl, callees map[
 				}
 			}
 			fields := make([]core.ProductFieldValue, 0, len(decl.Fields))
+			missingFields := make([]string, 0)
 			for _, field := range decl.Fields {
 				place, exists := byName[field.Name]
 				if !exists {
-					causes = append(causes, diagnostic.Error("check.product_missing_field", binding.RHS.ProductNameSpan, "constructor must provide every declared field: "+field.Name))
+					missingFields = append(missingFields, field.Name)
 					continue
 				}
 				fields = append(fields, core.ProductFieldValue{Name: field.Name, PlaceID: place})
+			}
+			if len(missingFields) > 0 {
+				causes = append(causes, diagnostic.Error("check.product_missing_fields", binding.RHS.ProductNameSpan, "constructor is missing declared fields: "+strings.Join(missingFields, ", ")))
 			}
 			if len(causes) > 0 {
 				sort.SliceStable(causes, func(i, j int) bool { return causes[i].Primary.Start < causes[j].Primary.Start })
@@ -4200,7 +4219,7 @@ func checkProductFunction(functionID string, function ast.FuncDecl, callees map[
 		case "project_product":
 			source, exists := visible[binding.RHS.Source]
 			if !exists {
-				return fail("name.unknown", binding.RHS.Span, "projection source is unknown")
+				return fail("check.product_projection", binding.RHS.Span, "projection source is not a bound local record")
 			}
 			var decl core.ProductType
 			for _, candidate := range products {
@@ -4210,7 +4229,7 @@ func checkProductFunction(functionID string, function ast.FuncDecl, callees map[
 				}
 			}
 			if decl.ID == "" {
-				return fail("check.product_projection_target", binding.RHS.Span, "projection source must be a local record value")
+				return fail("check.product_projection", binding.RHS.Span, "projection source must be a local record value")
 			}
 			fieldOK := false
 			for _, field := range decl.Fields {
@@ -4220,7 +4239,7 @@ func checkProductFunction(functionID string, function ast.FuncDecl, callees map[
 				}
 			}
 			if !fieldOK {
-				return fail("check.product_unknown_field", binding.RHS.ProjectionFieldSpan, "record has no field with this name")
+				return fail("check.product_projection", binding.RHS.ProjectionFieldSpan, "record has no field with this name")
 			}
 			targetTypeID = shapeIDs["U64"]
 			operation = core.LinearOperation{ID: opID, PointID: pointID, Kind: core.OpProjectProduct, SourceID: source.ID, TargetID: placeID, TypeID: targetTypeID, ProductID: decl.ID, ProductField: binding.RHS.ProjectionField}
@@ -4251,7 +4270,8 @@ func checkProductFunction(functionID string, function ast.FuncDecl, callees map[
 			operation = core.LinearOperation{ID: opID, PointID: pointID, Kind: core.OpCopy, SourceID: source.ID, TargetID: placeID, TypeID: source.TypeID}
 		}
 		if binding.Mutable && targetTypeID != shapeIDs["U64"] {
-			return fail("check.product_mutation", binding.Span, "only U64 locals are mutable in this phase")
+			problem := unsupportedProductForm(binding.Span)
+			return core.Function{}, []diagnostic.Diagnostic{problem}, len(body.Bindings) + 1, nil
 		}
 		linear.Places = append(linear.Places, core.Place{ID: placeID, Name: binding.Name, TypeID: targetTypeID, Mutable: targetMutable})
 		visible[binding.Name] = linear.Places[len(linear.Places)-1]

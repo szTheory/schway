@@ -9,6 +9,7 @@ import (
 	"sort"
 
 	"github.com/szTheory/schway/internal/compiler/check"
+	"github.com/szTheory/schway/internal/compiler/core"
 	"github.com/szTheory/schway/internal/compiler/evidence"
 	"github.com/szTheory/schway/internal/compiler/execution"
 	"github.com/szTheory/schway/internal/compiler/interp"
@@ -141,6 +142,7 @@ func Current() Manifest {
 			typed("sealed_nominal", "declared fieldless data type", 0, []string{"declared alternatives in exhaustive match contexts", "sealed nominal ability derivation"}, "Only checker-declared alternatives and their admitted branch contexts are included."),
 			typed("unit", "Unit", 0, []string{"scalar no-result function return", "foreign release result"}, "Unit functions have no value result tail."),
 			typed("u64", "U64", 0, []string{"linear executable input", "scalar function input and result", "scalar locals and operands"}, "Scalar operators and declarations are separately constrained below."),
+			typed("u64_record", "record Name { field: U64 }", 0, []string{"local named-field construction", "by-value local return", "local field projection"}, "All fields are explicitly initialized and every field has type U64; fields may be written in any order.", "Record identity is nominal and derives from the defining module and declaration name."),
 		},
 		Operators: []Entry{
 			entry("u64.add", "+", []string{"scalar U64 operands"}, "Checked arithmetic reports overflow as a defect."),
@@ -161,7 +163,7 @@ func Current() Manifest {
 			entry("discard_because", "discard value because reason", []string{"checked fallible foreign/resource paths"}, "The value and reason must satisfy the checker’s declared failure contract."),
 			entry("foreign_block", "foreign C { ... }", []string{"checked foreign policy declarations"}, "Foreign names, signatures, policies, adapters and resource discharge remain narrowly validated."),
 			entry("if_else", "if condition { ... } else { ... }", []string{"scalar CFG control flow"}, "An if statement without an else block is refused."),
-			entry("let", "let name = expression", []string{"scalar locals", "linear bindings and admitted calls"}, "Initializer, type and ownership rules are context-specific."),
+			entry("let", "let name = expression", []string{"scalar locals", "linear bindings and admitted calls", "local record values"}, "Initializer, type and ownership rules are context-specific.", "A local record value snapshots every named U64 field from an already-bound local."),
 			entry("match", "match value { ... }", []string{"declared exhaustive alternatives", "linear ownership branch contexts"}, "Arms and payloads must satisfy checked exhaustiveness and ownership rules."),
 			entry("take", "take place", []string{"linear ownership transfer contexts"}, "The owner must be live and discharged according to the checked path."),
 			entry("try", "try foreign_call(value)", []string{"checked fallible foreign adapter call"}, "Only the admitted fallible adapter shape and error alternative are supported."),
@@ -188,6 +190,9 @@ func Current() Manifest {
 			entry("filebytes_limit", "FileBytes binding", []string{"checked build binding configuration"}, "The validated binding selects the maximum; this manifest does not publish a universal 65536-byte FileBytes language limit."),
 			entry("source_file_run_input", "run --engine={interpreter|native} SOURCE -- PATH", []string{interpreterFileRun, nativeFileRun}, "After --, PATH is one opaque argument. The CLI refuses empty PATH, NUL, and values over 4096 bytes with exit 65; a 4096-byte value reaches the file adapter or operating system."),
 			entry("module_loading", "import declarations", moduleRoutes, "Only the listed module-aware routes load imported source; other source routes retain their existing single-file or no-entry behavior."),
+			entry("local_record_values", "let name = Name { field: bound_u64 }", []string{"linear local binding and complete result value"}, "Complete initialization is required for every declared field.", "Construction accepts already-bound U64 locals in any source order and stores them in declaration-order fields.", "Only a local named record can be returned by value and projected through a local binding; product parameters remain refused."),
+			entry("product_type_imports", "import module { type Name }", []string{"module type import"}, "Product type imports are not admitted; product declarations and uses must remain local."),
+			entry("product_owner_route", "file owner containing product fields", []string{"specialized file-owner route"}, "Product values and product fields are not admitted on the specialized file-owner route in this plan."),
 			entry("parse_only_and_ability_only", "grammar and ability facts", []string{"source parser", "sealed ability derivation"}, "Parsing or deriving abilities alone does not establish complete-program checker or engine admission."),
 			entry("scalar_expression_grouping", "( expression )", []string{"scalar expressions"}, "Grouping is transparent, preserves the inner expression kind and literal provenance, admits the scalar call atom, and does not admit tuples or general tails."),
 			entry("scalar_operator_precedence", "% > + > << >> > & > ^ > | > (<, ==)", []string{"scalar expressions"}, "Operators associate left within each tier; < and == retain their shared comparison tier."),
@@ -220,6 +225,11 @@ func Current() Manifest {
 			limit("parser.tokens", "authoring parse bound", "one source file", "tokens", syntax.MaxTokens, "Maximum tokens accepted from one parsed source file.", parserRoutes...),
 			limit("parser.type_depth", "authoring type bound", "one nested type expression", "levels", bounds.TypeDepth, "Maximum parser type-expression nesting depth.", parserRoutes...),
 			limit("parser.type_nodes", "authoring type bound", "one source file", "nodes", bounds.TypeNodes, "Maximum visited type nodes in parser bounds.", parserRoutes...),
+			limit("product.fields_per_record", "product value bound", "one local record declaration", "fields", syntax.MaxProductFields, "A local record must have at least one and at most 64 named U64 fields.", checkedRoutes...),
+			limit("product.source_cells", "product AST bound", "one source file", "cells", syntax.MaxProductSourceCells, "Counts each record header, field, constructor header and entry, and projection selector before AST retention.", parserRoutes...),
+			limit("product.raw_cells", "independent peer bound", "one raw core program", "cells", core.MaxProductRawCells, "Counts product declarations, references and operation fields before clone, indexing, replay or serialization.", checkedRoutes...),
+			limit("product.metadata_bytes", "independent peer bound", "one raw core program", "bytes", core.MaxProductMetadataBytes, "Caps UTF-8 bytes in product identities, names and label references before clone or hashing.", checkedRoutes...),
+			limit("product.charged_work", "independent peer bound", "one independent product peer", "cell visits", core.ProductWorkLimit(core.MaxProductRawCells), "Each peer charges at most four indexed product-cell passes plus 16 fixed visits: 4*C+16, capped at 262,160.", checkedRoutes...),
 			limit("scalar.analysis_work", "deterministic scalar analysis", "one scalar CFG function", "work units", check.ScalarAnalysisWorkLimit, "Maximum fixed-point work before scalar analysis refuses to converge.", scalarRoutes...),
 		},
 		Refusals: refusalEntries,

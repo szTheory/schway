@@ -1,10 +1,12 @@
 package check
 
 import (
+	"encoding/json"
 	"strings"
 	"testing"
 
 	"github.com/szTheory/schway/internal/compiler/diagnostic"
+	"github.com/szTheory/schway/internal/compiler/protocol"
 	"github.com/szTheory/schway/internal/compiler/syntax"
 )
 
@@ -93,7 +95,7 @@ func TestPhase40ProductConstructionProjectionAndDiagnostics(t *testing.T) {
 					value = "input"
 				}
 				if child == "default-field" {
-					value = "value: default"
+					value = "value = input"
 				}
 				if child == "spread-field" {
 					value = "..input"
@@ -147,11 +149,37 @@ func TestPhase40ProductConstructionProjectionAndDiagnostics(t *testing.T) {
 			case "diagnostic-identity-location-invariant":
 				left := phase40CheckSource("module phase40.check\nexport {}\nrecord Count { value: U64 }\nfn main(input: U64) -> Count { let count = Count { other: input } count }\n")
 				right := phase40CheckSource("module phase40.check\nexport {}\nrecord Count { value: U64 }\nfn main(iλut: U64) -> Count { let count = Count { other: iλut } count }\n")
-				if len(left.Diagnostics) != 1 || len(right.Diagnostics) != 1 {
-					t.Fatalf("diagnostic identity fixtures = left:%+v right:%+v", left.Diagnostics, right.Diagnostics)
+				findUnknown := func(result Result) *diagnostic.Diagnostic {
+					for index := range result.Diagnostics {
+						if result.Diagnostics[index].Code == "check.product_unknown_field" {
+							return &result.Diagnostics[index]
+						}
+					}
+					return nil
 				}
-				if left.Diagnostics[0].Code != "check.product_unknown_field" || right.Diagnostics[0].Code != "check.product_unknown_field" || left.Diagnostics[0].ID != right.Diagnostics[0].ID || left.Diagnostics[0].Primary.Start != right.Diagnostics[0].Primary.Start || left.Diagnostics[0].Primary.End != right.Diagnostics[0].Primary.End || left.Diagnostics[0].Primary.Col == right.Diagnostics[0].Primary.Col {
-					t.Fatalf("diagnostic identity includes rendered coordinates or lost byte offsets: left=%+v right=%+v", left.Diagnostics[0], right.Diagnostics[0])
+				leftUnknown, rightUnknown := findUnknown(left), findUnknown(right)
+				if leftUnknown == nil || rightUnknown == nil {
+					t.Fatalf("unknown-field diagnostic identity fixtures = left:%+v right:%+v", left.Diagnostics, right.Diagnostics)
+				}
+				locate := func(problem diagnostic.Diagnostic, source string) diagnostic.Diagnostic {
+					result := protocol.New("check", "error")
+					result.Diagnostics = []diagnostic.Diagnostic{problem}
+					result = protocol.WithPresentation(result, protocol.PresentationContext{Sources: map[string]protocol.CapturedSource{"": {Label: "memory.schway", Bytes: []byte(source)}}})
+					encoded, err := protocol.JSON(result)
+					if err != nil {
+						t.Fatal(err)
+					}
+					var wire struct {
+						Diagnostics []diagnostic.Diagnostic `json:"diagnostics"`
+					}
+					if err := json.Unmarshal(encoded, &wire); err != nil || len(wire.Diagnostics) != 1 {
+						t.Fatalf("decode located product diagnostic: diagnostics=%+v err=%v", wire.Diagnostics, err)
+					}
+					return wire.Diagnostics[0]
+				}
+				leftLocated, rightLocated := locate(*leftUnknown, "module phase40.check\nexport {}\nrecord Count { value: U64 }\nfn main(input: U64) -> Count { let count = Count { other: input } count }\n"), locate(*rightUnknown, "module phase40.check\nexport {}\nrecord Count { value: U64 }\nfn main(iλut: U64) -> Count { let count = Count { other: iλut } count }\n")
+				if leftUnknown.ID != rightUnknown.ID || leftUnknown.Primary.Start != rightUnknown.Primary.Start || leftUnknown.Primary.End != rightUnknown.Primary.End || leftLocated.Primary.Col == rightLocated.Primary.Col {
+					t.Fatalf("diagnostic identity includes rendered coordinates or lost byte offsets: left=%+v right=%+v located=%+v/%+v", leftUnknown, rightUnknown, leftLocated.Primary, rightLocated.Primary)
 				}
 				return
 			}

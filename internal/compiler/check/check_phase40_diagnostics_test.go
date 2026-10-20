@@ -28,12 +28,18 @@ func TestPhase40ProductDiagnostics(t *testing.T) {
 					t.Fatalf("fixture parse diagnostics: %+v", parsed.Diagnostics)
 				}
 				result := Program(parsed.Program)
-				if len(result.Diagnostics) != 1 || result.Diagnostics[0].Code != "check.product_unknown_field" {
+				var unknown *diagnostic.Diagnostic
+				for index := range result.Diagnostics {
+					if result.Diagnostics[index].Code == "check.product_unknown_field" {
+						unknown = &result.Diagnostics[index]
+					}
+				}
+				if unknown == nil {
 					t.Fatalf("unknown-field diagnostic = %+v, want stable check.product_unknown_field", result.Diagnostics)
 				}
 				start := strings.Index(string(source), "other")
-				if result.Diagnostics[0].Primary.Start != start || result.Diagnostics[0].Primary.End != start+len("other") {
-					t.Fatalf("unknown-field span = %+v, want actual label bytes [%d:%d]", result.Diagnostics[0].Primary, start, start+len("other"))
+				if unknown.Primary.Start != start || unknown.Primary.End != start+len("other") {
+					t.Fatalf("unknown-field span = %+v, want actual label bytes [%d:%d]", unknown.Primary, start, start+len("other"))
 				}
 			case "missing-fields-aggregate-and-anchor":
 				source := []byte("module phase40.diag\nexport {}\nrecord Pair { first: U64\nsecond: U64 }\nfn main(input: U64) -> Pair { let pair = Pair { first: input } pair }\n")

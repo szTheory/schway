@@ -129,6 +129,10 @@ type formatter struct {
 	// the next statement (another `discard`, a `let`, or the linear body's
 	// final bare Result identifier) starts fresh.
 	discardRationale bool
+	// pendingProductLiteral distinguishes the braces of a named-field product
+	// value from statement and declaration blocks. Product construction remains
+	// one binding even though its fields are formatted on their own lines.
+	pendingProductLiteral bool
 	// pendingDefectReason is true between a `defect` keyword and its reason
 	// string, mirroring discardRationale's shape (no intervening keyword here,
 	// so this flag is set directly by the TokenDefect case).
@@ -258,6 +262,11 @@ func (f *formatter) token(token Token, next Token) {
 			f.newline()
 		} else if f.previous == TokenPipe || f.previous == TokenFatArrow {
 			f.newline()
+		} else if f.insideFunctionBody() && f.linearBinding && f.previous == TokenEqual && nextKind == TokenLBrace {
+			f.pendingProductLiteral = true
+		} else if f.insideFunctionBody() && f.linearBinding && f.previous == TokenEqual && nextKind == TokenDot {
+			// A projection binding's source identifier continues through its
+			// selector, just as a product constructor continues through its brace.
 		} else if f.insideFunctionBody() && nextKind == TokenLParen && (token.Text == "write_text" || token.Text == "write_u64" || token.Text == "write_newline") {
 			f.statementWriteCall = true
 		} else if f.insideFunctionBody() && f.linearBinding && f.previous == TokenEqual && nextKind == TokenLParen {
@@ -269,6 +278,11 @@ func (f *formatter) token(token Token, next Token) {
 		} else if f.insideFunctionBody() && f.linearBinding && (f.previous == TokenEqual || f.previousBinaryOperator) && isBinaryOperatorToken(next) {
 			// A binary expression continues on this line; its final operand
 			// ends the binding instead.
+		} else if f.insideFunctionBody() && f.linearBinding && f.previous == TokenDot {
+			if nextKind != TokenDot {
+				f.newline()
+				f.linearBinding = false
+			}
 		} else if f.insideFunctionBody() && f.linearBinding && (f.previous == TokenEqual || f.previousBinaryOperator || f.previous == TokenTake || f.previous == TokenBorrow || f.previous == TokenMut) && nextKind != TokenRParen {
 			f.newline()
 			f.linearBinding = false
@@ -304,7 +318,10 @@ func (f *formatter) token(token Token, next Token) {
 		f.lineOpen = true
 	case TokenLBrace:
 		context := "block"
-		if f.previous == TokenExport {
+		if f.pendingProductLiteral {
+			context = "product"
+			f.pendingProductLiteral = false
+		} else if f.previous == TokenExport {
 			context = "export"
 		} else if f.header != "" {
 			context = f.header
@@ -330,6 +347,9 @@ func (f *formatter) token(token Token, next Token) {
 			f.indent--
 		}
 		closed := f.context()
+		if closed == "product" {
+			f.linearBinding = false
+		}
 		if len(f.contexts) > 0 {
 			f.contexts = f.contexts[:len(f.contexts)-1]
 		}

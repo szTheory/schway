@@ -583,7 +583,7 @@ func (p *parser) recordDecl() ast.RecordDecl {
 		withinSourceLimit := p.productCell(fieldName)
 		if len(decl.Fields) >= MaxProductFields {
 			if !fieldLimitReported {
-				p.problem("syntax.product_field_limit", fieldName, "record has more than 64 fields")
+				p.problem("check.product_limit", fieldName, "record has more than 64 fields")
 				fieldLimitReported = true
 			}
 		} else if withinSourceLimit {
@@ -596,7 +596,7 @@ func (p *parser) recordDecl() ast.RecordDecl {
 	end := p.expect(TokenRBrace, "syntax.expected_rbrace")
 	decl.Span = spanFrom(start, end)
 	if len(decl.Fields) == 0 {
-		p.problem("check.product_empty", name, "record must declare at least one field")
+		p.problem("check.product_identity", name, "record identity requires at least one named field")
 	}
 	return decl
 }
@@ -606,7 +606,7 @@ func (p *parser) recordDecl() ast.RecordDecl {
 func (p *parser) productCell(at Token) bool {
 	if p.productSourceCells >= MaxProductSourceCells {
 		if !p.productSourceLimitReported {
-			p.problem("syntax.product_source_limit", at, "product source exceeds 16,384 cells")
+			p.problem("check.product_limit", at, "product source exceeds 16,384 cells")
 			p.productSourceLimitReported = true
 		}
 		return false
@@ -632,6 +632,11 @@ func (p *parser) funcDecl() ast.FuncDecl {
 	if p.peek().Kind == TokenMatch {
 		match := p.matchExpr()
 		body.MatchExpr = match
+	} else if loop, ok := p.productLoopCarryStart(); ok {
+		p.reportSurfaceRefusal("surface.unsupported_product_form", loop)
+		p.skipFunctionBodyRemainder()
+		linear := ast.LinearBody{Span: loop.Span}
+		body.Linear = &linear
 	} else if p.scalarBodyStart(parameterType, returnType) && !p.productBodyStart() {
 		linear := p.scalarLinearBody(returnType.Constructor == "Unit")
 		body.Linear = &linear
@@ -656,9 +661,70 @@ func (p *parser) productBodyStart() bool {
 		if kind == TokenEOF || kind == TokenRBrace {
 			return false
 		}
-		if kind == TokenDot || (kind == TokenIdentifier && p.peekNonTrivia(offset+1).Kind == TokenLBrace) {
+		if kind == TokenDot || (offset > 0 && kind == TokenIdentifier && p.peekNonTrivia(offset-1).Kind == TokenEqual && p.peekNonTrivia(offset+1).Kind == TokenLBrace) {
 			return true
 		}
+	}
+}
+
+// productLoopCarryStart detects a product constructor inside a loop body
+// before the scalar or linear parser claims the surrounding function. Products
+// have no loop-carried state contract in this phase, so the parser refuses the
+// complete form at the loop keyword rather than recovering as a scalar tail.
+func (p *parser) productLoopCarryStart() (Token, bool) {
+	for offset := 0; ; offset++ {
+		loop := p.peekNonTrivia(offset)
+		if loop.Kind == TokenEOF || loop.Kind == TokenRBrace {
+			return Token{}, false
+		}
+		if loop.Kind != TokenWhile {
+			continue
+		}
+		for bodyOffset := offset + 1; ; bodyOffset++ {
+			kind := p.peekNonTrivia(bodyOffset).Kind
+			if kind == TokenEOF || kind == TokenRBrace {
+				break
+			}
+			if kind != TokenLBrace {
+				continue
+			}
+			depth := 0
+			for inner := bodyOffset + 1; ; inner++ {
+				token := p.peekNonTrivia(inner)
+				if token.Kind == TokenEOF {
+					break
+				}
+				if token.Kind == TokenRBrace {
+					if depth == 0 {
+						break
+					}
+					depth--
+				} else if token.Kind == TokenLBrace {
+					depth++
+				} else if token.Kind == TokenIdentifier && inner > 0 &&
+					p.peekNonTrivia(inner-1).Kind == TokenEqual && p.peekNonTrivia(inner+1).Kind == TokenLBrace {
+					return loop, true
+				}
+			}
+			break
+		}
+	}
+}
+
+// skipFunctionBodyRemainder leaves the function's closing brace to funcDecl
+// while balancing nested control-flow and product-value braces.
+func (p *parser) skipFunctionBodyRemainder() {
+	depth := 0
+	for !p.atAny(TokenEOF) {
+		if p.peek().Kind == TokenRBrace {
+			if depth == 0 {
+				return
+			}
+			depth--
+		} else if p.peek().Kind == TokenLBrace {
+			depth++
+		}
+		p.advance()
 	}
 }
 
@@ -1406,6 +1472,12 @@ func (p *parser) linearBody(allowTerminalMatch bool) ast.LinearBody {
 			body.Span.End = number.Span.End
 			continue
 		}
+		if p.peek().Kind == TokenIdentifier && p.peek().Text == "copy" && p.peekNonTrivia(1).Kind == TokenIdentifier {
+			copyToken := p.advance()
+			p.reportSurfaceRefusal("surface.unsupported_product_form", copyToken)
+			p.advance()
+			continue
+		}
 		if p.peek().Kind == TokenIdentifier && p.peekNonTrivia(1).Kind == TokenLBrace {
 			product := p.identifier("syntax.expected_product_name")
 			keepProduct := p.productCell(product)
@@ -1413,9 +1485,29 @@ func (p *parser) linearBody(allowTerminalMatch bool) ast.LinearBody {
 			rhs := ast.RHS{Kind: "construct_product", ProductName: product.Text, ProductNameSpan: product.Span, Span: product.Span}
 			for !p.atAny(TokenRBrace, TokenEOF, TokenData, TokenRecord, TokenFn, TokenForeign, TokenImport) {
 				before := p.position
+				if p.peek().Kind == TokenDot {
+					p.reportSurfaceRefusal("surface.unsupported_product_form", p.peek())
+					p.skipProductConstructorRemainder()
+					break
+				}
 				field := p.identifier("syntax.expected_field_name")
-				p.expect(TokenColon, "syntax.expected_colon")
+				if !p.accept(TokenColon) {
+					p.reportSurfaceRefusal("surface.unsupported_product_form", field)
+					p.skipProductConstructorRemainder()
+					break
+				}
+				if p.peek().Kind != TokenIdentifier || p.peekNonTrivia(1).Kind == TokenLBrace {
+					p.reportSurfaceRefusal("surface.unsupported_product_form", p.peek())
+					p.skipProductConstructorRemainder()
+					break
+				}
 				value := p.identifier("syntax.expected_field_value")
+				_, suffixPrecedence, _ := p.scalarOperatorAt(0)
+				if suffixPrecedence > 0 || p.peek().Kind == TokenEqual || p.peek().Kind == TokenDot {
+					p.reportSurfaceRefusal("surface.unsupported_product_form", p.peek())
+					p.skipProductConstructorRemainder()
+					break
+				}
 				if p.productCell(field) && keepProduct {
 					rhs.ProductFields = append(rhs.ProductFields, ast.ProductFieldValue{Name: field.Text, Value: value.Text, NameSpan: field.Span, ValueSpan: value.Span})
 				}
@@ -1440,8 +1532,23 @@ func (p *parser) linearBody(allowTerminalMatch bool) ast.LinearBody {
 			}
 		}
 		source := p.identifier("syntax.expected_binding_source")
+		if p.peek().Kind == TokenEqualEqual {
+			operator := p.advance()
+			p.reportSurfaceRefusal("surface.unsupported_product_form", operator)
+			if p.peek().Kind == TokenIdentifier {
+				p.advance()
+			}
+			continue
+		}
 		if p.accept(TokenDot) {
 			field := p.identifier("syntax.expected_field_name")
+			for p.peek().Kind == TokenDot {
+				dot := p.advance()
+				p.reportSurfaceRefusal("surface.unsupported_product_form", dot)
+				if p.peek().Kind == TokenIdentifier {
+					p.advance()
+				}
+			}
 			if p.productCell(field) {
 				body.Bindings = append(body.Bindings, ast.Binding{Name: name.Text, RHS: ast.RHS{Kind: "project_product", Source: source.Text, Span: source.Span, ProjectionField: field.Text, ProjectionFieldSpan: field.Span}, Mutable: mutable, Span: diagnostic.Span{Start: bindingStart.Span.Start, End: field.Span.End}})
 			}
@@ -1542,6 +1649,24 @@ func (p *parser) linearBody(allowTerminalMatch bool) ast.LinearBody {
 		}
 	}
 	return body
+}
+
+// skipProductConstructorRemainder consumes a malformed field list without
+// confusing a nested brace with the constructor's closing brace. The outer
+// linear-body parser retains ownership of that closing token.
+func (p *parser) skipProductConstructorRemainder() {
+	depth := 0
+	for !p.atAny(TokenEOF) {
+		if p.peek().Kind == TokenRBrace {
+			if depth == 0 {
+				return
+			}
+			depth--
+		} else if p.peek().Kind == TokenLBrace {
+			depth++
+		}
+		p.advance()
+	}
 }
 
 func (p *parser) productAssignmentStart() bool {

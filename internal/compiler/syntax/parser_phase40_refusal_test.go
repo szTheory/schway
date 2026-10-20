@@ -34,7 +34,7 @@ func TestPhase40UnsupportedProductForms(t *testing.T) {
 			if !strings.Contains(parsed.Diagnostics[0].Message, "local") || !strings.Contains(parsed.Diagnostics[0].Message, "U64") {
 				t.Fatalf("refusal is not actionable or overstates admission: %+v", parsed.Diagnostics[0])
 			}
-			start := strings.Index(source, fixture.form)
+			start := strings.LastIndex(source, fixture.form)
 			if start < 0 || parsed.Diagnostics[0].Primary.Start != start || parsed.Diagnostics[0].Primary.End <= start {
 				t.Fatalf("refusal span = %+v, want offending form %q at byte %d", parsed.Diagnostics[0].Primary, fixture.form, start)
 			}
