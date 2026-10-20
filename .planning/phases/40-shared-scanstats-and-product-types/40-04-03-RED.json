@@ -1,0 +1,11 @@
+{
+  "command": "GOCACHE=/tmp/ai-lang-verification-gocache go test ./internal/compiler/session -run '^TestPhase40FixtureLedgerAdmissions$' -count=1 -v",
+  "exitCode": 1,
+  "output": "=== RUN   TestPhase40FixtureLedgerAdmissions\n    session_phase40_fixture_ledger_test.go:27: read exact Phase40 source successor ledger: open /Users/dev/projects/schway/testdata/phase40/new-fixture-ledger.json: no such file or directory\n--- FAIL: TestPhase40FixtureLedgerAdmissions (0.00s)\nFAIL\nFAIL\tgithub.com/szTheory/schway/internal/compiler/session\t0.006s\nFAIL\n",
+  "targetTest": "github.com/szTheory/schway/internal/compiler/session.TestPhase40FixtureLedgerAdmissions",
+  "targetFile": "internal/compiler/session/session_phase40_fixture_ledger_test.go",
+  "expected": "An exact three-row Phase40 successor ledger admits the current two replaced longest_line sources and the new scan source while preserving predecessor hashes.",
+  "actual": "The target test executed and failed its planned file assertion because testdata/phase40/new-fixture-ledger.json does not exist yet.",
+  "semanticAssessment": "Valid semantic RED. The Go test loaded and executed the intended target assertion; the absent required ledger prevents Phase40 source-successor admission. No build/load/setup failure occurred. GREEN must add the exact bounded ledger and independent Phase34/Phase36 checks.",
+  "task": "40-04-03"
+}
