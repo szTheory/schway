@@ -431,6 +431,17 @@ func (r Runner) systemIncludeRoots(ctx context.Context, clang, directory string)
 	if !ended || len(roots) == 0 {
 		return nil, bindingError("compiler did not report system include roots")
 	}
+	// Clang's sanitizer driver injects its own ignorelist as an implicit
+	// dependency when -fsanitize is enabled. It is not in the C include search
+	// list, so permit only that exact toolchain resource file alongside the
+	// normal system headers; project-selected files remain subject to the
+	// manifest's confined dependency checks.
+	if resourceDir, ok := r.probe(ctx, clang, "-print-resource-dir"); ok {
+		ignoreList := filepath.Join(strings.TrimSpace(resourceDir), "share", "asan_ignorelist.txt")
+		if resolved, err := filepath.EvalSymlinks(ignoreList); err == nil {
+			roots = append(roots, resolved)
+		}
+	}
 	return roots, nil
 }
 
