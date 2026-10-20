@@ -126,7 +126,7 @@ Each task was committed atomically:
 2. **Task 2: C/Go failures, physical discharge, and actual broken pipes** — `ae4f6a39` (`test`)
 3. **Task 3: Shared-source identity and receipt controls** — `43a34011` (`test`)
 
-**Plan metadata:** pending the final documentation commit.
+**Plan metadata:** `799d9d07` (`docs: complete independent wc and output failure evidence plan`).
 
 ## Files Created/Modified
 
