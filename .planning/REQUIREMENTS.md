@@ -54,12 +54,12 @@ APP-15 and APP-16 are complete; all remaining entries are pending implementation
 |-------------|----------------|--------|
 | APP-15 | Phase 39 | Complete |
 | APP-16 | Phase 39 | Complete |
-| REC-01 | Phase 40 | Pending |
-| REC-02 | Phase 40 | Pending |
-| MOD-08 | Phase 40 | Pending |
-| APP-17 | Phase 40 | Pending |
-| MOD-09 | Phase 40 | Pending |
-| DX-25 | Phase 40 | Pending |
+| REC-01 | Phase 40 | Complete |
+| REC-02 | Phase 40 | Complete |
+| MOD-08 | Phase 40 | Complete |
+| APP-17 | Phase 40 | Complete |
+| MOD-09 | Phase 40 | Complete |
+| DX-25 | Phase 40 | Complete |
 | APP-18 | Phase 41 | Pending |
 | APP-19 | Phase 41 | Pending |
 | APP-20 | Phase 41 | Pending |

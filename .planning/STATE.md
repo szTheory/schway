@@ -4,17 +4,17 @@ milestone: M008
 milestone_name: Composable Byte Scans and File Utilities
 current_phase: 40
 current_phase_name: Shared ScanStats and product types
-status: executing
-stopped_at: Completed 40-03-PLAN.md
-last_updated: "2026-10-20T04:05:33.309Z"
+status: verifying
+stopped_at: Completed 40-04-PLAN.md
+last_updated: "2026-10-20T05:05:58.404Z"
 last_activity: 2026-10-19
 last_activity_desc: Phase 40 execution started
-state_head: 4da31eec83c15f68ccb82948b73c8c2520751580
+state_head: ea5bd8ea231f2f5d13e1b3c2d8f1105b26921b37
 progress:
   total_phases: 4
   completed_phases: 1
   total_plans: 6
-  completed_plans: 5
+  completed_plans: 6
   percent: 25
 ---
 
@@ -126,7 +126,7 @@ plans.
 
 Phase: 40 (Shared ScanStats and product types) — EXECUTING
 Plan: 4 of 4
-Status: Ready to execute
+Status: Phase complete — ready for verification
 Last activity: 2026-10-19 — Phase 40 execution started
 
 ## M008 activation — 2026-10-19
@@ -665,6 +665,7 @@ subset alone.
 | Phase 40 P01 | 51m | 3 tasks | 36 files |
 | Phase 40 P02 | 24m | 2 tasks | 23 files |
 | Phase 40 P03 | 45m | 3 tasks | 25 files |
+| Phase 40 P04 | 55m | 3 tasks | 37 files |
 
 ## Accumulated Context
 
@@ -979,6 +980,10 @@ decision history; they no longer describe current status.
 - [Phase 40]: Keep the file-owner product route limited to checked U64 field projection, release after the last view read, and a U64 tail call.
 - [Phase 40]: Keep owner/product route predicates and direct negative controls independent at each compiler peer.
 - [Phase 40]: Allow only the exact compiler-reported Clang ASan ignorelist resource in native binding dependency classification.
+- [Phase 40]: Keep scan state scalar and construct the complete product only after the loop; do not add product carries, parameters, resources, or general expression scheduling.
+- [Phase 40]: Keep lib.longest_line as a delegating compatibility helper while the executable entry imports lib.scan and projects the product itself.
+- [Phase 40]: Admit only three exact current-source successors and retain the previous Phase39 ledger and M007 evidence bytes unchanged.
+- [Phase 40]: Retain z1g, trz, and z1s as dormant until a named consumer demonstrates their recorded trigger.
 
 ### Pending Todos
 
@@ -1262,8 +1267,8 @@ still has. Grade requirements against the tree, not the wiring diagram.
 
 ## Session Continuity
 
-Last session: 2026-10-20T04:05:33.265Z
-Stopped at: Completed 40-03-PLAN.md
+Last session: 2026-10-20T05:05:58.318Z
+Stopped at: Completed 40-04-PLAN.md
 Resume file: None
 Next action: `$gsd-new-milestone` with fresh requirements. M007 is archived; preserve its receipt-bound phase/audit paths, two metadata limitations, six carried acknowledgments, config/cache/private sibling and immutable failed histories. No further remote action is authorized.
 

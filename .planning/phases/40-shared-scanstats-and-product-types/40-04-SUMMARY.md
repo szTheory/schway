@@ -1,0 +1,208 @@
+---
+phase: 40-shared-scanstats-and-product-types
+plan: "04"
+subsystem: compiler
+tags: [schway, products, scalar-loops, byte-scanning, verification]
+requires:
+  - phase: 39-scalar-longest-line
+    provides: bounded file owner route and pinned longest_line behavior
+  - phase: 40-shared-scanstats-and-product-types
+    provides: local products, imported product identity, and owner-route product lowering from Plans 01–03
+provides:
+  - A single ordinary-source `lib.scan` producing all four `ScanStats` metrics in one scalar loop
+  - A running `longest_line` entry that imports and projects `ScanStats` directly before owner release
+  - Independent literal, mutation, public, physical-cleanup, native-lowering, source-successor, and installed-surface evidence
+affects: [phase-41-wc, phase-42-final-evidence, shared-scan-consumers]
+actuals:
+  tokens: 46007
+  tasks: 3
+  commits: 10
+  plan_head_before: f2a5aede023377a57cb3fed99c4674dfbe8bb696
+  plan_head_after: ea5bd8ea231f2f5d13e1b3c2d8f1105b26921b37
+tech-stack:
+  added: []
+  patterns:
+    - Complete flat product construction after a scalar loop from bound scalar counters
+    - Exact source-successor rows admitted independently by frozen-corpus consumers
+key-files:
+  created:
+    - examples/longest_line/lib/scan.schway
+    - cmd/schway/main_phase40_longest_line_test.go
+    - internal/compiler/session/session_phase40_fixture_ledger_test.go
+    - testdata/phase40/new-fixture-ledger.json
+    - .planning/phases/40-shared-scanstats-and-product-types/40-TRANSITION.md
+  modified:
+    - examples/longest_line/lib/longest_line.schway
+    - examples/longest_line/longest_line.schway
+    - internal/compiler/syntax/parser.go
+    - internal/compiler/check/scalar.go
+    - internal/compiler/corevalidate/corevalidate.go
+    - internal/compiler/originvalidate/originvalidate.go
+    - internal/compiler/pathoracle/pathoracle.go
+    - internal/compiler/cgen/cgen_program.go
+    - internal/compiler/session/session_phase40_product_test.go
+    - internal/compiler/surfacemanifest/manifest.go
+    - .planning/PRODUCT-ROADMAP.md
+    - .planning/LANGUAGE-MATURITY.md
+key-decisions:
+  - "Keep the scan state scalar and construct the complete product only after the loop; do not add product carries, parameters, resources, or general expression scheduling."
+  - "Keep `lib.longest_line` as a delegating compatibility helper while the executable entry imports `lib.scan` and projects the product itself."
+  - "Admit only three exact current-source successors and retain the previous Phase39 ledger and M007 evidence bytes unchanged."
+  - "Retain z1g, trz, and z1s as dormant until a named consumer demonstrates their recorded trigger."
+patterns-established:
+  - "A completed scalar control-flow body may construct a flat product tail from already-bound scalar values, with each independent consumer validating the same narrow boundary."
+  - "Source inventory evolution uses exact predecessor/successor tuples; historical acceptance corpora remain immutable."
+requirements-completed: [REC-01, REC-02, MOD-08, APP-17, MOD-09, DX-25]
+coverage:
+  - id: D1
+    description: "The actual longest_line source imports the shared four-metric scanner, projects its result, and preserves the public interpreter/native answer."
+    requirement: MOD-09
+    verification:
+      - kind: integration
+        ref: "TestPhase40SharedScanPublicTracer"
+        status: pass
+    human_judgment: false
+  - id: D2
+    description: "All four scanner fields have independent literal answers and reached metric-specific defects on both engines."
+    requirement: REC-01
+    verification:
+      - kind: unit
+        ref: "TestPhase40ProductLiteralFields; TestPhase40ScanMetricMutationControls"
+        status: pass
+    human_judgment: false
+  - id: D3
+    description: "Flat product validation, imported type identity, and the specialized owner route remain bounded and reject adjacent unsupported forms."
+    requirement: REC-02
+    verification:
+      - kind: unit
+        ref: "Plan40-01/02/03 exact selectors; TestPhase40InstalledProductSurface"
+        status: pass
+    human_judgment: false
+  - id: D4
+    description: "The direct type/function import and projection preserve nominal identity through the bounded file-owner route."
+    requirement: APP-17
+    verification:
+      - kind: integration
+        ref: "TestPhase40SharedScanPublicTracer; TestPhase40SharedScanSourceIdentity"
+        status: pass
+    human_judgment: false
+  - id: D5
+    description: "Two independent historical-source consumers admit exactly two replacements and the new scanner while rejecting every named ledger defect."
+    requirement: MOD-08
+    verification:
+      - kind: unit
+        ref: "TestPhase40FixtureLedgerAdmissions; TestPhase40FixtureLedgerControls"
+        status: pass
+    human_judgment: false
+  - id: D6
+    description: "Installed `surface --json` describes the admitted product boundary and its refusals with drift and overclaim controls."
+    requirement: DX-25
+    verification:
+      - kind: integration
+        ref: "TestPhase40InstalledProductSurface"
+        status: pass
+    human_judgment: false
+duration: 55min
+completed: 2026-10-20
+status: complete
+---
+
+# Phase 40 Plan 04: Shared ScanStats and product types Summary
+
+**One ordinary-source scan now computes all four `ScanStats` fields in a scalar loop and powers the real `longest_line` owner route through direct product projection.**
+
+## Performance
+
+- **Duration:** 55 min
+- **Started:** 2026-10-20T04:11:11Z
+- **Completed:** 2026-10-20T05:05:44Z
+- **Tasks:** 3
+- **Files modified:** 37
+
+## Accomplishments
+
+- Added `lib.scan` with one byte-reading scalar loop for LF lines, ASCII-whitespace words, raw bytes, and maximum LF-excluded line length. It constructs the complete four-field product after the loop from bound counters.
+- Routed the actual `longest_line` entry through explicit `ScanStats` and `scan` imports and direct `longest_line_bytes` projection before owner release; the retained scalar helper delegates to the shared scan.
+- Established 120 literal field results, 14 reached metric-specific engine mutants, 24 public matrix subjects, eight public mutation subjects, ten physical-cleanup subjects, and four-field O0/O3/O3-LTO native projections.
+- Added exact three-row source successor admission in two independent consumers, preserving Phase39 historical ledger and acceptance bytes and M007 archive, raw-phase, golden, and receipt paths.
+- Updated the installed product surface, live maturity census (172 programs, 5,695 lines, maximum 193), roadmap, and transition evidence with named local checks and explicit remaining limits.
+
+## Task Commits
+
+Each task retained separate RED evidence and implementation commits:
+
+1. **Task 1: Run longest_line through the real shared four-metric source scan** — `7a78ac7a` (RED), `2e6a9a7e` (composition RED), `ee9a3f96` (GREEN); authorized amendment `bdb2ed49` scopes the required composition repair.
+2. **Task 2: Pin all metric answers and reached defects on the actual scanner** — `dfa619f1` (RED), `faf86c11` (GREEN).
+3. **Task 3: Admit exact source successors and publish the checked boundary** — `27974927` (ledger RED), `10cc7b6a` (surface RED), `d61ae273` (restore native tracer), `ea5bd8ea` (GREEN).
+
+**Plan metadata:** captured by the final documentation commit recorded in the execution receipt and repository history.
+
+Five RED evidence records were independently classified `RED_EVIDENCE_OK`, including the scalar-loop/product-tail composition and installed-surface cases.
+
+## Files Created/Modified
+
+- `examples/longest_line/lib/scan.schway` — the shared source implementation and four-field product construction.
+- `examples/longest_line/lib/longest_line.schway`, `examples/longest_line/longest_line.schway` — compatibility delegation and direct public product consumption.
+- `internal/compiler/syntax/parser.go`, `internal/compiler/check/scalar.go`, and core/origin/path/C17 consumers — narrow support for a complete product tail after scalar control flow.
+- Phase40 and current Phase39 tests, `testdata/phase40/new-fixture-ledger.json`, and independent Phase34/36 successor controls — numeric, mutation, public, physical, identity, and inventory evidence.
+- `.planning/PRODUCT-ROADMAP.md`, `.planning/LANGUAGE-MATURITY.md`, and `40-TRANSITION.md` — current capability boundary, census, seed dispositions, and next-capability recommendations.
+
+## Decisions Made
+
+The source loop remains scalar, with no product loop carry or product parameter. All four fields are constructed after the loop. The executable entry imports and projects the shared product directly; the old helper remains only as a compatibility delegate. Inventory consumers admit exact source tuples without rewriting historical corpora. The transition retains z1g, trz, and z1s as dormant because no measured trigger was found.
+
+## Deviations from Plan
+
+### Authorized scope amendment and correctness fixes
+
+**1. Narrow scalar-loop/product-tail composition support**
+- **Found during:** Task 1, after the classified source tracer RED.
+- **Issue:** The parser selected the scalar loop body form and rejected the required complete `ScanStats` tail with `syntax.expected_linear_result`.
+- **Fix:** Added focused RED coverage, then the narrowly scoped parser/checker/core/origin/path/interpreter/C17 support needed to construct a flat product after the loop. Product carries, parameters, resources, and general scheduling remain refused.
+- **Files modified:** `internal/compiler/syntax/parser.go`, `internal/compiler/check/scalar.go`, `internal/compiler/corevalidate/corevalidate.go`, `internal/compiler/originvalidate/originvalidate.go`, `internal/compiler/pathoracle/pathoracle.go`, `internal/compiler/cgen/cgen_program.go`, with focused tests.
+- **Verification:** Composition peers and affected local/import/owner regressions passed; the actual tracked-source public tracer passed on interpreter and native routes.
+- **Committed in:** `bdb2ed49`, `2e6a9a7e`, `ee9a3f96`, and follow-up compiler/test changes in `faf86c11`.
+
+**2. Restored a required bounded native tracer selector**
+- **Found during:** Task 1 verification.
+- **Issue:** The exact preceding Plan40-01 verification selected `TestPhase40LocalProductNativeTracer`, which had been removed by Plan40-03, leaving an empty selector instead of native evidence.
+- **Fix:** Restored the bounded C17 O0 local-product tracer and required an explicit PASS record.
+- **Files modified:** `internal/compiler/native/native_phase40_product_test.go`.
+- **Verification:** The exact Plan40-01 selector ran the restored root successfully; no `[no tests to run]` marker remained.
+- **Committed in:** `d61ae273`.
+
+**Total deviations:** 2 scoped implementation/validation adjustments. The source-composition change was authorized by the dated execution amendment; neither adjustment widens the language boundary beyond the plan's required witness.
+
+## Verification
+
+The three exact Plan40-04 task selectors passed with all required roots present and no skipped subjects. The exact bounded Plan40-01/02/03 selectors passed, as did the five current-source Phase39 roots, Phase28 entry-class and Phase30 frozen-golden roots, and the live maturity census. The public scan tracer returned the independently expected `4\n` in both engines. The installed surface was exercised through `go run ./cmd/schway surface --json`. No broad package sweep or remote job was run.
+
+The actual native scanner projections passed at O0, O3, and O3-LTO for all four fields. Physical read/free/close observers and sanitizer controls passed. Each independent Phase34/36 consumer rejected all twelve named defects and retained its faithful baseline. No selected root skipped.
+
+## Issues Encountered
+
+The missing product-tail composition and a native product-tail emission issue were exposed by RED evidence and fixed within the authorized narrow boundary. Updating live Phase28/30/34/36 consumers was needed to recognize the exact current source successors; frozen golden and historical receipt bytes were not regenerated. All affected focused regressions passed.
+
+The SDK advanced the plan, recorded its metric/session/decisions, and updated roadmap and requirement traceability. Its progress updater found no `Progress:` body line, and requirement checkbox parsing did not match the bold requirement titles, so those two surfaces were left unchanged rather than reconstructed or manually inferred.
+
+## User Setup Required
+
+None — no external service or dependency configuration is required.
+
+## Next Phase Readiness
+
+Phase41 can import the same `lib.scan` implementation for `wc`. Its Unit file-entry and explicit-output route remain unadmitted; Phase41 must first pin the success, file-error, write-error, partial-output, output-limit, and cleanup contract. Phase42 owns final same-source macOS/Ubuntu receipts. MOD-08's unclassified deterministic probe remains unresolved, and no cold/warm latency distribution or human-readability result is claimed.
+
+## Deferred Issues
+
+- MOD-08's deterministic `unclassified` probe remains visibly unresolved pending a concrete predicate; no result is inferred.
+- Final dual-host acceptance receipts remain owned by EVD-18 in Phase42.
+- Cold/warm latency and independent human-readability claims remain unmeasured.
+
+---
+*Phase: 40-shared-scanstats-and-product-types*
+*Completed: 2026-10-20*
+
+## Self-Check: PASSED
+
+The summary and required source, ledger, and transition artifacts exist. All ten recorded plan commits are ancestors of the current plan head.

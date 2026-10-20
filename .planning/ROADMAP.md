@@ -91,7 +91,7 @@ Plans:
 - [x] 40-03-PLAN.md
 
 **Wave 4** *(blocked on Wave 3 completion)*
-- [ ] 40-04-PLAN.md
+- [x] 40-04-PLAN.md
 
 **Owner / next action:** Language/checker owner chooses canonical product syntax and core representation; module owner derives explicit imported identity; execution/lifetime peers implement the narrow route with the running utility as acceptance witness. These are responsibilities for one implementer, not new teams.
 
