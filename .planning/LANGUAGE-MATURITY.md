@@ -31,6 +31,29 @@ must separately derive owner/output composition. Reject resource/view/pointer
 fields, hidden origins, partial products and product loop carries in the first
 slice. Existing file/byte/lifetime guarantees do not prove these future facts.
 
+### Phase 39 Plan 01 focused implementation note — 2026-10-19
+
+**Source inspection:** `examples/longest_line/lib/longest_line.schway` now owns
+the LF-delimited raw-byte maximum scan, and the entry composes it through the
+existing bounded FileBytes acquire/view/release route. The adapter, header and
+binding manifest are exact copies of the established CRC binding. No compiler
+semantics or file authority changed.
+
+**Newly executed local evidence:** the focused Phase 39 tracer, literal matrix,
+reached mutation, helper and binding identity roots passed. The public matrix
+ran all 10 fixed vectors on both engines; faithful source passed before both
+wrong-delimiter and dropped-final-suffix mutants ran on both engines and
+returned values different from the independent `4` answer. The Phase 28 and
+Phase 30 live-census/golden roots and `TestLanguageMaturityCountsAreCurrent`
+passed with exactly the two new source paths admitted and the historical golden
+unchanged. These results are limited to the named focused local checks; they
+are not full-suite, race, hosted, security-review, or human-readability
+evidence. Plan 02 still owns file-cap/error tuples and physical cleanup, so
+APP-16 remains incomplete. The existing M007 receipt scope remains historical,
+and cold/warm whole-loop latency remains unmeasured. This dated note supplements
+the 2026-10-19 source-review snapshot; it does not reclassify that snapshot as a
+new full review.
+
 Whole-program source imports remain separate from B1/DX-06/D-13-02b contracts.
 Streaming, JSON, network protocols, general strings/collections, concurrency
 and package/version semantics still need named consumers and independent
@@ -353,7 +376,7 @@ language specification.
 
 ## Corpus and guard census
 
-Corpus: **169 `.schway` programs, 5,551 lines total** (~33 lines average,
+Corpus: **171 `.schway` programs, 5,632 lines total** (~33 lines average,
 193-line maximum). These counts match the current machine-checked tree; the
 corpus predominantly contains focused semantic fixtures, not applications.
 

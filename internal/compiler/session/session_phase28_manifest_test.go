@@ -478,6 +478,26 @@ var phase28NewlyAddedEntries = map[string]phase28ManifestEntry{
 		EntryShape:     "single-root",
 		Entry:          "crc32",
 	},
+	// 2026-10-19 (Phase 39, plan 39-01): scalar longest_line entry and library
+	// use only the established manifest-less inventory routes here; the public
+	// file behavior is pinned by the Phase 39 tracer and answer tests.
+	"examples/longest_line/longest_line.schway": {
+		Path:           "examples/longest_line/longest_line.schway",
+		Check:          phase28Class{},
+		Build:          phase28Class{Exit: 3, Code: "native.build_failed"},
+		InterpreterRun: phase28Class{Exit: 64, Code: "tool.run_input_required"},
+		NativeRun:      phase28Class{Exit: 64, Code: "tool.run_input_required"},
+		EntryShape:     "unchecked",
+	},
+	"examples/longest_line/lib/longest_line.schway": {
+		Path:           "examples/longest_line/lib/longest_line.schway",
+		Check:          phase28Class{},
+		Build:          phase28Class{Exit: 3, Code: "native.build_failed"},
+		InterpreterRun: phase28Class{Exit: 64, Code: "tool.run_input_required"},
+		NativeRun:      phase28Class{Exit: 64, Code: "tool.run_input_required"},
+		EntryShape:     "single-root",
+		Entry:          "longest_line",
+	},
 	// 2026-10-14 (Phase 36, plan 36-06): repeated helper-call route witnesses.
 	"examples/helper_calls/crc_step.schway": {
 		Path:           "examples/helper_calls/crc_step.schway",

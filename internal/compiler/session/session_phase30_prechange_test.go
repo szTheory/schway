@@ -85,6 +85,9 @@ var phase30NewCommittedPaths = map[string]bool{
 	"examples/crc32/crc_low.schway": true,
 	// 2026-10-16 (Phase 37, plan 37-09): shared CRC32 library source.
 	"examples/crc32/lib/crc32.schway": true,
+	// 2026-10-19 (Phase 39, plan 39-01): scalar longest_line entry and library.
+	"examples/longest_line/longest_line.schway":     true,
+	"examples/longest_line/lib/longest_line.schway": true,
 	// 2026-10-14 (Phase 36, plan 36-06): repeated helper-call examples.
 	"examples/helper_calls/crc_step.schway": true,
 	"examples/helper_calls/importer.schway": true,
