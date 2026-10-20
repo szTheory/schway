@@ -1025,3 +1025,29 @@ func TestPhase37Phase34AdditionLedgerControls(t *testing.T) {
 		})
 	}
 }
+
+func phase34RequirePhase39FixtureLedgerAdmission(t *testing.T) {
+	t.Helper()
+	corpus := phase34LoadCorpus(t)
+	frozen := phase34EntryPaths(corpus.Entries)
+	phase36 := phase34LoadNewFixtureLedger(t)
+	phase37 := phase34LoadPhase37FixtureLedger(t)
+	tracked := phase34CurrentTrackedSchwayPaths(t)
+	var additions []string
+	for _, path := range tracked {
+		if !phase34Contains(frozen, path) {
+			additions = append(additions, path)
+		}
+	}
+	if problems := phase34AdditionProblems(frozen, phase36, phase37, additions); len(problems) != 0 {
+		t.Fatalf("Phase34 consumer rejected the committed Phase39 source additions: %s", strings.Join(problems, "; "))
+	}
+}
+
+func TestPhase39FixtureLedgerAdmissions(t *testing.T) {
+	phase34RequirePhase39FixtureLedgerAdmission(t)
+}
+
+func TestPhase39FixtureLedgerControls(t *testing.T) {
+	phase34RequirePhase39FixtureLedgerAdmission(t)
+}
