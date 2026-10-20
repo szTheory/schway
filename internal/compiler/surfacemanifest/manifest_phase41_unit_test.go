@@ -60,7 +60,7 @@ func phase41UnitOwnerRouteSurfaceIssues(manifest Manifest) []string {
 		issues = append(issues, "Unit type omits its explicit file-output behavior")
 	}
 	fileLimit, fileLimitFound := phase40ProductSurfaceEntry(manifest.Restrictions, "filebytes_limit")
-	if !fileLimitFound || !phase40HasSurfaceText(fileLimit.Constraints, "no universal 65536-byte FileBytes language limit") {
+	if !fileLimitFound || !phase40HasSurfaceText(fileLimit.Constraints, "does not publish a universal 65536-byte FileBytes language limit") {
 		issues = append(issues, "file input cap is incorrectly described as universal")
 	}
 	outputLimit, outputLimitFound := phase40ProductSurfaceLimit(manifest.Limits, "application.output_bytes")
