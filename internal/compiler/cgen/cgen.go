@@ -178,6 +178,8 @@ func EmitApplication(program core.Program) (string, error) {
 var (
 	bypassPhase40CoreValidationForTest         bool
 	disablePhase40LocalProductAdmissionForTest bool
+	phase40ProductWorkLimitForTest             int
+	phase40ProductWorkObservedForTest          int
 )
 
 // validateLocalProductFacts is filled by the C emitter's independent product

@@ -111,6 +111,29 @@ func EmitProgramForTest(program core.Program) (string, error) {
 	return emitProgram(program, false)
 }
 
+// ProductWorkAdmissionObservedForTest reports only the local admission pass,
+// allowing a caller test to prove that emission also reserves its own visits.
+func ProductWorkAdmissionObservedForTest(program core.Program) int {
+	rawCells := 0
+	if err := preflightProductFacts(program, &rawCells); err != nil {
+		return 0
+	}
+	work, _ := validateLocalProductFactsWithLimit(program, rawCells, 0)
+	return work.Observed()
+}
+
+// SetPhase40ProductWorkLimitForTest forces a single Emit* call to use a
+// smaller product-work reservation. Callers must restore it immediately.
+func SetPhase40ProductWorkLimitForTest(limit int) (restore func()) {
+	previous := phase40ProductWorkLimitForTest
+	phase40ProductWorkLimitForTest = limit
+	return func() { phase40ProductWorkLimitForTest = previous }
+}
+
+// Phase40ProductWorkObservedForTest returns visits from the most recent
+// public Emit* call.
+func Phase40ProductWorkObservedForTest() int { return phase40ProductWorkObservedForTest }
+
 // SetDisableFileBytesProductRouteEmitterForTest installs the Phase 40 product
 // owner emitter fault and returns a restore func. Callers MUST defer it.
 func SetDisableFileBytesProductRouteEmitterForTest(disable bool) (restore func()) {

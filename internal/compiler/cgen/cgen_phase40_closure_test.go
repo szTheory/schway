@@ -97,3 +97,30 @@ func TestPhase40CgenAdmissionChecksProductOperandTypeFacts(t *testing.T) {
 		t.Fatalf("disabling only the owning product guard did not change the direct raw boundary outcome: %v", mutantErr)
 	}
 }
+
+func TestPhase40CgenEmissionReservesOwningProductVisits(t *testing.T) {
+	program := phase40CProgram(t, "let count = Count { value: input }\nlet answer = count.value\nanswer")
+	localAdmission := cgen.ProductWorkAdmissionObservedForTest(program)
+	if localAdmission <= 0 {
+		t.Fatalf("local cgen admission did not expose a real bounded visit count: %d", localAdmission)
+	}
+	if _, err := cgen.Emit(program); err != nil {
+		t.Fatalf("baseline product program failed emission: %v", err)
+	}
+	observed := cgen.Phase40ProductWorkObservedForTest()
+	if observed <= localAdmission || observed > core.ProductWorkLimit(core.MaxProductRawCells) {
+		t.Fatalf("C emitter did not charge its own indexing/emission visits after admission: observed=%d local=%d", observed, localAdmission)
+	}
+	setExact := cgen.SetPhase40ProductWorkLimitForTest(observed)
+	if _, err := cgen.Emit(program); err != nil || cgen.Phase40ProductWorkObservedForTest() != observed {
+		setExact()
+		t.Fatalf("exact observed-work reservation failed: err=%v observed=%d want=%d", err, cgen.Phase40ProductWorkObservedForTest(), observed)
+	}
+	setExact()
+	setShort := cgen.SetPhase40ProductWorkLimitForTest(observed - 1)
+	_, err := cgen.Emit(program)
+	setShort()
+	if err == nil || !strings.Contains(err.Error(), "cgen.product_limit") || cgen.Phase40ProductWorkObservedForTest() != observed-1 {
+		t.Fatalf("one-visit-short emitter reservation did not stop at its reached guard: err=%v observed=%d want=%d", err, cgen.Phase40ProductWorkObservedForTest(), observed-1)
+	}
+}
