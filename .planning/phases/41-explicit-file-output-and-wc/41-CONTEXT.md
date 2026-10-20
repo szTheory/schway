@@ -108,6 +108,23 @@ not implement or demonstrate the new route.
   distinction, without claiming universal141 or verified capture. A Go
   failing writer alone does not exercise emitted C's `fwrite`/`fflush`.
 
+  **D-07 amendment, 2026-10-20, approved by the user:** The preceding
+  inheritance claim applies at the native process boundary. Direct native
+  execution with SIGPIPE ignored reaches EPIPE/status3 and the exact
+  transport diagnostic. The tested Go1.24 public CLI replaces the inherited
+  disposition during startup; both tested launcher dispositions therefore
+  produce native default SIGPIPE and normalized public141, without a new
+  application diagnostic. Keep `ignored-public` as an explicit Go-boundary
+  control with a positive launcher/disposition witness; do not remove or
+  skip it. Preserve direct ignored-native and emitted-C fault evidence,
+  physical release-before-output, and raw-signal/incomplete-capture/tool125
+  distinctions. Add no production signal-preservation policy or process-wide
+  disposition change. Phase42 checks these paths on macOS and Linux and
+  records any host/runtime-specific difference explicitly. This supersedes
+  only the original assumption of transparent ignored-SIGPIPE inheritance
+  through the Go CLI. See `41-03-CHECKPOINT.md` for the retained failing
+  probe, primary references and the user's approval.
+
 ### Independent evidence and usable feedback
 
 - **D-08:** Independently authored literal answers cover each ASCII

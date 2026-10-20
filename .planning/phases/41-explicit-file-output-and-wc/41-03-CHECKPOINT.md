@@ -1,13 +1,23 @@
 ---
 phase: 41-explicit-file-output-and-wc
 plan: "03"
-status: awaiting-decision
+status: approved
 checkpoint_type: decision
 gate: blocking-human
 date: 2026-10-20
 ---
 
 # Plan 41-03 signal-boundary checkpoint
+
+## Resolution — 2026-10-20
+
+The user answered **"yes"** to the recommendation to document the observed
+Go boundary and continue, preserving current runtime behavior. The narrow
+D-07 amendment is approved and recorded in41-CONTEXT.md,41-03-PLAN.md and
+41-VALIDATION.md. Resume task2 from retained edits, then complete task3;
+do not replay committed task1 or add a signal-preservation mechanism.
+The checkpoint and failed probe below describe the state at the decision;
+they remain historical evidence rather than passing task receipts.
 
 Task 1 is committed as `cf26eb75`; its exact public byte/mutation group reached
 58 subjects. Tasks 2 and 3 are incomplete. Task 2 test edits remain in the
@@ -45,7 +55,7 @@ The installed `/usr/local/go/src/runtime/signal_unix.go` was inspected; host
 `go version` is `go1.24.0 darwin/arm64`. This is local evidence, not final
 two-host coverage or a guarantee about every future Go runtime.
 
-## Recommended amendment, pending approval
+## Recommendation presented at the checkpoint
 
 Keep D-06's native disposition-dependent output behavior. Narrow D-07's
 inheritance claim to the actual native process boundary:
@@ -84,8 +94,8 @@ verification remain outstanding.
 
 The executor returned `Gate: blocking-human`. The execute-phase workflow's
 checkpoint carve-out says to **"never auto-approve or auto-select"** that gate,
-including in auto mode. This checkpoint therefore awaits the user's choice;
-the recommendation above is not an adopted amendment.
+including in auto mode. At that point the checkpoint awaited the user's
+choice; the resolution above records the subsequent explicit approval.
 
 User config/cache/state changes are preserved. No remote action, new
 dependency, production signal change, or phase completion was performed.

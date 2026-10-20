@@ -5,11 +5,11 @@ milestone_name: Composable Byte Scans and File Utilities
 current_phase: 41
 current_phase_name: Explicit file output and wc
 status: executing
-stopped_at: Phase 41 Plan 03 blocking-human SIGPIPE boundary decision; Task 1 committed, Task 2 edits retained
-last_updated: "2026-10-20T20:18:22.499Z"
+stopped_at: User approved narrow D-07 Go signal-boundary amendment; resuming Plan 41-03 Task 2
+last_updated: "2026-10-20T20:29:20.710Z"
 last_activity: 2026-10-20
 last_activity_desc: Phase 41 execution started
-state_head: cf26eb7560d262353f0cf20668596e1ccb436ed3
+state_head: 0e6d4e12bd187b45bf2ebc088d228c1b047de9c8
 progress:
   total_phases: 4
   completed_phases: 2
@@ -1278,8 +1278,8 @@ still has. Grade requirements against the tree, not the wiring diagram.
 
 ## Session Continuity
 
-Last session: 2026-10-20T20:18:21.874Z
-Stopped at: Phase 41 Plan 03 blocking-human SIGPIPE boundary decision; Task 1 committed, Task 2 edits retained
+Last session: 2026-10-20T20:29:20.273Z
+Stopped at: User approved narrow D-07 Go signal-boundary amendment; resuming Plan 41-03 Task 2
 Resume file: .planning/phases/41-explicit-file-output-and-wc/41-03-CHECKPOINT.md
 Next action: `$gsd-discuss-phase 41` — Phase40 is complete (5/5 plans,37/37 truths,6 requirements); actual diagnostic UAT is approved. Phase39/40 verification passes. Phase41 owns the Unit/output failure table and wc; Phase42 owns final same-source hosted evidence. Review the remaining plan allocation and retain constructor literals as future polish. Preserve config/cache and historical receipts; no remote action is authorized.
 

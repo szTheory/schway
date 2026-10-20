@@ -85,8 +85,14 @@ physical observation; event agreement alone is insufficient.
 Required output controls distinguish prior complete cap-accepted chunks from
 arbitrary transport-accepted prefixes; failing prefix flush overrides cap
 diagnosis. Native success checks final fflush. Default SIGPIPE evidence-disabled
-public141, ignored-SIGPIPE EPIPE/3 and raw-child-SIGPIPE/wrapper125 are separate
-subjects; real pipe prefix lengths/visibility timing are not portable promises.
+public141, direct ignored-native EPIPE/3 and raw-child-SIGPIPE/wrapper125 are
+separate subjects. Under the user-approved 2026-10-20 D-07 amendment, retain
+`ignored-public` as a positive Go-startup-boundary control: the tested Go1.24
+CLI replaces inherited ignored SIGPIPE and produces public141. No production
+signal policy is added. Phase42 checks both hosts and records any runtime/host
+difference explicitly. See41-03-CHECKPOINT.md; its old-contract failure stays
+historical and does not become a passing receipt. Real pipe prefix lengths/
+visibility timing are not portable promises.
 Physical success/output-failure discharge excludes the named inherited
 pre-release abort-like checked-defect exception. No general unwinder is added.
 
