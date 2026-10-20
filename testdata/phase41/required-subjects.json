@@ -254,6 +254,71 @@
         "scripts/verify-phase41.sh",
         "testdata/phase41/required-subjects.json"
       ]
+    },
+    "41-02-01": {
+      "packages": [
+        {
+          "package": "./internal/compiler/session",
+          "import_path": "github.com/szTheory/schway/internal/compiler/session",
+          "roots": [
+            {
+              "name": "TestPhase41UnitGenericRouteTracer",
+              "completed": [
+                "TestPhase41UnitGenericRouteTracer",
+                "TestPhase41UnitGenericRouteTracer/generic-interpreter",
+                "TestPhase41UnitGenericRouteTracer/generic-native",
+                "TestPhase41UnitGenericRouteTracer/zero-writes-interpreter",
+                "TestPhase41UnitGenericRouteTracer/zero-writes-native"
+              ]
+            },
+            {
+              "name": "TestPhase41PreReleaseDefectLimit",
+              "completed": [
+                "TestPhase41PreReleaseDefectLimit",
+                "TestPhase41PreReleaseDefectLimit/pre-release-defect-interpreter",
+                "TestPhase41PreReleaseDefectLimit/pre-release-defect-native"
+              ]
+            }
+          ]
+        },
+        {
+          "package": "./cmd/schway",
+          "import_path": "github.com/szTheory/schway/cmd/schway",
+          "roots": [
+            {
+              "name": "TestPhase41WCPublicTracer",
+              "completed": [
+                "TestPhase41WCPublicTracer",
+                "TestPhase41WCPublicTracer/interpreter",
+                "TestPhase41WCPublicTracer/native",
+                "TestPhase41WCPublicTracer/legacy-u64"
+              ]
+            }
+          ]
+        }
+      ],
+      "source_files": [
+        "examples/longest_line/wc.schway",
+        "examples/longest_line/lib/scan.schway",
+        "examples/longest_line/adapter.c",
+        "examples/longest_line/adapter.h",
+        "examples/longest_line/file_bytes.bindings.json",
+        "internal/compiler/session/session_phase41_unit_test.go",
+        "internal/compiler/syntax/parser.go",
+        "internal/compiler/check/check.go",
+        "internal/compiler/corevalidate/corevalidate.go",
+        "internal/compiler/originvalidate/originvalidate.go",
+        "internal/compiler/pathoracle/pathoracle.go",
+        "internal/compiler/interp/interp.go",
+        "internal/compiler/cgen/cgen.go",
+        "internal/compiler/cgen/cgen_program.go",
+        "internal/compiler/session/session.go",
+        "internal/compiler/native/native_app.go",
+        "cmd/schway/main.go",
+        "cmd/schway/main_phase41_wc_test.go",
+        "scripts/verify-phase41.sh",
+        "testdata/phase41/required-subjects.json"
+      ]
     }
   }
 }
