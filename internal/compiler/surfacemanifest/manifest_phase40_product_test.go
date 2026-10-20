@@ -174,6 +174,13 @@ func TestPhase40LocalProductSurface(t *testing.T) {
 	}
 }
 
+func TestPhase40ProductWorkManifestUsesExactContract(t *testing.T) {
+	limit, ok := phase40ProductSurfaceLimit(Current().Limits, "product.charged_work")
+	if !ok || limit.Value != 262160 || !strings.Contains(limit.Meaning, "min(4*C+16,262160)") {
+		t.Fatalf("manifest does not publish the exact per-peer work contract: %+v", limit)
+	}
+}
+
 func phase40TypeImportSurfaceIssues(manifest Manifest) []string {
 	var issues []string
 	product, found := phase40ProductSurfaceType(manifest.Types, "u64_record")
