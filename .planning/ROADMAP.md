@@ -130,7 +130,7 @@ Plans:
 - [x] 41-03-PLAN.md
 
 **Wave 4** *(blocked on Wave 3 completion)*
-- [ ] 41-04-PLAN.md
+- [x] 41-04-PLAN.md
 
 **Owner / next action:** Application/output and independent execution/lifetime peer owner resolves stream contracts, then admits the narrow Unit route with the `wc` source consumer; utility/DX owner supplies the executable guide and discovery controls.
 

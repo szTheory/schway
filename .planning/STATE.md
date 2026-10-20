@@ -5,16 +5,16 @@ milestone_name: Composable Byte Scans and File Utilities
 current_phase: 41
 current_phase_name: Explicit file output and wc
 status: executing
-stopped_at: Completed 41-03-PLAN.md
-last_updated: "2026-10-20T20:45:59.120Z"
+stopped_at: Completed 41-04-PLAN.md; Phase 41 goal verification remains with parent
+last_updated: "2026-10-20T21:19:50.873Z"
 last_activity: 2026-10-20
 last_activity_desc: Phase 41 execution started
-state_head: 43a34011f6308488b9440cafd7b89868bb2d404c
+state_head: ad8ed29cee67b9b4a208477c31803cea29b62200
 progress:
   total_phases: 4
   completed_phases: 2
   total_plans: 11
-  completed_plans: 10
+  completed_plans: 11
   percent: 50
 ---
 
@@ -671,6 +671,7 @@ subset alone.
 | Phase 41 P01 | 40m | 3 tasks | 24 files |
 | Phase 41 P41-02 | 46 min | 3 tasks | 26 files |
 | Phase 41 P03 | 41min | 3 tasks | 15 files |
+| Phase 41 P04 | 21m | 3 tasks | 16 files |
 
 ## Accumulated Context
 
@@ -998,6 +999,10 @@ decision history; they no longer describe current status.
 - [Phase 41]: Pre-release checked defects remain terminal; evidence does not claim native unwinding or output-failure cleanup.
 - [Phase 41]: D-07 approved 2026-10-20: direct ignored native reaches EPIPE/status 3; Go 1.24 public startup resets inherited ignored SIGPIPE, so both public cases return 141 without production signal preservation.
 - [Phase 41]: Phase 42 owns final-source macOS/Linux confirmation; local Phase 41 receipts do not claim hosted or universal host evidence.
+- [Phase 41]: Installed discovery describes the finite Unit route and keeps adjacent refusals explicit.
+- [Phase 41]: Locatable diagnostics pair the offending form or field with a minimal correction accepted by the checker.
+- [Phase 41]: The clean-checkout guide uses the shared bindings manifest, ignored .schway outputs, and independent tuples for both utilities on both engines.
+- [Phase 41]: Preserve the approved D-07 signal observations without changing production signal policy.
 
 ### Pending Todos
 
@@ -1281,8 +1286,8 @@ still has. Grade requirements against the tree, not the wiring diagram.
 
 ## Session Continuity
 
-Last session: 2026-10-20T20:45:58.838Z
-Stopped at: Completed 41-03-PLAN.md
+Last session: 2026-10-20T21:19:50.570Z
+Stopped at: Completed 41-04-PLAN.md; Phase 41 goal verification remains with parent
 Resume file: None
 Next action: `$gsd-discuss-phase 41` — Phase40 is complete (5/5 plans,37/37 truths,6 requirements); actual diagnostic UAT is approved. Phase39/40 verification passes. Phase41 owns the Unit/output failure table and wc; Phase42 owns final same-source hosted evidence. Review the remaining plan allocation and retain constructor literals as future polish. Preserve config/cache and historical receipts; no remote action is authorized.
 

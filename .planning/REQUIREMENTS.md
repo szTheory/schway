@@ -63,8 +63,8 @@ APP-15 and APP-16 are complete; all remaining entries are pending implementation
 | APP-18 | Phase 41 | Complete |
 | APP-19 | Phase 41 | Complete |
 | APP-20 | Phase 41 | Complete |
-| DX-26 | Phase 41 | Pending |
-| DX-27 | Phase 41 | Pending |
+| DX-26 | Phase 41 | Complete |
+| DX-27 | Phase 41 | Complete |
 | EVD-18 | Phase 42 | Pending |
 
 **Coverage:** 14 active requirements; 14 assigned exactly once; 0 orphaned; 0 duplicate owners. Phase totals: 2 / 6 / 5 / 1. [Roadmap](ROADMAP.md) owns goals, dependencies, observable criteria and scope gates.
