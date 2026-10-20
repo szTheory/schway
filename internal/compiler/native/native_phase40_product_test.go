@@ -24,8 +24,11 @@ type phase40ProductBuild struct {
 	generatedC string
 }
 
-func phase40ProductBuildOwner(t *testing.T, flags []string, instrument bool, adapterMutation func(string) string, cMutation func(string) string) phase40ProductBuild {
+func phase40ProductBuildOwner(t *testing.T, flags []string, projection string, instrument bool, adapterMutation func(string) string, cMutation func(string) string) phase40ProductBuild {
 	t.Helper()
+	if projection != "bytes" && projection != "lines" && projection != "marker" && projection != "tail" {
+		t.Fatalf("unsupported Phase40 owner product projection %q", projection)
+	}
 	root := t.TempDir()
 	for _, relative := range []string{"adapter.c", "adapter.h"} {
 		data, err := os.ReadFile(testsupport.ProjectPath("examples", "longest_line", relative))
@@ -41,8 +44,12 @@ func phase40ProductBuildOwner(t *testing.T, flags []string, instrument bool, ada
 	}
 	entry := filepath.Join(root, "main.schway")
 	library := filepath.Join(root, "lib", "scan.schway")
+	entrySource := strings.Replace(phase40productfixture.Phase40ProductOwnerEntry, "let answer = stats.bytes", "let answer = stats."+projection, 1)
+	if entrySource == phase40productfixture.Phase40ProductOwnerEntry && projection != "bytes" {
+		t.Fatal("Phase40 owner entry projection anchor is absent")
+	}
 	for path, source := range map[string]string{
-		entry:   phase40productfixture.Phase40ProductOwnerEntry,
+		entry:   entrySource,
 		library: phase40productfixture.Phase40FourFieldProductOwnerLibrary,
 	} {
 		if err := os.WriteFile(path, []byte(source), 0o600); err != nil {
@@ -186,9 +193,14 @@ func TestPhase40ProductNativeLowering(t *testing.T) {
 					phase40ProductAssertOutput(t, pure, "1", want)
 				})
 			}
-			owner := phase40ProductBuildOwner(t, lane.flags, false, nil, nil)
 			input := phase40ProductInput(t, "owner-input", []byte("x\nlast"), true)
-			phase40ProductAssertOutput(t, owner.artifact, input.path, "6\n")
+			for _, projection := range []struct{ field, want string }{{"bytes", "6\n"}, {"lines", "2\n"}, {"marker", "3\n"}, {"tail", "4\n"}} {
+				projection := projection
+				t.Run("owner-projection-"+projection.field, func(t *testing.T) {
+					owner := phase40ProductBuildOwner(t, lane.flags, projection.field, false, nil, nil)
+					phase40ProductAssertOutput(t, owner.artifact, input.path, projection.want)
+				})
+			}
 			t.Logf("executed pure four-field projections and imported product-owner route under %s", lane.name)
 		})
 	}
@@ -234,7 +246,7 @@ func phase40ProductAssertPhysical(t *testing.T, run phase39LongestLineRunResult,
 func TestPhase40ProductNativeOwnerCleanup(t *testing.T) {
 	snapshot := phase39LongestLineTrackedSnapshot(t)
 	t.Cleanup(func() { phase39LongestLineAssertSnapshot(t, snapshot) })
-	faithful := phase40ProductBuildOwner(t, phase29Lanes()[0].flags, true, nil, nil)
+	faithful := phase40ProductBuildOwner(t, phase29Lanes()[0].flags, "bytes", true, nil, nil)
 	small := phase40ProductInput(t, "small", []byte("x\nlast"), true)
 	capPath := phase40ProductInput(t, "cap", bytes.Repeat([]byte{'x'}, 65536), true)
 	over := phase40ProductInput(t, "cap-plus-one", bytes.Repeat([]byte{'x'}, 65537), true)
@@ -294,7 +306,7 @@ func TestPhase40ProductNativeOwnerCleanup(t *testing.T) {
 				}
 				t.Logf("reached early-release core refusal with %s", result.Problems[0].Code)
 			case "physical-missing-free-mutant-reached":
-				mutant := phase40ProductBuildOwner(t, phase29Lanes()[0].flags, true, func(adapter string) string {
+				mutant := phase40ProductBuildOwner(t, phase29Lanes()[0].flags, "bytes", true, func(adapter string) string {
 					return phase39LongestLineReplaceOnce(t, adapter, "if (data != NULL) SCHWAY_FILE_BYTES_FREE(data);", "if (data != NULL) (void)data;")
 				}, nil)
 				run := phase40ProductExecutePhysical(t, mutant.artifact, over.path, "none")
@@ -302,7 +314,7 @@ func TestPhase40ProductNativeOwnerCleanup(t *testing.T) {
 				phase40ProductAssertPhysical(t, run, phase39LongestLineReceipt{Allocations: 1, BytesRead: 65537, Opens: 1, Closes: 1, ReadCalls: 1, MaxRequest: 65537})
 				t.Logf("reached physical missing-free mutant with frees=%d", run.Receipt.Frees)
 			case "short-read-mutant-reached":
-				mutant := phase40ProductBuildOwner(t, phase29Lanes()[0].flags, true, func(adapter string) string {
+				mutant := phase40ProductBuildOwner(t, phase29Lanes()[0].flags, "bytes", true, func(adapter string) string {
 					return phase39LongestLineReplaceOnce(t, adapter, "(size_t)SCHWAY_FILE_BYTES_LIMIT + 1u - received);", "(size_t)SCHWAY_FILE_BYTES_LIMIT - received);")
 				}, nil)
 				run := phase40ProductExecutePhysical(t, mutant.artifact, over.path, "none")
@@ -350,7 +362,7 @@ func TestPhase40ProductOwnerSanitizer(t *testing.T) {
 		t.Fatalf("required product-owner sanitizer lane unavailable: clang: %v", err)
 	}
 	flags := append(append([]string(nil), phase29BaseFlags...), "-O1", "-g", "-fno-omit-frame-pointer", "-fsanitize=address,undefined")
-	owner := phase40ProductBuildOwner(t, flags, false, nil, nil)
+	owner := phase40ProductBuildOwner(t, flags, "bytes", false, nil, nil)
 	input := phase40ProductInput(t, "sanitizer-input", []byte("abc\n"), true)
 	t.Run("valid-product-owner", func(t *testing.T) {
 		t.Setenv("ASAN_OPTIONS", phase29LeakOption(1)+":abort_on_error=1")
@@ -359,7 +371,7 @@ func TestPhase40ProductOwnerSanitizer(t *testing.T) {
 		t.Log("faithful four-field product construction, projection and owner release were clean under ASan/UBSan")
 	})
 
-	mutant := phase40ProductBuildOwner(t, flags, false, nil, phase40ProductInjectOOB)
+	mutant := phase40ProductBuildOwner(t, flags, "bytes", false, nil, phase40ProductInjectOOB)
 	if !strings.Contains(mutant.generatedC, "phase40_oob_slot[4]") || !strings.Contains(mutant.generatedC, "schway_value_field_bytes") {
 		t.Fatalf("private sanitizer control did not arm a product-slot out-of-bounds read in generated C")
 	}
