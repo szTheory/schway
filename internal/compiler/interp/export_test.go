@@ -1,5 +1,7 @@
 package interp
 
+import "github.com/szTheory/schway/internal/compiler/core"
+
 // SetPhase40ProductGuardFaultsForTest disables only named admission peers for
 // direct-boundary fault controls. Callers must restore immediately.
 func SetPhase40ProductGuardFaultsForTest(bypassCore, disableLocal bool) (restore func()) {
@@ -11,3 +13,25 @@ func SetPhase40ProductGuardFaultsForTest(bypassCore, disableLocal bool) (restore
 		disablePhase40LocalProductAdmissionForTest = previousLocal
 	}
 }
+
+// ProductWorkAdmissionObservedForTest reports only the independent local
+// admission pass, before Run's interpreter indexes and executes products.
+func ProductWorkAdmissionObservedForTest(program core.Program) int {
+	rawCells := 0
+	if err := preflightProductFacts(program, &rawCells); err != nil {
+		return 0
+	}
+	work, _ := validateLocalProductFactsWithLimit(program, rawCells, 0)
+	return work.Observed()
+}
+
+// SetPhase40ProductWorkLimitForTest forces one Run call to use a smaller
+// product-work reservation. Callers must restore it immediately.
+func SetPhase40ProductWorkLimitForTest(limit int) (restore func()) {
+	previous := phase40ProductWorkLimitForTest
+	phase40ProductWorkLimitForTest = limit
+	return func() { phase40ProductWorkLimitForTest = previous }
+}
+
+// Phase40ProductWorkObservedForTest returns visits from the most recent Run.
+func Phase40ProductWorkObservedForTest() int { return phase40ProductWorkObservedForTest }

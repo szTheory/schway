@@ -86,3 +86,30 @@ func TestPhase40InterpreterAdmissionChecksProductOperandTypeFacts(t *testing.T) 
 		t.Fatalf("disabling only the owning product guard did not change the direct raw boundary outcome: %v", mutantErr)
 	}
 }
+
+func TestPhase40InterpreterExecutionReservesOwningProductVisits(t *testing.T) {
+	program := phase40InterpProgram(t, "let count = Count { value: input }\nlet answer = count.value\nanswer")
+	localAdmission := interp.ProductWorkAdmissionObservedForTest(program)
+	if localAdmission <= 0 {
+		t.Fatalf("local interpreter admission did not expose a real bounded visit count: %d", localAdmission)
+	}
+	if _, err := interp.Run(program, "main", "5"); err != nil {
+		t.Fatalf("baseline product program failed execution: %v", err)
+	}
+	observed := interp.Phase40ProductWorkObservedForTest()
+	if observed <= localAdmission || observed > core.ProductWorkLimit(core.MaxProductRawCells) {
+		t.Fatalf("interpreter did not charge its own indexing/execution visits after admission: observed=%d local=%d", observed, localAdmission)
+	}
+	setExact := interp.SetPhase40ProductWorkLimitForTest(observed)
+	if _, err := interp.Run(program, "main", "5"); err != nil || interp.Phase40ProductWorkObservedForTest() != observed {
+		setExact()
+		t.Fatalf("exact observed-work reservation failed: err=%v observed=%d want=%d", err, interp.Phase40ProductWorkObservedForTest(), observed)
+	}
+	setExact()
+	setShort := interp.SetPhase40ProductWorkLimitForTest(observed - 1)
+	_, err := interp.Run(program, "main", "5")
+	setShort()
+	if err == nil || !strings.Contains(err.Error(), "interp.product_limit") || interp.Phase40ProductWorkObservedForTest() != observed-1 {
+		t.Fatalf("one-visit-short interpreter reservation did not stop at its reached guard: err=%v observed=%d want=%d", err, interp.Phase40ProductWorkObservedForTest(), observed-1)
+	}
+}
