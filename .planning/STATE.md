@@ -5,16 +5,16 @@ milestone_name: Composable Byte Scans and File Utilities
 current_phase: 40
 current_phase_name: Shared ScanStats and product types
 status: executing
-stopped_at: Phase 40 context gathered; auto-advance to planning
-last_updated: "2026-10-20T01:55:06.426Z"
+stopped_at: Completed 40-01-PLAN.md
+last_updated: "2026-10-20T02:49:22.836Z"
 last_activity: 2026-10-19
-last_activity_desc: Phase 39 complete, transitioned to Phase 40
-state_head: 6c36a55e076f060c8ce6bc0506b302077663b4de
+last_activity_desc: Phase 40 execution started
+state_head: 4dd723b806bb9fc56c953a4b6d5ad3c6d15e4001
 progress:
   total_phases: 4
   completed_phases: 1
   total_plans: 6
-  completed_plans: 2
+  completed_plans: 3
   percent: 25
 ---
 
@@ -56,7 +56,7 @@ See: .planning/PROJECT.md (updated 2026-10-19)
 **Core value:** Give AI agents and human reviewers the shortest reliable path
 from intent to sound, reproducible evidence without wasting iteration time or
 hiding runtime costs.
-**Current focus:** Phase 39 — Scalar longest_line
+**Current focus:** Phase 40 — Shared ScanStats and product types
 
 M007 closes EVD-17 with retained39305431405/1 receipts at1058d299/D096. Earlier M006 receipts retain their historical scope; final closeout checks preserve the M007 binding.
 
@@ -124,10 +124,10 @@ plans.
 
 ## Current Position
 
-Phase: 40 (Shared ScanStats and product types) — READY TO EXECUTE
-Plan: Not started
+Phase: 40 (Shared ScanStats and product types) — EXECUTING
+Plan: 2 of 4
 Status: Ready to execute
-Last activity: 2026-10-19 — Phase 39 complete, transitioned to Phase 40
+Last activity: 2026-10-19 — Phase 40 execution started
 
 ## M008 activation — 2026-10-19
 
@@ -662,6 +662,7 @@ subset alone.
 | Phase 37.2 P04 | 15min | 3 tasks | 6 files |
 | Phase 39 P01 | 10 min | 3 tasks | 11 files |
 | Phase 39 P02 | 14min | 3 tasks | 7 files |
+| Phase 40 P01 | 51m | 3 tasks | 36 files |
 
 ## Accumulated Context
 
@@ -967,6 +968,9 @@ decision history; they no longer describe current status.
 - [Phase 39]: Complete APP-15 in Plan 01; leave APP-16 to Plan 02 cap, error, and physical-cleanup evidence.
 - [Phase 39]: Keep longest_line byte counting in ordinary Schway source through the existing bounded FileBytes adapter.
 - [Phase 39]: Keep Phase34 and Phase36 fixture-ledger validators independent while admitting the exact hash-pinned Phase39 paths.
+- [Phase 40]: Local products use additive optional lang.core/1 facts so legacy /0 and /1 JSON remains stable.
+- [Phase 40]: Products are immutable nominal U64 slot values; C17 structs are internal and carry no external ABI promise.
+- [Phase 40]: Product imports, parameters, and owner routes remain refused until their assigned plans.
 
 ### Pending Todos
 
@@ -1250,9 +1254,9 @@ still has. Grade requirements against the tree, not the wiring diagram.
 
 ## Session Continuity
 
-Last session: 2026-10-20T01:14:25.520Z
-Stopped at: Phase 40 context gathered; auto-advance to planning
-Resume file: .planning/phases/40-shared-scanstats-and-product-types/40-CONTEXT.md
+Last session: 2026-10-20T02:49:22.788Z
+Stopped at: Completed 40-01-PLAN.md
+Resume file: None
 Next action: `$gsd-new-milestone` with fresh requirements. M007 is archived; preserve its receipt-bound phase/audit paths, two metadata limitations, six carried acknowledgments, config/cache/private sibling and immutable failed histories. No further remote action is authorized.
 
 Routing resolution — 2026-10-10 (historical; superseded by the M006 line above): the Phase 27 routing notes below describe M005 and are complete.
