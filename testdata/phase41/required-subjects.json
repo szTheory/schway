@@ -732,6 +732,97 @@
         "scripts/verify-phase41.sh",
         "testdata/phase41/required-subjects.json"
       ]
+    },
+    "41-03-01": {
+      "packages": [
+        {
+          "package": "./cmd/schway",
+          "import_path": "github.com/szTheory/schway/cmd/schway",
+          "roots": [
+            {
+              "name": "TestPhase41WCIndependentByteAnswers",
+              "completed": [
+                "TestPhase41WCIndependentByteAnswers",
+                "TestPhase41WCIndependentByteAnswers/empty/interpreter",
+                "TestPhase41WCIndependentByteAnswers/empty/native",
+                "TestPhase41WCIndependentByteAnswers/one-byte/interpreter",
+                "TestPhase41WCIndependentByteAnswers/one-byte/native",
+                "TestPhase41WCIndependentByteAnswers/lf-only/interpreter",
+                "TestPhase41WCIndependentByteAnswers/lf-only/native",
+                "TestPhase41WCIndependentByteAnswers/ascii-separator-09/interpreter",
+                "TestPhase41WCIndependentByteAnswers/ascii-separator-09/native",
+                "TestPhase41WCIndependentByteAnswers/ascii-separator-10/interpreter",
+                "TestPhase41WCIndependentByteAnswers/ascii-separator-10/native",
+                "TestPhase41WCIndependentByteAnswers/ascii-separator-11/interpreter",
+                "TestPhase41WCIndependentByteAnswers/ascii-separator-11/native",
+                "TestPhase41WCIndependentByteAnswers/ascii-separator-12/interpreter",
+                "TestPhase41WCIndependentByteAnswers/ascii-separator-12/native",
+                "TestPhase41WCIndependentByteAnswers/ascii-separator-13/interpreter",
+                "TestPhase41WCIndependentByteAnswers/ascii-separator-13/native",
+                "TestPhase41WCIndependentByteAnswers/ascii-separator-32/interpreter",
+                "TestPhase41WCIndependentByteAnswers/ascii-separator-32/native",
+                "TestPhase41WCIndependentByteAnswers/adjacent-whitespace-09-10-11-12-13-32/interpreter",
+                "TestPhase41WCIndependentByteAnswers/adjacent-whitespace-09-10-11-12-13-32/native",
+                "TestPhase41WCIndependentByteAnswers/final-unterminated-word/interpreter",
+                "TestPhase41WCIndependentByteAnswers/final-unterminated-word/native",
+                "TestPhase41WCIndependentByteAnswers/crlf-lines/interpreter",
+                "TestPhase41WCIndependentByteAnswers/crlf-lines/native",
+                "TestPhase41WCIndependentByteAnswers/nul-bytes/interpreter",
+                "TestPhase41WCIndependentByteAnswers/nul-bytes/native",
+                "TestPhase41WCIndependentByteAnswers/non-ascii-bytes/interpreter",
+                "TestPhase41WCIndependentByteAnswers/non-ascii-bytes/native",
+                "TestPhase41WCIndependentByteAnswers/maximum-lf-bytes/interpreter",
+                "TestPhase41WCIndependentByteAnswers/maximum-lf-bytes/native",
+                "TestPhase41WCIndependentByteAnswers/maximum-non-whitespace-bytes/interpreter",
+                "TestPhase41WCIndependentByteAnswers/maximum-non-whitespace-bytes/native",
+                "TestPhase41WCIndependentByteAnswers/maximum-adjacent-pairs/interpreter",
+                "TestPhase41WCIndependentByteAnswers/maximum-adjacent-pairs/native",
+                "TestPhase41WCIndependentByteAnswers/maximum-minus-one/interpreter",
+                "TestPhase41WCIndependentByteAnswers/maximum-minus-one/native",
+                "TestPhase41WCIndependentByteAnswers/maximum-plus-one/interpreter",
+                "TestPhase41WCIndependentByteAnswers/maximum-plus-one/native"
+              ]
+            },
+            {
+              "name": "TestPhase41WCReachedMutationControls",
+              "completed": [
+                "TestPhase41WCReachedMutationControls",
+                "TestPhase41WCReachedMutationControls/faithful-before/wrong_whitespace/interpreter",
+                "TestPhase41WCReachedMutationControls/faithful-before/wrong_whitespace/native",
+                "TestPhase41WCReachedMutationControls/faithful-before/lost_final_word/interpreter",
+                "TestPhase41WCReachedMutationControls/faithful-before/lost_final_word/native",
+                "TestPhase41WCReachedMutationControls/faithful-before/swapped_output_field/interpreter",
+                "TestPhase41WCReachedMutationControls/faithful-before/swapped_output_field/native",
+                "TestPhase41WCReachedMutationControls/wrong-whitespace-vt11/interpreter",
+                "TestPhase41WCReachedMutationControls/wrong-whitespace-vt11/native",
+                "TestPhase41WCReachedMutationControls/lost-final-word/interpreter",
+                "TestPhase41WCReachedMutationControls/lost-final-word/native",
+                "TestPhase41WCReachedMutationControls/swapped-words-and-bytes-projections/interpreter",
+                "TestPhase41WCReachedMutationControls/swapped-words-and-bytes-projections/native",
+                "TestPhase41WCReachedMutationControls/faithful-after/wrong_whitespace/interpreter",
+                "TestPhase41WCReachedMutationControls/faithful-after/wrong_whitespace/native",
+                "TestPhase41WCReachedMutationControls/faithful-after/lost_final_word/interpreter",
+                "TestPhase41WCReachedMutationControls/faithful-after/lost_final_word/native",
+                "TestPhase41WCReachedMutationControls/faithful-after/swapped_output_field/interpreter",
+                "TestPhase41WCReachedMutationControls/faithful-after/swapped_output_field/native"
+              ]
+            }
+          ]
+        }
+      ],
+      "source_files": [
+        "cmd/schway/main_phase41_wc_test.go",
+        "cmd/schway/main_phase39_longest_line_test.go",
+        "cmd/schway/main_phase40_longest_line_test.go",
+        "cmd/schway/main_phase37_file_run_test.go",
+        "examples/longest_line/wc.schway",
+        "examples/longest_line/lib/scan.schway",
+        "examples/longest_line/adapter.c",
+        "examples/longest_line/adapter.h",
+        "examples/longest_line/file_bytes.bindings.json",
+        "scripts/verify-phase41.sh",
+        "testdata/phase41/required-subjects.json"
+      ]
     }
   }
 }

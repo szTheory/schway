@@ -39,6 +39,11 @@ case "$task" in
 		timeout_seconds=60
 		go_timeout=55s
 		;;
+	41-03-01)
+		package_count=1
+		timeout_seconds=180
+		go_timeout=165s
+		;;
 	*) fail "unknown or not-yet-enabled task id: $task" ;;
 esac
 
@@ -120,6 +125,11 @@ while [ "$package_index" -le "$package_count" ]; do
 			package=./internal/compiler/cgen
 			import_path=github.com/szTheory/schway/internal/compiler/cgen
 			roots='TestPhase41UnitFileEmitterControls TestPhase40ProductEmitterOwnerControls'
+			;;
+		41-03-01:1)
+			package=./cmd/schway
+			import_path=github.com/szTheory/schway/cmd/schway
+			roots='TestPhase41WCIndependentByteAnswers TestPhase41WCReachedMutationControls'
 			;;
 		*) fail "fixed task/package mapping is incomplete for $task package $package_index" ;;
 	esac
