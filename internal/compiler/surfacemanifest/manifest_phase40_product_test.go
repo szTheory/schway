@@ -1,9 +1,16 @@
 package surfacemanifest
 
 import (
+	"context"
+	"encoding/json"
 	"fmt"
+	"os"
+	"os/exec"
 	"strings"
 	"testing"
+	"time"
+
+	"github.com/szTheory/schway/internal/compiler/testsupport"
 )
 
 func phase40ProductSurfaceEntry(entries []Entry, id string) (Entry, bool) {
@@ -305,5 +312,120 @@ func TestPhase40OwnerRouteSurface(t *testing.T) {
 	}
 	if len(seen) != len(children) {
 		t.Fatalf("owner-route surface subjects=%d seen=%d", len(children), len(seen))
+	}
+}
+
+func phase40SharedScanSurfaceIssues(manifest Manifest) []string {
+	issues := append([]string(nil), phase40ProductSurfaceIssues(manifest)...)
+	issues = append(issues, phase40TypeImportSurfaceIssues(manifest)...)
+	issues = append(issues, phase40ProductOwnerSurfaceIssues(manifest)...)
+	scan, found := phase40ProductSurfaceEntry(manifest.Restrictions, "shared_scan_result")
+	if !found {
+		return append(issues, "shared_scan_result is absent")
+	}
+	if scan.Syntax != "fn scan(ByteView) -> ScanStats" {
+		issues = append(issues, "shared scan syntax does not name the actual imported product API")
+	}
+	for _, context := range []string{"imported lib.scan consumer", "specialized file-owner route"} {
+		if !contains(scan.Contexts, context) {
+			issues = append(issues, "shared scan omits context "+context)
+		}
+	}
+	for _, constraint := range []string{
+		"one scalar loop", "each byte once", "constructed after the loop", "lines count LF",
+		"words count", "bytes count every raw byte", "longest_line_bytes excludes LF", "final unterminated suffix",
+	} {
+		if !phase40HasSurfaceText(scan.Constraints, constraint) {
+			issues = append(issues, "shared scan omits constraint "+constraint)
+		}
+	}
+	for _, value := range append(append([]string(nil), scan.Contexts...), scan.Constraints...) {
+		lower := strings.ToLower(value)
+		if strings.Contains(lower, "unit output") || strings.Contains(lower, "product parameter") || strings.Contains(lower, "external abi") {
+			issues = append(issues, "shared scan overstates an unadmitted context: "+value)
+		}
+	}
+	return issues
+}
+
+func phase40InstalledSurface(t *testing.T) Manifest {
+	t.Helper()
+	ctx, cancel := context.WithTimeout(context.Background(), 90*time.Second)
+	defer cancel()
+	command := exec.CommandContext(ctx, "go", "run", "./cmd/schway", "surface", "--json")
+	command.Dir = testsupport.ProjectPath()
+	command.Env = append(os.Environ(), "GOCACHE=/tmp/ai-lang-verification-gocache")
+	output, err := command.CombinedOutput()
+	if err != nil {
+		t.Fatalf("run public schway surface --json route: %v\n%s", err, output)
+	}
+	var manifest Manifest
+	if err := json.Unmarshal(output, &manifest); err != nil {
+		t.Fatalf("decode public surface --json manifest: %v\n%s", err, output)
+	}
+	if manifest.Schema != Schema {
+		t.Fatalf("public surface schema = %q, want %q", manifest.Schema, Schema)
+	}
+	return manifest
+}
+
+func TestPhase40InstalledProductSurface(t *testing.T) {
+	children := []string{
+		"installed-json-route", "complete-record", "explicit-type-import", "shared-scan", "narrow-owner-route",
+		"current-budgets", "refused-neighbors", "stale-manifest-control", "overstated-product-control", "overstated-owner-control",
+	}
+	manifest := phase40InstalledSurface(t)
+	seen := map[string]bool{}
+	for _, child := range children {
+		child := child
+		t.Run(child, func(t *testing.T) {
+			if seen[child] {
+				t.Fatalf("duplicate installed surface subject %q", child)
+			}
+			seen[child] = true
+			candidate := manifest
+			candidate.Restrictions = append([]Entry(nil), manifest.Restrictions...)
+			candidate.Types = append([]TypeEntry(nil), manifest.Types...)
+			switch child {
+			case "stale-manifest-control":
+				for index := range candidate.Restrictions {
+					if candidate.Restrictions[index].ID == "shared_scan_result" {
+						candidate.Restrictions = append(candidate.Restrictions[:index], candidate.Restrictions[index+1:]...)
+						break
+					}
+				}
+				if issues := phase40SharedScanSurfaceIssues(candidate); len(issues) == 0 {
+					t.Fatal("stale installed scan manifest passed the copied-surface controls")
+				}
+				return
+			case "overstated-product-control":
+				for index := range candidate.Types {
+					if candidate.Types[index].ID == "u64_record" {
+						candidate.Types[index].Contexts = append(candidate.Types[index].Contexts, "general product parameters")
+					}
+				}
+				if issues := phase40SharedScanSurfaceIssues(candidate); len(issues) == 0 {
+					t.Fatal("overstated product parameter support passed the copied-surface controls")
+				}
+				return
+			case "overstated-owner-control":
+				for index := range candidate.Restrictions {
+					if candidate.Restrictions[index].ID == "product_owner_route" {
+						candidate.Restrictions[index].Constraints = append(candidate.Restrictions[index].Constraints, "Unit entry is admitted.")
+					}
+				}
+				if issues := phase40SharedScanSurfaceIssues(candidate); len(issues) == 0 {
+					t.Fatal("overstated Unit owner route passed the copied-surface controls")
+				}
+				return
+			default:
+				if issues := phase40SharedScanSurfaceIssues(candidate); len(issues) != 0 {
+					t.Fatalf("installed product surface is inaccurate for %s: %s", child, strings.Join(issues, "; "))
+				}
+			}
+		})
+	}
+	if len(seen) != len(children) {
+		t.Fatalf("installed surface subjects=%d, want %d", len(seen), len(children))
 	}
 }

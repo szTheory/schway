@@ -7,6 +7,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -945,4 +946,108 @@ func findPhase40Function(program core.Program, name string) (core.Function, bool
 		}
 	}
 	return core.Function{}, false
+}
+
+func TestPhase40SharedScanSourceIdentity(t *testing.T) {
+	root := testsupport.ProjectPath()
+	list := exec.Command("git", "-C", root, "ls-files", "--", "examples/longest_line")
+	trackedOutput, err := list.Output()
+	if err != nil {
+		t.Fatalf("enumerate tracked longest_line sources: %v", err)
+	}
+	var tracked []string
+	for _, path := range strings.Fields(string(trackedOutput)) {
+		if strings.HasSuffix(path, ".schway") {
+			tracked = append(tracked, path)
+		}
+	}
+	want := []string{
+		"examples/longest_line/lib/longest_line.schway",
+		"examples/longest_line/lib/scan.schway",
+		"examples/longest_line/longest_line.schway",
+	}
+	if len(tracked) != len(want) {
+		t.Fatalf("tracked longest_line source closure = %v, want exactly %v", tracked, want)
+	}
+	for index := range want {
+		if tracked[index] != want[index] {
+			t.Fatalf("tracked longest_line source[%d]=%q, want %q (closure=%v)", index, tracked[index], want[index], tracked)
+		}
+	}
+
+	read := func(parts ...string) string {
+		t.Helper()
+		path := testsupport.ProjectPath(parts...)
+		data, readErr := os.ReadFile(path)
+		if readErr != nil {
+			t.Fatalf("read tracked source %s: %v", path, readErr)
+		}
+		return string(data)
+	}
+	entry := read("examples", "longest_line", "longest_line.schway")
+	helper := read("examples", "longest_line", "lib", "longest_line.schway")
+	scan := read("examples", "longest_line", "lib", "scan.schway")
+
+	t.Run("entry-imports-and-projects-product-directly", func(t *testing.T) {
+		for _, fragment := range []string{
+			"import lib.scan {\n  type ScanStats\n  fn scan\n}",
+			"let stats = scan(view)",
+			"let result = stats.longest_line_bytes",
+		} {
+			if !strings.Contains(entry, fragment) {
+				t.Errorf("running entry omits direct product witness %q", fragment)
+			}
+		}
+		if strings.Contains(entry, "import lib.longest_line") {
+			t.Fatal("running entry still hides the product behind the compatibility helper")
+		}
+	})
+	t.Run("compatibility-helper-only-delegates", func(t *testing.T) {
+		for _, fragment := range []string{
+			"import lib.scan {\n  type ScanStats\n  fn scan\n}",
+			"let stats = scan(bytes)",
+			"let result = stats.longest_line_bytes",
+		} {
+			if !strings.Contains(helper, fragment) {
+				t.Errorf("compatibility helper omits delegated projection %q", fragment)
+			}
+		}
+		if strings.Contains(helper, "byte_at(") {
+			t.Fatal("compatibility helper retains a second scanner")
+		}
+	})
+	t.Run("single-scalar-loop-then-complete-product", func(t *testing.T) {
+		function := strings.Index(scan, "fn scan(")
+		if function < 0 {
+			t.Fatal("shared scan function is absent")
+		}
+		body := scan[function:]
+		if strings.Count(body, "while index < length {") != 1 || strings.Count(body, "byte_at(") != 1 {
+			t.Fatalf("shared scan does not contain exactly one scalar byte loop/read")
+		}
+		loopEnd := strings.Index(body, "\n  }\n  let retained_after_loop")
+		construction := strings.Index(body, "let stats = ScanStats {")
+		if loopEnd < 0 || construction <= loopEnd {
+			t.Fatal("complete ScanStats construction is not after the scan loop")
+		}
+		fields := []string{"lines: lines", "words: words", "bytes: length", "longest_line_bytes: maximum"}
+		previous := construction
+		for _, field := range fields {
+			at := strings.Index(body[previous:], field)
+			if at < 0 {
+				t.Errorf("post-loop product omits bound field %q", field)
+				continue
+			}
+			previous += at + len(field)
+		}
+		declaration := strings.Index(scan, "record ScanStats {")
+		for _, field := range []string{"lines: U64", "words: U64", "bytes: U64", "longest_line_bytes: U64"} {
+			at := strings.Index(scan[declaration:], field)
+			if declaration < 0 || at < 0 {
+				t.Errorf("ScanStats declaration omits %q", field)
+				continue
+			}
+			declaration += at + len(field)
+		}
+	})
 }
