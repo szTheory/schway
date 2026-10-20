@@ -1,8 +1,8 @@
 ---
 phase: 40-shared-scanstats-and-product-types
-verified: 2026-10-20T07:27:28Z
+verified: 2026-10-20T16:16:30Z
 status: human_needed
-score: 32/32 must-haves verified
+score: 37/37 must-haves verified
 covered_files:
   - .planning/phases/40-shared-scanstats-and-product-types/40-01-PLAN.md
   - .planning/phases/40-shared-scanstats-and-product-types/40-01-SUMMARY.md
@@ -12,11 +12,25 @@ covered_files:
   - .planning/phases/40-shared-scanstats-and-product-types/40-03-SUMMARY.md
   - .planning/phases/40-shared-scanstats-and-product-types/40-04-PLAN.md
   - .planning/phases/40-shared-scanstats-and-product-types/40-04-SUMMARY.md
+  - .planning/phases/40-shared-scanstats-and-product-types/40-05-PLAN.md
+  - .planning/phases/40-shared-scanstats-and-product-types/40-05-SUMMARY.md
   - .planning/phases/40-shared-scanstats-and-product-types/40-DIAGNOSTIC-REVIEW.md
+  - .planning/phases/40-shared-scanstats-and-product-types/40-REVIEW.md
+  - .planning/phases/40-shared-scanstats-and-product-types/40-SECURITY.md
+  - .planning/phases/40-shared-scanstats-and-product-types/40-TRANSITION.md
+  - .planning/phases/40-shared-scanstats-and-product-types/40-UAT.md
+  - .planning/phases/40-shared-scanstats-and-product-types/40-VALIDATION.md
   - .planning/phases/40-shared-scanstats-and-product-types/evidence/40-FINAL-LOCAL-ACCEPTANCE.json
+  - .planning/phases/40-shared-scanstats-and-product-types/evidence/diagnostic-g40-1-final-checks.json
+  - .planning/phases/40-shared-scanstats-and-product-types/evidence/diagnostic-g40-1-final-checks.jsonl
+  - .planning/phases/40-shared-scanstats-and-product-types/evidence/diagnostic-uat-g40-1-glow80.txt
+  - .planning/phases/40-shared-scanstats-and-product-types/evidence/diagnostic-uat-g40-1.md
+  - .planning/phases/40-shared-scanstats-and-product-types/evidence/diagnostic-uat-samples-g40-1.json
+  - .planning/phases/40-shared-scanstats-and-product-types/evidence/diagnostic-uat-samples.json
   - .planning/phases/40-shared-scanstats-and-product-types/evidence/final-current-selector.json
   - .planning/phases/40-shared-scanstats-and-product-types/evidence/final-current.jsonl
   - cmd/schway/main_phase39_longest_line_test.go
+  - cmd/schway/main_phase40_diagnostics_test.go
   - cmd/schway/main_phase40_longest_line_test.go
   - examples/longest_line/lib/longest_line.schway
   - examples/longest_line/lib/scan.schway
@@ -89,7 +103,7 @@ covered_files:
   - internal/compiler/syntax/parser_phase40_refusal_test.go
   - internal/compiler/syntax/token.go
   - testdata/phase40/new-fixture-ledger.json
-covered_digest: "v3:sha256:fab5b7cf557a29465b1a37aaa3e7468a2d0bb657f0ec1a9b97681ec1daa0d16a"
+covered_digest: "v3:sha256:de8a8d05c5888f8aeaa41da99097cb646d093bfe80661e0e670527fe5ea99322"
 behavior_unverified: 0
 overrides_applied: 0
 decision_coverage:
@@ -101,21 +115,21 @@ deferred:
     addressed_in: "Phase 41: Explicit file output and wc"
     evidence: Roadmap Phase 41 success criterion 2 requires both utilities to import and consume the same scan module.
 human_verification:
-  - test: Run representative missing-field, unknown-projection, hidden-or-mismatched type-import, and unsupported constructor/type-import cases; read the diagnostics as a developer.
-    expected: The message identifies the offending form and location and gives a clear supported next step without implying a machine-applicable semantic repair.
-    why_human: Verifier Step 8 explicitly says error message clarity always needs human verification. Tests establish identity, spans, ordering, and prose-guidance presence, but cannot judge clarity.
+  - test: Recheck the fresh short unknown-projection and unsupported-constructor samples in the retained Glow 2.1.2 width-80 rendering; inspect the named Count/typo cause, source/caret alignment, and the displayed local-binding correction.
+    expected: The projection identifies Count and typo at the marker; the constructor explains bound U64 locals and shows a complete Count/value example; the bound-local correction checks while direct literal construction remains refused, with no implied automatic repair.
+    why_human: The recorded CLI tests prove codes, spans, marker columns, correction behavior, and refusal stability, but only a human can judge whether the guidance reads clearly for a developer. The prior reviewer understood the hidden import; missing-fields was not explicitly assessed, and neither receives inferred acceptance here.
 ---
 
 # Phase 40: Shared ScanStats and Product Types Verification Report
 
 **Phase Goal:** A developer can import one source scan returning complete immutable U64 metrics and run longest_line by projecting that result through the bounded file-owner route.
-**Verified:** 2026-10-20T07:27:28Z
+**Verified:** 2026-10-20T16:16:30Z
 **Status:** human_needed
-**Re-verification:** No — initial verification
+**Re-verification:** No — initial-mode refresh; the prior report had no gaps, so its 32 truths are retained and five Plan 05 truths are added.
 
 ## Goal Achievement
 
-The roadmap success criteria are the contract and are covered by the merged PLAN truths: scan/product semantics (#25–26, #31–32), the running owner route (#19, #27), independent validators/refusals (#2–4, #9, #13, #16, #20, #23), and diagnostics/surface (#3, #8–12, #17, #29). All 32 distinct PLAN truths were checked; the roadmap wording added no unrepresented behavior.
+The roadmap success criteria remain the contract. The previous report established 32 truths for scan/product semantics, the running owner route, independent validators/refusals, and the original diagnostic/surface scope. I retain those results without claiming their historical 106-root/908-event receipt was rerun. Plan 40-05 adds five G-40-1 truths, checked against the current source hashes, fresh short CLI/Glow evidence, the named regression roots, and the current human UAT record.
 
 | # | Observable truth | Status | Evidence |
 |---|---|---|---|
@@ -151,8 +165,13 @@ The roadmap success criteria are the contract and are covered by the merged PLAN
 | 30 | Earlier bounds, U64 behavior and M007/Phase39 raw/archive/golden/receipt bytes are preserved. | ✓ VERIFIED | Historical snapshots and Phase34/36 successor controls; final source closure is three rows. |
 | 31 | Empty/six-whitespace/delimiter/suffix/LF-only and exact file-cap vectors have literal results; cap+1 is refused. | ✓ VERIFIED | Independent field vectors and file-boundary/mutation controls. |
 | 32 | CR/NUL/non-ASCII count as bytes; 8/14/31/33 are word bytes; equal maxima are stable. | ✓ VERIFIED | Literal per-field and metric-specific controls; no host-side counting path. |
+| 33 | Unknown projection and constructor-field diagnostics name the resolved record and actual field, preserve their existing codes and offending-token spans, and bound declaration-ordered field context. | ✓ VERIFIED | `TestPhase40NamedProductFieldDiagnostics` checks both constructor routes and projection, fixed codes/spans, no repairs, declaration ordering, and bounded Unicode/many-field context; its exact root passed in the fresh receipt. |
+| 34 | Direct `Count { value: 7 }` remains refused with the existing code/span and explains already-bound U64 locals using a complete example; binding `7` first checks while the direct literal remains refused. | ✓ VERIFIED | Parser refusal test and actual CLI cases pin `surface.unsupported_product_form`, span `[129:130]`, correction success, unbound-name control, and direct-literal refusal; named roots passed. |
+| 35 | Fresh short multiline CLI samples preserve source/caret alignment in installed Glow at width 80. | ✓ VERIFIED | Retained actual CLI/Glow transcript; `TestPhase40ProductDiagnosticReviewEvidence` reruns saved inputs through the CLI and checks projection and constructor marker columns against the saved Glow output. |
+| 36 | Diagnostic guidance adds no repair authority and does not widen product admission or change other refusal guidance, codes, spans, protocol escaping, or rendering limits. | ✓ VERIFIED | New checker/CLI tests assert empty repairs, stable codes/spans, and refusal/correction controls; protocol location/rendering roots also passed. Production diff is confined to diagnostic construction and the existing non-identifier refusal branch. |
+| 37 | G-40-1 implementation evidence is recorded while human diagnostic acceptance remains pending; this evidence does not mark Phase 40 complete or advance to Phase 41. | ✓ VERIFIED | `40-UAT.md` Test 2 remains pending, Plan 05 and its summary distinguish implementation resolution from acceptance, and the transition record does not advance the phase. |
 
-**Score:** 32/32 must-have truths verified. A separate qualitative DX-25 check still routes the overall status to human_needed; no behavior-dependent truth is untested.
+**Score:** 37/37 must-have truths verified (0 present, behavior-unverified). The overall status remains `human_needed` because the fresh DX-25 clarity recheck is pending; the automated evidence does not substitute for that judgment.
 
 ### Deferred Items
 
@@ -179,13 +198,13 @@ SDK decision-coverage check reports 16/16 trackable CONTEXT decisions honored, n
 | D-11 | Exact byte contract; longest_line uses the actual shared Schway scan. |
 | D-12 | Narrow file-owner route with preserved cap/error/cleanup law. |
 | D-13 | Independent checker/raw-core/origin/path/interpreter/C emitter and evidence controls. |
-| D-14 | Four plans cover consumer/safety work; no enabling-only phase. |
+| D-14 | The original four plans cover consumer/safety work; the fifth is a narrowly evidence-driven UAT gap closure, not a new feature. |
 | D-15 | Finite limits with exact/plus-one controls at untrusted boundaries. |
 | D-16 | Existing local modules/runners/observers and historic evidence preserved. |
 
 ## Required Artifacts
 
-SDK artifact queries passed all 13 plan-declared instances. Unique artifacts are listed once; each exists and is substantive, and wiring was traced manually.
+SDK artifact queries passed all 16 plan-declared instances across Plans 40-01 through 40-05. Unique artifacts are listed once; each exists and is substantive, and wiring was traced manually.
 
 | Artifact | Status | Evidence |
 |---|---|---|
@@ -200,6 +219,10 @@ SDK artifact queries passed all 13 plan-declared instances. Unique artifacts are
 | examples/longest_line/longest_line.schway | ✓ VERIFIED | Direct imported product owner route. |
 | testdata/phase40/new-fixture-ledger.json | ✓ VERIFIED | Three exact source-successor rows (two replaced, one new). |
 | internal/compiler/session/session_phase40_fixture_ledger_test.go | ✓ VERIFIED | Phase34/36 consumers and historical byte snapshots. |
+| internal/compiler/check/check_phase40_diagnostics_test.go | ✓ VERIFIED | Names record/field, preserves diagnostic codes/spans, checks bounded declaration order and no-repair behavior. |
+| internal/compiler/syntax/parser_phase40_refusal_test.go | ✓ VERIFIED | Pins the literal refusal and local-binding example while preserving unsupported-form controls. |
+| cmd/schway/main_phase40_diagnostics_test.go | ✓ VERIFIED | Exercises real CLI refusals/correction and rechecks saved source and Glow evidence. |
+| evidence/diagnostic-uat-samples-g40-1.json, diagnostic-uat-g40-1.md, diagnostic-uat-g40-1-glow80.txt | ✓ VERIFIED | Five fresh actual CLI cases, including the checked correction, plus installed Glow 2.1.2 width-80 output; original raw sample JSON remains byte-identical. |
 
 ## Key Link Verification
 
@@ -218,6 +241,9 @@ The SDK key-link heuristic returned “Target not referenced in source” for se
 | longest_line.schway → scan.schway | Explicit import/call/projection. | ✓ WIRED — direct source chain. |
 | lib/longest_line.schway → scan.schway | Compatibility delegation. | ✓ WIRED — helper delegates; no copied scanner. |
 | new-fixture-ledger.json → session_phase34_prechange_test.go | Predecessor/current source admission. | ✓ WIRED — successor consumer reads ledger and checks history. |
+| check.go → scalar.go | Shared named-field message helper used by ordinary and scalar-tail constructor checking. | ✓ WIRED — both checker paths call `unknownProductFieldMessage`; the fresh checker root exercises both. |
+| parser.go → main_phase40_diagnostics_test.go | Parser refusal reaches the actual `schway check` human output. | ✓ WIRED — CLI cases re-run real saved inputs and assert refusal code/span, example text, and local correction result. |
+| diagnostic-uat-g40-1.md → diagnostic-uat-g40-1-glow80.txt | Installed Glow `--width 80 --style ascii` rendering. | ✓ WIRED — retained transcript is consumed by the regression that checks source and caret alignment. |
 
 ## Data-Flow Trace (Level 4)
 
@@ -231,17 +257,18 @@ No output terminates at a static return, mock, or hardcoded empty value. The sca
 
 ## Behavioral Spot-Checks
 
-I checked the saved bounded acceptance receipt and the internal consistency/hash of its current log/selector. Tests were not rerun: the exact current selectors already cover these named subjects and repeated/broad execution was outside the allowed cost lane.
+For the original 32 truths, I checked the saved bounded acceptance receipt and the internal consistency/hash of its log/selector; those roots were not rerun in this refresh. For Plan 05, I independently checked the new source hashes and raw JSONL hash in the fresh focused receipt. I did not execute the tests again; the named roots are recorded in that receipt, and broader execution is outside this verification's allowed cost lane.
 
 | Behavior | Evidence | Result | Status |
 |---|---|---|---|
+| G-40-1 diagnostic delta and current Phase39 regression roots | `diagnostic-g40-1-final-checks.json` + raw JSONL | All 17 declared package/root pairs equal the passed-pair set; six packages, 160 passing events, zero failures/skips. Nine are the current Phase39 file/public/mutation/cleanup/ledger roots. All six source/test SHA-256 values and raw-log SHA-256 `4692c12a238df4ef71bef0a233b12d07eda33ab7d468722ff5bcf91f6ee6f6a6` match. | ✓ PASS (receipt inspected; not rerun by verifier) |
 | Bounded regression | 40-FINAL-LOCAL-ACCEPTANCE.json + final-current-selector.json + final-current.jsonl | At 9d73c4d9: 106 pairs, 908 passing names, 13 packages, 0 failures/skips; 88 Phase40 pairs; raw-log SHA matches receipt. | ✓ PASS |
-| Shared-source runtime tracer | Saved selector includes TestPhase40SharedScanPublicTracer and four children. | Interpreter/native path returns expected value; interpreter fake-PATH sentinel does not invoke Clang. | ✓ PASS |
-| Metric correctness and negative controls | TestPhase40ProductLiteralFields and TestPhase40ScanMetricMutationControls in saved selector. | 15 literal vectors; seven semantic mutants reached in both engines. | ✓ PASS |
-| Native execution and owner cleanup | Native product/owner, physical cleanup and sanitizer roots in saved selector. | Actual C17 execution/optimization and free/close observers recorded passing. | ✓ PASS |
-| Build | Recorded GOCACHE=/tmp/ai-lang-verification-gocache go build ./... | Exit 0. | ✓ PASS |
+| Shared-source runtime tracer (historical) | Saved selector at source head `9d73c4d9` includes TestPhase40SharedScanPublicTracer and four children. | Interpreter/native path returns expected value; interpreter fake-PATH sentinel does not invoke Clang. Not rerun for this refresh. | ✓ PASS (historical) |
+| Metric correctness and negative controls (historical) | TestPhase40ProductLiteralFields and TestPhase40ScanMetricMutationControls in the selector at `9d73c4d9`. | 15 literal vectors; seven semantic mutants reached in both engines. Not rerun for this refresh. | ✓ PASS (historical) |
+| Native execution and owner cleanup (historical) | Native product/owner, physical cleanup and sanitizer roots in the selector at `9d73c4d9`. | Actual C17 execution/optimization and free/close observers recorded passing. Not rerun for this refresh. | ✓ PASS (historical) |
+| Build (historical) | Recorded `GOCACHE=/tmp/ai-lang-verification-gocache go build ./...` at the historical source. | Exit 0. No current full-build result is inferred. | ✓ PASS (historical) |
 
-Receipt scope is local macOS arm64. Current HEAD has only planning/evidence changes after the reviewed source; source code is unchanged. No full-suite, race, Linux, hosted, latency, or readability claim is made.
+The 106-root/908-event and build records above remain historical at source head `9d73c4d9`; they were not rerun. The new G-40-1 receipt is a focused local macOS arm64 selection, not a package/full suite, race, host matrix, native capture-pressure, or build result. Its six source/test hashes match the files in the current working tree; the subsequent independent review records the Unicode escaped-width correction as clean. No latency or human-readability claim is made.
 
 ## Probe Execution
 
@@ -252,11 +279,11 @@ No conventional scripts/*/tests/probe-*.sh exists and no plan declares a runnabl
 | Requirement | Plans | Status | Evidence |
 |---|---|---|---|
 | REC-01 — complete scalar products | 40-01/02/03/04 | SATISFIED | Complete immutable U64 products, unary return/projection and independently expected interpreter/native values. |
-| REC-02 — closed product boundary | 40-01/02/03/04 | SATISFIED | Independent malformed/forged/authority refusal and exact/plus-one limits. |
+| REC-02 — closed product boundary | 40-01/02/03/04/05 | SATISFIED | Independent malformed/forged/authority refusal and exact/plus-one limits; Plan 05 preserves admission while improving refusal guidance. |
 | MOD-08 — explicit product identity | 40-02/04 | SATISFIED | Explicit imports, nominal identity/collision, import and digest controls; unclassified probe not credited. |
 | APP-17 — product inside owner route | 40-03/04 | SATISFIED | Actual bounded running route, last-read lifetime, exactly-once release. |
 | MOD-09 — shared source scan | 40-01/02/04 | SATISFIED FOR PHASE 40; WC DEFERRED | Scan and longest_line verified; Phase41 wc consumer is explicitly assigned by its roadmap criterion 2. |
-| DX-25 — discoverable boundary/diagnostics | 40-01/02/03/04 | NEEDS HUMAN | Locatable, actionable, truthful, deterministic objective criteria are met by source and tests; the verifier's mandatory error-message-clarity check remains for human review. |
+| DX-25 — discoverable boundary/diagnostics | 40-01/02/03/04/05 | NEEDS HUMAN | Current tests and actual CLI/Glow evidence establish named causes, spans, aligned markers, checked correction, and no semantic repair. Human diagnostic clarity acceptance remains pending in UAT Test 2. |
 
 All six planned IDs match REQUIREMENTS.md; no additional Phase40-mapped requirement is orphaned.
 
@@ -264,21 +291,21 @@ All six planned IDs match REQUIREMENTS.md; no additional Phase40-mapped requirem
 
 | File | Line | Pattern | Severity | Impact |
 |---|---|---|---|---|
-| — | — | None in changed source additions. | — | No new debt/placeholder markers or disabled/todo tests across 69 changed Go files. Empty collection returns inspected are legitimate validator/test paths, not user-visible stubs. |
+| — | — | No relevant anti-pattern in Plan 05 source/tests. | — | No new TODO/HACK/TBD/FIXME/XXX markers or disabled tests. Broad grep hits are legitimate diagnostic-slice returns and preexisting comments using “placeholder”; none flow to empty user-visible behavior. |
 
 ## Human Verification Required
 
-### 1. Developer-facing diagnostic clarity
+### 1. Fresh developer-facing diagnostic clarity recheck (UAT Test 2)
 
-**Test:** Review the actual missing-field, unknown-projection, hidden/mismatched type-import, and unsupported constructor/type-import messages, using their existing diagnostic test cases or CLI outputs.
-**Expected:** Identify the offending form and location and give a clear supported next step without implying a machine-applicable semantic repair.
-**Why human:** The verification instructions' Step 8 says: “Always needs human: ... error message clarity.” DX-25 explicitly exposes actionable refusals to CLI users. Tests pin causes, spans, order and supported-form guidance, but cannot judge clarity. This review is limited to these messages; it does not claim a human-readability study or a measured population result.
+**Test:** Recheck the fresh short multiline unknown-projection and unsupported-constructor samples in the retained Glow 2.1.2 width-80 rendering. Inspect whether Count/typo is explicit, the marker points to the source token, and the constructor message clearly explains the bound-local correction. Confirm the displayed correction checks and the direct literal remains refused.
+**Expected:** The short samples make the actual field/form and supported correction clear, keep source and caret aligned, and do not imply automatic repair. Test 2 remains pending until this user check occurs. The earlier reviewer understood hidden import; missing-fields was not explicitly assessed, so neither receives inferred acceptance.
+**Why human:** Tests and saved evidence prove message identity, exact spans, marker columns, refusal behavior, and correction behavior, but only a human can judge whether the CLI guidance reads clearly to a developer. This is not a readability study or population claim.
 
 ## Gaps Summary
 
-No implementation gap was found in the Phase40 scan, products, identity/imports, bounded owner route, independent refusals, or evidence/preservation. DX-25's objective locatability/actionability/surface/determinism criteria are satisfied. The status is human_needed solely because verifier Step 8 requires human review of error-message clarity for this CLI-facing diagnostic surface. CONTEXT disclaims a human-readability result; the checkpoint below does not make that broader claim. The later wc consumer is assigned to Phase41. MOD-08's unclassified item remains visibly unresolved because it has no testable predicate; no result was inferred.
+No implementation gap was found in the Phase40 scan, products, identity/imports, bounded owner route, independent refusals, or the G-40-1 code changes. The original 32 truths and their accepted evidence are retained, while the five new truths are supported by the current source hashes and focused receipt. The status is `human_needed` solely because UAT Test 2 awaits a human clarity recheck; the implementation work does not turn that pending item into acceptance. The later wc consumer remains assigned to Phase 41. MOD-08's unclassified item remains visibly unresolved because it has no testable predicate; no result was inferred.
 
 ---
 
-_Verified: 2026-10-20T07:27:28Z_
+_Verified: 2026-10-20T16:16:30Z_
 _Verifier: the agent (gsd-verifier)_

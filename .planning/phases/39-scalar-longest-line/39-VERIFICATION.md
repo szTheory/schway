@@ -1,6 +1,6 @@
 ---
 phase: 39-scalar-longest-line
-verified: 2026-10-20T07:08:29Z
+verified: 2026-10-20T16:12:29Z
 status: passed
 score: 9/9 must-haves verified
 covered_files:
@@ -15,6 +15,8 @@ covered_files:
   - .planning/phases/40-shared-scanstats-and-product-types/40-SECURITY.md
   - .planning/phases/40-shared-scanstats-and-product-types/40-TRANSITION.md
   - .planning/phases/40-shared-scanstats-and-product-types/evidence/40-FINAL-LOCAL-ACCEPTANCE.json
+  - .planning/phases/40-shared-scanstats-and-product-types/evidence/diagnostic-g40-1-final-checks.json
+  - .planning/phases/40-shared-scanstats-and-product-types/evidence/diagnostic-g40-1-final-checks.jsonl
   - .planning/phases/40-shared-scanstats-and-product-types/evidence/final-current-selector.json
   - .planning/phases/40-shared-scanstats-and-product-types/evidence/final-current.jsonl
   - .planning/phases/40-shared-scanstats-and-product-types/evidence/phase39-verification-before-successor-refresh.md
@@ -32,7 +34,7 @@ covered_files:
   - internal/compiler/session/session_phase40_fixture_ledger_test.go
   - testdata/phase39/new-fixture-ledger.json
   - testdata/phase40/new-fixture-ledger.json
-covered_digest: "v3:sha256:db23bbc4d53539746326ecd89652df27d4b2996fc4d031f0abb100744621818f"
+covered_digest: "v3:sha256:6618d2abea7518b97d30d38876a58e72adf788e262411372e74a6ee6b4704461"
 behavior_unverified: 0
 overrides_applied: 0
 ---
@@ -40,7 +42,7 @@ overrides_applied: 0
 # Phase 39: Scalar longest_line — Verification Report
 
 **Phase Goal:** A developer can run longest_line PATH and obtain the exact maximum byte length between LF delimiters on both public engines without introducing product or new output semantics.
-**Verified:** 2026-10-20T07:08:29Z
+**Verified:** 2026-10-20T16:12:29Z
 **Status:** passed
 **Re-verification:** No — the prior report had no gaps; this refresh evaluates the accepted Phase 39 contract against its authorized current successor.
 
@@ -51,6 +53,8 @@ Phase 39 was accepted at source commit 85c3af5e3b02c747d24573ca8061747a6b67f9d5.
 Phase 40 Plan 40-04 explicitly authorized the later product and shared-scan change. The current entry imports ScanStats and scan from lib.scan, calls the shared scanner, projects longest_line_bytes, and returns U64 through the existing file-owner route. The old unary helper now delegates to scan and projects the same field. The Phase 40 successor ledger contains exactly those two replaced source files and the one new scanner file, with predecessor and current hashes matching the working tree. This is an authorized later change, not a Phase 39 regression. The Phase 39 public byte, file-error, and cleanup contract is checked against the current successor; the original scalar strategy is treated as historical.
 
 The former Phase 39 verification had status passed and no gaps, but its file and source checks described the pre-successor implementation. Its exact bytes are preserved at .planning/phases/40-shared-scanstats-and-product-types/evidence/phase39-verification-before-successor-refresh.md with SHA-256 62d5363046f40c05acc095df0299e45c25edc959e1e74a5429d63125687b834a.
+
+This dated refresh checks the current authorized successor after Plan 40-05's diagnostic-only changes. The source-hashed `diagnostic-g40-1-final-checks.json` receipt records nine current Phase 39 package/root pairs alongside eight diagnostic and compatibility pairs. Its raw JSONL hash is `4692c12a238df4ef71bef0a233b12d07eda33ab7d468722ff5bcf91f6ee6f6a6`; all 17 pairs passed, with 160 passing test events and no failures or skips. The nine Phase 39 roots cover both public engines, public file outcomes and mutations, physical cleanup, independent answers, binding identity, and both frozen-ledger controls. This refresh did not rerun the earlier 106-root/908-event Phase 40 selection; that receipt remains historical at source head `9d73c4d9`. The Phase 39 acceptance record, raw ledger, and M007 evidence bytes remain unchanged.
 
 ## Goal Achievement
 
@@ -108,11 +112,11 @@ There is no static result or host-side counting fallback. The current entry retu
 
 | Behavior | Evidence command/receipt | Result | Status |
 |---|---|---|---|
-| Current Phase 39 public and physical behaviors | Phase 40 evidence/final-current-selector.json; raw evidence/final-current.jsonl | All nine Phase 39 package/root pairs passed. The raw log has 11 root run/pass records because the two ledger roots execute in two package contexts; zero failures or skips. | ✓ PASS |
-| Current selected Phase 40 regression containing Phase 39 roots | evidence/40-FINAL-LOCAL-ACCEPTANCE.json | 106 package/root pairs, 908 passing test/subtest names, 13 packages, zero failures and skips; current source head 9d73c4d9b3e36bd170a8655d76c9c2a7ac79d342. | ✓ PASS |
-| Build | GOCACHE=/tmp/ai-lang-verification-gocache go build ./... | Exit 0 in the current acceptance receipt. | ✓ PASS |
+| Current Phase 39 public and physical behaviors | Phase 40 `evidence/diagnostic-g40-1-final-checks.json` and its raw JSONL | Nine exact Phase 39 package/root pairs passed: `TestPhase39FileRunOutcomes`, `TestPhase39LongestLinePublicFileMatrix`, `TestPhase39LongestLinePublicFileRunTracer`, `TestPhase39LongestLinePublicMutationControls`, `TestPhase39LongestLinePhysicalCleanup`, `TestPhase39FixtureLedgerAdmissions`, `TestPhase39FixtureLedgerControls`, `TestPhase39LongestLineAnswersAndDefects`, and `TestPhase39LongestLineBindingIdentity`. The whole bounded receipt contains 17 pairs and 160 passing test events across six packages, with zero failures or skips. | ✓ PASS |
+| Historical broad Phase 40 selection containing Phase 39 roots | Phase 40 `evidence/40-FINAL-LOCAL-ACCEPTANCE.json` | 106 package/root pairs and 908 passing names across 13 packages at source head `9d73c4d9b3e36bd170a8655d76c9c2a7ac79d342`; retained as historical evidence and not rerun for this refresh. | HISTORICAL — not rerun |
+| Historical build receipt | `GOCACHE=/tmp/ai-lang-verification-gocache go build ./...` in the 106-root acceptance receipt | Exit 0 at the recorded historical source. No current full-build result is inferred from that receipt. | HISTORICAL — not rerun |
 
-These are bounded local macOS arm64 results. No full suite, race suite, Linux or hosted run, latency distribution, or human-readability claim is made. The historical Phase 39 acceptance record's 139 runs refer only to its original source snapshot, not the current successor.
+These are bounded local macOS arm64 results. The fresh nine-root Phase 39 receipt verifies the current successor's focused public and physical contracts; the broader 106-root selection and build remain at their recorded source. No full suite, race suite, Linux or hosted run, latency distribution, or human-readability claim is made. The historical Phase 39 acceptance record's 139 runs refer only to its original source snapshot, not the current successor.
 
 ## Probe Execution
 
@@ -145,5 +149,5 @@ No Phase 39 goal or APP-15/APP-16 requirement is missing. The current public con
 
 ---
 
-_Verified: 2026-10-20T07:08:29Z_
+_Verified: 2026-10-20T16:12:29Z_
 _Verifier: the agent (gsd-verifier)_
