@@ -2455,6 +2455,9 @@ func validateFileBytesOwnerFunction(program core.Program, function core.Function
 }
 
 func validateFileBytesProductOwnerFunction(program core.Program, function core.Function, productIndex pathProductIndex, work *core.ProductWorkMeter) error {
+	if function.ReturnType == "Unit" {
+		return validateFileBytesUnitOwnerFunction(program, function, productIndex, work)
+	}
 	if disableFileBytesProductRoutePeerForTest {
 		return nil
 	}
@@ -2529,6 +2532,134 @@ func validateFileBytesProductOwnerFunction(program core.Program, function core.F
 	ret := ops[len(ops)-1]
 	if ret.Kind != core.OpReturn || ret.SourceID != result || ret.Foreign != nil {
 		return fail("file_bytes_owner_product_route", "does not return its projected U64 after release")
+	}
+	return nil
+}
+
+func validateFileBytesUnitOwnerFunction(program core.Program, function core.Function, productIndex pathProductIndex, work *core.ProductWorkMeter) error {
+	fail := func(code, reason string) error {
+		return fmt.Errorf("pathoracle.%s: function %q %s", code, function.ID, reason)
+	}
+	if function.Parameter.Type != "PathToken" || function.ReturnType != "Unit" || function.Linear == nil || len(function.Linear.Blocks) != 0 || len(function.Linear.Edges) != 0 || len(function.Linear.Operations) < 7 {
+		return fail("file_bytes_owner_unit_route", "is outside the closed explicit-output route")
+	}
+	ops := function.Linear.Operations
+	types := make(map[string]string, len(function.Linear.Types))
+	for _, fact := range function.Linear.Types {
+		types[fact.ID] = fact.Shape.Constructor
+	}
+	places := make(map[string]string, len(function.Linear.Places))
+	for _, place := range function.Linear.Places {
+		places[place.ID] = types[place.TypeID]
+	}
+	acquire, borrow, call := ops[0], ops[1], ops[2]
+	wantAcquire := core.ForeignOperationContract{Symbol: "schway_file_bytes_acquire", ABIType: "schway_file_bytes_acquire_fn", Mode: "acquire", ParameterType: "PathToken", ResultType: "FileBytes", Fails: "FileError", Allocator: "libc_malloc", Release: "schway_file_bytes_release", Unwind: "forbidden", NonlocalExit: "forbidden"}
+	wantBorrow := core.ForeignOperationContract{Symbol: "schway_file_bytes_view", ABIType: "schway_file_bytes_view_fn", Mode: "borrow", ParameterType: "FileBytes", ResultType: "ByteView", Unwind: "forbidden", NonlocalExit: "forbidden"}
+	wantRelease := core.ForeignOperationContract{Symbol: "schway_file_bytes_release", ABIType: "schway_file_bytes_release_fn", Mode: "consume", ParameterType: "FileBytes", ResultType: "Unit", Allocator: "libc_malloc", Unwind: "forbidden", NonlocalExit: "forbidden"}
+	if acquire.Kind != core.OpForeignCall || acquire.Foreign == nil || *acquire.Foreign != wantAcquire || acquire.SourceID != function.Parameter.ID || places[acquire.TargetID] != "FileBytes" || acquire.Allocator != wantAcquire.Allocator {
+		return fail("file_bytes_owner_acquire", "has an invalid owner acquisition")
+	}
+	if borrow.Kind != core.OpForeignCall || borrow.Foreign == nil || *borrow.Foreign != wantBorrow || borrow.SourceID != acquire.TargetID || places[borrow.TargetID] != "ByteView" {
+		return fail("file_bytes_owner_borrow", "does not borrow from its acquired owner")
+	}
+	var callee *core.Function
+	for index := range program.Functions {
+		if !work.Observe(1) {
+			return fmt.Errorf("pathoracle.product_limit: Unit owner callee lookup exceeded its reservation")
+		}
+		if program.Functions[index].ID == call.CalleeID {
+			callee = &program.Functions[index]
+			break
+		}
+	}
+	if call.Kind != core.OpCall || call.Foreign != nil || callee == nil || callee.Parameter.Type != "ByteView" || call.SourceID != borrow.TargetID || places[call.TargetID] != callee.ReturnType || call.ErrTargetID != "" || call.OkEdgeID != "" || call.ErrEdgeID != "" {
+		return fail("file_bytes_owner_product_route", "does not call one checked ByteView product consumer")
+	}
+	product, found := productIndex.byID[callee.ReturnType]
+	if !found || !productIndex.importsExact[function.Module+"\x00"+product.Module+"\x00"+product.Name+"\x00"+product.ID] {
+		return fail("file_bytes_owner_product_route", "does not use the imported product identity")
+	}
+	index, fields := 3, map[string]bool{}
+	for _, field := range product.Fields {
+		if field.Type != "U64" {
+			return fail("file_bytes_owner_product_route", "consumer product is not flat all-U64")
+		}
+		fields[field.Name] = true
+	}
+	seen := map[string]bool{}
+	for index < len(ops) && ops[index].Kind == core.OpProjectProduct {
+		if !work.Observe(1) {
+			return fmt.Errorf("pathoracle.product_limit: Unit projection traversal exceeded its reservation")
+		}
+		op := ops[index]
+		if op.Foreign != nil || op.SourceID != call.TargetID || op.ProductID != product.ID || places[op.TargetID] != "U64" || !fields[op.ProductField] || seen[op.ProductField] {
+			return fail("file_bytes_owner_product_projection", "does not project a distinct declared U64 field")
+		}
+		seen[op.ProductField] = true
+		index++
+	}
+	if len(seen) == 0 || index >= len(ops) {
+		return fail("file_bytes_owner_unit_route", "does not project values before release")
+	}
+	release := ops[index]
+	if release.Kind != core.OpRelease || release.Foreign == nil || *release.Foreign != wantRelease || release.SourceID != acquire.TargetID || release.ReleasesOperationID != acquire.ID || release.TargetID != "" || release.Allocator != wantRelease.Allocator {
+		return fail("file_bytes_owner_release", "does not discharge the owner after projection")
+	}
+	for index++; index < len(ops)-1; index++ {
+		if !work.Observe(1) {
+			return fmt.Errorf("pathoracle.product_limit: Unit output traversal exceeded its reservation")
+		}
+		op := ops[index]
+		switch op.Kind {
+		case core.OpWriteU64:
+			if places[op.SourceID] != "U64" {
+				return fail("file_bytes_owner_unit_route", "writes a non-U64 projection")
+			}
+		case core.OpWriteText, core.OpWriteNewline:
+		default:
+			return fail("file_bytes_owner_unit_route", "contains a non-write operation after release")
+		}
+	}
+	ret := ops[len(ops)-1]
+	if ret.Kind != core.OpReturn || ret.Foreign != nil || ret.SourceID != "" || types[ret.TypeID] != "Unit" {
+		return fail("file_bytes_owner_unit_route", "does not complete with Unit")
+	}
+	byID := make(map[string]*core.Function, len(program.Functions))
+	for index := range program.Functions {
+		byID[program.Functions[index].ID] = &program.Functions[index]
+	}
+	visited, active := map[string]bool{}, map[string]bool{}
+	var visit func(string) bool
+	visit = func(id string) bool {
+		if !work.Observe(1) || active[id] {
+			return false
+		}
+		if visited[id] {
+			return true
+		}
+		function := byID[id]
+		if function == nil || function.Linear == nil || function.Match != nil {
+			return false
+		}
+		active[id] = true
+		for _, op := range function.Linear.Operations {
+			switch op.Kind {
+			case core.OpWriteU64, core.OpWriteText, core.OpWriteNewline, core.OpForeignCall, core.OpRelease:
+				delete(active, id)
+				return false
+			case core.OpCall:
+				if !work.Observe(1) || !visit(op.CalleeID) {
+					delete(active, id)
+					return false
+				}
+			}
+		}
+		delete(active, id)
+		visited[id] = true
+		return true
+	}
+	if !visit(callee.ID) {
+		return fail("file_bytes_owner_effect_closure", "reachable pre-release helper performs output/resource effects or has a recursive/unresolved call")
 	}
 	return nil
 }

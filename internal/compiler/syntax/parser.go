@@ -644,6 +644,9 @@ func (p *parser) funcDecl() ast.FuncDecl {
 	} else if p.scalarBodyStart(parameterType, returnType) && !p.productBodyStart() {
 		linear := p.scalarLinearBody(returnType.Constructor == "Unit")
 		body.Linear = &linear
+	} else if parameterType.Constructor == "PathToken" && returnType.Constructor == "Unit" && p.fileBytesUnitBodyStart() {
+		linear := p.fileBytesUnitBody()
+		body.Linear = &linear
 	} else {
 		linear := p.linearBody(true)
 		body.Linear = &linear
@@ -657,6 +660,43 @@ func (p *parser) funcDecl() ast.FuncDecl {
 		Body:         body,
 		Span:         spanFrom(start, end),
 	}
+}
+
+// fileBytesUnitBodyStart selects only a PathToken-to-Unit body whose ordered
+// linear prefix is followed by explicit output calls. Semantic admission stays
+// in check; this predicate only chooses the lossless AST composition.
+func (p *parser) fileBytesUnitBodyStart() bool {
+	depth := 0
+	sawBinding := false
+	for offset := 0; ; offset++ {
+		token := p.peekNonTrivia(offset)
+		if token.Kind == TokenEOF || token.Kind == TokenRBrace && depth == 0 {
+			return false
+		}
+		if depth == 0 {
+			if !sawBinding && (token.Kind == TokenLet || token.Kind == TokenVar) {
+				sawBinding = true
+			}
+			if sawBinding && token.Kind == TokenIdentifier && p.peekNonTrivia(offset+1).Kind == TokenLParen {
+				switch token.Text {
+				case "write_text", "write_u64", "write_newline":
+					return true
+				}
+			}
+		}
+		switch token.Kind {
+		case TokenLBrace:
+			depth++
+		case TokenRBrace:
+			if depth > 0 {
+				depth--
+			}
+		}
+	}
+}
+
+func (p *parser) fileBytesUnitBody() ast.LinearBody {
+	return p.linearBodyMode(false, true)
 }
 
 // productScalarTailStart selects only the composition added for Phase 40:
@@ -1484,6 +1524,10 @@ func (p *parser) typeRef() ast.TypeRef {
 }
 
 func (p *parser) linearBody(allowTerminalMatch bool) ast.LinearBody {
+	return p.linearBodyMode(allowTerminalMatch, false)
+}
+
+func (p *parser) linearBodyMode(allowTerminalMatch, allowUnitWrites bool) ast.LinearBody {
 	start := p.peek()
 	body := ast.LinearBody{Span: start.Span}
 	for p.peek().Kind == TokenLet || p.peek().Kind == TokenVar || p.peek().Kind == TokenDiscard || p.productAssignmentStart() {
@@ -1661,6 +1705,14 @@ func (p *parser) linearBody(allowTerminalMatch bool) ast.LinearBody {
 			Name: name.Text, RHS: ast.RHS{Kind: kind, Source: source.Text, Span: source.Span}, Mutable: mutable, Span: spanFrom(bindingStart, source),
 		})
 		body.Span.End = source.Span.End
+	}
+	if allowUnitWrites && p.isWriteCallStart(p.peek()) {
+		for p.isWriteCallStart(p.peek()) {
+			statement := p.scalarWriteStatement()
+			body.Statements = append(body.Statements, statement)
+			body.Span.End = statement.Span.End
+		}
+		return body
 	}
 	if allowTerminalMatch && p.peek().Kind == TokenMatch {
 		match := p.matchExpr()

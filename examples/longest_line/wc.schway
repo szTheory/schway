@@ -1,0 +1,57 @@
+module examples.longest_line.wc
+
+import lib.scan {
+  type ScanStats
+  fn scan
+}
+
+export {
+  fn main
+}
+
+foreign C {
+  fn schway_file_bytes_acquire(path: PathToken) -> FileBytes {
+    unwind: forbidden
+    nonlocal_exit: forbidden
+    mode: "acquire"
+    abi: schway_file_bytes_acquire_fn
+    allocator: "libc_malloc"
+    release: "schway_file_bytes_release"
+    fails: FileError
+  }
+
+  fn schway_file_bytes_view(owner: FileBytes) -> ByteView {
+    unwind: forbidden
+    nonlocal_exit: forbidden
+    mode: "borrow"
+    abi: schway_file_bytes_view_fn
+  }
+
+  fn schway_file_bytes_release(owner: FileBytes) -> Unit {
+    unwind: forbidden
+    nonlocal_exit: forbidden
+    mode: "consume"
+    abi: schway_file_bytes_release_fn
+    allocator: "libc_malloc"
+  }
+}
+
+data FileError =
+  | FileTooLarge
+  | FileUnavailable
+  | AllocFailed
+
+fn main(path: PathToken) -> Unit {
+  let owner = try schway_file_bytes_acquire(path)
+  let view = schway_file_bytes_view(owner)
+  let stats = scan(view)
+  let lines = stats.lines
+  let words = stats.words
+  let bytes = stats.bytes
+  write_u64(lines)
+  write_text(" ")
+  write_u64(words)
+  write_text(" ")
+  write_u64(bytes)
+  write_newline()
+}

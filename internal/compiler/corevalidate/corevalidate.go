@@ -1928,7 +1928,13 @@ func (v *validator) validateFileBytesForeignOperation(operation core.LinearOpera
 // U64 -> U64 function defined in the entry module whose argument is the
 // library result, then a return of the trailing result (D-16).
 func (v *validator) fileBytesOwnerLifecycleValid(function *core.Function) bool {
-	if function == nil || function.Linear == nil || function.Parameter.Type != "PathToken" || function.ReturnType != "U64" || len(function.Linear.Blocks) != 0 || len(function.Linear.Edges) != 0 {
+	if function == nil || function.Linear == nil || function.Parameter.Type != "PathToken" {
+		return false
+	}
+	if function.ReturnType == "Unit" {
+		return v.fileBytesUnitOwnerLifecycleValid(function)
+	}
+	if function.ReturnType != "U64" || len(function.Linear.Blocks) != 0 || len(function.Linear.Edges) != 0 {
 		return false
 	}
 	operations := function.Linear.Operations
@@ -2008,6 +2014,130 @@ func (v *validator) fileBytesOwnerLifecycleValid(function *core.Function) bool {
 		result = trailing.TargetID
 	}
 	return ret.Kind == core.OpReturn && ret.Foreign == nil && ret.SourceID == result
+}
+
+func (v *validator) fileBytesUnitOwnerLifecycleValid(function *core.Function) bool {
+	ops := function.Linear.Operations
+	if len(ops) < 7 || len(function.Linear.Blocks) != 0 || len(function.Linear.Edges) != 0 {
+		return false
+	}
+	shapes := make(map[string]string, len(function.Linear.Types))
+	places := make(map[string]string, len(function.Linear.Places))
+	for _, fact := range function.Linear.Types {
+		shapes[fact.ID] = fact.Shape.Constructor
+	}
+	for _, place := range function.Linear.Places {
+		places[place.ID] = shapes[place.TypeID]
+	}
+	acquire, borrow, call := ops[0], ops[1], ops[2]
+	if acquire.Kind != core.OpForeignCall || acquire.Foreign == nil || acquire.Foreign.Mode != "acquire" || acquire.Foreign.Symbol != "schway_file_bytes_acquire" || acquire.SourceID != function.Parameter.ID || places[acquire.TargetID] != "FileBytes" {
+		return false
+	}
+	if borrow.Kind != core.OpForeignCall || borrow.Foreign == nil || borrow.Foreign.Mode != "borrow" || borrow.Foreign.Symbol != "schway_file_bytes_view" || borrow.SourceID != acquire.TargetID || places[borrow.TargetID] != "ByteView" {
+		return false
+	}
+	callee := (*core.Function)(nil)
+	for index := range v.program.Functions {
+		if !v.productWork.Observe(1) {
+			return false
+		}
+		if v.program.Functions[index].ID == call.CalleeID {
+			callee = &v.program.Functions[index]
+			break
+		}
+	}
+	if call.Kind != core.OpCall || call.Foreign != nil || callee == nil || callee.Parameter.Type != "ByteView" || call.SourceID != borrow.TargetID || places[call.TargetID] != callee.ReturnType {
+		return false
+	}
+	product, ok := v.productByID[callee.ReturnType]
+	if !ok || !v.importedProductTypes[function.Module+"\x00"+callee.ReturnType] {
+		return false
+	}
+	fields := make(map[string]bool, len(product.Fields))
+	for _, field := range product.Fields {
+		if field.Type != "U64" {
+			return false
+		}
+		fields[field.Name] = true
+	}
+	seen := make(map[string]bool)
+	index := 3
+	for index < len(ops) && ops[index].Kind == core.OpProjectProduct {
+		if !v.productWork.Observe(1) {
+			return false
+		}
+		op := ops[index]
+		if op.SourceID != call.TargetID || op.ProductID != product.ID || places[op.TargetID] != "U64" || !fields[op.ProductField] || seen[op.ProductField] {
+			return false
+		}
+		seen[op.ProductField] = true
+		index++
+	}
+	if len(seen) == 0 || index >= len(ops) {
+		return false
+	}
+	release := ops[index]
+	if release.Kind != core.OpRelease || release.Foreign == nil || release.Foreign.Mode != "consume" || release.Foreign.Symbol != acquire.Foreign.Release || release.SourceID != acquire.TargetID || release.ReleasesOperationID != acquire.ID {
+		return false
+	}
+	for index++; index < len(ops)-1; index++ {
+		op := ops[index]
+		if !v.productWork.Observe(1) {
+			return false
+		}
+		switch op.Kind {
+		case core.OpWriteU64:
+			if places[op.SourceID] != "U64" {
+				return false
+			}
+		case core.OpWriteText, core.OpWriteNewline:
+		default:
+			return false
+		}
+	}
+	ret := ops[len(ops)-1]
+	if ret.Kind != core.OpReturn || ret.SourceID != "" || shapes[ret.TypeID] != "Unit" {
+		return false
+	}
+	return v.fileBytesUnitHelperClosureValid(callee.ID)
+}
+
+func (v *validator) fileBytesUnitHelperClosureValid(root string) bool {
+	byID := make(map[string]*core.Function, len(v.program.Functions))
+	for index := range v.program.Functions {
+		byID[v.program.Functions[index].ID] = &v.program.Functions[index]
+	}
+	visited, active := map[string]bool{}, map[string]bool{}
+	var visit func(string) bool
+	visit = func(id string) bool {
+		if !v.productWork.Observe(1) || active[id] {
+			return false
+		}
+		if visited[id] {
+			return true
+		}
+		function := byID[id]
+		if function == nil || function.Linear == nil || function.Match != nil {
+			return false
+		}
+		active[id] = true
+		for _, op := range function.Linear.Operations {
+			switch op.Kind {
+			case core.OpWriteU64, core.OpWriteNewline, core.OpWriteText, core.OpForeignCall, core.OpRelease:
+				delete(active, id)
+				return false
+			case core.OpCall:
+				if !v.productWork.Observe(1) || !visit(op.CalleeID) {
+					delete(active, id)
+					return false
+				}
+			}
+		}
+		delete(active, id)
+		visited[id] = true
+		return true
+	}
+	return visit(root)
 }
 
 // fixtureForeignContract reports whether a per-operation foreign contract

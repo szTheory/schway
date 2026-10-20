@@ -86,6 +86,7 @@ func TestPhase41WCPublicTracer(t *testing.T) {
 	children := []string{"interpreter", "native", "legacy-u64"}
 	seen := make(map[string]bool, len(children))
 	input := phase39WriteBytes(t, t.TempDir(), "wc input.bin", []byte("a b\n"))
+	emptyInput := phase39WriteBytes(t, t.TempDir(), "wc empty.bin", []byte{})
 	wc, manifest := phase41WCRunFixture(t)
 	run := func(name string, check func(*testing.T)) {
 		t.Run(name, check)
@@ -100,11 +101,19 @@ func TestPhase41WCPublicTracer(t *testing.T) {
 		if code != 0 || stdout != "1 2 4\n" || stderr != "" {
 			t.Fatalf("wc interpreter tuple = (%d,%q,%q), want (0,%q,empty)", code, stdout, stderr, "1 2 4\n")
 		}
+		code, stdout, stderr = captureLangRun(t, phase37RunArgs("interpreter", wc, "", emptyInput))
+		if code != 0 || stdout != "0 0 0\n" || stderr != "" {
+			t.Fatalf("empty wc interpreter tuple = (%d,%q,%q), want (0,%q,empty)", code, stdout, stderr, "0 0 0\n")
+		}
 	})
 	run("native", func(t *testing.T) {
 		code, stdout, stderr := captureLangRun(t, phase37RunArgs("native", wc, manifest, input))
 		if code != 0 || stdout != "1 2 4\n" || stderr != "" {
 			t.Fatalf("wc native tuple = (%d,%q,%q), want (0,%q,empty)", code, stdout, stderr, "1 2 4\n")
+		}
+		code, stdout, stderr = captureLangRun(t, phase37RunArgs("native", wc, manifest, emptyInput))
+		if code != 0 || stdout != "0 0 0\n" || stderr != "" {
+			t.Fatalf("empty wc native tuple = (%d,%q,%q), want (0,%q,empty)", code, stdout, stderr, "0 0 0\n")
 		}
 	})
 	run("legacy-u64", func(t *testing.T) {

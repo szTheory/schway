@@ -2226,6 +2226,9 @@ func fileBytesOwnerOriginProblem(function core.Function) *Problem {
 }
 
 func fileBytesProductOwnerOriginProblem(program core.Program, function core.Function, productIndex originProductIndex, work *core.ProductWorkMeter) *Problem {
+	if function.ReturnType == "Unit" {
+		return fileBytesUnitOwnerOriginProblem(program, function, productIndex, work)
+	}
 	if disableFileBytesProductOriginRouteForTest {
 		return nil
 	}
@@ -2310,6 +2313,128 @@ func fileBytesProductOwnerOriginProblem(program core.Program, function core.Func
 	ret := operations[len(operations)-1]
 	if ret.Kind != core.OpReturn || ret.Foreign != nil || ret.SourceID != result {
 		return fail(ret.ID)
+	}
+	return nil
+}
+
+func fileBytesUnitOwnerOriginProblem(program core.Program, function core.Function, productIndex originProductIndex, work *core.ProductWorkMeter) *Problem {
+	fail := func(operationID string) *Problem {
+		return &Problem{Code: "core.file_bytes_owner_origin", Detail: fmt.Sprintf("%s: invalid Unit file-bytes owner operation %q", function.ID, operationID), FunctionID: function.ID}
+	}
+	linear := function.Linear
+	if function.Parameter.Type != "PathToken" || function.ReturnType != "Unit" || linear == nil || len(linear.Blocks) != 0 || len(linear.Edges) != 0 || len(linear.Operations) < 7 {
+		return fail(function.ID)
+	}
+	ops := linear.Operations
+	shapes := make(map[string]string, len(linear.Types))
+	for _, fact := range linear.Types {
+		shapes[fact.ID] = fact.Shape.Constructor
+	}
+	places := make(map[string]string, len(linear.Places))
+	for _, place := range linear.Places {
+		places[place.ID] = shapes[place.TypeID]
+	}
+	acquire, borrow, call := ops[0], ops[1], ops[2]
+	wantAcquire := core.ForeignOperationContract{Symbol: "schway_file_bytes_acquire", ABIType: "schway_file_bytes_acquire_fn", Mode: "acquire", ParameterType: "PathToken", ResultType: "FileBytes", Fails: "FileError", Allocator: "libc_malloc", Release: "schway_file_bytes_release", Unwind: "forbidden", NonlocalExit: "forbidden"}
+	wantBorrow := core.ForeignOperationContract{Symbol: "schway_file_bytes_view", ABIType: "schway_file_bytes_view_fn", Mode: "borrow", ParameterType: "FileBytes", ResultType: "ByteView", Unwind: "forbidden", NonlocalExit: "forbidden"}
+	wantRelease := core.ForeignOperationContract{Symbol: "schway_file_bytes_release", ABIType: "schway_file_bytes_release_fn", Mode: "consume", ParameterType: "FileBytes", ResultType: "Unit", Allocator: "libc_malloc", Unwind: "forbidden", NonlocalExit: "forbidden"}
+	if acquire.Kind != core.OpForeignCall || acquire.Foreign == nil || *acquire.Foreign != wantAcquire || acquire.SourceID != function.Parameter.ID || places[acquire.TargetID] != "FileBytes" {
+		return fail(acquire.ID)
+	}
+	if borrow.Kind != core.OpForeignCall || borrow.Foreign == nil || *borrow.Foreign != wantBorrow || borrow.SourceID != acquire.TargetID || places[borrow.TargetID] != "ByteView" {
+		return fail(borrow.ID)
+	}
+	var callee *core.Function
+	for index := range program.Functions {
+		if !work.Observe(1) {
+			return &Problem{Code: "origin.product_limit", Detail: function.ID + ": Unit owner callee lookup exceeded its reservation", FunctionID: function.ID}
+		}
+		if program.Functions[index].ID == call.CalleeID {
+			callee = &program.Functions[index]
+			break
+		}
+	}
+	if call.Kind != core.OpCall || call.Foreign != nil || callee == nil || callee.Parameter.Type != "ByteView" || call.SourceID != borrow.TargetID || places[call.TargetID] != callee.ReturnType {
+		return fail(call.ID)
+	}
+	product, found := productIndex.byID[callee.ReturnType]
+	if !found || !productIndex.imported[function.Module+"\x00"+product.ID] {
+		return fail(call.ID)
+	}
+	index, seen := 3, map[string]bool{}
+	for index < len(ops) && ops[index].Kind == core.OpProjectProduct {
+		if !work.Observe(1) {
+			return &Problem{Code: "origin.product_limit", Detail: function.ID + ": Unit projection traversal exceeded its reservation", FunctionID: function.ID}
+		}
+		op := ops[index]
+		if op.SourceID != call.TargetID || op.ProductID != product.ID || places[op.TargetID] != "U64" || !productIndex.fieldName[product.ID][op.ProductField] || seen[op.ProductField] {
+			return fail(op.ID)
+		}
+		seen[op.ProductField] = true
+		index++
+	}
+	if len(seen) == 0 || index >= len(ops) {
+		return fail(function.ID)
+	}
+	release := ops[index]
+	if release.Kind != core.OpRelease || release.Foreign == nil || *release.Foreign != wantRelease || release.SourceID != acquire.TargetID || release.ReleasesOperationID != acquire.ID {
+		return fail(release.ID)
+	}
+	for index++; index < len(ops)-1; index++ {
+		if !work.Observe(1) {
+			return &Problem{Code: "origin.product_limit", Detail: function.ID + ": Unit write traversal exceeded its reservation", FunctionID: function.ID}
+		}
+		op := ops[index]
+		switch op.Kind {
+		case core.OpWriteU64:
+			if places[op.SourceID] != "U64" {
+				return fail(op.ID)
+			}
+		case core.OpWriteText, core.OpWriteNewline:
+		default:
+			return fail(op.ID)
+		}
+	}
+	ret := ops[len(ops)-1]
+	if ret.Kind != core.OpReturn || ret.SourceID != "" || shapes[ret.TypeID] != "Unit" {
+		return fail(ret.ID)
+	}
+	byID := make(map[string]*core.Function, len(program.Functions))
+	for index := range program.Functions {
+		byID[program.Functions[index].ID] = &program.Functions[index]
+	}
+	visited, active := map[string]bool{}, map[string]bool{}
+	var visit func(string) bool
+	visit = func(id string) bool {
+		if !work.Observe(1) || active[id] {
+			return false
+		}
+		if visited[id] {
+			return true
+		}
+		function := byID[id]
+		if function == nil || function.Linear == nil || function.Match != nil {
+			return false
+		}
+		active[id] = true
+		for _, op := range function.Linear.Operations {
+			switch op.Kind {
+			case core.OpWriteU64, core.OpWriteText, core.OpWriteNewline, core.OpForeignCall, core.OpRelease:
+				delete(active, id)
+				return false
+			case core.OpCall:
+				if !work.Observe(1) || !visit(op.CalleeID) {
+					delete(active, id)
+					return false
+				}
+			}
+		}
+		delete(active, id)
+		visited[id] = true
+		return true
+	}
+	if !visit(callee.ID) {
+		return fail(call.ID)
 	}
 	return nil
 }

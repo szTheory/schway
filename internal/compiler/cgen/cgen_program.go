@@ -741,6 +741,7 @@ func emitProgramWithShell(program core.Program, shell programEntryShell, executi
 	if fileBytesErr != nil {
 		return "", fileBytesErr
 	}
+	fileBytesUnitApplication := fileBytesOwnerProgram && entry.ReturnType == "Unit"
 	transferHelper, transferFileByteProgram, transferErr := localFileByteTransferHelper(program, entry)
 	if transferErr != nil {
 		return "", transferErr
@@ -1035,7 +1036,7 @@ func emitProgramWithShell(program core.Program, shell programEntryShell, executi
 	if shell == programApplicationShell {
 		cOutputLimit = applicationOutputLimit
 	}
-	emitEventSupportSchema2(&out, eventCapacity, cOutputLimit, needsTerminalJSONContent, shell == programApplicationShell, trackEventOccurrences, applicationEvidenceOutputLimit, dynamicInvocationSupport)
+	emitEventSupportSchema2(&out, eventCapacity, cOutputLimit, needsTerminalJSONContent, shell == programApplicationShell, trackEventOccurrences, applicationEvidenceOutputLimit, dynamicInvocationSupport, fileBytesUnitApplication)
 	if needsDefect {
 		emitDefectSupport(&out)
 	}
@@ -1071,7 +1072,11 @@ func emitProgramWithShell(program core.Program, shell programEntryShell, executi
 		} else if transferFileByteProgram && function.ID == entry.ID {
 			err = emitProgramTransferredOwnerCaller(&out, function, transferHelper, parameterTypeNames[index], returnTypeNames[index], functionNames[index], globalNames, lookup, childTableNames)
 		} else if fileBytesOwnerProgram && function.ID == entry.ID {
-			err = emitProgramFileBytesFunction(&out, program.DataTypes, function, parameterTypeNames[index], returnTypeNames[index], functionNames[index], globalNames, lookup, childTableNames, productCFields, work)
+			if fileBytesUnitApplication {
+				err = emitProgramFileBytesUnitFunction(&out, function, parameterTypeNames[index], returnTypeNames[index], functionNames[index], globalNames, lookup, childTableNames, productCFields, work)
+			} else {
+				err = emitProgramFileBytesFunction(&out, program.DataTypes, function, parameterTypeNames[index], returnTypeNames[index], functionNames[index], globalNames, lookup, childTableNames, productCFields, work)
+			}
 		} else if fixtureOwnerProgram && function.ID == entry.ID {
 			err = emitProgramFixtureBytesFunction(&out, function, parameterTypeNames[index], returnTypeNames[index], functionNames[index], globalNames, lookup, childTableNames)
 		} else if isLocalFileByteFunction(function) {
@@ -1163,6 +1168,9 @@ func emitProgramWithShell(program core.Program, shell programEntryShell, executi
 		// Taking the evidence writers' addresses keeps this shared support
 		// translation unit valid under the strict -Wunused-function build.
 		out.WriteString("  (void)schway_write_events;\n  (void)schway_write_live_resources;\n  (void)schway_application_output_failure;\n")
+		if fileBytesUnitApplication {
+			out.WriteString("  (void)schway_unit_write_bytes;\n  (void)schway_unit_write_u64;\n  (void)schway_unit_check_write;\n  (void)schway_unit_output_failure;\n")
+		}
 		if dynamicInvocationSupport {
 			out.WriteString("  (void)schway_write_capacity_capture;\n")
 		}
@@ -1187,6 +1195,9 @@ func emitProgramWithShell(program core.Program, shell programEntryShell, executi
 		}
 		if entry.ReturnType == "Unit" {
 			fmt.Fprintf(&out, "  %s(%s, 0u);\n", functionNames[entryIndex], entryArgument)
+			if fileBytesUnitApplication {
+				out.WriteString("  schway_unit_finish_output();\n")
+			}
 		} else {
 			fmt.Fprintf(&out, "  %s schway_entry_output = %s(%s, 0u);\n", entryOutputType, functionNames[entryIndex], entryArgument)
 			out.WriteString("  if (!schway_write_u64_plain(schway_entry_output) || !schway_write_literal(\"\\n\")) schway_application_output_failure();\n")
@@ -3543,6 +3554,13 @@ func checkFileBytesOwnerProgramIndexed(program core.Program, entry core.Function
 		if found || function.ID != entry.ID {
 			return false, fmt.Errorf("function %q: unsupported file-bytes owner C shape", function.ID)
 		}
+		if function.ReturnType == "Unit" {
+			if err := validateFileBytesUnitOwnerProgram(program, function, productIndex, productWork); err != nil {
+				return false, err
+			}
+			found = true
+			continue
+		}
 		if err := validateFileBytesOwnerFunction(function); err != nil {
 			return false, err
 		}
@@ -3580,6 +3598,9 @@ func fileBytesProductIndexForTest(program core.Program) cgenProductEmissionIndex
 // trailing call over the call result, and a return of the last result. Every
 // contract is compared whole.
 func validateFileBytesOwnerFunction(function core.Function) error {
+	if function.ReturnType == "Unit" {
+		return validateFileBytesUnitOwnerFunction(function)
+	}
 	fail := func(reason string) error {
 		return fmt.Errorf("function %q: unsupported file-bytes owner C shape: %s", function.ID, reason)
 	}
@@ -3659,6 +3680,162 @@ func validateFileBytesOwnerFunction(function core.Function) error {
 	return nil
 }
 
+func validateFileBytesUnitOwnerFunction(function core.Function) error {
+	fail := func(reason string) error {
+		return fmt.Errorf("function %q: unsupported Unit file-bytes owner C shape: %s", function.ID, reason)
+	}
+	if function.Linear == nil || function.Parameter.Type != "PathToken" || function.ReturnType != "Unit" || len(function.Linear.Blocks) != 0 || len(function.Linear.Edges) != 0 || len(function.Linear.Operations) < 7 {
+		return fail("entry is not a straight PathToken-to-Unit owner body")
+	}
+	ops := function.Linear.Operations
+	types := make(map[string]string, len(function.Linear.Types))
+	for _, fact := range function.Linear.Types {
+		types[fact.ID] = fact.Shape.Constructor
+	}
+	places := make(map[string]string, len(function.Linear.Places))
+	for _, place := range function.Linear.Places {
+		places[place.ID] = types[place.TypeID]
+	}
+	acquire, view, call := ops[0], ops[1], ops[2]
+	wantAcquire := core.ForeignOperationContract{Symbol: "schway_file_bytes_acquire", ABIType: "schway_file_bytes_acquire_fn", Mode: "acquire", ParameterType: "PathToken", ResultType: "FileBytes", Fails: "FileError", Allocator: "libc_malloc", Release: "schway_file_bytes_release", Unwind: "forbidden", NonlocalExit: "forbidden"}
+	wantView := core.ForeignOperationContract{Symbol: "schway_file_bytes_view", ABIType: "schway_file_bytes_view_fn", Mode: "borrow", ParameterType: "FileBytes", ResultType: "ByteView", Unwind: "forbidden", NonlocalExit: "forbidden"}
+	if acquire.Kind != core.OpForeignCall || acquire.Foreign == nil || *acquire.Foreign != wantAcquire || acquire.SourceID != function.Parameter.ID || places[acquire.TargetID] != "FileBytes" {
+		return fail("acquire contract does not match the fixed FileBytes ABI")
+	}
+	if view.Kind != core.OpForeignCall || view.Foreign == nil || *view.Foreign != wantView || view.SourceID != acquire.TargetID || places[view.TargetID] != "ByteView" {
+		return fail("view contract does not borrow from the acquired owner")
+	}
+	if call.Kind != core.OpCall || call.Foreign != nil || call.SourceID != view.TargetID || call.TargetID == "" || places[call.TargetID] == "" || places[call.TargetID] == "U64" || places[call.TargetID] == "Unit" {
+		return fail("consumer result is not a product derived from the borrowed view")
+	}
+	index, seen := 3, map[string]bool{}
+	for index < len(ops) && ops[index].Kind == core.OpProjectProduct {
+		op := ops[index]
+		if op.SourceID != call.TargetID || op.ProductID != places[call.TargetID] || places[op.TargetID] != "U64" || op.ProductField == "" || seen[op.ProductField] {
+			return fail("consumer projections are not distinct named U64 fields")
+		}
+		seen[op.ProductField] = true
+		index++
+	}
+	if len(seen) == 0 || index >= len(ops) {
+		return fail("consumer product is not projected before release")
+	}
+	release := ops[index]
+	wantRelease := core.ForeignOperationContract{Symbol: "schway_file_bytes_release", ABIType: "schway_file_bytes_release_fn", Mode: "consume", ParameterType: "FileBytes", ResultType: "Unit", Allocator: "libc_malloc", Unwind: "forbidden", NonlocalExit: "forbidden"}
+	if release.Kind != core.OpRelease || release.Foreign == nil || *release.Foreign != wantRelease || release.SourceID != acquire.TargetID || release.ReleasesOperationID != acquire.ID {
+		return fail("release does not discharge the acquired owner")
+	}
+	for index++; index < len(ops)-1; index++ {
+		op := ops[index]
+		switch op.Kind {
+		case core.OpWriteU64:
+			if places[op.SourceID] != "U64" {
+				return fail("write_u64 operand is not U64")
+			}
+		case core.OpWriteText, core.OpWriteNewline:
+		default:
+			return fail("only explicit output operations may follow release")
+		}
+	}
+	ret := ops[len(ops)-1]
+	if ret.Kind != core.OpReturn || ret.SourceID != "" || types[ret.TypeID] != "Unit" {
+		return fail("entry does not complete with Unit")
+	}
+	return nil
+}
+
+func validateFileBytesUnitOwnerProgram(program core.Program, function core.Function, productIndex cgenProductEmissionIndex, work *core.ProductWorkMeter) error {
+	if err := validateFileBytesUnitOwnerFunction(function); err != nil {
+		return err
+	}
+	ops := function.Linear.Operations
+	call := ops[2]
+	var callee *core.Function
+	for index := range program.Functions {
+		if work != nil && !work.Observe(1) {
+			return fmt.Errorf("cgen.product_limit: Unit owner callee lookup exceeds the charged-work bound")
+		}
+		if program.Functions[index].ID == call.CalleeID {
+			callee = &program.Functions[index]
+			break
+		}
+	}
+	if callee == nil || callee.Parameter.Type != "ByteView" {
+		return fmt.Errorf("function %q: Unit owner consumer is not a declared ByteView function", function.ID)
+	}
+	product, found := productIndex.byID[callee.ReturnType]
+	if !found || !productIndex.imports[function.Module+"\x00"+product.Module+"\x00"+product.Name+"\x00"+product.ID] {
+		return fmt.Errorf("function %q: Unit owner consumer product is not explicitly imported", function.ID)
+	}
+	for _, field := range product.Fields {
+		if work != nil && !work.Observe(1) {
+			return fmt.Errorf("cgen.product_limit: Unit product fields exceed the charged-work bound")
+		}
+		if field.Type != "U64" {
+			return fmt.Errorf("function %q: Unit owner consumer product is not flat all-U64", function.ID)
+		}
+	}
+	places := make(map[string]string, len(function.Linear.Places))
+	types := make(map[string]string, len(function.Linear.Types))
+	for _, fact := range function.Linear.Types {
+		types[fact.ID] = fact.Shape.Constructor
+	}
+	for _, place := range function.Linear.Places {
+		places[place.ID] = types[place.TypeID]
+	}
+	fields := map[string]bool{}
+	for _, field := range product.Fields {
+		fields[field.Name] = true
+	}
+	for index := 3; index < len(ops) && ops[index].Kind == core.OpProjectProduct; index++ {
+		if work != nil && !work.Observe(1) {
+			return fmt.Errorf("cgen.product_limit: Unit projections exceed the charged-work bound")
+		}
+		op := ops[index]
+		if !fields[op.ProductField] || places[op.TargetID] != "U64" {
+			return fmt.Errorf("operation %q: Unit projection is not a declared U64 product field", op.ID)
+		}
+	}
+	byID := make(map[string]*core.Function, len(program.Functions))
+	for index := range program.Functions {
+		byID[program.Functions[index].ID] = &program.Functions[index]
+	}
+	visited, active := map[string]bool{}, map[string]bool{}
+	var visit func(string) bool
+	visit = func(id string) bool {
+		if work != nil && !work.Observe(1) || active[id] {
+			return false
+		}
+		if visited[id] {
+			return true
+		}
+		function := byID[id]
+		if function == nil || function.Linear == nil || function.Match != nil {
+			return false
+		}
+		active[id] = true
+		for _, op := range function.Linear.Operations {
+			switch op.Kind {
+			case core.OpWriteU64, core.OpWriteText, core.OpWriteNewline, core.OpForeignCall, core.OpRelease:
+				delete(active, id)
+				return false
+			case core.OpCall:
+				if work != nil && !work.Observe(1) || !visit(op.CalleeID) {
+					delete(active, id)
+					return false
+				}
+			}
+		}
+		delete(active, id)
+		visited[id] = true
+		return true
+	}
+	if !visit(callee.ID) {
+		return fmt.Errorf("function %q: reachable pre-release helper closure contains output/resource effects or a recursive/unresolved call", function.ID)
+	}
+	return nil
+}
+
 var disableFileBytesProductRouteEmitterForTest bool
 
 // validateFileBytesTrailingCallee resolves the optional trailing call (D-16)
@@ -3728,6 +3905,126 @@ func validateFileBytesTrailingCallee(program core.Program, function core.Functio
 		return nil
 	}
 	return fmt.Errorf("function %q: unsupported file-bytes owner C shape: trailing callee %q is not defined in the program", function.ID, trailing.CalleeID)
+}
+
+func emitProgramFileBytesUnitFunction(out *strings.Builder, function core.Function, parameterTypeName, returnTypeName, functionName string, globalNames []string, lookup *emitCallLookup, childTableNames map[string]string, productCFields map[string]map[string]string, productWork *core.ProductWorkMeter) error {
+	if err := validateFileBytesUnitOwnerFunction(function); err != nil {
+		return err
+	}
+	if returnTypeName != "void" {
+		return fmt.Errorf("function %q: Unit application entry has a non-void C result", function.ID)
+	}
+	ops := function.Linear.Operations
+	acquire, view, call := ops[0], ops[1], ops[2]
+	// The fixed FileError alternatives are pinned by this application emitter.
+	calleeName, calleeType, ok := lookup.resolve(call.CalleeID)
+	if !ok || childTableNames[call.ID] == "" {
+		return fmt.Errorf("operation %q: unresolved Unit owner consumer", call.ID)
+	}
+	childTable := childTableNames[call.ID]
+	if productWork != nil && !productWork.Observe(1) {
+		return fmt.Errorf("cgen.product_limit: Unit owner call emission exceeds the charged-work bound")
+	}
+	places := make(map[string]core.Place, len(function.Linear.Places))
+	shapes := make(map[string]string, len(function.Linear.Types))
+	for _, fact := range function.Linear.Types {
+		shapes[fact.ID] = fact.Shape.Constructor
+	}
+	for _, place := range function.Linear.Places {
+		places[place.ID] = place
+	}
+	var parameter, owner, viewPlace, resultPlace core.Place
+	for _, place := range function.Linear.Places {
+		switch place.ID {
+		case function.Parameter.ID:
+			parameter = place
+		case acquire.TargetID:
+			owner = place
+		case view.TargetID:
+			viewPlace = place
+		case call.TargetID:
+			resultPlace = place
+		}
+	}
+	if parameter.ID == "" || owner.ID == "" || viewPlace.ID == "" || resultPlace.ID == "" {
+		return fmt.Errorf("function %q: Unit owner places are incomplete", function.ID)
+	}
+	// Keep the emitter's field check independent from the checker: every
+	// projection is resolved by its nominal product ID and generated field.
+	names := newCNames(append(append([]string(nil), linearFixedNames...), globalNames...)...)
+	parameterName := names.allocate(cLocal(parameter.Name), "place", 0)
+	ownerName := names.allocate(cLocal(owner.Name), "place", 1)
+	viewName := names.allocate(cLocal(viewPlace.Name), "place", 2)
+	productName := names.allocate(cLocal(resultPlace.Name), "place", 3)
+	acquireResult := names.allocate("schway_unit_file_acquire_result", "ffi", 0)
+	viewResult := names.allocate("schway_unit_file_view_result", "ffi", 1)
+	fmt.Fprintf(out, "static %s %s(%s %s, unsigned int invocation_index) {\n", returnTypeName, functionName, parameterTypeName, parameterName)
+	fmt.Fprintf(out, "  schway_file_bytes_acquire_result %s = %s(%s);\n", acquireResult, acquire.Foreign.Symbol, parameterName)
+	for index, name := range []string{"FileTooLarge", "FileUnavailable", "AllocFailed"} {
+		fmt.Fprintf(out, "  if (%s.status == %d) { fputs(%s, stderr); fputc('\\n', stderr); exit(65); }\n", acquireResult, index+1, strconv.Quote("FileError."+name))
+	}
+	fmt.Fprintf(out, "  if (%s.status != 0) exit(65);\n  schway_file_bytes_owner %s = %s.owner;\n", acquireResult, ownerName, acquireResult)
+	fmt.Fprintf(out, "  schway_file_bytes_view_result %s = %s(%s); /* borrow: %s */\n  SCHWAY_BYTE_VIEW %s;\n  %s.data = %s.data;\n  %s.length = %s.length;\n", viewResult, view.Foreign.Symbol, ownerName, view.ID, viewName, viewName, viewResult, viewName, viewResult)
+	fmt.Fprintf(out, "  if (!schway_record_event(%s, %s, %s, %s, %s, %s, schway_invocations[invocation_index], %s)) abort();\n", strconv.Quote("function.called"), strconv.Quote(call.ID+":event:called"), strconv.Quote(function.ID), strconv.Quote(call.SourceID), strconv.Quote(call.TargetID), strconv.Quote(call.TypeID), strconv.Quote(call.CalleeID))
+	fmt.Fprintf(out, "  %s %s = %s(%s, %s[invocation_index]); /* call: %s */\n", calleeType, productName, calleeName, viewName, childTable, call.ID)
+	declared := map[string]string{call.TargetID: productName}
+	index := 3
+	for index < len(ops) && ops[index].Kind == core.OpProjectProduct {
+		op := ops[index]
+		if productWork != nil && !productWork.Observe(1) {
+			return fmt.Errorf("cgen.product_limit: Unit product field emission exceeds the charged-work bound")
+		}
+		projectionPlace, placeFound := places[op.TargetID]
+		fieldName, fieldFound := productCFields[op.ProductID][op.ProductField]
+		if !placeFound || !fieldFound || shapes[projectionPlace.TypeID] != "U64" || op.SourceID != call.TargetID || op.ProductID != shapes[resultPlace.TypeID] {
+			return fmt.Errorf("operation %q: unresolved Unit product projection", op.ID)
+		}
+		local := names.allocate(cLocal(projectionPlace.Name), "place", index)
+		fmt.Fprintf(out, "  uint64_t %s = %s.%s; /* product projection: %s */\n  (void)%s;\n", local, productName, fieldName, op.ID, local)
+		declared[op.TargetID] = local
+		index++
+	}
+	release := ops[index]
+	fmt.Fprintf(out, "  %s(%s); /* paired release: %s -> %s */\n", release.Foreign.Symbol, ownerName, release.ID, release.ReleasesOperationID)
+	index++
+	for ; index < len(ops)-1; index++ {
+		op := ops[index]
+		if productWork != nil && !productWork.Observe(1) {
+			return fmt.Errorf("cgen.product_limit: Unit output emission exceeds the charged-work bound")
+		}
+		switch op.Kind {
+		case core.OpWriteU64:
+			value := declared[op.SourceID]
+			if value == "" {
+				place, found := places[op.SourceID]
+				if !found {
+					return fmt.Errorf("operation %q: unresolved Unit write source", op.ID)
+				}
+				value = names.allocate(cLocal(place.Name), "place", index)
+			}
+			fmt.Fprintf(out, "  schway_unit_check_write(schway_unit_write_u64(%s)); /* explicit U64 output: %s */\n", value, op.ID)
+		case core.OpWriteText:
+			fmt.Fprintf(out, "  schway_unit_check_write(schway_unit_write_bytes((const unsigned char[]){")
+			for byteIndex, value := range op.TextBytes {
+				if byteIndex > 0 {
+					out.WriteString(", ")
+				}
+				fmt.Fprintf(out, "0x%02xu", value)
+			}
+			if len(op.TextBytes) == 0 {
+				out.WriteString("0u")
+			}
+			fmt.Fprintf(out, "}, %du)); /* explicit text output: %s */\n", len(op.TextBytes), op.ID)
+		case core.OpWriteNewline:
+			fmt.Fprintf(out, "  schway_unit_check_write(schway_unit_write_bytes((const unsigned char[]){0x0au}, 1u)); /* explicit LF output: %s */\n", op.ID)
+		default:
+			return fmt.Errorf("operation %q: unexpected Unit output operation", op.ID)
+		}
+	}
+	returned := ops[len(ops)-1]
+	fmt.Fprintf(out, "  if (!schway_record_event(%s, %s, %s, NULL, NULL, %s, schway_invocations[invocation_index], NULL)) abort();\n", strconv.Quote("function.returned"), strconv.Quote(returned.ID+":event:returned"), strconv.Quote(function.ID), strconv.Quote(returned.TypeID))
+	out.WriteString("  return;\n}\n\n")
+	return nil
 }
 
 func emitProgramFileBytesFunction(out *strings.Builder, dataTypes []core.DataType, function core.Function, parameterTypeName, returnTypeName, functionName string, globalNames []string, lookup *emitCallLookup, childTableNames map[string]string, productCFields map[string]map[string]string, productWork *core.ProductWorkMeter) error {

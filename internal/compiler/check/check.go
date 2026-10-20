@@ -456,6 +456,18 @@ func Program(program ast.Program) Result {
 		}
 		if function.Body.Linear != nil {
 			visibleProducts := productsByUnit[function.Module]
+			if fileBytesUnitEntryCandidate(function) {
+				checked, diagnostics, work := checkFileBytesUnitEntry(functionID, function, foreignSymbols, calleeContracts, types, visibleProducts, program, scopes)
+				result.Work += work
+				for _, problem := range diagnostics {
+					result.Diagnostics = append(result.Diagnostics, stampUnit(problem, function.Module))
+				}
+				if len(diagnostics) == 0 {
+					result.Program.Schema = core.Schema1
+					result.Program.Functions = append(result.Program.Functions, checked)
+				}
+				continue
+			}
 			if fileBytesEntryCandidate(function) && fileBytesProductEntryCandidate(function) {
 				checked, diagnostics, work := checkFileBytesProductEntry(functionID, function, foreignSymbols, calleeContracts, types, visibleProducts)
 				result.Work += work
@@ -5675,6 +5687,236 @@ func fileBytesProductEntryCandidate(function ast.FuncDecl) bool {
 	return false
 }
 
+func fileBytesUnitEntryCandidate(function ast.FuncDecl) bool {
+	body := function.Body.Linear
+	if body == nil || function.Parameter.Type.Constructor != "PathToken" || function.ReturnType.Constructor != "Unit" || len(body.Bindings) < 6 || len(body.Statements) == 0 {
+		return false
+	}
+	return fileBytesEntryCandidate(function) && body.Bindings[2].RHS.Kind == "call" && body.Bindings[3].RHS.Kind == "project_product"
+}
+
+// checkFileBytesUnitEntry admits the finite explicit-output route separately
+// from the historical U64 serializer. The owner, imported all-U64 product,
+// projections and release are assembled here; scalarBuilder lowers only the
+// existing write statements after that release.
+func checkFileBytesUnitEntry(functionID string, function ast.FuncDecl, symbols map[string]foreignSymbolInfo, callees map[string]calleeContract, dataTypes map[string]core.DataType, products map[string]core.ProductType, program ast.Program, scopes map[string]moduleScope) (core.Function, []diagnostic.Diagnostic, int) {
+	body := function.Body.Linear
+	refuse := func(code, message string, span diagnostic.Span) (core.Function, []diagnostic.Diagnostic, int) {
+		return core.Function{}, []diagnostic.Diagnostic{diagnostic.Error(code, span, message)}, 1
+	}
+	if !isEntryMain(function) || function.Parameter.Type.Constructor != "PathToken" || function.ReturnType.Constructor != "Unit" || len(body.Bindings) < 4 || body.Result != "" || body.DefectReason != "" || body.TerminalMatch != nil {
+		return refuse("check.file_bytes_owner_shape_unsupported", "the Unit file-bytes route requires one PathToken main, acquire, view, one imported product call, U64 projections, release, explicit writes and Unit completion", body.Span)
+	}
+	acquireBinding, viewBinding, callBinding := body.Bindings[0], body.Bindings[1], body.Bindings[2]
+	if acquireBinding.RHS.Kind != "try_call" || acquireBinding.RHS.Callee != "schway_file_bytes_acquire" || len(acquireBinding.RHS.Arguments) != 1 || acquireBinding.RHS.Arguments[0] != function.Parameter.Name ||
+		viewBinding.RHS.Kind != "call" || viewBinding.RHS.Callee != "schway_file_bytes_view" || len(viewBinding.RHS.Arguments) != 1 || viewBinding.RHS.Arguments[0] != acquireBinding.Name ||
+		callBinding.RHS.Kind != "call" || len(callBinding.RHS.Arguments) != 1 || callBinding.RHS.Arguments[0] != viewBinding.Name {
+		return refuse("check.file_bytes_owner_shape_unsupported", "the Unit file-bytes route must acquire once, view once and call one unary ByteView consumer", body.Span)
+	}
+	acquire, hasAcquire := symbols["schway_file_bytes_acquire"]
+	view, hasView := symbols["schway_file_bytes_view"]
+	release, hasRelease := symbols["schway_file_bytes_release"]
+	if !hasAcquire || !hasView || !hasRelease {
+		return refuse("check.file_bytes_owner_contract_missing", "the file bytes source must declare acquire, view, and release symbols", body.Span)
+	}
+	if !foreignSignature(acquire, "PathToken", "FileBytes") || !foreignSignature(view, "FileBytes", "ByteView") || !foreignSignature(release, "FileBytes", "Unit") ||
+		!localForeignPolicy(acquire, "acquire", "schway_file_bytes_acquire_fn", "FileError") || acquire.Allocator != "libc_malloc" || acquire.Release != release.Name || release.Name != "schway_file_bytes_release" ||
+		!localForeignPolicy(view, "borrow", "schway_file_bytes_view_fn", "") || !localForeignPolicy(release, "consume", "schway_file_bytes_release_fn", "") || release.Allocator != "libc_malloc" {
+		return refuse("check.file_bytes_owner_contract_invalid", "file bytes operations require the existing explicit per-operation ABI, mode, failure, allocator, and release facts", body.Span)
+	}
+	if failure, declared := dataTypes[acquire.Fails]; !declared || !slices.Equal(failure.Alternatives, fileBytesErrorAlternatives) {
+		return refuse("check.file_bytes_error_alternatives", "the file bytes failure type FileError must declare exactly FileTooLarge, FileUnavailable, AllocFailed in that order", body.Span)
+	}
+	contract, callable := callees[callBinding.RHS.Callee]
+	if !callable || contract.ParameterType != "ByteView" || contract.ReturnType == "" || contract.ReturnProductID == "" {
+		return refuse("check.file_bytes_owner_product_route", "the Unit file route requires one imported unary ByteView-to-product call", callBinding.RHS.Span)
+	}
+	product, imported := products[contract.ReturnType]
+	if !imported || product.ID != contract.ReturnProductID || len(product.Fields) == 0 {
+		return refuse("module.product_type_import", "the Unit file route requires the consumer's explicitly imported flat product type", callBinding.RHS.Span)
+	}
+	for _, field := range product.Fields {
+		if field.Type != "U64" {
+			return refuse("check.file_bytes_owner_product_projection", "the Unit file route requires a flat all-U64 product", callBinding.RHS.Span)
+		}
+	}
+	fieldNames := make(map[string]bool, len(product.Fields))
+	for _, field := range product.Fields {
+		fieldNames[field.Name] = true
+	}
+	projected := make(map[string]bool, len(product.Fields))
+	for index := 3; index < len(body.Bindings); index++ {
+		binding := body.Bindings[index]
+		if binding.RHS.Kind != "project_product" || binding.RHS.Source != callBinding.Name || !fieldNames[binding.RHS.ProjectionField] || projected[binding.RHS.ProjectionField] {
+			return refuse("check.file_bytes_owner_product_projection", "each declared U64 product field must be projected once from the consumer result", binding.RHS.Span)
+		}
+		projected[binding.RHS.ProjectionField] = true
+	}
+	for _, statement := range body.Statements {
+		if statement.Kind != "write_text" && statement.Kind != "write_u64" && statement.Kind != "write_newline" {
+			return refuse("check.file_bytes_owner_shape_unsupported", "the Unit file route suffix accepts only existing explicit write operations", statement.Span)
+		}
+	}
+	if len(body.Bindings)+len(body.Statements) > ScalarAnalysisWorkLimit {
+		return refuse("check.scalar_analysis_limit", "Unit owner projections and output statements exceed the bounded checker work limit", body.Span)
+	}
+	if closureWork, closureProblem := checkPreReleaseHelperClosure(program, scopes, function.Module, contract.ID); closureProblem != "" {
+		return refuse("check.file_bytes_owner_effect_closure", closureProblem, callBinding.RHS.Span)
+	} else if closureWork > ScalarAnalysisWorkLimit {
+		return refuse("check.scalar_analysis_limit", "pre-release helper closure exceeds the bounded checker work limit", callBinding.RHS.Span)
+	}
+
+	b := &scalarBuilder{function: function, functionID: functionID, calleeContracts: callees, types: map[string]string{}, places: map[string]core.Place{}, names: map[string]string{}, initialized: map[string]bool{}, remainderSpans: map[string]diagnostic.Span{}}
+	b.linear = core.LinearBody{ID: functionID + ":linear"}
+	for _, name := range []string{"PathToken", "FileBytes", "ByteView", "U64", "Unit", product.ID} {
+		shape := core.TypeRef{Constructor: name}
+		derived, err := ability.Derive(shape)
+		if name == product.ID {
+			derived, err = ability.DeriveSealed(shape, map[string]bool{product.ID: true})
+		}
+		if err != nil {
+			return refuse("check.product_identity", err.Error(), function.Span)
+		}
+		id := fmt.Sprintf("%s:type:%d", functionID, len(b.linear.Types))
+		b.linear.Types = append(b.linear.Types, core.TypeFact{ID: id, Shape: shape, Abilities: derived.Granted, NegativeWitnesses: derived.NegativeWitnesses})
+		b.types[name] = id
+	}
+	b.newBlock("entry")
+	parameter := b.addPlace(function.Parameter.Name, "PathToken", false)
+	b.names[parameter.Name], b.initialized[parameter.ID] = parameter.ID, true
+	owner := b.addPlace(acquireBinding.Name, "FileBytes", false)
+	viewPlace := b.addPlace(viewBinding.Name, "ByteView", false)
+	result := b.addPlace(callBinding.Name, product.ID, false)
+	for _, place := range []core.Place{owner, viewPlace, result} {
+		b.names[place.Name], b.initialized[place.ID] = place.ID, true
+	}
+	acquireID := b.addOperation(core.LinearOperation{Kind: core.OpForeignCall, SourceID: parameter.ID, TargetID: owner.ID, TypeID: owner.TypeID, Allocator: acquire.Allocator, Foreign: localForeignContract(acquire)})
+	b.addOperation(core.LinearOperation{Kind: core.OpForeignCall, SourceID: owner.ID, TargetID: viewPlace.ID, TypeID: viewPlace.TypeID, Foreign: localForeignContract(view)})
+	b.addOperation(core.LinearOperation{Kind: core.OpCall, SourceID: viewPlace.ID, TargetID: result.ID, TypeID: result.TypeID, CalleeID: contract.ID})
+	for index := 3; index < len(body.Bindings); index++ {
+		binding := body.Bindings[index]
+		place := b.addPlace(binding.Name, "U64", false)
+		b.names[place.Name], b.initialized[place.ID] = place.ID, true
+		b.addOperation(core.LinearOperation{Kind: core.OpProjectProduct, SourceID: result.ID, TargetID: place.ID, TypeID: place.TypeID, ProductID: product.ID, ProductField: binding.RHS.ProjectionField})
+	}
+	b.addOperation(phase24ReleaseOp(functionID, len(b.linear.Operations), owner.ID, owner.TypeID, acquireID, release))
+	b.lower(body.Statements)
+	if len(b.diagnostics) != 0 {
+		return core.Function{}, b.diagnostics, b.work
+	}
+	b.addOperation(core.LinearOperation{Kind: core.OpReturn, TypeID: b.types["Unit"]})
+	// The admitted suffix has no control flow. Keep the checked owner route in
+	// the same canonical straight-line linear form as the existing file route.
+	b.linear.Blocks, b.linear.Edges = []core.Block{}, []core.Edge{}
+	checked := core.Function{ID: functionID, Name: function.Name, EntryPointID: functionID + ":point:entry", ReturnPointID: functionID + ":point:return", Parameter: core.Parameter{ID: parameter.ID, Name: parameter.Name, Type: "PathToken"}, ReturnType: "Unit", Linear: &b.linear, Span: function.Span}
+	if diagnostics := checkFileBytesOwnerPostAssembly(checked); len(diagnostics) != 0 {
+		return core.Function{}, diagnostics, b.work
+	}
+	return checked, nil, b.work + len(body.Bindings) + len(body.Statements)
+}
+
+func checkPreReleaseHelperClosure(program ast.Program, scopes map[string]moduleScope, module, rootID string) (int, string) {
+	byID := make(map[string]ast.FuncDecl, len(program.Funcs))
+	for _, function := range program.Funcs {
+		byID[semanticID(idModule(program, function), "fn", function.Name)] = function
+	}
+	visited, active := map[string]bool{}, map[string]bool{}
+	work := 0
+	var visit func(string) string
+	var expressionCalls func(*ast.Expr, func(string) string) string
+	expressionCalls = func(expression *ast.Expr, edge func(string) string) string {
+		if expression == nil {
+			return ""
+		}
+		if expression.Kind == "call" {
+			if problem := edge(expression.Name); problem != "" {
+				return problem
+			}
+		}
+		if problem := expressionCalls(expression.Left, edge); problem != "" {
+			return problem
+		}
+		return expressionCalls(expression.Right, edge)
+	}
+	visit = func(id string) string {
+		work++
+		if work > ScalarAnalysisWorkLimit {
+			return "reachable pre-release helper closure exceeds the bounded checker work limit"
+		}
+		if active[id] {
+			return "recursive pre-release helper closure is refused"
+		}
+		if visited[id] {
+			return ""
+		}
+		function, ok := byID[id]
+		if !ok {
+			return "pre-release call does not resolve to a checked language helper"
+		}
+		active[id] = true
+		contracts := scopes[function.Module]
+		follow := func(name string) string {
+			work++
+			if work > ScalarAnalysisWorkLimit {
+				return "reachable pre-release helper closure exceeds the bounded checker work limit"
+			}
+			contract, exists := contracts[name]
+			if !exists || contract.ID == "" {
+				return "pre-release helper closure contains an unresolved or foreign call"
+			}
+			return visit(contract.ID)
+		}
+		body := function.Body.Linear
+		if body == nil || function.Body.HasMatch() {
+			delete(active, id)
+			visited[id] = true
+			return "pre-release helper closure contains a non-linear function body"
+		}
+		for _, binding := range body.Bindings {
+			if binding.RHS.Kind == "try_call" || binding.RHS.Kind == "discard_call" || binding.RHS.Kind == "take" || binding.RHS.Kind == "borrow" || binding.RHS.Kind == "borrow_mut" {
+				delete(active, id)
+				return "pre-release helper closure contains a foreign or resource operation"
+			}
+			if binding.RHS.Kind == "call" {
+				if problem := follow(binding.RHS.Callee); problem != "" {
+					delete(active, id)
+					return problem
+				}
+			}
+		}
+		var statements func([]ast.Statement) string
+		statements = func(items []ast.Statement) string {
+			for _, statement := range items {
+				work++
+				if work > ScalarAnalysisWorkLimit {
+					return "reachable pre-release helper closure exceeds the bounded checker work limit"
+				}
+				if statement.Kind == "write_text" || statement.Kind == "write_u64" || statement.Kind == "write_newline" {
+					return "reachable pre-release helper performs application output before owner release"
+				}
+				if problem := expressionCalls(statement.Expr, follow); problem != "" {
+					return problem
+				}
+				if problem := statements(statement.Then); problem != "" {
+					return problem
+				}
+				if problem := statements(statement.Else); problem != "" {
+					return problem
+				}
+			}
+			return ""
+		}
+		if problem := statements(body.Statements); problem != "" {
+			delete(active, id)
+			return problem
+		}
+		delete(active, id)
+		visited[id] = true
+		return ""
+	}
+	return work, visit(rootID)
+}
+
 // checkFileBytesProductEntry admits only the imported, one-call product
 // projection route. It keeps the owner and borrowed view facts explicit and
 // places the compiler-owned release after the product's final view read.
@@ -5928,6 +6170,9 @@ func checkFileBytesOwnerPostAssembly(function core.Function) []diagnostic.Diagno
 		return nil
 	}
 	operations := function.Linear.Operations
+	if function.ReturnType == "Unit" {
+		return checkFileBytesUnitOwnerPostAssembly(function)
+	}
 	shapes := map[string]string{}
 	for _, fact := range function.Linear.Types {
 		shapes[fact.ID] = fact.Shape.Constructor
@@ -6008,6 +6253,67 @@ func checkFileBytesOwnerPostAssembly(function core.Function) []diagnostic.Diagno
 	}
 	if !shaped {
 		return []diagnostic.Diagnostic{diagnostic.Error("check.file_bytes_owner_shape_unsupported", function.Span, "the assembled file bytes core is not the closed acquire, view, call, release, optional trailing call, return shape")}
+	}
+	return nil
+}
+
+func checkFileBytesUnitOwnerPostAssembly(function core.Function) []diagnostic.Diagnostic {
+	operations := function.Linear.Operations
+	fail := func(message string) []diagnostic.Diagnostic {
+		return []diagnostic.Diagnostic{diagnostic.Error("check.file_bytes_owner_shape_unsupported", function.Span, message)}
+	}
+	if len(function.Linear.Blocks) != 0 || len(function.Linear.Edges) != 0 || len(operations) < 7 || operations[0].Kind != core.OpForeignCall || operations[1].Kind != core.OpForeignCall || operations[2].Kind != core.OpCall {
+		return fail("the Unit file route must use a straight acquire, view, product call, projections, release, writes, and return sequence")
+	}
+	shapes := make(map[string]string, len(function.Linear.Types))
+	places := make(map[string]string, len(function.Linear.Places))
+	for _, fact := range function.Linear.Types {
+		shapes[fact.ID] = fact.Shape.Constructor
+	}
+	for _, place := range function.Linear.Places {
+		places[place.ID] = shapes[place.TypeID]
+	}
+	acquire, borrow, call := operations[0], operations[1], operations[2]
+	if acquire.Foreign == nil || acquire.Foreign.Mode != "acquire" || acquire.TargetID == "" || places[acquire.TargetID] != "FileBytes" ||
+		borrow.Foreign == nil || borrow.Foreign.Mode != "borrow" || borrow.SourceID != acquire.TargetID || places[borrow.TargetID] != "ByteView" ||
+		call.Foreign != nil || call.SourceID != borrow.TargetID || places[call.TargetID] == "" || places[call.TargetID] == "U64" || places[call.TargetID] == "Unit" {
+		return fail("the Unit file route has an invalid owner, view, or imported product provenance")
+	}
+	seenFields := map[string]bool{}
+	releaseIndex := -1
+	for index := 3; index < len(operations); index++ {
+		op := operations[index]
+		if op.Kind == core.OpRelease {
+			releaseIndex = index
+			break
+		}
+		if op.Kind != core.OpProjectProduct || op.SourceID != call.TargetID || op.ProductID != places[call.TargetID] || op.TargetID == "" || places[op.TargetID] != "U64" || op.ProductField == "" || seenFields[op.ProductField] {
+			return fail("the Unit file route projections must be distinct declared U64 fields from the imported product")
+		}
+		seenFields[op.ProductField] = true
+	}
+	if len(seenFields) == 0 || releaseIndex < 0 {
+		return fail("the Unit file route requires projected U64 values followed by compiler-generated release")
+	}
+	release := operations[releaseIndex]
+	if release.Foreign == nil || release.Foreign.Mode != "consume" || release.SourceID != acquire.TargetID || release.ReleasesOperationID != acquire.ID || release.Foreign.Symbol != acquire.Foreign.Release {
+		return fail("the Unit file route does not release its acquired owner after the final view projection")
+	}
+	for index := releaseIndex + 1; index < len(operations)-1; index++ {
+		op := operations[index]
+		switch op.Kind {
+		case core.OpWriteU64:
+			if places[op.SourceID] != "U64" {
+				return fail("write_u64 requires a projected U64 local")
+			}
+		case core.OpWriteText, core.OpWriteNewline:
+		default:
+			return fail("the Unit file route permits only explicit writes after release")
+		}
+	}
+	ret := operations[len(operations)-1]
+	if ret.Kind != core.OpReturn || ret.Foreign != nil || ret.SourceID != "" || shapes[ret.TypeID] != "Unit" || len(operations) != 0 && operations[releaseIndex].Kind != core.OpRelease {
+		return fail("the Unit file route must finish with an explicit Unit return")
 	}
 	return nil
 }

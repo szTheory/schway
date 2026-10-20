@@ -493,8 +493,10 @@ type Execution = execution.Execution
 // crosses the application byte limit produces a stable defect event while
 // preserving already completed chunks.
 type ApplicationResult struct {
-	Execution Execution
-	Output    []byte
+	Execution           Execution
+	Output              []byte
+	OutputLimitExceeded bool
+	ExplicitOutput      bool
 }
 
 const EvidenceScopeModelOnly = "interpreter_model_only"
@@ -775,7 +777,7 @@ func runFileApplicationWithProbe(program core.Program, functionName, path string
 	if runErr != nil && !capacityErr {
 		return ApplicationResult{}, runErr
 	}
-	if executionResult.Outcome.Kind == execution.OutcomeReturned {
+	if executionResult.Outcome.Kind == execution.OutcomeReturned && function.ReturnType == "U64" {
 		if !sink.write([]byte(executionResult.Outcome.Value)) || !sink.write([]byte{'\n'}) {
 			if len(executionResult.Events) > 0 && executionResult.Events[len(executionResult.Events)-1].Kind == "function.returned" {
 				executionResult.Events = executionResult.Events[:len(executionResult.Events)-1]
@@ -794,9 +796,9 @@ func runFileApplicationWithProbe(program core.Program, functionName, path string
 		}
 	}
 	if capacityErr {
-		return ApplicationResult{Execution: executionResult, Output: sink.bytes}, runErr
+		return ApplicationResult{Execution: executionResult, Output: sink.bytes, OutputLimitExceeded: sink.limitExceeded, ExplicitOutput: function.ReturnType == "Unit"}, runErr
 	}
-	return ApplicationResult{Execution: executionResult, Output: sink.bytes}, nil
+	return ApplicationResult{Execution: executionResult, Output: sink.bytes, OutputLimitExceeded: sink.limitExceeded, ExplicitOutput: function.ReturnType == "Unit"}, nil
 }
 
 func validateFileApplicationEntry(program core.Program, function core.Function) (string, error) {
@@ -848,6 +850,9 @@ func buildInterpreterProductRouteIndex(program core.Program, work *core.ProductW
 }
 
 func validateFileApplicationEntryIndexed(program core.Program, function core.Function, productIndex interpreterProductRouteIndex, work *core.ProductWorkMeter) (string, error) {
+	if function.ReturnType == "Unit" {
+		return validateFileApplicationUnitEntryIndexed(program, function, productIndex, work)
+	}
 	if !function.HasClosedBody() || function.Linear == nil || function.Match != nil || len(function.Linear.Blocks) != 0 || len(function.Linear.Edges) != 0 ||
 		function.Name != "main" || function.Module != "" || function.Parameter.Type != "PathToken" || function.ReturnType != "U64" {
 		return "", fmt.Errorf("file application requires the checked root PathToken-to-U64 main entry")
@@ -926,6 +931,143 @@ func validateFileApplicationEntryIndexed(program core.Program, function core.Fun
 	ret := ops[len(ops)-1]
 	if ret.Kind != core.OpReturn || ret.SourceID != resultPlace {
 		return "", fmt.Errorf("file application does not return the FileBytes consumer result")
+	}
+	return acquire.ID, nil
+}
+
+func validateFileApplicationUnitEntryIndexed(program core.Program, function core.Function, productIndex interpreterProductRouteIndex, work *core.ProductWorkMeter) (string, error) {
+	fail := func(message string) (string, error) { return "", fmt.Errorf("file Unit application %s", message) }
+	if !function.HasClosedBody() || function.Linear == nil || function.Match != nil || len(function.Linear.Blocks) != 0 || len(function.Linear.Edges) != 0 || function.Name != "main" || function.Module != "" || function.Parameter.Type != "PathToken" || function.ReturnType != "Unit" {
+		return fail("requires the checked root PathToken-to-Unit main entry")
+	}
+	ops := function.Linear.Operations
+	if len(ops) < 7 {
+		return fail("requires acquire, view, imported product, projection, release, writes and Unit completion")
+	}
+	var fileError *core.DataType
+	for i := range program.DataTypes {
+		if program.DataTypes[i].Name == "FileError" {
+			fileError = &program.DataTypes[i]
+			break
+		}
+	}
+	if fileError == nil || len(fileError.Alternatives) != 3 || fileError.Alternatives[0] != "FileTooLarge" || fileError.Alternatives[1] != "FileUnavailable" || fileError.Alternatives[2] != "AllocFailed" {
+		return fail("requires the exact ordered FileError alternatives")
+	}
+	shapes := make(map[string]string, len(function.Linear.Types))
+	for _, fact := range function.Linear.Types {
+		shapes[fact.ID] = fact.Shape.Constructor
+	}
+	places := make(map[string]string, len(function.Linear.Places))
+	for _, place := range function.Linear.Places {
+		places[place.ID] = shapes[place.TypeID]
+	}
+	acquire, borrow, call := ops[0], ops[1], ops[2]
+	if acquire.Kind != core.OpForeignCall || acquire.Foreign == nil || acquire.Foreign.Symbol != "schway_file_bytes_acquire" || acquire.Foreign.ABIType != "schway_file_bytes_acquire_fn" || acquire.Foreign.Mode != "acquire" || acquire.Foreign.ParameterType != "PathToken" || acquire.Foreign.ResultType != "FileBytes" || acquire.Foreign.Fails != "FileError" || acquire.Foreign.Allocator != "libc_malloc" || acquire.Foreign.Release != "schway_file_bytes_release" || acquire.Foreign.Unwind != "forbidden" || acquire.Foreign.NonlocalExit != "forbidden" || acquire.SourceID != function.Parameter.ID || places[acquire.TargetID] != "FileBytes" {
+		return fail("has an invalid acquire contract")
+	}
+	if borrow.Kind != core.OpForeignCall || borrow.Foreign == nil || borrow.Foreign.Symbol != "schway_file_bytes_view" || borrow.Foreign.ABIType != "schway_file_bytes_view_fn" || borrow.Foreign.Mode != "borrow" || borrow.Foreign.ParameterType != "FileBytes" || borrow.Foreign.ResultType != "ByteView" || borrow.Foreign.Unwind != "forbidden" || borrow.Foreign.NonlocalExit != "forbidden" || borrow.SourceID != acquire.TargetID || places[borrow.TargetID] != "ByteView" {
+		return fail("has an invalid view contract")
+	}
+	callee, found := core.Function{}, false
+	for _, candidate := range program.Functions {
+		if !work.Observe(1) {
+			return "", fmt.Errorf("interp.product_limit: Unit owner callee lookup exceeds the charged-work bound")
+		}
+		if candidate.ID == call.CalleeID {
+			callee, found = candidate, true
+			break
+		}
+	}
+	if call.Kind != core.OpCall || call.Foreign != nil || !found || callee.Parameter.Type != "ByteView" || call.SourceID != borrow.TargetID || places[call.TargetID] != callee.ReturnType || call.ErrTargetID != "" || call.OkEdgeID != "" || call.ErrEdgeID != "" {
+		return fail("does not call one checked ByteView product consumer")
+	}
+	product, found := productIndex.byID[callee.ReturnType]
+	imported := productIndex.importsExact[function.Module+"\x00"+product.Module+"\x00"+product.Name+"\x00"+product.ID]
+	if !found || !imported {
+		return fail("does not use the imported product identity")
+	}
+	fields := make(map[string]bool, len(product.Fields))
+	for _, field := range product.Fields {
+		if field.Type != "U64" {
+			return fail("consumer product is not flat all-U64")
+		}
+		fields[field.Name] = true
+	}
+	index, seen := 3, map[string]bool{}
+	for index < len(ops) && ops[index].Kind == core.OpProjectProduct {
+		if !work.Observe(1) {
+			return "", fmt.Errorf("interp.product_limit: Unit projection traversal exceeds the charged-work bound")
+		}
+		op := ops[index]
+		if op.SourceID != call.TargetID || op.ProductID != product.ID || places[op.TargetID] != "U64" || !fields[op.ProductField] || seen[op.ProductField] {
+			return fail("has an invalid product projection")
+		}
+		seen[op.ProductField] = true
+		index++
+	}
+	if len(seen) == 0 || index >= len(ops) {
+		return fail("requires projections before release")
+	}
+	release := ops[index]
+	if release.Kind != core.OpRelease || release.Foreign == nil || release.Foreign.Symbol != "schway_file_bytes_release" || release.Foreign.ABIType != "schway_file_bytes_release_fn" || release.Foreign.Mode != "consume" || release.Foreign.ParameterType != "FileBytes" || release.Foreign.ResultType != "Unit" || release.Foreign.Allocator != "libc_malloc" || release.Foreign.Unwind != "forbidden" || release.Foreign.NonlocalExit != "forbidden" || release.SourceID != acquire.TargetID || release.ReleasesOperationID != acquire.ID {
+		return fail("does not release its acquired owner after final projection")
+	}
+	for index++; index < len(ops)-1; index++ {
+		if !work.Observe(1) {
+			return "", fmt.Errorf("interp.product_limit: Unit output traversal exceeds the charged-work bound")
+		}
+		op := ops[index]
+		switch op.Kind {
+		case core.OpWriteU64:
+			if places[op.SourceID] != "U64" {
+				return fail("writes a non-U64 projection")
+			}
+		case core.OpWriteText, core.OpWriteNewline:
+		default:
+			return fail("contains an operation other than explicit output after release")
+		}
+	}
+	ret := ops[len(ops)-1]
+	if ret.Kind != core.OpReturn || ret.SourceID != "" || shapes[ret.TypeID] != "Unit" {
+		return fail("does not complete with Unit")
+	}
+	byID := make(map[string]*core.Function, len(program.Functions))
+	for i := range program.Functions {
+		byID[program.Functions[i].ID] = &program.Functions[i]
+	}
+	visited, active := map[string]bool{}, map[string]bool{}
+	var visit func(string) bool
+	visit = func(id string) bool {
+		if !work.Observe(1) || active[id] {
+			return false
+		}
+		if visited[id] {
+			return true
+		}
+		function := byID[id]
+		if function == nil || function.Linear == nil || function.Match != nil {
+			return false
+		}
+		active[id] = true
+		for _, op := range function.Linear.Operations {
+			switch op.Kind {
+			case core.OpWriteU64, core.OpWriteText, core.OpWriteNewline, core.OpForeignCall, core.OpRelease:
+				delete(active, id)
+				return false
+			case core.OpCall:
+				if !work.Observe(1) || !visit(op.CalleeID) {
+					delete(active, id)
+					return false
+				}
+			}
+		}
+		delete(active, id)
+		visited[id] = true
+		return true
+	}
+	if !visit(callee.ID) {
+		return fail("reachable pre-release helper closure contains output/resource effects or a recursive/unresolved call")
 	}
 	return acquire.ID, nil
 }
@@ -1546,8 +1688,9 @@ func RunApplication(program core.Program, functionName, input string) (Applicati
 }
 
 type applicationOutputSink struct {
-	bytes []byte
-	limit int
+	bytes         []byte
+	limit         int
+	limitExceeded bool
 }
 
 func (sink *applicationOutputSink) write(chunk []byte) bool {
@@ -1556,6 +1699,7 @@ func (sink *applicationOutputSink) write(chunk []byte) bool {
 	}
 	used := len(sink.bytes)
 	if sink.limit < 0 || used > sink.limit || len(chunk) > sink.limit-used {
+		sink.limitExceeded = true
 		return false
 	}
 	sink.bytes = append(sink.bytes, chunk...)
@@ -1614,9 +1758,9 @@ func runApplicationWithOutputLimit(program core.Program, functionName, input str
 		capacityErr = true
 	}
 	if capacityErr {
-		return ApplicationResult{Execution: execution, Output: sink.bytes}, base.evidence.capacityError()
+		return ApplicationResult{Execution: execution, Output: sink.bytes, OutputLimitExceeded: sink.limitExceeded}, base.evidence.capacityError()
 	}
-	return ApplicationResult{Execution: execution, Output: sink.bytes}, nil
+	return ApplicationResult{Execution: execution, Output: sink.bytes, OutputLimitExceeded: sink.limitExceeded}, nil
 }
 
 // runBranchArm executes the selected match arm's own block on interp's

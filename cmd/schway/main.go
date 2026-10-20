@@ -307,7 +307,16 @@ func runFileApplication(args []string) int {
 			fmt.Fprintln(os.Stderr, "schway run: interpreter file application failed")
 			return exitOperational
 		}
-		if len(result.Output) > 0 {
+		if result.ExplicitOutput {
+			if err := writeUnitFileApplicationOutput(os.Stdout, result.Output); err != nil {
+				fmt.Fprintln(os.Stderr, "schway: unable to write application output")
+				return exitOperational
+			}
+			if result.OutputLimitExceeded {
+				fmt.Fprintln(os.Stderr, "schway: application output limit exceeded")
+				return exitcode.AppInputRefused
+			}
+		} else if len(result.Output) > 0 {
 			if _, err := os.Stdout.Write(result.Output); err != nil {
 				fmt.Fprintln(os.Stderr, "schway run: unable to write application output")
 				return exitOperational
@@ -329,6 +338,20 @@ func runFileApplication(args []string) int {
 		}
 	}
 	return runNativeFileApplication(spec)
+}
+
+func writeUnitFileApplicationOutput(destination io.Writer, data []byte) error {
+	if len(data) == 0 {
+		return nil
+	}
+	written, err := destination.Write(data)
+	if err != nil {
+		return err
+	}
+	if written != len(data) {
+		return io.ErrShortWrite
+	}
+	return nil
 }
 
 func runNativeFileApplication(spec fileRunSpec) (exit int) {
