@@ -8,13 +8,16 @@ updated: 2026-10-20
 
 ## Current Test
 
-number: 1
-name: Developer-facing diagnostic clarity
+number: 2
+name: Fresh developer-facing diagnostic clarity recheck
 expected: |
-  Read the four actual CLI samples below. Each should identify the offending
-  form/location and make the supported next step understandable, without
-  implying an automatic semantic repair.
-awaiting: targeted fixes and a fresh human recheck
+  Review the fresh short multiline samples and their Glow width-80 rendering.
+  The projection should name Count and typo with an aligned marker. The literal
+  constructor should explain the bound-U64-local rule and show the complete
+  Count/value example. The bound-local correction checks; the literal stays
+  refused. Hidden import was previously understood; missing-fields remains
+  unassessed.
+awaiting: user review of evidence/diagnostic-uat-g40-1.md and its retained Glow80 output
 
 ## Tests
 
@@ -26,12 +29,19 @@ reported: |
   for the unknown projection one "record has no field with this name" wiath what name?  also looks like the arrow is pointing up at the equals sign? i'm reading this with 'glow' cli command idk if that's munging things screenshot of what i see: [Image #1]  ... ... for unsupported-constructor ...  no i dont understand the issue is it that 7 is not a U64 or something? might help to show an example of how it should look correctly, or the Count struct/record or whatever to easy cross ref? [Image #2]  i'm not trying to make u totally rework this or make it overly verbose just saying no it's not immediately obvious to me what the issue is ... for hidden-type-import yeah i think that makes sense
 observations: Hidden-type-import was understandable. Missing-fields was not explicitly assessed. Projection naming/location and literal-constructor guidance need correction; no overall pass is inferred.
 
+### 2. Fresh developer-facing diagnostic clarity recheck
+expected: The new short multiline projection and constructor samples make the actual field/form, supported local-binding correction and source marker clear in the retained width-80 Glow rendering, without implying an automatic semantic repair.
+result: pending
+severity: major
+awaiting: user recheck of the fresh evidence; automated implementation evidence is not acceptance
+observations: Fresh CLI outcomes demonstrate the preserved projection/refusal codes and spans, the bound-local example checks, and direct literal construction remains refused. Hidden import was previously understood. Missing-fields has fresh evidence but still has no human assessment.
+
 ## Summary
 
-total: 1
+total: 2
 passed: 0
 issues: 1
-pending: 0
+pending: 1
 skipped: 0
 blocked: 0
 
@@ -110,3 +120,27 @@ metrics elapsed_ns=0 peak_rss=unavailable output_bytes=374 recomputed_work=138
 ## Gate provenance
 
 The GSD verifier Step 8 says: “Always needs human: … error message clarity.” The execute-phase workflow routes `human_needed` to UAT and says: “Do NOT advance the phase from this branch.” The separate agent diagnostic assessment is retained in `40-DIAGNOSTIC-REVIEW.md`; it is not substituted for a user response.
+
+## G-40-1 implementation follow-up — 2026-10-20
+
+Implementation is demonstrated, and human diagnostic acceptance remains
+pending in Test 2. The original Test 1 report, verbatim feedback, failed gap,
+and all four original one-line sample blocks above remain historical evidence.
+The fresh evidence is [diagnostic-uat-samples-g40-1.json](evidence/diagnostic-uat-samples-g40-1.json),
+[diagnostic-uat-g40-1.md](evidence/diagnostic-uat-g40-1.md), and the retained
+[Glow 2.1.2 width-80 rendering](evidence/diagnostic-uat-g40-1-glow80.txt).
+
+The checker now names the record and offending field, then shows bounded,
+declaration-ordered valid-field context. The parser's direct-literal refusal
+keeps its code and selected-token span while explaining that fields name bound
+U64 locals. Its explicitly identified Count/value example shows `7` bound
+before construction. Fresh short source rows keep the projection token and
+constructor literal aligned with their carets in Glow at width 80. The saved
+CLI evidence includes fresh missing-fields and hidden-import outcomes, but
+those samples do not change the original human observations: hidden import was
+understood and missing-fields was not assessed.
+
+This follow-up supersedes the earlier agent wording assessment only for the
+projection-name and literal-constructor ambiguities reported in Test 1. It does
+not mark Test 1 passed, close G-40-1, infer a human readability result, or
+advance Phase 40.
