@@ -1,0 +1,10 @@
+{
+  "command": "GOCACHE=/tmp/ai-lang-verification-gocache go test ./internal/compiler/check -run ^TestPhase40ScalarProductTailComposition$ -count=1 -v -timeout=180s",
+  "exitCode": 1,
+  "output": "=== RUN   TestPhase40ScalarProductTailComposition\n    check_phase40_scalar_product_tail_test.go:28: scalar loop followed by a complete product tail must parse: [syntax.expected_linear_result [273:274]: expected a scalar result]\n--- FAIL: TestPhase40ScalarProductTailComposition (0.00s)\nFAIL\nFAIL\tgithub.com/szTheory/schway/internal/compiler/check\t0.005s\nFAIL\n",
+  "targetTest": "github.com/szTheory/schway/internal/compiler/check.TestPhase40ScalarProductTailComposition",
+  "targetFile": "internal/compiler/check/check_phase40_scalar_product_tail_test.go",
+  "expected": "The scalar ByteView loop parses and checks, followed by nominal record construction and return in a terminal post-loop block; product loop-carry and invalid tail neighbors remain refused.",
+  "actual": "The Go target ran and failed its planned parser acceptance assertion because syntax.expected_linear_result reports expected a scalar result at the complete post-loop record construction.",
+  "semanticAssessment": "Valid semantic RED. The exact target executed and failed on the planned assertion that the accepted scalar-loop/product-tail program parses. Go package compilation and test discovery succeeded; failure is the intended missing language composition, not a Go syntax/load error. The refusal subtests are part of the root and will remain active after GREEN."
+}
