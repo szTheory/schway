@@ -792,7 +792,7 @@ func validateFileApplicationEntry(program core.Program, function core.Function) 
 		function.Name != "main" || function.Module != "" || function.Parameter.Type != "PathToken" || function.ReturnType != "U64" {
 		return "", fmt.Errorf("file application requires the checked root PathToken-to-U64 main entry")
 	}
-	if len(function.Linear.Operations) != 5 && len(function.Linear.Operations) != 6 {
+	if len(function.Linear.Operations) != 5 && len(function.Linear.Operations) != 6 && len(function.Linear.Operations) != 7 {
 		return "", fmt.Errorf("file application requires the exact checked FileBytes entry shape")
 	}
 	var fileError *core.DataType
@@ -815,16 +815,58 @@ func validateFileApplicationEntry(program core.Program, function core.Function) 
 	}
 	call := ops[2]
 	callee, ok := findFunctionByID(program, call.CalleeID)
-	if call.Kind != core.OpCall || !ok || call.SourceID != borrow.TargetID || callee.Parameter.Type != "ByteView" || callee.ReturnType != "U64" {
-		return "", fmt.Errorf("file application must call one checked ByteView-to-U64 consumer")
+	if call.Kind != core.OpCall || !ok || call.SourceID != borrow.TargetID || callee.Parameter.Type != "ByteView" {
+		return "", fmt.Errorf("file application must call one checked ByteView consumer")
 	}
-	release := ops[3]
+	productRoute := len(ops) >= 6 && ops[3].Kind == core.OpProjectProduct
+	if productRoute && len(ops) != 6 && len(ops) != 7 || !productRoute && len(ops) != 5 && len(ops) != 6 {
+		return "", fmt.Errorf("file application requires the exact checked FileBytes entry shape")
+	}
+	releaseIndex := 3
+	resultPlace := call.TargetID
+	if productRoute {
+		projection := ops[3]
+		product, found := core.ProductType{}, false
+		for _, candidate := range program.ProductTypes {
+			if candidate.ID == callee.ReturnType {
+				product, found = candidate, true
+				break
+			}
+		}
+		imported := false
+		for _, fact := range program.TypeImports {
+			if fact.From == function.Module && fact.TypeID == callee.ReturnType {
+				imported = true
+			}
+		}
+		placeTypes := make(map[string]string, len(function.Linear.Places))
+		typeShapes := make(map[string]string, len(function.Linear.Types))
+		for _, fact := range function.Linear.Types {
+			typeShapes[fact.ID] = fact.Shape.Constructor
+		}
+		for _, place := range function.Linear.Places {
+			placeTypes[place.ID] = typeShapes[place.TypeID]
+		}
+		fieldOK := false
+		for _, field := range product.Fields {
+			if field.Name == projection.ProductField && field.Type == "U64" {
+				fieldOK = true
+			}
+		}
+		if callee.ReturnType == "U64" || !found || !imported || placeTypes[call.TargetID] != product.ID || projection.SourceID != call.TargetID || projection.ProductID != product.ID || placeTypes[projection.TargetID] != "U64" || !fieldOK {
+			return "", fmt.Errorf("file application product call and named U64 projection do not match the checked imported product")
+		}
+		releaseIndex = 4
+		resultPlace = projection.TargetID
+	} else if callee.ReturnType != "U64" {
+		return "", fmt.Errorf("file application must call one checked ByteView-to-U64 consumer or imported-product consumer")
+	}
+	release := ops[releaseIndex]
 	if release.Kind != core.OpRelease || release.Foreign == nil || release.Foreign.Symbol != "schway_file_bytes_release" || release.Foreign.ABIType != "schway_file_bytes_release_fn" || release.Foreign.Mode != "consume" || release.Foreign.ParameterType != "FileBytes" || release.Foreign.ResultType != "Unit" || release.Foreign.Allocator != "libc_malloc" || release.Foreign.Unwind != "forbidden" || release.Foreign.NonlocalExit != "forbidden" || release.SourceID != acquire.TargetID || release.ReleasesOperationID != acquire.ID {
 		return "", fmt.Errorf("file application does not release its acquired FileBytes owner")
 	}
-	resultPlace := call.TargetID
-	if len(ops) == 6 {
-		tail := ops[4]
+	if productRoute && len(ops) == 7 || !productRoute && len(ops) == 6 {
+		tail := ops[releaseIndex+1]
 		tailFunction, found := findFunctionByID(program, tail.CalleeID)
 		if tail.Kind != core.OpCall || !found || tail.SourceID != resultPlace || tailFunction.Parameter.Type != "U64" || tailFunction.ReturnType != "U64" {
 			return "", fmt.Errorf("file application trailing call does not match the checked U64-to-U64 shape")

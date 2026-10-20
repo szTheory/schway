@@ -1029,14 +1029,14 @@ func emitProgramWithShell(program core.Program, shell programEntryShell, executi
 		} else if transferFileByteProgram && function.ID == entry.ID {
 			err = emitProgramTransferredOwnerCaller(&out, function, transferHelper, parameterTypeNames[index], returnTypeNames[index], functionNames[index], globalNames, lookup, childTableNames)
 		} else if fileBytesOwnerProgram && function.ID == entry.ID {
-			err = emitProgramFileBytesFunction(&out, program.DataTypes, function, parameterTypeNames[index], returnTypeNames[index], functionNames[index], globalNames, lookup, childTableNames)
+			err = emitProgramFileBytesFunction(&out, program.DataTypes, function, parameterTypeNames[index], returnTypeNames[index], functionNames[index], globalNames, lookup, childTableNames, productCFields)
 		} else if fixtureOwnerProgram && function.ID == entry.ID {
 			err = emitProgramFixtureBytesFunction(&out, function, parameterTypeNames[index], returnTypeNames[index], functionNames[index], globalNames, lookup, childTableNames)
 		} else if isLocalFileByteFunction(function) {
 			err = emitProgramLocalFileByteFunction(&out, function, parameterTypeNames[index], returnTypeNames[index], functionNames[index], globalNames)
 		} else if dynamicInvocationSupport && isDynamicScalarFunctionBody(function, byID) {
 			err = emitProgramScalarFunction(&out, function, parameterTypeNames[index], returnTypeNames[index], functionNames[index], shell, lookup, childTableNames, true)
-		} else if hasScalarOperations(function) {
+		} else if hasScalarOperations(function) && productCTypes[function.ReturnType] == "" {
 			err = emitProgramScalarFunction(&out, function, parameterTypeNames[index], returnTypeNames[index], functionNames[index], shell, lookup, childTableNames, dynamicInvocationSupport)
 		} else {
 			err = emitProgramFunction(&out, function, parameterTypeNames[index], returnTypeNames[index], functionNames[index], globalNames, lookup, childTableNames, pointerABIFacts[function.ID], shell, productCTypes, productCFields)
@@ -2498,7 +2498,7 @@ func emitProgramByteConstants(out *strings.Builder, data []byte) {
 // return value is written to stdout exactly once, by `main`, after it
 // returns).
 func emitProgramFunction(out *strings.Builder, function core.Function, parameterTypeName, returnTypeName, functionName string, globalNames []string, lookup *emitCallLookup, childTableNames map[string]string, pointerABI pointerABIFact, shell programEntryShell, productCTypes map[string]string, productCFields map[string]map[string]string) error {
-	if hasScalarOperations(function) {
+	if hasScalarOperations(function) && productCTypes[function.ReturnType] == "" {
 		return emitProgramScalarFunction(out, function, parameterTypeName, returnTypeName, functionName, shell, nil, nil, false)
 	}
 	places := make(map[string]core.Place, len(function.Linear.Places))
@@ -2559,6 +2559,13 @@ func emitProgramFunction(out *strings.Builder, function core.Function, parameter
 			if shell == programApplicationShell {
 				emitProgramTextWrite(out, operation)
 			}
+		case core.OpBytesLen:
+			target, exists := places[operation.TargetID]
+			if !exists || declared[operation.TargetID] {
+				return fmt.Errorf("operation %q has invalid byte-length target", operation.ID)
+			}
+			fmt.Fprintf(out, "  uint64_t %s = %s.length; /* byte length: %s */\n  (void)%s;\n", locals[target.ID], locals[source.ID], operation.ID, locals[target.ID])
+			declared[target.ID] = true
 		case core.OpConst:
 			target, exists := places[operation.TargetID]
 			if !exists || declared[operation.TargetID] {
@@ -3355,11 +3362,19 @@ func validateFileBytesOwnerFunction(function core.Function) error {
 	fail := func(reason string) error {
 		return fmt.Errorf("function %q: unsupported file-bytes owner C shape: %s", function.ID, reason)
 	}
-	if function.Linear == nil || function.Parameter.Type != "PathToken" || function.ReturnType != "U64" || len(function.Linear.Blocks) != 0 || len(function.Linear.Edges) != 0 || (len(function.Linear.Operations) != 5 && len(function.Linear.Operations) != 6) {
-		return fail("entry is not a five- or six-operation PathToken-to-U64 body")
+	if function.Linear == nil || function.Parameter.Type != "PathToken" || function.ReturnType != "U64" || len(function.Linear.Blocks) != 0 || len(function.Linear.Edges) != 0 || (len(function.Linear.Operations) != 5 && len(function.Linear.Operations) != 6 && len(function.Linear.Operations) != 7) {
+		return fail("entry is not a bounded PathToken-to-U64 owner body")
 	}
 	operations := function.Linear.Operations
-	acquire, view, call, release := operations[0], operations[1], operations[2], operations[3]
+	productRoute := len(operations) >= 6 && operations[3].Kind == core.OpProjectProduct
+	if productRoute && len(operations) != 6 && len(operations) != 7 || !productRoute && len(operations) != 5 && len(operations) != 6 {
+		return fail("entry operation count is outside the bounded owner route")
+	}
+	releaseIndex := 3
+	if productRoute {
+		releaseIndex = 4
+	}
+	acquire, view, call, release := operations[0], operations[1], operations[2], operations[releaseIndex]
 	returned := operations[len(operations)-1]
 	wantAcquire := core.ForeignOperationContract{
 		Symbol: "schway_file_bytes_acquire", ABIType: "schway_file_bytes_acquire_fn", Mode: "acquire",
@@ -3384,9 +3399,26 @@ func validateFileBytesOwnerFunction(function core.Function) error {
 		return fail("release contract does not match the file bytes owner ABI")
 	}
 	last := call.TargetID
-	if len(operations) == 6 {
-		trailing := operations[4]
-		if trailing.Kind != core.OpCall || trailing.ID == "" || trailing.CalleeID == "" || trailing.SourceID != call.TargetID || trailing.TargetID == "" || trailing.Foreign != nil {
+	if productRoute {
+		projection := operations[3]
+		placeTypes := make(map[string]string, len(function.Linear.Places))
+		typeShapes := make(map[string]string, len(function.Linear.Types))
+		for _, fact := range function.Linear.Types {
+			typeShapes[fact.ID] = fact.Shape.Constructor
+		}
+		for _, place := range function.Linear.Places {
+			placeTypes[place.ID] = typeShapes[place.TypeID]
+		}
+		if projection.Kind != core.OpProjectProduct || projection.SourceID != call.TargetID || projection.ProductID == "" || placeTypes[call.TargetID] != projection.ProductID || placeTypes[projection.TargetID] != "U64" {
+			return fail("call result is not followed by one named U64 product projection")
+		}
+		last = projection.TargetID
+	} else if call.TypeID == "" {
+		return fail("call result has no checked type")
+	}
+	if productRoute && len(operations) == 7 || !productRoute && len(operations) == 6 {
+		trailing := operations[releaseIndex+1]
+		if trailing.Kind != core.OpCall || trailing.ID == "" || trailing.CalleeID == "" || trailing.SourceID != last || trailing.TargetID == "" || trailing.Foreign != nil {
 			return fail("trailing operation is not a call over the library result")
 		}
 		last = trailing.TargetID
@@ -3409,10 +3441,62 @@ func validateFileBytesOwnerFunction(function core.Function) error {
 // function only, so the callee facts need the program.
 func validateFileBytesTrailingCallee(program core.Program, function core.Function) error {
 	operations := function.Linear.Operations
-	if len(operations) != 6 {
-		return nil
+	productRoute := len(operations) > 3 && operations[3].Kind == core.OpProjectProduct
+	call := operations[2]
+	callee, found := core.Function{}, false
+	for _, candidate := range program.Functions {
+		if candidate.ID == call.CalleeID {
+			callee, found = candidate, true
+		}
 	}
-	trailing := operations[4]
+	if !found || callee.Parameter.Type != "ByteView" {
+		return fmt.Errorf("function %q: unsupported file-bytes owner C shape: view consumer is not a declared ByteView function", function.ID)
+	}
+	trailingIndex := 4
+	if productRoute {
+		projection := operations[3]
+		product, productFound := core.ProductType{}, false
+		for _, candidate := range program.ProductTypes {
+			if candidate.ID == callee.ReturnType {
+				product, productFound = candidate, true
+			}
+		}
+		imported := false
+		for _, fact := range program.TypeImports {
+			if fact.From == function.Module && fact.Module == product.Module && fact.Name == product.Name && fact.TypeID == product.ID {
+				imported = true
+			}
+		}
+		placeTypes := make(map[string]string, len(function.Linear.Places))
+		typeShapes := make(map[string]string, len(function.Linear.Types))
+		for _, fact := range function.Linear.Types {
+			typeShapes[fact.ID] = fact.Shape.Constructor
+		}
+		for _, place := range function.Linear.Places {
+			placeTypes[place.ID] = typeShapes[place.TypeID]
+		}
+		fieldFound := false
+		for _, field := range product.Fields {
+			if field.Name == projection.ProductField && field.Type == "U64" {
+				fieldFound = true
+			}
+		}
+		if callee.ReturnType == "U64" || !productFound || !imported || placeTypes[call.TargetID] != product.ID || projection.ProductID != product.ID || projection.SourceID != call.TargetID || placeTypes[projection.TargetID] != "U64" || !fieldFound {
+			return fmt.Errorf("function %q: unsupported file-bytes owner C shape: call result is not an imported product with a declared U64 projection", function.ID)
+		}
+		if len(operations) == 6 {
+			return nil
+		}
+		trailingIndex = 5
+	} else {
+		if callee.ReturnType != "U64" {
+			return fmt.Errorf("function %q: unsupported file-bytes owner C shape: legacy view consumer does not return U64", function.ID)
+		}
+		if len(operations) == 5 {
+			return nil
+		}
+	}
+	trailing := operations[trailingIndex]
 	entryPrefix := strings.TrimSuffix(function.ID, function.Name)
 	for _, candidate := range program.Functions {
 		if candidate.ID != trailing.CalleeID {
@@ -3426,12 +3510,17 @@ func validateFileBytesTrailingCallee(program core.Program, function core.Functio
 	return fmt.Errorf("function %q: unsupported file-bytes owner C shape: trailing callee %q is not defined in the program", function.ID, trailing.CalleeID)
 }
 
-func emitProgramFileBytesFunction(out *strings.Builder, dataTypes []core.DataType, function core.Function, parameterTypeName, returnTypeName, functionName string, globalNames []string, lookup *emitCallLookup, childTableNames map[string]string) error {
+func emitProgramFileBytesFunction(out *strings.Builder, dataTypes []core.DataType, function core.Function, parameterTypeName, returnTypeName, functionName string, globalNames []string, lookup *emitCallLookup, childTableNames map[string]string, productCFields map[string]map[string]string) error {
 	if err := validateFileBytesOwnerFunction(function); err != nil {
 		return err
 	}
 	operations := function.Linear.Operations
-	acquire, view, call, release := operations[0], operations[1], operations[2], operations[3]
+	productRoute := operations[3].Kind == core.OpProjectProduct
+	releaseIndex := 3
+	if productRoute {
+		releaseIndex = 4
+	}
+	acquire, view, call, release := operations[0], operations[1], operations[2], operations[releaseIndex]
 	returned := operations[len(operations)-1]
 	for _, contract := range []*core.ForeignOperationContract{acquire.Foreign, view.Foreign, release.Foreign} {
 		if !validForeignSymbol(contract.Symbol) || !validForeignSymbol(contract.ABIType) {
@@ -3471,8 +3560,8 @@ func emitProgramFileBytesFunction(out *strings.Builder, dataTypes []core.DataTyp
 		table     string
 	}
 	steps := []callStep{{operation: call}}
-	if len(operations) == 6 {
-		steps = append(steps, callStep{operation: operations[4]})
+	if productRoute && len(operations) == 7 || !productRoute && len(operations) == 6 {
+		steps = append(steps, callStep{operation: operations[releaseIndex+1]})
 	}
 	for index := range steps {
 		name, typeName, ok := lookup.resolve(steps[index].operation.CalleeID)
@@ -3504,18 +3593,29 @@ func emitProgramFileBytesFunction(out *strings.Builder, dataTypes []core.DataTyp
 	fmt.Fprintf(out, "  if (!schway_record_event(%s, %s, %s, %s, %s, %s, schway_invocations[invocation_index], %s)) abort();\n",
 		strconv.Quote("function.called"), strconv.Quote(call.ID+":event:called"), strconv.Quote(function.ID), strconv.Quote(call.SourceID), strconv.Quote(call.TargetID), strconv.Quote(call.TypeID), strconv.Quote(call.CalleeID))
 	fmt.Fprintf(out, "  %s %s = %s(%s, %s[invocation_index]); /* call: %s */\n", steps[0].typeName, valueName, steps[0].name, viewName, steps[0].table, call.ID)
-	fmt.Fprintf(out, "  %s(%s); /* paired release: %s -> %s */\n", release.Foreign.Symbol, ownerName, release.ID, release.ReleasesOperationID)
 	result := valueName
+	if productRoute {
+		projection := operations[3]
+		projectionPlace, ok := places[projection.TargetID]
+		fieldName, fieldOK := productCFields[projection.ProductID][projection.ProductField]
+		if !ok || !fieldOK {
+			return fmt.Errorf("operation %q: unresolved product projection field", projection.ID)
+		}
+		result = names.allocate(cLocal(projectionPlace.Name), "place", 4)
+		fmt.Fprintf(out, "  uint64_t %s = %s.%s; /* product projection: %s */\n  (void)%s;\n", result, valueName, fieldName, projection.ID, result)
+	}
+	fmt.Fprintf(out, "  %s(%s); /* paired release: %s -> %s */\n", release.Foreign.Symbol, ownerName, release.ID, release.ReleasesOperationID)
 	if len(steps) == 2 {
 		tail := steps[1].operation
 		tailPlace, tailOK := places[tail.TargetID]
 		if !tailOK {
 			return fmt.Errorf("function %q: file-bytes owner trailing place does not agree", function.ID)
 		}
-		result = names.allocate(cLocal(tailPlace.Name), "place", 4)
+		argument := result
+		result = names.allocate(cLocal(tailPlace.Name), "place", 5)
 		fmt.Fprintf(out, "  if (!schway_record_event(%s, %s, %s, %s, %s, %s, schway_invocations[invocation_index], %s)) abort();\n",
 			strconv.Quote("function.called"), strconv.Quote(tail.ID+":event:called"), strconv.Quote(function.ID), strconv.Quote(tail.SourceID), strconv.Quote(tail.TargetID), strconv.Quote(tail.TypeID), strconv.Quote(tail.CalleeID))
-		fmt.Fprintf(out, "  %s %s = %s(%s, %s[invocation_index]); /* call: %s */\n", steps[1].typeName, result, steps[1].name, valueName, steps[1].table, tail.ID)
+		fmt.Fprintf(out, "  %s %s = %s(%s, %s[invocation_index]); /* call: %s */\n", steps[1].typeName, result, steps[1].name, argument, steps[1].table, tail.ID)
 	}
 	fmt.Fprintf(out, "  if (!schway_record_event(%s, %s, %s, %s, NULL, %s, schway_invocations[invocation_index], NULL)) abort();\n",
 		strconv.Quote("function.returned"), strconv.Quote(returned.ID+":event:returned"), strconv.Quote(function.ID), strconv.Quote(returned.SourceID), strconv.Quote(returned.TypeID))

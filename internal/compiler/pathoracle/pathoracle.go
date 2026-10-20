@@ -1966,6 +1966,9 @@ func fileBytesReleaseWhileViewLiveError(function core.Function) error {
 }
 
 func validateFileBytesOwnerFunction(program core.Program, function core.Function) error {
+	if function.Linear != nil && len(function.Linear.Operations) > 3 && function.Linear.Operations[3].Kind == core.OpProjectProduct {
+		return validateFileBytesProductOwnerFunction(program, function)
+	}
 	if function.Parameter.Type != "PathToken" || function.ReturnType != "U64" || len(function.Linear.Blocks) != 0 || len(function.Linear.Edges) != 0 {
 		return fmt.Errorf("pathoracle.file_bytes_owner_shape: function %q is outside the admitted PathToken-to-U64 path", function.ID)
 	}
@@ -2062,6 +2065,89 @@ func validateFileBytesOwnerFunction(program core.Program, function core.Function
 	}
 	if !returned || borrow == nil || call == nil {
 		return fmt.Errorf("pathoracle.file_bytes_owner_order: function %q does not return the call result after discharge", function.ID)
+	}
+	return nil
+}
+
+func validateFileBytesProductOwnerFunction(program core.Program, function core.Function) error {
+	fail := func(code, reason string) error {
+		return fmt.Errorf("pathoracle.%s: function %q %s", code, function.ID, reason)
+	}
+	if function.Parameter.Type != "PathToken" || function.ReturnType != "U64" || function.Linear == nil || len(function.Linear.Blocks) != 0 || len(function.Linear.Edges) != 0 || (len(function.Linear.Operations) != 6 && len(function.Linear.Operations) != 7) {
+		return fail("file_bytes_owner_product_route", "is outside the closed product projection route")
+	}
+	ops := function.Linear.Operations
+	types := make(map[string]string, len(function.Linear.Types))
+	for _, fact := range function.Linear.Types {
+		types[fact.ID] = fact.Shape.Constructor
+	}
+	places := make(map[string]string, len(function.Linear.Places))
+	for _, place := range function.Linear.Places {
+		places[place.ID] = types[place.TypeID]
+	}
+	acquire, borrow, call, projection, release := ops[0], ops[1], ops[2], ops[3], ops[4]
+	wantAcquire := core.ForeignOperationContract{Symbol: "schway_file_bytes_acquire", ABIType: "schway_file_bytes_acquire_fn", Mode: "acquire", ParameterType: "PathToken", ResultType: "FileBytes", Fails: "FileError", Allocator: "libc_malloc", Release: "schway_file_bytes_release", Unwind: "forbidden", NonlocalExit: "forbidden"}
+	wantBorrow := core.ForeignOperationContract{Symbol: "schway_file_bytes_view", ABIType: "schway_file_bytes_view_fn", Mode: "borrow", ParameterType: "FileBytes", ResultType: "ByteView", Unwind: "forbidden", NonlocalExit: "forbidden"}
+	wantRelease := core.ForeignOperationContract{Symbol: "schway_file_bytes_release", ABIType: "schway_file_bytes_release_fn", Mode: "consume", ParameterType: "FileBytes", ResultType: "Unit", Allocator: "libc_malloc", Unwind: "forbidden", NonlocalExit: "forbidden"}
+	if acquire.Kind != core.OpForeignCall || acquire.Foreign == nil || *acquire.Foreign != wantAcquire || acquire.SourceID != function.Parameter.ID || places[acquire.TargetID] != "FileBytes" || acquire.Allocator != wantAcquire.Allocator {
+		return fail("file_bytes_owner_acquire", "has an invalid owner acquisition")
+	}
+	if borrow.Kind != core.OpForeignCall || borrow.Foreign == nil || *borrow.Foreign != wantBorrow || borrow.SourceID != acquire.TargetID || places[borrow.TargetID] != "ByteView" {
+		return fail("file_bytes_owner_borrow", "does not borrow from its acquired owner")
+	}
+	callee, known := core.Function{}, false
+	for _, candidate := range program.Functions {
+		if candidate.ID == call.CalleeID {
+			callee, known = candidate, true
+			break
+		}
+	}
+	product, productKnown := core.ProductType{}, false
+	for _, candidate := range program.ProductTypes {
+		if candidate.ID == places[call.TargetID] {
+			product, productKnown = candidate, true
+			break
+		}
+	}
+	imported := false
+	for _, fact := range program.TypeImports {
+		if fact.From == function.Module && fact.TypeID == places[call.TargetID] && fact.Module == product.Module && fact.Name == product.Name {
+			imported = true
+		}
+	}
+	if call.Kind != core.OpCall || call.Foreign != nil || !known || callee.Parameter.Type != "ByteView" || callee.ReturnType != places[call.TargetID] || call.SourceID != borrow.TargetID || !productKnown || !imported || call.ErrTargetID != "" || call.OkEdgeID != "" || call.ErrEdgeID != "" {
+		return fail("file_bytes_owner_product_route", "does not call an imported ByteView-to-product function")
+	}
+	fieldOK := false
+	for _, field := range product.Fields {
+		if field.Name == projection.ProductField && field.Type == "U64" {
+			fieldOK = true
+		}
+	}
+	if projection.Kind != core.OpProjectProduct || projection.Foreign != nil || projection.SourceID != call.TargetID || projection.ProductID != product.ID || places[projection.TargetID] != "U64" || !fieldOK {
+		return fail("file_bytes_owner_product_projection", "does not perform one checked named U64 projection")
+	}
+	if release.Kind != core.OpRelease || release.Foreign == nil || *release.Foreign != wantRelease || release.SourceID != acquire.TargetID || release.ReleasesOperationID != acquire.ID || release.TargetID != "" || release.Allocator != wantRelease.Allocator {
+		return fail("file_bytes_owner_release", "does not discharge the owner after projection")
+	}
+	result := projection.TargetID
+	if len(ops) == 7 {
+		tail := ops[5]
+		tailFunction, ok := core.Function{}, false
+		for _, candidate := range program.Functions {
+			if candidate.ID == tail.CalleeID {
+				tailFunction, ok = candidate, true
+			}
+		}
+		entryPrefix := strings.TrimSuffix(function.ID, function.Name)
+		if tail.Kind != core.OpCall || !ok || entryPrefix == function.ID || tailFunction.ID != entryPrefix+tailFunction.Name || tailFunction.Parameter.Type != "U64" || tailFunction.ReturnType != "U64" || tail.SourceID != result || places[tail.TargetID] != "U64" || tail.Foreign != nil {
+			return fail("file_bytes_owner_product_route", "has an invalid post-release U64 tail")
+		}
+		result = tail.TargetID
+	}
+	ret := ops[len(ops)-1]
+	if ret.Kind != core.OpReturn || ret.SourceID != result || ret.Foreign != nil {
+		return fail("file_bytes_owner_product_route", "does not return its projected U64 after release")
 	}
 	return nil
 }

@@ -1479,6 +1479,20 @@ func (p *parser) linearBody(allowTerminalMatch bool) ast.LinearBody {
 			p.advance()
 			continue
 		}
+		if p.peek().Kind == TokenIdentifier && p.peek().Text == "byte_len" && p.peekNonTrivia(1).Kind == TokenLParen {
+			builtin := p.advance()
+			p.advance()
+			view := p.identifier("syntax.byte_len_arity")
+			end := p.expect(TokenRParen, "syntax.byte_len_arity")
+			body.Bindings = append(body.Bindings, ast.Binding{
+				Name:    name.Text,
+				RHS:     ast.RHS{Kind: "byte_len", Source: view.Text, Span: diagnostic.Span{Start: builtin.Span.Start, End: end.Span.End}},
+				Mutable: mutable,
+				Span:    diagnostic.Span{Start: bindingStart.Span.Start, End: end.Span.End},
+			})
+			body.Span.End = end.Span.End
+			continue
+		}
 		if p.peek().Kind == TokenIdentifier && p.peekNonTrivia(1).Kind == TokenLBrace {
 			product := p.identifier("syntax.expected_product_name")
 			keepProduct := p.productCell(product)

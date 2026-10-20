@@ -450,6 +450,18 @@ func Program(program ast.Program) Result {
 		}
 		if function.Body.Linear != nil {
 			visibleProducts := productsByUnit[function.Module]
+			if fileBytesEntryCandidate(function) && fileBytesProductEntryCandidate(function) {
+				checked, diagnostics, work := checkFileBytesProductEntry(functionID, function, foreignSymbols, calleeContracts, types, visibleProducts)
+				result.Work += work
+				for _, problem := range diagnostics {
+					result.Diagnostics = append(result.Diagnostics, stampUnit(problem, function.Module))
+				}
+				if len(diagnostics) == 0 {
+					result.Program.Schema = core.Schema1
+					result.Program.Functions = append(result.Program.Functions, checked)
+				}
+				continue
+			}
 			if productFunction(function, visibleProducts) {
 				checked, diagnostics, work, callSpans := checkProductFunction(functionID, function, calleeContracts, visibleProducts, program)
 				result.Work += work
@@ -4230,7 +4242,9 @@ func checkProductFunction(functionID string, function ast.FuncDecl, callees map[
 	failMany := func(problems []diagnostic.Diagnostic) (core.Function, []diagnostic.Diagnostic, int, map[string]diagnostic.Span) {
 		return core.Function{}, problems, len(body.Bindings) + 1, nil
 	}
-	if function.Parameter.Type.Constructor != "U64" || len(function.Parameter.Type.Arguments) != 0 {
+	parameterConstructor := function.Parameter.Type.Constructor
+	byteViewScanner := parameterConstructor == "ByteView" && len(function.Parameter.Type.Arguments) == 0 && function.ReturnType.Constructor != "U64"
+	if (parameterConstructor != "U64" && !byteViewScanner) || len(function.Parameter.Type.Arguments) != 0 {
 		problem := unsupportedProductForm(function.Parameter.Span)
 		return core.Function{}, []diagnostic.Diagnostic{problem}, len(body.Bindings) + 1, nil
 	}
@@ -4241,8 +4255,26 @@ func checkProductFunction(functionID string, function ast.FuncDecl, callees map[
 	}
 	typeShapes := []core.TypeRef{{Constructor: "U64"}}
 	shapeIDs := map[string]string{"U64": functionID + ":type:0"}
+	if byteViewScanner {
+		shapeIDs["ByteView"] = functionID + ":type:" + strconv.Itoa(len(typeShapes))
+		typeShapes = append(typeShapes, core.TypeRef{Constructor: "ByteView"})
+		byteLenCount := 0
+		for _, binding := range body.Bindings {
+			if binding.RHS.Kind == "byte_len" {
+				byteLenCount++
+				if binding.RHS.Source != function.Parameter.Name {
+					problem := unsupportedProductForm(binding.RHS.Span)
+					return core.Function{}, []diagnostic.Diagnostic{problem}, len(body.Bindings) + 1, nil
+				}
+			}
+		}
+		if byteLenCount != 1 {
+			problem := unsupportedProductForm(function.Span)
+			return core.Function{}, []diagnostic.Diagnostic{problem}, len(body.Bindings) + 1, nil
+		}
+	}
 	if returnsProduct {
-		shapeIDs[product.ID] = functionID + ":type:1"
+		shapeIDs[product.ID] = functionID + ":type:" + strconv.Itoa(len(typeShapes))
 		typeShapes = append(typeShapes, core.TypeRef{Constructor: product.ID})
 	} else if function.ReturnType.Constructor != "U64" {
 		return fail("check.product_identity", function.Span, "product return type is not locally declared")
@@ -4274,12 +4306,18 @@ func checkProductFunction(functionID string, function ast.FuncDecl, callees map[
 		}
 	}
 	linear := &core.LinearBody{ID: functionID + ":linear", Operations: []core.LinearOperation{}, Places: []core.Place{}, Types: []core.TypeFact{}}
+	productIDs := map[string]bool{}
+	for _, declared := range products {
+		productIDs[declared.ID] = true
+	}
 	for index, shape := range typeShapes {
-		sealed := map[string]bool{}
-		if shape.Constructor != "U64" {
-			sealed[shape.Constructor] = true
+		var derived ability.Result
+		var err error
+		if productIDs[shape.Constructor] {
+			derived, err = ability.DeriveSealed(shape, map[string]bool{shape.Constructor: true})
+		} else {
+			derived, err = ability.Derive(shape)
 		}
-		derived, err := ability.DeriveSealed(shape, sealed)
 		if err != nil {
 			return fail("check.product_identity", function.Span, err.Error())
 		}
@@ -4291,7 +4329,7 @@ func checkProductFunction(functionID string, function ast.FuncDecl, callees map[
 		}
 		return shapeIDs[name]
 	}
-	parameterTypeID := shapeIDs["U64"]
+	parameterTypeID := shapeIDs[parameterConstructor]
 	parameterID := functionID + ":place:0"
 	linear.Places = append(linear.Places, core.Place{ID: parameterID, Name: function.Parameter.Name, TypeID: parameterTypeID})
 	visible := map[string]core.Place{function.Parameter.Name: linear.Places[0]}
@@ -4419,6 +4457,14 @@ func checkProductFunction(functionID string, function ast.FuncDecl, callees map[
 			}
 			targetTypeID = shapeIDs["U64"]
 			operation = core.LinearOperation{ID: opID, PointID: pointID, Kind: core.OpProjectProduct, SourceID: source.ID, TargetID: placeID, TypeID: targetTypeID, ProductID: decl.ID, ProductField: binding.RHS.ProjectionField}
+		case "byte_len":
+			source, exists := visible[binding.RHS.Source]
+			if !byteViewScanner || !exists || source.TypeID != shapeIDs["ByteView"] {
+				problem := unsupportedProductForm(binding.RHS.Span)
+				return core.Function{}, []diagnostic.Diagnostic{problem}, len(body.Bindings) + 1, nil
+			}
+			targetTypeID = shapeIDs["U64"]
+			operation = core.LinearOperation{ID: opID, PointID: pointID, Kind: core.OpBytesLen, SourceID: source.ID, TargetID: placeID, TypeID: targetTypeID}
 		case "call":
 			contract, exists := callees[binding.RHS.Callee]
 			if !exists || len(binding.RHS.Arguments) != 1 {
@@ -4475,7 +4521,7 @@ func checkProductFunction(functionID string, function ast.FuncDecl, callees map[
 	}
 	ordinal := len(linear.Operations)
 	linear.Operations = append(linear.Operations, core.LinearOperation{ID: functionID + ":op:" + strconv.Itoa(ordinal), PointID: functionID + ":point:linear:" + strconv.Itoa(ordinal), Kind: core.OpReturn, SourceID: returned.ID, TypeID: returned.TypeID})
-	return core.Function{ID: functionID, Name: function.Name, EntryPointID: functionID + ":point:entry", ReturnPointID: functionID + ":point:return", Parameter: core.Parameter{ID: parameterID, Name: function.Parameter.Name, Type: "U64"}, ReturnType: func() string {
+	return core.Function{ID: functionID, Name: function.Name, EntryPointID: functionID + ":point:entry", ReturnPointID: functionID + ":point:return", Parameter: core.Parameter{ID: parameterID, Name: function.Parameter.Name, Type: parameterConstructor}, ReturnType: func() string {
 		if returnsProduct {
 			return product.ID
 		}
@@ -5403,6 +5449,141 @@ func fileBytesEntryCandidate(function ast.FuncDecl) bool {
 	return first.Kind == "try_call" && first.Callee == "schway_file_bytes_acquire"
 }
 
+func fileBytesProductEntryCandidate(function ast.FuncDecl) bool {
+	if !fileBytesEntryCandidate(function) {
+		return false
+	}
+	for _, binding := range function.Body.Linear.Bindings {
+		if binding.RHS.Kind == "project_product" {
+			return true
+		}
+	}
+	return false
+}
+
+// checkFileBytesProductEntry admits only the imported, one-call product
+// projection route. It keeps the owner and borrowed view facts explicit and
+// places the compiler-owned release after the product's final view read.
+func checkFileBytesProductEntry(functionID string, function ast.FuncDecl, symbols map[string]foreignSymbolInfo, callees map[string]calleeContract, dataTypes map[string]core.DataType, products map[string]core.ProductType) (core.Function, []diagnostic.Diagnostic, int) {
+	body := function.Body.Linear
+	refuse := func(code, message string, span diagnostic.Span) (core.Function, []diagnostic.Diagnostic, int) {
+		return core.Function{}, []diagnostic.Diagnostic{diagnostic.Error(code, span, message)}, 1
+	}
+	const shapeMessage = "the file bytes product owner route is limited to acquire, view, one imported ByteView-to-product call, one named U64 projection, release, and an optional local U64 tail"
+	if !isEntryMain(function) || function.Parameter.Type.Constructor != "PathToken" || function.ReturnType.Constructor != "U64" || (len(body.Bindings) != 4 && len(body.Bindings) != 5) || body.Result != body.Bindings[len(body.Bindings)-1].Name {
+		return refuse("check.file_bytes_owner_shape_unsupported", shapeMessage, body.Span)
+	}
+	acquireBinding, viewBinding, callBinding, projectionBinding := body.Bindings[0], body.Bindings[1], body.Bindings[2], body.Bindings[3]
+	if len(acquireBinding.RHS.Arguments) != 1 || acquireBinding.RHS.Arguments[0] != function.Parameter.Name ||
+		viewBinding.RHS.Kind != "call" || viewBinding.RHS.Callee != "schway_file_bytes_view" || len(viewBinding.RHS.Arguments) != 1 || viewBinding.RHS.Arguments[0] != acquireBinding.Name ||
+		callBinding.RHS.Kind != "call" || len(callBinding.RHS.Arguments) != 1 || callBinding.RHS.Arguments[0] != viewBinding.Name ||
+		projectionBinding.RHS.Kind != "project_product" || projectionBinding.RHS.Source != callBinding.Name {
+		return refuse("check.file_bytes_owner_shape_unsupported", shapeMessage, body.Span)
+	}
+	acquire, hasAcquire := symbols["schway_file_bytes_acquire"]
+	view, hasView := symbols["schway_file_bytes_view"]
+	release, hasRelease := symbols["schway_file_bytes_release"]
+	if !hasAcquire || !hasView || !hasRelease {
+		return refuse("check.file_bytes_owner_contract_missing", "the file bytes source must declare acquire, view, and release symbols", body.Span)
+	}
+	if !foreignSignature(acquire, "PathToken", "FileBytes") || !foreignSignature(view, "FileBytes", "ByteView") || !foreignSignature(release, "FileBytes", "Unit") {
+		return refuse("check.file_bytes_owner_signature_mismatch", "file bytes operation signatures do not match the PathToken/FileBytes/ByteView contract", body.Span)
+	}
+	if !localForeignPolicy(acquire, "acquire", "schway_file_bytes_acquire_fn", "FileError") || acquire.Allocator != "libc_malloc" || acquire.Release != release.Name || release.Name != "schway_file_bytes_release" ||
+		!localForeignPolicy(view, "borrow", "schway_file_bytes_view_fn", "") ||
+		!localForeignPolicy(release, "consume", "schway_file_bytes_release_fn", "") || release.Allocator != "libc_malloc" {
+		return refuse("check.file_bytes_owner_contract_invalid", "file bytes operations require explicit per-operation ABI, mode, failure, allocator, and release facts", body.Span)
+	}
+	if failure, declared := dataTypes[acquire.Fails]; !declared || !slices.Equal(failure.Alternatives, fileBytesErrorAlternatives) {
+		return refuse("check.file_bytes_error_alternatives", "the file bytes failure type FileError must declare exactly FileTooLarge, FileUnavailable, AllocFailed in that order", body.Span)
+	}
+	contract, callable := callees[callBinding.RHS.Callee]
+	if !callable || contract.ParameterType != "ByteView" || contract.ReturnType == "" {
+		return refuse("check.file_bytes_owner_product_route", "the file bytes product call must resolve to one unary ByteView function returning an imported product", callBinding.RHS.Span)
+	}
+	product, imported := products[contract.ReturnType]
+	if !imported || contract.ReturnProductID == "" {
+		return refuse("module.product_type_import", "callee product result requires an explicit import of its defining type", callBinding.RHS.Span)
+	}
+	if product.ID != contract.ReturnProductID {
+		return refuse("module.product_type_identity", "callee product result has a different defining identity from the imported type", callBinding.RHS.Span)
+	}
+	fieldOK := false
+	for _, field := range product.Fields {
+		if field.Name == projectionBinding.RHS.ProjectionField && field.Type == "U64" {
+			fieldOK = true
+			break
+		}
+	}
+	if !fieldOK {
+		return refuse("check.file_bytes_owner_product_projection", "the imported product projection must name a declared U64 field", projectionBinding.RHS.ProjectionFieldSpan)
+	}
+
+	shapes := []core.TypeRef{{Constructor: "PathToken"}, {Constructor: "FileBytes"}, {Constructor: "ByteView"}, {Constructor: "U64"}, {Constructor: product.ID}}
+	types := make([]core.TypeFact, len(shapes))
+	for index, shape := range shapes {
+		var derived ability.Result
+		var err error
+		if shape.Constructor == product.ID {
+			derived, err = ability.DeriveSealed(shape, map[string]bool{product.ID: true})
+		} else {
+			derived, err = ability.Derive(shape)
+		}
+		if err != nil {
+			return refuse("check.product_identity", err.Error(), function.Span)
+		}
+		types[index] = core.TypeFact{ID: fmt.Sprintf("%s:type:%d", functionID, index), Shape: shape, Abilities: derived.Granted, NegativeWitnesses: derived.NegativeWitnesses}
+	}
+	places := []core.Place{
+		{ID: functionID + ":place:0", Name: function.Parameter.Name, TypeID: types[0].ID},
+		{ID: functionID + ":place:1", Name: acquireBinding.Name, TypeID: types[1].ID},
+		{ID: functionID + ":place:2", Name: viewBinding.Name, TypeID: types[2].ID},
+		{ID: functionID + ":place:3", Name: callBinding.Name, TypeID: types[4].ID},
+		{ID: functionID + ":place:4", Name: projectionBinding.Name, TypeID: types[3].ID},
+	}
+	scope := map[string]*placeState{}
+	for _, place := range places {
+		scope[place.Name] = &placeState{place: place, initialized: true}
+	}
+	acquireID := functionID + ":op:0"
+	operations := []core.LinearOperation{
+		{ID: acquireID, PointID: functionID + ":point:linear:0", Kind: core.OpForeignCall, SourceID: places[0].ID, TargetID: places[1].ID, TypeID: types[1].ID, Allocator: acquire.Allocator, Foreign: localForeignContract(acquire)},
+		{ID: functionID + ":op:1", PointID: functionID + ":point:linear:1", Kind: core.OpForeignCall, SourceID: places[1].ID, TargetID: places[2].ID, TypeID: types[2].ID, Foreign: localForeignContract(view)},
+		{ID: functionID + ":op:2", PointID: functionID + ":point:linear:2", Kind: core.OpCall, SourceID: places[2].ID, TargetID: places[3].ID, TypeID: types[4].ID, CalleeID: contract.ID},
+		{ID: functionID + ":op:3", PointID: functionID + ":point:linear:3", Kind: core.OpProjectProduct, SourceID: places[3].ID, TargetID: places[4].ID, TypeID: types[3].ID, ProductID: product.ID, ProductField: projectionBinding.RHS.ProjectionField},
+		phase24ReleaseOp(functionID, 4, places[1].ID, types[1].ID, acquireID, release),
+	}
+	result := places[4]
+	if len(body.Bindings) == 5 {
+		tailBinding := body.Bindings[4]
+		tailContract, known := callees[tailBinding.RHS.Callee]
+		entryPrefix := strings.TrimSuffix(functionID, function.Name)
+		if tailBinding.RHS.Kind != "call" || len(tailBinding.RHS.Arguments) != 1 || tailBinding.RHS.Arguments[0] != projectionBinding.Name || !known ||
+			tailContract.ID != entryPrefix+tailBinding.RHS.Callee || tailContract.ParameterType != "U64" || tailContract.ReturnType != "U64" {
+			return refuse("check.file_bytes_owner_shape_unsupported", "the only admitted trailing call takes the projected U64 and calls a U64 -> U64 function defined in the entry module", tailBinding.RHS.Span)
+		}
+		places = append(places, core.Place{ID: functionID + ":place:5", Name: "_released", TypeID: types[3].ID})
+		tailOp, tailTarget, tailDiag := resolveCallBinding(functionID, 5, tailBinding, scope, callees, types[3], symbols, types)
+		if tailDiag != nil {
+			return core.Function{}, []diagnostic.Diagnostic{*tailDiag}, 1
+		}
+		tailTarget.Name = tailBinding.Name
+		places = append(places, tailTarget)
+		operations = append(operations, tailOp)
+		result = tailTarget
+	}
+	operations = append(operations, core.LinearOperation{ID: fmt.Sprintf("%s:op:%d", functionID, len(operations)), PointID: fmt.Sprintf("%s:point:linear:%d", functionID, len(operations)), Kind: core.OpReturn, SourceID: result.ID, TypeID: types[3].ID})
+	assembled := core.Function{
+		ID: functionID, Name: function.Name, EntryPointID: functionID + ":point:entry", ReturnPointID: functionID + ":point:return",
+		Parameter: core.Parameter{ID: places[0].ID, Name: function.Parameter.Name, Type: "PathToken"}, ReturnType: "U64",
+		Linear: &core.LinearBody{ID: functionID + ":linear", Types: types, Places: places, Operations: operations, Blocks: []core.Block{}, Edges: []core.Edge{}}, Span: function.Span,
+	}
+	if diagnostics := checkFileBytesOwnerPostAssembly(assembled); len(diagnostics) != 0 {
+		return core.Function{}, diagnostics, 1
+	}
+	return assembled, nil, 20
+}
+
 // checkFileBytesEntry admits the closed D-16 caller shape: acquire the file
 // owner from the PathToken entry parameter, borrow a ByteView from it, pass the
 // view to a callee resolved through the callee-contract table, release the
@@ -5596,6 +5777,17 @@ func checkFileBytesOwnerPostAssembly(function core.Function) []diagnostic.Diagno
 		for index := 0; shaped && index < len(want); index++ {
 			shaped = operations[index].Kind == want[index]
 		}
+	}
+	if !shaped && len(function.Linear.Blocks) == 0 && (len(operations) == 6 || len(operations) == 7) {
+		shaped = operations[0].Kind == core.OpForeignCall && operations[1].Kind == core.OpForeignCall &&
+			operations[2].Kind == core.OpCall && operations[3].Kind == core.OpProjectProduct && operations[4].Kind == core.OpRelease
+		if shaped && len(operations) == 6 {
+			shaped = operations[5].Kind == core.OpReturn
+		}
+		if shaped && len(operations) == 7 {
+			shaped = operations[5].Kind == core.OpCall && operations[6].Kind == core.OpReturn
+		}
+		shaped = shaped && operations[3].SourceID == operations[2].TargetID && operations[3].TargetID != "" && operations[3].ProductID != "" && operations[4].SourceID == operations[0].TargetID
 	}
 	if !shaped {
 		return []diagnostic.Diagnostic{diagnostic.Error("check.file_bytes_owner_shape_unsupported", function.Span, "the assembled file bytes core is not the closed acquire, view, call, release, optional trailing call, return shape")}

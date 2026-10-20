@@ -1864,10 +1864,10 @@ func (v *validator) fileBytesOwnerLifecycleValid(function *core.Function) bool {
 		return false
 	}
 	operations := function.Linear.Operations
-	if len(operations) != 5 && len(operations) != 6 {
+	if len(operations) != 5 && len(operations) != 6 && len(operations) != 7 {
 		return false
 	}
-	acquire, view, call, release := operations[0], operations[1], operations[2], operations[3]
+	acquire, view, call := operations[0], operations[1], operations[2]
 	ret := operations[len(operations)-1]
 	placeTypes := make(map[string]string, len(function.Linear.Places))
 	typeShapes := make(map[string]string, len(function.Linear.Types))
@@ -1892,22 +1892,59 @@ func (v *validator) fileBytesOwnerLifecycleValid(function *core.Function) bool {
 		return nil
 	}
 	callee := find(call.CalleeID)
-	if call.Kind != core.OpCall || callee == nil || callee.Parameter.Type != "ByteView" || callee.ReturnType != "U64" || call.SourceID != view.TargetID || call.TargetID == "" || placeTypes[call.TargetID] != "U64" {
+	if call.Kind != core.OpCall || callee == nil || callee.Parameter.Type != "ByteView" || call.SourceID != view.TargetID || call.TargetID == "" {
 		return false
 	}
+	productRoute := len(operations) >= 6 && operations[3].Kind == core.OpProjectProduct
+	if productRoute && len(operations) != 6 && len(operations) != 7 || !productRoute && len(operations) != 5 && len(operations) != 6 {
+		return false
+	}
+	releaseIndex := 3
+	result := call.TargetID
+	if productRoute {
+		projection := operations[3]
+		product, found := core.ProductType{}, false
+		for _, candidate := range v.program.ProductTypes {
+			if candidate.ID == callee.ReturnType {
+				product, found = candidate, true
+				break
+			}
+		}
+		imported := false
+		for _, fact := range v.program.TypeImports {
+			if fact.From == function.Module && fact.TypeID == callee.ReturnType {
+				imported = true
+				break
+			}
+		}
+		fieldType := ""
+		for _, field := range product.Fields {
+			if field.Name == projection.ProductField {
+				fieldType = field.Type
+			}
+		}
+		if !found || !imported || projection.SourceID != call.TargetID || projection.ProductID != product.ID || fieldType != "U64" || placeTypes[call.TargetID] != product.ID || placeTypes[projection.TargetID] != "U64" {
+			return false
+		}
+		releaseIndex = 4
+		result = projection.TargetID
+	} else if callee.ReturnType != "U64" || placeTypes[call.TargetID] != "U64" {
+		return false
+	}
+	release := operations[releaseIndex]
 	if release.Kind != core.OpRelease || release.Foreign == nil || release.Foreign.Mode != "consume" || release.ReleasesOperationID != acquire.ID || release.SourceID != acquire.TargetID || release.Foreign.Symbol != acquire.Foreign.Release {
 		return false
 	}
-	result := call.TargetID
-	if len(operations) == 6 {
-		trailing := operations[4]
+	if productRoute && len(operations) == 7 || !productRoute && len(operations) == 6 {
+		trailingIndex := releaseIndex + 1
+		trailing := operations[trailingIndex]
 		entryPrefix := function.ID
 		if len(entryPrefix) >= len(function.Name) && entryPrefix[len(entryPrefix)-len(function.Name):] == function.Name {
 			entryPrefix = entryPrefix[:len(entryPrefix)-len(function.Name)]
 		}
 		tail := find(trailing.CalleeID)
 		if trailing.Kind != core.OpCall || tail == nil || tail.Parameter.Type != "U64" || tail.ReturnType != "U64" || entryPrefix == function.ID || tail.ID != entryPrefix+tail.Name ||
-			trailing.SourceID != call.TargetID || trailing.TargetID == "" || placeTypes[trailing.TargetID] != "U64" {
+			trailing.SourceID != result || trailing.TargetID == "" || placeTypes[trailing.TargetID] != "U64" {
 			return false
 		}
 		result = trailing.TargetID

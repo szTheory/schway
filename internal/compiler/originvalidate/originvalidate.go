@@ -1501,8 +1501,10 @@ func PublishProblemsFor(function core.Function, calleeContracts map[string]calle
 		return []Problem{*problem}
 	}
 	if fileBytesOwnerPresent(function) {
-		if problem := fileBytesOwnerOriginProblem(function); problem != nil {
-			return []Problem{*problem}
+		if function.Linear == nil || len(function.Linear.Operations) <= 3 || function.Linear.Operations[3].Kind != core.OpProjectProduct {
+			if problem := fileBytesOwnerOriginProblem(function); problem != nil {
+				return []Problem{*problem}
+			}
 		}
 	} else if fixtureOwnerPresent(function) {
 		if problem := fixtureOwnerOriginProblem(function); problem != nil {
@@ -2183,6 +2185,100 @@ func fileBytesOwnerOriginProblem(function core.Function) *Problem {
 	return nil
 }
 
+func fileBytesProductOwnerOriginProblem(program core.Program, function core.Function) *Problem {
+	fail := func(operationID string) *Problem {
+		return &Problem{Code: "core.file_bytes_owner_origin", Detail: fmt.Sprintf("%s: invalid file bytes product owner operation %q", function.ID, operationID), FunctionID: function.ID}
+	}
+	linear := function.Linear
+	if function.Parameter.Type != "PathToken" || function.ReturnType != "U64" || linear == nil || (len(linear.Operations) != 6 && len(linear.Operations) != 7) || len(linear.Blocks) != 0 || len(linear.Edges) != 0 {
+		return fail(function.ID)
+	}
+	operations := linear.Operations
+	acquire, borrow, call, projection, release := operations[0], operations[1], operations[2], operations[3], operations[4]
+	shapes := make(map[string]string, len(linear.Types))
+	for _, fact := range linear.Types {
+		shapes[fact.ID] = fact.Shape.Constructor
+	}
+	placeShape := make(map[string]string, len(linear.Places))
+	for _, place := range linear.Places {
+		placeShape[place.ID] = shapes[place.TypeID]
+	}
+	wantAcquire := core.ForeignOperationContract{Symbol: "schway_file_bytes_acquire", ABIType: "schway_file_bytes_acquire_fn", Mode: "acquire", ParameterType: "PathToken", ResultType: "FileBytes", Fails: "FileError", Allocator: "libc_malloc", Release: "schway_file_bytes_release", Unwind: "forbidden", NonlocalExit: "forbidden"}
+	wantBorrow := core.ForeignOperationContract{Symbol: "schway_file_bytes_view", ABIType: "schway_file_bytes_view_fn", Mode: "borrow", ParameterType: "FileBytes", ResultType: "ByteView", Unwind: "forbidden", NonlocalExit: "forbidden"}
+	wantRelease := core.ForeignOperationContract{Symbol: "schway_file_bytes_release", ABIType: "schway_file_bytes_release_fn", Mode: "consume", ParameterType: "FileBytes", ResultType: "Unit", Allocator: "libc_malloc", Unwind: "forbidden", NonlocalExit: "forbidden"}
+	if acquire.Kind != core.OpForeignCall || acquire.Foreign == nil || *acquire.Foreign != wantAcquire || acquire.SourceID != function.Parameter.ID || placeShape[acquire.TargetID] != "FileBytes" || acquire.Allocator != wantAcquire.Allocator {
+		return fail(acquire.ID)
+	}
+	if borrow.Kind != core.OpForeignCall || borrow.Foreign == nil || *borrow.Foreign != wantBorrow || borrow.SourceID != acquire.TargetID || placeShape[borrow.TargetID] != "ByteView" {
+		return fail(borrow.ID)
+	}
+	calleeOK := false
+	for _, candidate := range program.Functions {
+		if candidate.ID == call.CalleeID && candidate.Parameter.Type == "ByteView" && placeShape[call.TargetID] == candidate.ReturnType {
+			calleeOK = true
+			break
+		}
+	}
+	product, productFound := core.ProductType{}, false
+	for _, candidate := range program.ProductTypes {
+		if candidate.ID == placeShape[call.TargetID] {
+			product, productFound = candidate, true
+			break
+		}
+	}
+	imported := false
+	for _, fact := range program.TypeImports {
+		if fact.From == function.Module && fact.TypeID == placeShape[call.TargetID] {
+			imported = true
+			break
+		}
+	}
+	if call.Kind != core.OpCall || call.Foreign != nil || call.SourceID != borrow.TargetID || !calleeOK || !productFound || !imported {
+		return fail(call.ID)
+	}
+	fieldOK := false
+	for _, field := range product.Fields {
+		if field.Name == projection.ProductField && field.Type == "U64" {
+			fieldOK = true
+		}
+	}
+	if projection.Kind != core.OpProjectProduct || projection.Foreign != nil || projection.SourceID != call.TargetID || projection.ProductID != product.ID || !fieldOK || placeShape[projection.TargetID] != "U64" {
+		return fail(projection.ID)
+	}
+	if release.Kind != core.OpRelease || release.Foreign == nil || *release.Foreign != wantRelease || release.SourceID != acquire.TargetID || release.ReleasesOperationID != acquire.ID || release.TargetID != "" || release.Allocator != wantRelease.Allocator {
+		return fail(release.ID)
+	}
+	lastViewRead := -1
+	for index, operation := range operations {
+		if operation.SourceID == borrow.TargetID || operation.RightID == borrow.TargetID {
+			lastViewRead = index
+		}
+	}
+	if lastViewRead != 2 || lastViewRead >= 4 {
+		return fail(release.ID)
+	}
+	result := projection.TargetID
+	if len(operations) == 7 {
+		tail := operations[5]
+		entryPrefix := strings.TrimSuffix(function.ID, function.Name)
+		validTail := false
+		for _, candidate := range program.Functions {
+			if candidate.ID == tail.CalleeID && candidate.ID == entryPrefix+candidate.Name && candidate.Parameter.Type == "U64" && candidate.ReturnType == "U64" {
+				validTail = true
+			}
+		}
+		if tail.Kind != core.OpCall || tail.Foreign != nil || !validTail || tail.SourceID != result || placeShape[tail.TargetID] != "U64" {
+			return fail(tail.ID)
+		}
+		result = tail.TargetID
+	}
+	ret := operations[len(operations)-1]
+	if ret.Kind != core.OpReturn || ret.Foreign != nil || ret.SourceID != result {
+		return fail(ret.ID)
+	}
+	return nil
+}
+
 // fileBytesTrailingCalleeProblem is the program-level half of the file-bytes
 // owner/origin matcher (D-16). fileBytesOwnerOriginProblem sees one function,
 // so it can only key the trailing callee by its entry-module ID prefix; this
@@ -2247,6 +2343,13 @@ func ValidatePublished(program core.Program) []Problem {
 	}
 	if problem := fileBytesTrailingCalleeProblem(program); problem != nil {
 		return []Problem{*problem}
+	}
+	for _, function := range program.Functions {
+		if function.Linear != nil && len(function.Linear.Operations) > 3 && function.Linear.Operations[3].Kind == core.OpProjectProduct {
+			if problem := fileBytesProductOwnerOriginProblem(program, function); problem != nil {
+				return []Problem{*problem}
+			}
+		}
 	}
 	calleeContracts := BuildCalleeOriginFacts(program)
 	for _, function := range program.Functions {
