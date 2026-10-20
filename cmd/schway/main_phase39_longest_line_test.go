@@ -8,87 +8,13 @@ import (
 	"github.com/szTheory/schway/internal/compiler/testsupport"
 )
 
-// phase39RunFixture supplies a deliberately incorrect, but executable, source
-// closure for the RED pass. The GREEN pass replaces it with the real example.
-func phase39RunFixture(t *testing.T) (string, string) {
-	t.Helper()
-	root := t.TempDir()
-	entry := filepath.Join(root, "longest_line.schway")
-	library := filepath.Join(root, "lib", "longest_line.schway")
-	if err := os.MkdirAll(filepath.Dir(library), 0o700); err != nil {
-		t.Fatal(err)
-	}
-	entrySource := `module examples.longest_line.longest_line
-
-import lib.longest_line {
-  fn longest_line
-}
-
-export {
-  fn main
-}
-
-foreign C {
-  fn schway_file_bytes_acquire(path: PathToken) -> FileBytes {
-    unwind: forbidden
-    nonlocal_exit: forbidden
-    mode: "acquire"
-    abi: schway_file_bytes_acquire_fn
-    allocator: "libc_malloc"
-    release: "schway_file_bytes_release"
-    fails: FileError
-  }
-
-  fn schway_file_bytes_view(owner: FileBytes) -> ByteView {
-    unwind: forbidden
-    nonlocal_exit: forbidden
-    mode: "borrow"
-    abi: schway_file_bytes_view_fn
-  }
-
-  fn schway_file_bytes_release(owner: FileBytes) -> Unit {
-    unwind: forbidden
-    nonlocal_exit: forbidden
-    mode: "consume"
-    abi: schway_file_bytes_release_fn
-    allocator: "libc_malloc"
-  }
-}
-
-data FileError =
-  | FileTooLarge
-  | FileUnavailable
-  | AllocFailed
-
-fn main(path: PathToken) -> U64 {
-  let owner = try schway_file_bytes_acquire(path)
-  let view = schway_file_bytes_view(owner)
-  let result = longest_line(view)
-  result
-}
-`
-	librarySource := `module lib.longest_line
-
-export {
-  fn longest_line
-}
-
-fn longest_line(bytes: ByteView) -> U64 {
-  let count = byte_len(bytes)
-  count
-}
-`
-	if err := os.WriteFile(entry, []byte(entrySource), 0o600); err != nil {
-		t.Fatal(err)
-	}
-	if err := os.WriteFile(library, []byte(librarySource), 0o600); err != nil {
-		t.Fatal(err)
-	}
-	return entry, testsupport.ProjectPath("examples", "crc32", "file_bytes.bindings.json")
+func phase39RunFixture() (string, string) {
+	return testsupport.ProjectPath("examples", "longest_line", "longest_line.schway"),
+		testsupport.ProjectPath("examples", "crc32", "file_bytes.bindings.json")
 }
 
 func TestPhase39LongestLinePublicFileRunTracer(t *testing.T) {
-	source, manifest := phase39RunFixture(t)
+	source, manifest := phase39RunFixture()
 	inputDir := t.TempDir()
 	path := filepath.Join(inputDir, "longest-line input.bin")
 	if err := os.WriteFile(path, []byte("x\nlast"), 0o600); err != nil {
