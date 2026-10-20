@@ -90,6 +90,53 @@ func TestPhase40ProductCallResultReferenceCountsRawCellAtOriginBoundary(t *testi
 	t.Logf("raw call-result one-over: pre_index_visits=%d refused=true", originvalidate.Phase40ProductWorkObservedForTest())
 }
 
+func TestPhase40MalformedProductTypeFactIDsStopBeforeIndex(t *testing.T) {
+	for _, testCase := range phase40MalformedProductTypeFactCases() {
+		t.Run(testCase.name, func(t *testing.T) {
+			cells, code := originvalidate.RawProductCellsForTest(testCase.program)
+			if cells != 0 || code == "" {
+				t.Fatalf("malformed product TypeFact passed raw preflight: cells=%d code=%q", cells, code)
+			}
+			problems := originvalidate.ValidatePublished(testCase.program)
+			if len(problems) == 0 || originvalidate.Phase40ProductWorkObservedForTest() != 0 {
+				t.Fatalf("malformed product TypeFact reached local indexing or escaped refusal: problems=%+v observed=%d", problems, originvalidate.Phase40ProductWorkObservedForTest())
+			}
+			t.Logf("malformed product TypeFact rejected before local index: cells=%d observed=%d", cells, originvalidate.Phase40ProductWorkObservedForTest())
+		})
+	}
+}
+
+func phase40MalformedProductTypeFactCases() []struct {
+	name    string
+	program core.Program
+} {
+	const functionID = "s1:m:function:f"
+	const productID = "s1:m:record:R"
+	makeProgram := func(ids []string, callTypeID string) core.Program {
+		types := make([]core.TypeFact, len(ids))
+		for index, id := range ids {
+			types[index] = core.TypeFact{ID: id, Shape: core.TypeRef{Constructor: productID}}
+		}
+		calls := make([]core.LinearOperation, 32)
+		for index := range calls {
+			calls[index] = core.LinearOperation{ID: "call", Kind: core.OpCall, TypeID: callTypeID, CalleeID: "s1:m:function:callee"}
+		}
+		return core.Program{
+			Schema: core.Schema1, Module: "m", ModuleID: "s1:m:module:m",
+			ProductTypes: []core.ProductType{{ID: productID, Module: "m", Name: "R", Fields: []core.ProductField{{Name: "value", Type: "U64"}}}},
+			Functions:    []core.Function{{ID: functionID, Name: "f", Linear: &core.LinearBody{Types: types, Operations: calls}}},
+		}
+	}
+	return []struct {
+		name    string
+		program core.Program
+	}{
+		{name: "noncanonical", program: makeProgram([]string{"x"}, "x")},
+		{name: "reordered", program: makeProgram([]string{functionID + ":type:1", functionID + ":type:0"}, functionID+":type:0")},
+		{name: "duplicate", program: makeProgram([]string{functionID + ":type:0", functionID + ":type:0"}, functionID+":type:0")},
+	}
+}
+
 func phase40OriginProductCallResultRawProgram(extraFieldCells int) core.Program {
 	const functionID = "s1:m:function:f"
 	const productID = "s1:m:record:R"
