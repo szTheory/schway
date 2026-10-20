@@ -2,7 +2,7 @@
 phase: "40"
 slug: "shared-scanstats-and-product-types"
 status: draft
-threats_open: 3
+threats_open: 2
 asvs_level: 1
 created: "2026-10-20"
 ---
@@ -59,3 +59,9 @@ Three high threats remain open:
 - T-40-15: the published work claim remains unestablished until those omissions close.
 
 Original audit evidence is retained above. No risks accepted; phase advancement remains blocked pending the narrow repairs and re-audit.
+
+## Security re-audit — source `8d94d594`, 2026-10-20
+
+Independent audit closes T-40-07: canonical call references are counted, all four wantedUnits passes reserve work, and C carries serialization totals instead of rescanning to size output. Actual measurements and exact/one-short controls substantiate the metered contract (42-product case:340 visits,356 limit). T-40-01 and the explicit T-40-SC registration remain closed.
+
+T-40-02 and its linked raw-cell claim T-40-15 remain open for one malformed-fact edge: productCallResultRef returns false for noncanonical/reordered TypeFact IDs without preflight rejecting them. A product TypeFact ID `x` plus OpCall TypeID `x` therefore omits call references and reaches clone/index before later semantic rejection. Reject malformed product fact IDs/table positions in each of five owning preflights, or count them with a bounded independent lookup. Direct malformed/reordered controls must prove pre-clone/pre-index refusal. No other remaining metering defect or unregistered flag was found. No risks accepted.

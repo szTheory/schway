@@ -86,3 +86,7 @@ git diff --check
 ```
 
 Protected config/cache verification matched `/tmp/schway40-protected.json`; pre-existing config/state/lock/cache entries remain unstaged. This records implementation evidence only; T40-02/T40-07/T40-15 remain pending independent security re-audit by the parent.
+
+## Residual malformed-fact correction — 2026-10-20
+
+Re-audit at8d94d594 closes the prior real-work omissions, retaining all existing guards and limits. T02/T15 remain linked to noncanonical/reordered product TypeFact IDs: each preflight helper returns false rather than rejecting that malformed table, so calls to an ID such as `x` are not counted before clone/index. Narrowly reject a product TypeFact whose canonical functionID:type:index ID disagrees with its table position (or boundedly count malformed references), independently in all five preflights. Add direct noncanonical, reordered and duplicate product fact-ID controls with core clone/other-index sentinels; retain canonical exact65536/+1 and actual work controls. Separate RED/fix commits, bounded affected checks and return for independent re-audit; no new scope or cap changes.
