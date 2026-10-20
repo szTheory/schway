@@ -1,0 +1,29 @@
+{
+  "schema": "phase40.new-fixture-ledger/1",
+  "entries": [
+    {
+      "path": "examples/longest_line/lib/longest_line.schway",
+      "predecessor_state": "replaced",
+      "predecessor_sha256": "sha256:c33a513118059536de381cba200600ff496e4c47c855f67aeab46024e017ebb0",
+      "source_sha256": "sha256:524eaf01d8bc2f4e7e0c48c530d5768b727b8d9af4e2f325d97bf3c39e12f0f4",
+      "reason": "Phase40 replaces the retained duplicate scanner with a compatibility projection of lib.scan.",
+      "phase_owner": "40-04"
+    },
+    {
+      "path": "examples/longest_line/lib/scan.schway",
+      "predecessor_state": "new",
+      "predecessor_sha256": null,
+      "source_sha256": "sha256:b5efd71d8c5bd7aca4be70c1257cedd7afe192089c030cc5763fd5334040ea4b",
+      "reason": "Phase40 adds the sole shared one-pass ScanStats implementation used by both utilities.",
+      "phase_owner": "40-04"
+    },
+    {
+      "path": "examples/longest_line/longest_line.schway",
+      "predecessor_state": "replaced",
+      "predecessor_sha256": "sha256:a21dbbb86de1449f64945ec1a669e5a5e19a62e9bc4ce4ebbce62e4634e9c856",
+      "source_sha256": "sha256:445cc4a0c78549543597b0a4f01e302abd8e57be4e9d9abffb2842371480bd3d",
+      "reason": "Phase40 changes the running entry to import ScanStats and scan and project the shared result.",
+      "phase_owner": "40-04"
+    }
+  ]
+}

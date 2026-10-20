@@ -1041,13 +1041,18 @@ func TestPhase40SharedScanSourceIdentity(t *testing.T) {
 			previous += at + len(field)
 		}
 		declaration := strings.Index(scan, "record ScanStats {")
+		if declaration < 0 {
+			t.Fatal("ScanStats declaration is absent")
+		}
+		declarationBody := scan[declaration:]
+		previous = 0
 		for _, field := range []string{"lines: U64", "words: U64", "bytes: U64", "longest_line_bytes: U64"} {
-			at := strings.Index(scan[declaration:], field)
-			if declaration < 0 || at < 0 {
+			at := strings.Index(declarationBody[previous:], field)
+			if at < 0 {
 				t.Errorf("ScanStats declaration omits %q", field)
 				continue
 			}
-			declaration += at + len(field)
+			previous += at + len(field)
 		}
 	})
 }

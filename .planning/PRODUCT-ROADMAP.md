@@ -1,18 +1,20 @@
 # Schway — Living Product Roadmap
 
-Updated 2026-10-19. This document carries current direction; ROADMAP.md owns
+Updated 2026-10-20. This document carries current direction; ROADMAP.md owns
 committed milestone phases, REQUIREMENTS.md owns acceptance, and
 LANGUAGE-MATURITY.md records demonstrated capability. Historical milestone
 forecasts and evidence remain in their archives.
 
-## Current direction — 2026-10-19
+## Current direction — 2026-10-20
 
 M007 is shipped. The current source supports bounded byte/file programs,
 local function modules, unary scalar helpers, checked scalar loops and U64
 bitwise operations. Ordinary-source Adler-32 and CRC-32 are runnable. The
 successful M007 hosted run 39305431405/1 at 1058d299/D096 is historical evidence
-for that source. Phase39 now has bounded local behavior evidence; no M008
-whole-loop timing distributions or final two-host receipt are claimed.
+for that source. Phase39 has bounded local behavior evidence, and Phase40 now
+has bounded local evidence for shared `ScanStats` and the running product-backed
+`longest_line`. No M008 whole-loop timing distribution or final two-host
+receipt is claimed.
 
 **Active milestone: M008 — Composable Byte Scans and File Utilities.** First run
 scalar `longest_line` on the existing file/U64 route, then introduce a flat
@@ -37,35 +39,37 @@ older baseline roots,0failure/skip; independent review is clean. Canonical goal 
 records evidence limits, authoring friction, ranked next slices and seed dispositions.
 
 The previous M007 forecast that this pair forces arity-N is superseded for
-these consumers: a unary scan suffices. Product values earn their cost through
-one returned multi-field scan result; Unit entries separately earn theirs
-through exact multi-field output. Neither feature is already implemented.
-Keep the old research and receipts unchanged.
+these consumers: a unary scan suffices. Plan 40-04 implements one ordinary
+`lib.scan` source with a complete four-field result and changes the actual
+`longest_line` entry to import and project it directly. The file-backed Unit
+entry and explicit output/write-failure contract remain Phase41 work. Keep the
+old research and receipts unchanged.
 
-Phase 40 discussion selected nominal `record` declarations, explicit complete
-named construction in any field order, U64 local-value snapshots and named
-projection through `let` bindings. Existing explicit type import/export items
-carry the defining-module identity. Bounded independent diagnostics preserve
-the current recovery gate. These are chosen future contracts, not implemented
-capabilities. The [Phase 40 context](phases/40-shared-scanstats-and-product-types/40-CONTEXT.md)
-records the delegated specialist/adversarial synthesis, aggregate-budget
-research obligations, ranked next slices and dormant seed dispositions.
+Phase 40 implemented nominal `record` declarations, explicit complete named
+construction, U64 local snapshots, bound projection, explicit imported type
+identity and the specialized product-returning file-owner route. Independent
+checker/core/origin/path/runtime/emitter consumers preserve the refusal
+boundary. See the [Phase 40 context](phases/40-shared-scanstats-and-product-types/40-CONTEXT.md),
+[Plan 40-04 summary](phases/40-shared-scanstats-and-product-types/40-04-SUMMARY.md)
+and [transition](phases/40-shared-scanstats-and-product-types/40-TRANSITION.md)
+for evidence and remaining limits.
 
 ## Current three recommendations
 
 | User-visible program | Current blocker | Smallest complete slice | Checker / guarantee changes | Evidence / debt | Owner / next action | Observation changing priority |
 |---|---|---|---|---|---|---|
-| `longest_line PATH` and `wc PATH` | Approved contracts need implementation; products/type imports and file-backed Unit output are refused today | Scalar longest_line implemented with bounded local evidence; Phase 40 shared scan product plus running projection; Phase 41 full byte-defined wc; final evidence in 42 | Complete flat U64 values and explicit type identity, independent construct/project checks, no borrowed escape, bounded owner/result/output composition | Active APP-15..20, REC-01/02, MOD-08/09, DX-25..27, EVD-18; current Phase 31/36/37 tests; B1/D-13-02b stay deferred | Phase 40 language/checker owner: discuss flat U64 product/type identity and specialized file route; preserve Phase39 evidence | A concrete required operation refuses, a reproduced defect blocks composition, or complete wider semantics exceed the twelve-plan review ceiling |
+| `longest_line PATH` using shared `ScanStats` | Final same-source macOS/Ubuntu evidence remains Phase42 work; MOD-08's unclassified probe remains flagged | Phase40 is runnable: the existing file entry imports `lib.scan`, projects `longest_line_bytes`, and discharges the owner; Phase42 binds final source/fixture receipts | One scalar scan produces four exact U64 fields; the owner peer chain admits one imported product call and one named projection before release; Unit, product parameters and general interleaving remain refused | `TestPhase40SharedScanPublicTracer`, 120 literal field results, seven reached metric defects, public/physical controls, and five current-source Phase39 roots; EVD-18 and the unresolved MOD-08 probe remain visible | Phase42 evidence owner: freeze the final M008 source and run only the approved exact hosted receipt flow | A host differs from the independent bytes contract, a source/fixture digest changes after freeze, or the flagged probe receives a concrete predicate |
+| `wc PATH` over the shared scan | File-backed `main(PathToken) -> Unit`, exact output/write-failure policy and guide are not admitted | Phase41: reuse the exact `lib.scan` result, project the three counters, release the owner, and emit `LINES WORDS BYTES\n` under the bounded output route | Independently derive Unit owner/output admission, partial-write outcomes, stdout/stderr/exit mapping and exactly-once cleanup; retain the U64 file route | APP-18/19/20 and DX-26/27; Phase40 supplies scan literals, whitespace mutants, native projections and physical cleanup, while write-error/output-limit evidence remains open | Phase41 file/output contract owner: settle the success/file-error/write-error/output-limit table before widening | A write failure changes the partial-output contract or the output bound prevents the simplest complete consumer |
+| One named-tool bounded `key=value` checker | No consuming tool, finite schema, duplicate/unknown/missing-key policy or exact error contract has been selected | One named consumer and one bounded fixed schema with literal valid/invalid inputs; do not build a general parser framework | Only the required byte/index/control/error-value facts and cleanup paths; no generic JSON or parsing-completeness promise | Existing bounded parser and ownership foundations are source-inspected; no current M008 evidence establishes a checker or consumer | Future tool/schema owner: name the real consumer and define byte, duplicate, unknown and error rules before promotion | Concrete configuration demand names the schema, or direct JSON demand makes the intermediate format unnecessary |
 | Named-tool bounded key=value checker | No actual consuming tool/schema or duplicate/unknown/missing-key policy selected | One finite schema with size bounds, exact success and line-error outcomes; no generic parser framework | Only required byte/view/control/error-value laws, independently validated; cleanup on all exits | Existing bounded-parser landing and proposed scalar products; independent malformed/truncated/oversize/wrong-answer controls still needed | Future consumer/schema owner names a real tool before promotion | Direct JSON demand bypasses the intermediate format, or a smaller existing format serves the consumer |
 | Named-schema bounded JSON validator | No named JSON consumer, accepted subset or byte/depth/error contract | One consuming tool and bounded validator with independently authored valid/invalid cases | Required scalar/product/parser-state and cleanup guarantees; no general JSON completeness claim | Future JSON landing; parser/ownership frontier; M008 counts would not establish parsing safety | Future tool/parser owner selects the consumer and limits | Concrete JSON demand and demonstrated prerequisites; a real byte-stream/network need can take an independent branch |
 
-These are ranked capability families, not three committed milestones. The
-scalar longest_line gain is now runnable. Next within the family: longest_line
-consuming the shared product (40), then wc consuming that same scan (41).
-The next three concrete capability rows and their reprioritization triggers are
-maintained in the current phase transition; parser horizons remain conditional.
+These are ranked capabilities, not committed milestone promises. The shared
+product-backed `longest_line` is locally runnable; its remaining step is final
+hosted evidence. Next is the separately owned `wc` Unit/output slice, followed
+by a named-tool bounded checker only if a concrete consumer is selected.
 
-## Delivery and signal rules — 2026-10-19
+## Delivery and signal rules — 2026-10-20
 
 - Target four phases / twelve plans (2/4/4/2), an unvalidated review ceiling.
   Three feature phases each end runnable; the fourth owns final evidence.
@@ -106,14 +110,18 @@ No registry/evidence refactor is promoted by this observation.
 
 ### Transition and seed disposition
 
-Retain z1g dormant at `QueryCommandFile`/ordinary search for scan-helper review
-without a measured navigation gap; trz dormant at bounded
-`readApplicationCapture`/replay/physical observers because named M007 failures
-have source/inventory explanations; z1s dormant at `syntax.Format`/checked
-source without a real contested-form consumer. Phase 33 already addressed the
-old unbounded capture-read concern. Choosing product syntax does not itself
-activate a reviewer experiment. The local Dashbit appraisal supports conditional
-experiments and real second-consumer reuse, not a new backend or program database.
+Keep z1g dormant at `internal/compiler/session/session_phase6_query.go` and
+ordinary `schway query`/search: the named scan-source review task showed no
+measured accuracy or navigation-cost gap. Keep trz dormant at
+`internal/compiler/native/native_app.go`, capture/replay and the current
+physical observers: the Phase40 reached cleanup controls and named M007 failure
+evidence explain their observed outcomes; no unexplained consumer failure
+triggered this experiment. Keep z1s dormant at `syntax.Format` and checked
+source: the Phase40 record form now has formatter and semantic controls, but no
+actual human reviewer contested that choice and no readability claim was
+measured. Phase33 addressed the old unbounded capture-read concern. The
+[Dashbit appraisal](sources/DASHBIT-AI-ERA.md) supports conditional consumer
+experiments and real source reuse, not a new backend or program database.
 
 Preserve M007's raw phase paths and failed histories. On actual M008 activation,
 skip only the standard `phases.clear` relocation that conflicts with retained

@@ -383,12 +383,8 @@ func phase34AdditionProblems(frozen []string, ledger phase34NewFixtureLedger, ph
 		} else if row.SourceSHA != phase34Phase39ExpectedLedger[row.Path] {
 			problems = append(problems, row.Path+": Phase39 source hash differs from its pinned addition")
 		}
-		source, err := os.ReadFile(testsupport.ProjectPath(filepath.FromSlash(row.Path)))
-		if err != nil {
-			problems = append(problems, row.Path+": Phase39 source is missing from the working tree")
-		} else if row.SourceSHA != fmt.Sprintf("sha256:%x", sha256.Sum256(source)) {
-			problems = append(problems, row.Path+": Phase39 source hash differs from the working tree")
-		}
+		// This row is the immutable Phase39 predecessor pin. Phase40's exact
+		// successor ledger below binds the current working-tree source bytes.
 	}
 	if !sort.StringsAreSorted(phase39Paths) || phase34DuplicateStrings(phase39Paths) {
 		problems = append(problems, "Phase39 ledger paths must be sorted and unique")
@@ -399,6 +395,18 @@ func phase34AdditionProblems(frozen []string, ledger phase34NewFixtureLedger, ph
 	allowed := append([]string{"examples/bitwise.schway"}, ledgerPaths...)
 	allowed = append(allowed, phase37Paths...)
 	allowed = append(allowed, phase39Paths...)
+	phase40Raw, err := os.ReadFile(testsupport.ProjectPath("testdata", "phase40", "new-fixture-ledger.json"))
+	if err != nil {
+		problems = append(problems, "read Phase40 source successor ledger: "+err.Error())
+	} else {
+		var phase40 phase40SuccessorLedger
+		if err := json.Unmarshal(phase40Raw, &phase40); err != nil {
+			problems = append(problems, "decode Phase40 source successor ledger: "+err.Error())
+		} else {
+			problems = append(problems, phase34Phase40AdmissionProblems(phase40, frozen, additions, allowed)...)
+		}
+		allowed = append(allowed, phase34Phase40Paths...)
+	}
 	for _, path := range additions {
 		if !phase34Contains(allowed, path) {
 			problems = append(problems, path+": tracked source is neither frozen nor explicitly ledgered")

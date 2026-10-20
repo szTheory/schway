@@ -332,7 +332,7 @@ func phase40SharedScanSurfaceIssues(manifest Manifest) []string {
 		}
 	}
 	for _, constraint := range []string{
-		"one scalar loop", "each byte once", "constructed after the loop", "lines count LF",
+		"one scalar loop", "each byte once", "constructed after the loop", "lines field counts LF",
 		"words count", "bytes count every raw byte", "longest_line_bytes excludes LF", "final unterminated suffix",
 	} {
 		if !phase40HasSurfaceText(scan.Constraints, constraint) {

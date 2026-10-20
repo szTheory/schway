@@ -358,6 +358,26 @@ var phase28NewlyAddedEntries = map[string]phase28ManifestEntry{
 		Entry:          "main",
 		DeadFunctions:  []string{"s1:testdata.phase29.adler32_library:fn:adler32"},
 	},
+	// 2026-10-20 (Phase 40, plan 40-04): these current source modules are
+	// inventoried by the single-file Phase28 routes; helper's imported module
+	// is intentionally not loaded by that legacy surface.
+	"examples/longest_line/lib/longest_line.schway": {
+		Path:           "examples/longest_line/lib/longest_line.schway",
+		Check:          phase28Class{Exit: 2, Code: "module.not_found"},
+		Build:          phase28Class{Exit: 2, Code: "module.not_found"},
+		InterpreterRun: phase28Class{Exit: 2, Code: "module.not_found"},
+		NativeRun:      phase28Class{Exit: 2, Code: "module.not_found"},
+		EntryShape:     "unchecked",
+	},
+	"examples/longest_line/lib/scan.schway": {
+		Path:           "examples/longest_line/lib/scan.schway",
+		Check:          phase28Class{},
+		Build:          phase28Class{Exit: 3, Code: "native.build_failed"},
+		InterpreterRun: phase28Class{Exit: 64, Code: "tool.run_input_required"},
+		NativeRun:      phase28Class{Exit: 64, Code: "tool.run_input_required"},
+		EntryShape:     "single-root",
+		Entry:          "scan",
+	},
 	// 2026-10-11 (Phase 29, plan 29-06; reconfirmed plan 29-07): the
 	// fixture-owner program checks clean and has one root (main calls
 	// adler32). These classes are observed WITHOUT a binding manifest, the way
@@ -488,15 +508,6 @@ var phase28NewlyAddedEntries = map[string]phase28ManifestEntry{
 		InterpreterRun: phase28Class{Exit: 64, Code: "tool.run_input_required"},
 		NativeRun:      phase28Class{Exit: 64, Code: "tool.run_input_required"},
 		EntryShape:     "unchecked",
-	},
-	"examples/longest_line/lib/longest_line.schway": {
-		Path:           "examples/longest_line/lib/longest_line.schway",
-		Check:          phase28Class{},
-		Build:          phase28Class{Exit: 3, Code: "native.build_failed"},
-		InterpreterRun: phase28Class{Exit: 64, Code: "tool.run_input_required"},
-		NativeRun:      phase28Class{Exit: 64, Code: "tool.run_input_required"},
-		EntryShape:     "single-root",
-		Entry:          "longest_line",
 	},
 	// 2026-10-14 (Phase 36, plan 36-06): repeated helper-call route witnesses.
 	"examples/helper_calls/crc_step.schway": {

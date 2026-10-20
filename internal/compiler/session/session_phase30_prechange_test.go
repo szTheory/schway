@@ -88,6 +88,8 @@ var phase30NewCommittedPaths = map[string]bool{
 	// 2026-10-19 (Phase 39, plan 39-01): scalar longest_line entry and library.
 	"examples/longest_line/longest_line.schway":     true,
 	"examples/longest_line/lib/longest_line.schway": true,
+	// 2026-10-20 (Phase 40, plan 40-04): the shared four-field scan module.
+	"examples/longest_line/lib/scan.schway": true,
 	// 2026-10-14 (Phase 36, plan 36-06): repeated helper-call examples.
 	"examples/helper_calls/crc_step.schway": true,
 	"examples/helper_calls/importer.schway": true,
@@ -137,10 +139,10 @@ type phase30DiagnosticSuccessor struct {
 	Fields       []phase30DiagnosticFieldDelta
 }
 
-// These four source hashes are the exact bytes at the frozen Phase30 golden
-// revision 4ea05fd7e2f8dec830fb6392331e44c86bda0e8a. New check/debug values
-// come from hosted failure run 38991888297, attempt 1, and remain bound to
-// each exact source and frozen old field value.
+// The original diagnostic successors remain bound to their source receipts.
+// Phase40 adds only exact current diagnostic successors for unchanged invalid
+// fixtures whose declaration expectation now names the admitted `record`
+// keyword; the frozen Phase30 corpus is never rewritten.
 var phase30DiagnosticSuccessors = []phase30DiagnosticSuccessor{
 	{
 		Path:         "testdata/distinctness/empty_file.schway",
@@ -154,8 +156,8 @@ var phase30DiagnosticSuccessors = []phase30DiagnosticSuccessor{
 		Path:         "testdata/distinctness/stray_semicolon.schway",
 		SourceSHA256: "790604cb6cbe849f792a944b1966a0ef524567b89068e3d55fadf4961df3b70c",
 		Fields: []phase30DiagnosticFieldDelta{
-			{Field: "check_sha256", OldValue: "3e5aabbccd3f03aa8c18df9354e4cc59ebd129eb2bc7746e23d8a5de42aa15e8", NewValue: "57eedfc66620828ef60d1022dca6008ae3b3a128bf8fb57b391565c86ae20775"},
-			{Field: "debug_map", OldValue: "d466d043f062a0a70c8f992d888958f6a878b56f8091fba16b95bfd75c85a384", NewValue: "05a85940f811fc833d52dc5e5cb8f9a6b5620b2ffe1ae40251eb20c995d691a1"},
+			{Field: "check_sha256", OldValue: "3e5aabbccd3f03aa8c18df9354e4cc59ebd129eb2bc7746e23d8a5de42aa15e8", NewValue: "68cae9371eaca270e32621f6c3247c06fb2bcf7a4d4069a239007cea2f50e5cf"},
+			{Field: "debug_map", OldValue: "d466d043f062a0a70c8f992d888958f6a878b56f8091fba16b95bfd75c85a384", NewValue: "b575a320799c039f3839f6d4197232fe7ff478264505b625c4e8e6215b96a12a"},
 		},
 	},
 	{
@@ -174,13 +176,69 @@ var phase30DiagnosticSuccessors = []phase30DiagnosticSuccessor{
 			{Field: "debug_map", OldValue: "35cbe88c6b5791dcfa365dd898553ee57b5d261cfeee0982424c97c06fd206b9", NewValue: "9359ffac578c9ece6cd00cb7cb8edfa688e73e82ace2df97caa698d5fc02de7c"},
 		},
 	},
+	{
+		Path: "testdata/distinctness/arithmetic.schway", SourceSHA256: "35b94319ea028fc7799a25f59abb5011e2ba4e08d46220047eacc0ed0288769f",
+		Fields: []phase30DiagnosticFieldDelta{
+			{Field: "check_sha256", OldValue: "b083de00a7ae0ebb714a9769ec5220c4f79b4699080d846ae3533bea65df5cc5", NewValue: "752407f1d288d969a2abae3f6ba42e5dbebde52d80cbd994ebbde19067ecf1a7"},
+			{Field: "debug_map", OldValue: "0110bd7a2aa2f1637da63d0b0856e7a3520b62a8461c9447de760725f16a2c61", NewValue: "c440197d81a69984b4a4919d58479d23dfc9c9ab2ac7eb8dcf937c672584933a"},
+		},
+	},
+	{
+		Path: "testdata/distinctness/for_range.schway", SourceSHA256: "b26aad797d36c0093093c8d35499528c6ac7b0f0d5bc9541373ef92c34b0948c",
+		Fields: []phase30DiagnosticFieldDelta{
+			{Field: "check_sha256", OldValue: "146aa1edc05ef932b46a10484a285742e0fcf29616b198340debeb91a8f4f5e9", NewValue: "7baf1f941901b39ceba98ec453db68074d0093727887945ee6bc217476fc8e0c"},
+			{Field: "debug_map", OldValue: "993e1d1472a45416330255cf5fa5b90b05c5a674293538f310f188c19142ba11", NewValue: "d2fb9464918c868cae2e1c4267e65a9c69995d528c9d0e76c94130aa0c507b56"},
+		},
+	},
+	{
+		Path: "testdata/distinctness/lone_else.schway", SourceSHA256: "4a255ff3a559a9bd5ba03f1f4259e1b193e17a39c712e6898069044c49729779",
+		Fields: []phase30DiagnosticFieldDelta{
+			{Field: "check_sha256", OldValue: "b2dd30f40860d1b978f1cb682594cd0e6dc763e94ab8e313462aa92f3f0fb974", NewValue: "9380a9f5b5278dfe840cf45310d4d413ee7b8d6d222b5efb853ee49b0e07f958"},
+			{Field: "debug_map", OldValue: "52e887a61b3ab0cb64a98746abd3109cbf8fe4798203fb4b70a7598e6a58449d", NewValue: "27e6ddc64eba7ba4fbbf15aacc2cc6fcdb49dacecd46c99efc05df1c51022a9a"},
+		},
+	},
+	{
+		Path: "testdata/distinctness/one_token_hard_case.schway", SourceSHA256: "bb4ae789ea529fca06c1e4939d7efc536aab40f7d56697903ed0fd52bf87bab4",
+		Fields: []phase30DiagnosticFieldDelta{
+			{Field: "check_sha256", OldValue: "77d8275bc32ff54e0c268aa1e62ce25b3186f1ebdb471fa278b74bac41e85bb1", NewValue: "30db232b35c484ccd2e88a9ab239452ee5a724429baee8534776564782af0fa3"},
+			{Field: "debug_map", OldValue: "f67aeab1fc0630fcbbb102523967e95f062c6bb62f8c7040f2c08b58f314487c", NewValue: "d214ab5681d4f963847450fa2f5d93b9aee94570146cb82201dec887ce771477"},
+		},
+	},
+	{
+		Path: "testdata/distinctness/spiral_bare.schway", SourceSHA256: "40ab7e3966a43b3a74811c887605558f0b89c64b01e2ea785686dea6a12ae58e",
+		Fields: []phase30DiagnosticFieldDelta{
+			{Field: "check_sha256", OldValue: "ba5310c278badea04df7c0b5d886be37680a58bc90e26ca583bf941b2beb7599", NewValue: "1a9663ac03c05115117676fd598e438f984e838b44939ff37ed850d945b85170"},
+			{Field: "debug_map", OldValue: "3298fa38aea0b3236b9494f09d9080de91cb1b74941f338be1dbfe2aa518af62", NewValue: "896094da5913090611eb6e7c2602374e3313eda3abe32e7ca22e766fee4d8328"},
+		},
+	},
+	{
+		Path: "testdata/distinctness/spiral_full.schway", SourceSHA256: "4836f82c2c300ea3929536f3714936c6241c09542f1a84eb2e25edbf526aec22",
+		Fields: []phase30DiagnosticFieldDelta{
+			{Field: "check_sha256", OldValue: "7f683b898d3ac79b762fa3661fb6b41b9f4ff2a2ecc3e0b6d27139fce9b225c8", NewValue: "c949e4f5ce7823acd4898ba672a3491294756318db2fd62939a981b63f63700f"},
+			{Field: "debug_map", OldValue: "73269b7a7f5709a61c347122aade5b644652f53394e5fe3444443d2477219a09", NewValue: "35e083e5089d2a2dd9f28a367db9be980af296bb20d5d24bfc3fb85b458ad8c5"},
+		},
+	},
+	{
+		Path: "testdata/distinctness/spiral_narrow.schway", SourceSHA256: "89b474e36705bc3ba8969500866fb5b93f82594149de5ca0075edc46399b81bd",
+		Fields: []phase30DiagnosticFieldDelta{
+			{Field: "check_sha256", OldValue: "54e9e5e66f13fdbd4b61387faf6e6152a5566813f1e8e9ff339048ea0ae64317", NewValue: "c68571b6fd799eaa4b6c30da6662605e1b6334a10cfda6e3ba35415e844ae4b6"},
+			{Field: "debug_map", OldValue: "30a7d320e8efc15daf7471c827fdab0791939a60d2ee8cccbf755ae74dbe0b9c", NewValue: "2cc89ecad7ad6300dfc4a3291bb4abb94c038bb65b0f31efe50755ba638ca76b"},
+		},
+	},
 }
 
 var phase30ExpectedDiagnosticPaths = map[string]bool{
-	"testdata/distinctness/empty_file.schway":      true,
-	"testdata/distinctness/stray_semicolon.schway": true,
-	"testdata/phase1/malformed.schway":             true,
-	"testdata/phase19/literal_malformed.schway":    true,
+	"testdata/distinctness/empty_file.schway":          true,
+	"testdata/distinctness/stray_semicolon.schway":     true,
+	"testdata/phase1/malformed.schway":                 true,
+	"testdata/phase19/literal_malformed.schway":        true,
+	"testdata/distinctness/arithmetic.schway":          true,
+	"testdata/distinctness/for_range.schway":           true,
+	"testdata/distinctness/lone_else.schway":           true,
+	"testdata/distinctness/one_token_hard_case.schway": true,
+	"testdata/distinctness/spiral_bare.schway":         true,
+	"testdata/distinctness/spiral_full.schway":         true,
+	"testdata/distinctness/spiral_narrow.schway":       true,
 }
 
 func phase30EntryField(entry phase30PreChangeEntry, field string) string {

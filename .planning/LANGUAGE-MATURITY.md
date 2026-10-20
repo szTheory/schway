@@ -1,44 +1,32 @@
 # Schway Language Maturity — Current Evidence
 
-**Current source review:** 2026-10-19 at `85c3af5e3b02c747d24573ca8061747a6b67f9d5`.
-This snapshot supersedes earlier present-tense frontier and next-action claims
-below. M008 is active: scalar longest_line is implemented; product/type-import
-and file-backed Unit output remain future. Fresh Phase39 bounded local tests
-are recorded below; other test names remain inspected evidence anchors unless
-specified. Hosted M007 results remain historical at their recorded freeze.
-Performance distributions and human readability remain unmeasured.
+**Current source review:** 2026-10-20. The three tracked
+`examples/longest_line` sources are pinned by the exact predecessor/successor
+rows in `testdata/phase40/new-fixture-ledger.json`. This snapshot supersedes
+earlier present-tense frontier and next-action claims below. Plan40-04 now
+provides bounded local evidence for the shared scan and running product-backed
+utility. Final same-source Ubuntu/macOS receipts remain Phase42 work. Hosted
+M007 receipts remain historical at their recorded freeze. Cold/warm performance
+distributions and human readability remain unmeasured.
 
-Phase 40's [context](phases/40-shared-scanstats-and-product-types/40-CONTEXT.md)
-now chooses a nominal `record` surface, complete explicitly labeled U64 local
-snapshots and let-bound field projection, with existing explicit type items.
-This is a future source contract only: products/type imports and the owner-route
-widening remain unimplemented. Source inspection and primary-source comparisons
-produced these choices; no Phase 40 runtime check or readability study occurred.
-
-## Current demonstrated frontier and next gaps — 2026-10-19
+## Current demonstrated frontier — 2026-10-20
 
 | Capability | Current source boundary | Evidence anchor / limit |
 |---|---|---|
 | Scalar computation | U64/Bool scalar loops, checked addition/remainder, comparisons, bitwise and literal shifts; unary local/imported helpers | `examples/sum_to_n.schway`, `examples/fizzbuzz.schway`, `examples/crc32/lib/crc32.schway`; `TestPhase36ScalarCallLoweringAndTypePairs`. Nonliteral shifts, recursion and authority-bearing loop carries stay refused |
-| Byte source libraries | Read-only ByteView length/index in scalar loops; ordinary-source Adler-32, CRC-32 and longest_line; local function imports | `TestPhase36NativeFileByteViewLoopHelpers`, `TestPhase37CRC32Consumers`, `TestPhase37CRC32SingleCopyAndIdentity`. No package/standard namespace or separate compilation claim |
-| Bounded file applications | Public interpreter/native file routes admit the narrow PathToken-to-U64 acquire/view/unary-helper/release/result composition | `TestPhase37InterpreterFileApplication`, `TestPhase31FileErrorStderrTable`, `TestPhase37CRC32PhysicalCleanup`; sample binding cap 65,536 bytes. Composition remains specialized |
+| Byte source libraries | Read-only ByteView length/index in scalar loops; ordinary-source Adler-32, CRC-32, longest_line and shared `scan(ByteView) -> ScanStats`; local function/type imports | `TestPhase36NativeFileByteViewLoopHelpers`, `TestPhase37CRC32Consumers`, `TestPhase40SharedScanPublicTracer`, `TestPhase40ProductLiteralFields`. No package/standard namespace or separate compilation claim |
+| Bounded file applications | Public interpreter/native routes admit the specialized PathToken-to-U64 owner/view/imported-product/one-projection/release/result composition | `TestPhase40ProductOwnerTracer`, `TestPhase40ProductNativeOwnerCleanup`, `TestPhase40SharedScanPhysicalCleanup`, and the five current-source `TestPhase39LongestLine...` roots; sample binding cap 65,536 bytes. General owner/scalar interleaving stays refused |
 | Output | Scalar Unit programs can perform bounded literal/U64/LF writes; the file entry route still serializes a U64 return | `TestPhase27WriteAdmission`, `TestPhase27OutputExactLimit`; `interp.RunFileApplication`. File-backed Unit output is not admitted by the existence of write primitives |
-| Products and type imports | Ordinary product construction/projection and imported product identities are absent/refused; foreign ABI RecordLayout is a different facility | `core.DataType`, `check.go` type-import refusal, `modload/merge.go`. Active REC-01/02, MOD-08/09 and APP-17 would introduce a narrow flat-U64 form |
-| Agent feedback | Source coordinates/snippets, bounded syntax recovery, explicit absent-form refusals and deterministic surface discovery | `TestPhase36SurfaceManifestCallCensus`, `TestPhase37FileRouteSurfaceFacts`; new forms must update diagnostics and manifest with real admission |
+| Products and type imports | Flat nominal U64 records support complete local construction, explicit type/function imports, unary returns and named projection; nested/resource/non-U64 fields, product parameters/carries and external ABI claims stay refused | `TestPhase40ProductSyntaxAndBounds`, `TestPhase40ProductTypeImportIdentityAndMergedLimits`, independent raw/origin identity controls, and `TestPhase40ProductC17ByValueLowering` |
+| Agent feedback | Source coordinates/snippets, bounded syntax recovery, explicit absent-form refusals and installed shared-scan/product surface discovery | `TestPhase40InstalledProductSurface`, `TestPhase40LocalProductSurface`, `TestPhase40TypeImportSurface`, `TestPhase40OwnerRouteSurface`; the installed route executes `schway surface --json` |
 | Assurance and resource scope | Independent checker/core/origin/path consumers, interpreter/native execution, reached mutations, physical cleanup controls and source-bound receipts have distinct scopes | M007 run 39305431405/1 at 1058d299/D096 is historical. Event agreement alone does not establish pure values; model replay does not prove host I/O or physical cleanup |
 
-The [M008 roadmap](ROADMAP.md) starts with a scanner that
-fits existing semantics. Next, a flat immutable U64 product returned from one
-unary scan would let two utilities consume shared data; a separately widened
-Unit file entry would enable full wc output. Neither needs arity-N. This dated
-inspection supersedes M007 research's forecast that these consumers force
-multiple arguments. Keep that archived forecast intact as history.
-
-Products do not automatically solve the specialized file-owner route. Phase
-40 must independently admit scan-result/projection-to-U64 inside it; Phase 41
-must separately derive owner/output composition. Reject resource/view/pointer
-fields, hidden origins, partial products and product loop carries in the first
-slice. Existing file/byte/lifetime guarantees do not prove these future facts.
+The shared scan now returns all four byte-defined counters from one ordinary
+source loop, and the running `longest_line` imports and projects that result
+through the narrow owner route. Separate Unit output remains a distinct Phase41
+capability. Phase40 does not claim Unicode/locale semantics, external layout,
+general owner/scalar interleaving, product parameters or resource-bearing
+products.
 
 ### Phase 39 execution frontier — 2026-10-19
 
@@ -402,7 +390,7 @@ language specification.
 
 ## Corpus and guard census
 
-Corpus: **171 `.schway` programs, 5,632 lines total** (~33 lines average,
+Corpus: **172 `.schway` programs, 5,695 lines total** (~33 lines average,
 193-line maximum). These counts match the current machine-checked tree; the
 corpus predominantly contains focused semantic fixtures, not applications.
 
@@ -423,23 +411,43 @@ seeds; its `<= 1` and `== 1` shortcuts are outside this census.
 Re-verify (approximate only — Go AST evidence is authoritative):
 `rg 'len\([^)]*Functions\) != 1' internal cmd`.
 
-Machine check: `GOCACHE=/tmp/schway-verification-gocache go test ./internal/compiler/session -run '^(TestLanguageMaturityCountsAreCurrent|TestSelfDescribingDocsGuardIsNotInert)$' -count=1`.
+Machine check: `GOCACHE=/tmp/ai-lang-verification-gocache go test ./internal/compiler/session -run '^(TestLanguageMaturityCountsAreCurrent|TestSelfDescribingDocsGuardIsNotInert)$' -count=1`.
 
-## Next useful thresholds
+## Next useful capabilities — 2026-10-20
 
-Current thresholds from the user-requested 2026-10-19 fan-out:
-
-1. Run scalar `longest_line` through both public file routes using existing
-   unary/ByteView/U64 semantics. Independent raw-byte answers, delimiter/suffix
-   mutants and file-cap/error/cleanup controls establish the first program.
-2. Refactor that running utility to one ordinary-source `scan -> ScanStats`
-   result. Add complete immutable U64 products, explicit type identity and the
-   narrow owner/result/projection composition together, with independent forged
-   field/type/origin/lifetime controls. This is approved future work, not demonstrated.
-3. Run full byte-defined `wc` from the same scan through explicit Unit output.
-   Define stream failures before widening the entry; pin exact stdout/stderr/
-   exit and cleanup. Acquisition failure's empty stdout is not a promise of
-   transactional output after writes begin.
+1. **Finish final evidence for `longest_line PATH` over shared `ScanStats`.**
+   The local slice is implemented and its actual interpreter/native source,
+   metrics, mutations, owner cleanup and Phase39 current-source regressions
+   pass. The remaining blocker is EVD-18's final same-source Ubuntu/macOS
+   receipts plus the still-flagged MOD-08 unclassified probe. The smallest next
+   action is Phase42's exact-source evidence/receipt closure; no additional scan
+   feature is needed. Checker guarantees already include one byte loop, all
+   four bound counters, direct type/function import, named projection and
+   release-after-last-read. Owner: Phase42 evidence maintainer. Reprioritize if
+   a host differs, an input digest changes, or the probe receives a concrete
+   predicate.
+2. **Add full byte-defined `wc PATH`.** The blocker is a file-backed Unit entry
+   and the exact write-error/partial-output/cleanup law, not scan availability.
+   Phase41's smallest complete slice reuses `lib.scan`, projects lines/words/
+   bytes and emits exactly `LINES WORDS BYTES\n` after owner release. Checker
+   changes must independently admit Unit owner output and preserve acquisition
+   errors, output bounds and exactly-once cleanup on every admitted path.
+   Evidence/debt: APP-18/19/20, DX-26/27 and EVD-18; Phase40 supplies metric,
+   whitespace, native and physical-cleanup controls, while write failure and
+   executable-guide checks remain open. Owner: Phase41 file/output contract
+   owner. Reprioritize if a write failure forces a different partial-output
+   contract or output bounds make the slice incomplete.
+3. **Consider one named-tool bounded `key=value` checker.** No current consumer,
+   schema, duplicate/unknown/missing-key policy or error contract exists. The
+   smallest slice is one concrete tool and finite byte-bounded schema with
+   independently specified valid/invalid inputs and explicit cleanup/error
+   outcomes. Checker additions should cover only that schema's byte/index/
+   control facts; no general JSON or parser-completeness claim follows.
+   Evidence/debt: current bounded parsing and ownership are foundations only;
+   no M008 checker evidence exists. Owner: future named tool/schema owner
+   through normal requirements planning. Reprioritize when a concrete config
+   consumer demonstrates a gap, or when direct JSON demand removes the need
+   for an intermediate format.
 
 The [active roadmap](ROADMAP.md) names owners and
 four phase gates; the [product roadmap's current three recommendations](PRODUCT-ROADMAP.md#current-three-recommendations)
