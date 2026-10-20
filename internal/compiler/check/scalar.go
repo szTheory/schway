@@ -141,6 +141,120 @@ func checkScalarFunction(functionID string, function ast.FuncDecl, calleeContrac
 	return checked, nil, b.work
 }
 
+// checkScalarProductTailFunction admits one nominal product value constructed
+// from initialized U64 locals after a scalar CFG. The product stays outside
+// the loop-carried state and is returned from the terminal post-control-flow
+// block.
+func checkScalarProductTailFunction(functionID string, function ast.FuncDecl, products map[string]core.ProductType) (core.Function, []diagnostic.Diagnostic, int) {
+	body := function.Body.Linear
+	product, ok := products[function.ReturnType.Constructor]
+	if !ok || body == nil || len(body.Bindings) != 1 || body.Bindings[0].RHS.Kind != "construct_product" || body.Result != body.Bindings[0].Name || product.Name != body.Bindings[0].RHS.ProductName {
+		return core.Function{}, []diagnostic.Diagnostic{unsupportedProductForm(function.Span)}, 1
+	}
+	byteView := function.Parameter.Type.Constructor == "ByteView" && len(function.Parameter.Type.Arguments) == 0
+	if !byteView {
+		return core.Function{}, []diagnostic.Diagnostic{unsupportedProductForm(function.Parameter.Span)}, 1
+	}
+	b := &scalarBuilder{function: function, functionID: functionID, types: map[string]string{}, places: map[string]core.Place{}, names: map[string]string{}, initialized: map[string]bool{}, remainderSpans: map[string]diagnostic.Span{}}
+	b.linear = core.LinearBody{ID: functionID + ":linear"}
+	for _, name := range []string{"ByteView", "U64", "Bool", "Unit"} {
+		shape := core.TypeRef{Constructor: name}
+		derived, err := ability.Derive(shape)
+		if err != nil {
+			return core.Function{}, []diagnostic.Diagnostic{diagnostic.Error("type.unknown", function.Span, err.Error())}, b.work + 1
+		}
+		id := fmt.Sprintf("%s:type:%d", functionID, len(b.linear.Types))
+		b.linear.Types = append(b.linear.Types, core.TypeFact{ID: id, Shape: shape, Abilities: derived.Granted, NegativeWitnesses: derived.NegativeWitnesses})
+		b.types[name] = id
+	}
+	productShape := core.TypeRef{Constructor: product.ID}
+	productAbilities, err := ability.DeriveSealed(productShape, map[string]bool{product.ID: true})
+	if err != nil {
+		return core.Function{}, []diagnostic.Diagnostic{diagnostic.Error("check.product_identity", function.Span, err.Error())}, b.work + 1
+	}
+	productTypeID := fmt.Sprintf("%s:type:%d", functionID, len(b.linear.Types))
+	b.linear.Types = append(b.linear.Types, core.TypeFact{ID: productTypeID, Shape: productShape, Abilities: productAbilities.Granted, NegativeWitnesses: productAbilities.NegativeWitnesses})
+	b.types[product.ID] = productTypeID
+	parameter := b.addPlace(function.Parameter.Name, "ByteView", false)
+	b.names[function.Parameter.Name] = parameter.ID
+	b.initialized[parameter.ID] = true
+	b.newBlock("entry")
+	b.lower(body.Statements)
+	if len(b.diagnostics) != 0 {
+		return core.Function{}, b.diagnostics, b.work
+	}
+	if _, duplicate := b.names[body.Bindings[0].Name]; duplicate {
+		return core.Function{}, []diagnostic.Diagnostic{diagnostic.Error("name.duplicate_binding", body.Bindings[0].Span, "product tail binding duplicates an existing local")}, b.work + 1
+	}
+	if body.Bindings[0].Mutable {
+		return core.Function{}, []diagnostic.Diagnostic{unsupportedProductForm(body.Bindings[0].Span)}, b.work + 1
+	}
+	declared := make(map[string]bool, len(product.Fields))
+	for _, field := range product.Fields {
+		declared[field.Name] = true
+	}
+	seen := make(map[string]bool, len(product.Fields))
+	byName := make(map[string]string, len(product.Fields))
+	var problems []diagnostic.Diagnostic
+	for _, field := range body.Bindings[0].RHS.ProductFields {
+		if seen[field.Name] {
+			problems = append(problems, diagnostic.Error("check.product_duplicate_field", field.NameSpan, "constructor field is duplicated"))
+			continue
+		}
+		seen[field.Name] = true
+		if !declared[field.Name] {
+			problems = append(problems, diagnostic.Error("check.product_unknown_field", field.NameSpan, "record has no field with this name"))
+			continue
+		}
+		placeID, exists := b.names[field.Value]
+		if !exists {
+			problems = append(problems, diagnostic.Error("name.unknown", field.ValueSpan, "constructor value must name an already-bound local"))
+			continue
+		}
+		if !b.initialized[placeID] {
+			problems = append(problems, diagnostic.Error("ownership.use_after_move", field.ValueSpan, "constructor value is not definitely initialized"))
+			continue
+		}
+		if b.places[placeID].TypeID != b.types["U64"] {
+			problems = append(problems, diagnostic.Error("check.product_field_type", field.ValueSpan, "constructor field value must have type U64"))
+			continue
+		}
+		byName[field.Name] = placeID
+	}
+	fields := make([]core.ProductFieldValue, 0, len(product.Fields))
+	for _, field := range product.Fields {
+		placeID, exists := byName[field.Name]
+		if !exists {
+			problems = append(problems, diagnostic.Error("check.product_missing_fields", body.Bindings[0].RHS.ProductNameSpan, "constructor is missing declared field: "+field.Name))
+			continue
+		}
+		fields = append(fields, core.ProductFieldValue{Name: field.Name, PlaceID: placeID})
+	}
+	if len(problems) != 0 {
+		sort.SliceStable(problems, func(i, j int) bool { return problems[i].Primary.Start < problems[j].Primary.Start })
+		return core.Function{}, problems, b.work + len(problems)
+	}
+	target := b.addPlace(body.Bindings[0].Name, product.ID, false)
+	b.names[body.Bindings[0].Name] = target.ID
+	b.addOperation(core.LinearOperation{Kind: core.OpConstructProduct, TargetID: target.ID, TypeID: productTypeID, ProductID: product.ID, ProductFields: fields})
+	b.initialized[target.ID] = true
+	b.addOperation(core.LinearOperation{Kind: core.OpReturn, SourceID: target.ID, TypeID: productTypeID})
+	b.linear.Blocks, b.linear.Edges = b.blocks, b.edges
+	checked := core.Function{ID: functionID, Name: function.Name, EntryPointID: functionID + ":point:entry", ReturnPointID: functionID + ":point:return", Parameter: core.Parameter{ID: parameter.ID, Name: function.Parameter.Name, Type: "ByteView"}, ReturnType: product.ID, Linear: &b.linear, Span: function.Span}
+	analysisWork, refusal, category := checkScalarFixedPointDetailed(checked)
+	b.work += analysisWork
+	if refusal != "" {
+		if refusal == "check.scalar_remainder_zero" {
+			return core.Function{}, []diagnostic.Diagnostic{diagnostic.Error("type.scalar_remainder_zero", b.remainderSpans[category], "U64 remainder divisor is statically zero")}, b.work
+		}
+		if refusal == "check.cfg_back_edge" {
+			return core.Function{}, []diagnostic.Diagnostic{scalarBackEdgeDiagnostic(functionID, category, function.Span)}, b.work
+		}
+		return core.Function{}, []diagnostic.Diagnostic{diagnostic.Error(refusal, function.Span, "scalar CFG analysis did not converge or found an uninitialized read")}, b.work
+	}
+	return checked, nil, b.work
+}
+
 // scalarByteParameterUse scans the complete source body before lowering. The
 // current scalar producer intentionally has only a small expression surface,
 // so this source law must also cover legacy bindings, terminal matches, and
@@ -406,6 +520,17 @@ func checkScalarFixedPointDetailed(function core.Function) (int, string, string)
 						return work, "check.scalar_uninitialized", ""
 					}
 					state[op.TargetID] = checkerScalarFact{initialized: true}
+				case core.OpConstructProduct:
+					if places[op.TargetID].TypeID != op.TypeID || types[op.TypeID] != op.ProductID || len(op.ProductFields) == 0 {
+						return work, "check.product_construct_invalid", ""
+					}
+					for _, field := range op.ProductFields {
+						value := state[field.PlaceID]
+						if !value.initialized || types[places[field.PlaceID].TypeID] != "U64" {
+							return work, "check.scalar_uninitialized", ""
+						}
+					}
+					state[op.TargetID] = checkerScalarFact{initialized: true}
 				case core.OpCall:
 					argumentType := types[places[op.SourceID].TypeID]
 					resultType := types[places[op.TargetID].TypeID]
@@ -440,6 +565,8 @@ func checkScalarFixedPointDetailed(function core.Function) (int, string, string)
 						}
 					} else if !source.initialized {
 						return work, "check.scalar_uninitialized", ""
+					} else if types[places[op.SourceID].TypeID] != function.ReturnType || types[op.TypeID] != function.ReturnType {
+						return work, "check.scalar_return_shape", ""
 					}
 				case core.OpBranch, core.OpDefect:
 					if !source.initialized {

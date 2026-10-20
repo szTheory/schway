@@ -1,14 +1,19 @@
 package cgen_test
 
 import (
+	"context"
 	"fmt"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
 	"github.com/szTheory/schway/internal/compiler/cgen"
 	"github.com/szTheory/schway/internal/compiler/check"
 	"github.com/szTheory/schway/internal/compiler/core"
+	"github.com/szTheory/schway/internal/compiler/native"
 	"github.com/szTheory/schway/internal/compiler/phase40productfixture"
+	"github.com/szTheory/schway/internal/compiler/session"
 	"github.com/szTheory/schway/internal/compiler/syntax"
 )
 
@@ -24,6 +29,30 @@ func phase40CProgram(t *testing.T, body string) core.Program {
 		t.Fatalf("check: %v", checked.Diagnostics)
 	}
 	return checked.Program
+}
+
+func TestPhase40NativeEmitterSupportsSharedScannerProductTail(t *testing.T) {
+	entryPath := filepath.Join("..", "..", "..", "examples", "longest_line", "longest_line.schway")
+	checked, err := session.CheckFile(entryPath)
+	if err != nil || len(checked.Diagnostics) != 0 {
+		t.Fatalf("check actual shared-scanner entry: err=%v diagnostics=%+v", err, checked.Diagnostics)
+	}
+	generated, err := cgen.EmitApplication(checked.Program)
+	if err != nil {
+		t.Fatalf("native C emitter refused actual shared-scanner product tail: %v", err)
+	}
+	if !strings.Contains(generated, "longest_line") || !strings.Contains(generated, "scan") {
+		t.Fatalf("native emission omitted actual entry or shared scan symbols")
+	}
+	source, err := os.ReadFile(entryPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	manifest := filepath.Join(filepath.Dir(entryPath), "file_bytes.bindings.json")
+	artifact := filepath.Join(t.TempDir(), "longest-line")
+	if _, err := native.BuildApplication(context.Background(), source, generated, artifact, manifest); err != nil {
+		t.Fatalf("build actual shared-scanner application C: %v", err)
+	}
 }
 
 func phase40CImportedProgram(t *testing.T) core.Program {

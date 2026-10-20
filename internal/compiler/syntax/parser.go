@@ -638,6 +638,9 @@ func (p *parser) funcDecl() ast.FuncDecl {
 		p.skipFunctionBodyRemainder()
 		linear := ast.LinearBody{Span: loop.Span}
 		body.Linear = &linear
+	} else if p.scalarBodyStart(parameterType, returnType) && p.productScalarTailStart() {
+		linear := p.scalarProductTailBody()
+		body.Linear = &linear
 	} else if p.scalarBodyStart(parameterType, returnType) && !p.productBodyStart() {
 		linear := p.scalarLinearBody(returnType.Constructor == "Unit")
 		body.Linear = &linear
@@ -653,6 +656,40 @@ func (p *parser) funcDecl() ast.FuncDecl {
 		ReturnType:   returnType,
 		Body:         body,
 		Span:         spanFrom(start, end),
+	}
+}
+
+// productScalarTailStart selects only the composition added for Phase 40:
+// scalar control flow followed by a top-level record construction. Product
+// values remain outside blocks, loop carries and scalar expressions.
+func (p *parser) productScalarTailStart() bool {
+	depth := 0
+	sawTopLevelLoop := false
+	for offset := 0; ; offset++ {
+		token := p.peekNonTrivia(offset)
+		if token.Kind == TokenEOF || token.Kind == TokenRBrace && depth == 0 {
+			return false
+		}
+		if depth == 0 {
+			if token.Kind == TokenWhile {
+				sawTopLevelLoop = true
+			}
+			if sawTopLevelLoop && (token.Kind == TokenLet || token.Kind == TokenVar) &&
+				p.peekNonTrivia(offset+1).Kind == TokenIdentifier &&
+				p.peekNonTrivia(offset+2).Kind == TokenEqual &&
+				p.peekNonTrivia(offset+3).Kind == TokenIdentifier &&
+				p.peekNonTrivia(offset+4).Kind == TokenLBrace {
+				return true
+			}
+		}
+		switch token.Kind {
+		case TokenLBrace:
+			depth++
+		case TokenRBrace:
+			if depth > 0 {
+				depth--
+			}
+		}
 	}
 }
 
@@ -863,10 +900,28 @@ func (p *parser) scalarLinearBody(unitResult bool) ast.LinearBody {
 	return body
 }
 
+func (p *parser) scalarProductTailBody() ast.LinearBody {
+	body := ast.LinearBody{Span: p.peek().Span}
+	body.Statements = p.scalarStatements(false)
+	tail := p.linearBody(false)
+	body.Bindings = tail.Bindings
+	body.Result = tail.Result
+	body.ResultSpan = tail.ResultSpan
+	body.Span.End = tail.Span.End
+	return body
+}
+
 func (p *parser) scalarStatements(inBlock bool) []ast.Statement {
 	statements := []ast.Statement{}
 	for p.peek().Kind != TokenEOF && p.peek().Kind != TokenRBrace {
 		start := p.peek()
+		if !inBlock && (start.Kind == TokenLet || start.Kind == TokenVar) &&
+			p.peekNonTrivia(1).Kind == TokenIdentifier &&
+			p.peekNonTrivia(2).Kind == TokenEqual &&
+			p.peekNonTrivia(3).Kind == TokenIdentifier &&
+			p.peekNonTrivia(4).Kind == TokenLBrace {
+			return statements
+		}
 		if !inBlock && start.Kind == TokenIdentifier && p.peekNonTrivia(1).Kind != TokenEqual && !p.isWriteCallStart(start) {
 			return statements
 		}

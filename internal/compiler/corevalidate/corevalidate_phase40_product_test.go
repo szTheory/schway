@@ -319,3 +319,64 @@ func TestPhase40ProductImportedRawIdentity(t *testing.T) {
 		t.Fatalf("raw imported identity children=%d want=%d", len(seen), len(children))
 	}
 }
+
+func TestPhase40ScalarLoopProductTailRawCore(t *testing.T) {
+	const source = `module phase40.scalar_product_tail
+export {}
+record Totals { scanned: U64 }
+fn scan(bytes: ByteView) -> Totals {
+  var index = 0
+  let length = byte_len(bytes)
+  while index < length {
+    let current = byte_at(bytes, index)
+    index = index + 1
+  }
+  var maximum = 0
+  if index < length {
+    maximum = index
+  } else {
+    maximum = length
+  }
+  let totals = Totals { scanned: index }
+  totals
+}
+`
+	parsed := syntax.Parse([]byte(source))
+	if len(parsed.Diagnostics) != 0 {
+		t.Fatalf("loop/product-tail source did not parse: %+v", parsed.Diagnostics)
+	}
+	checked := check.Program(parsed.Program)
+	if len(checked.Diagnostics) != 0 {
+		t.Fatalf("loop/product-tail source did not check: %+v", checked.Diagnostics)
+	}
+	program := checked.Program
+	if result := corevalidate.Validate(program); !result.Valid {
+		t.Fatalf("independent raw-core peer refused the post-loop product tail: %+v", result.Problems)
+	}
+
+	functionIndex := -1
+	for index := range program.Functions {
+		if program.Functions[index].Name == "scan" {
+			functionIndex = index
+			break
+		}
+	}
+	if functionIndex < 0 {
+		t.Fatal("checked scalar scanner function is absent")
+	}
+	mutated := program
+	mutated.Functions = append([]core.Function(nil), program.Functions...)
+	mutatedFunction := mutated.Functions[functionIndex]
+	linear := *mutatedFunction.Linear
+	linear.Types = append([]core.TypeFact(nil), linear.Types...)
+	linear.Places = append([]core.Place(nil), linear.Places...)
+	linear.Operations = append([]core.LinearOperation(nil), linear.Operations...)
+	linear.Blocks = append([]core.Block(nil), linear.Blocks...)
+	linear.Edges = append([]core.Edge(nil), linear.Edges...)
+	mutatedFunction.Linear = &linear
+	mutatedFunction.Linear.Places[len(mutatedFunction.Linear.Places)-1].Mutable = true
+	mutated.Functions[functionIndex] = mutatedFunction
+	if result := corevalidate.Validate(mutated); result.Valid {
+		t.Fatal("raw core peer admitted a mutable post-loop product snapshot")
+	}
+}

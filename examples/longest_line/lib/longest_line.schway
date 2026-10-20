@@ -1,33 +1,16 @@
 module lib.longest_line
 
+import lib.scan {
+  type ScanStats
+  fn scan
+}
+
 export {
   fn longest_line
 }
 
 fn longest_line(bytes: ByteView) -> U64 {
-  var index = 0
-  var length = byte_len(bytes)
-  var current = 0
-  var maximum = 0
-  while index < length {
-    if byte_at(bytes, index) == 10 {
-      let retained_at_delimiter = maximum
-      if maximum < current {
-        maximum = current
-      } else {
-        maximum = retained_at_delimiter
-      }
-      current = 0
-    } else {
-      current = current + 1
-    }
-    index = index + 1
-  }
-  let retained_after_loop = maximum
-  if maximum < current {
-    maximum = current
-  } else {
-    maximum = retained_after_loop
-  }
-  maximum
+  let stats = scan(bytes)
+  let result = stats.longest_line_bytes
+  result
 }

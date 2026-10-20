@@ -1485,7 +1485,7 @@ func (v *validator) linearStructural(function *core.Function) (map[string]core.T
 		case core.OpConstructProduct:
 			product, known := findProduct(v.program.ProductTypes, operation.ProductID)
 			target, targetKnown := places[operation.TargetID]
-			valid := known && targetKnown && types[target.TypeID].Shape.Constructor == operation.ProductID && operation.TypeID == target.TypeID && operation.SourceID == "" && operation.ProductField == "" && len(operation.ProductFields) == len(product.Fields) && operation.TargetID != function.Parameter.ID && operation.RightID == "" && operation.StoreTargetID == "" && operation.TargetID != ""
+			valid := known && targetKnown && !target.Mutable && types[target.TypeID].Shape.Constructor == operation.ProductID && operation.TypeID == target.TypeID && operation.SourceID == "" && operation.ProductField == "" && len(operation.ProductFields) == len(product.Fields) && operation.TargetID != function.Parameter.ID && operation.RightID == "" && operation.StoreTargetID == "" && operation.TargetID != ""
 			for index, field := range product.Fields {
 				if index >= len(operation.ProductFields) {
 					valid = false
@@ -1700,7 +1700,9 @@ func (v *validator) linearStructural(function *core.Function) (map[string]core.T
 			}
 		}
 		if (operation.Kind == core.OpConstructProduct || operation.Kind == core.OpProjectProduct) && (len(linear.Blocks) != 0 || len(linear.Edges) != 0) {
-			return nil, nil, v.check(false, "core.product_control_flow_refused", operation.ID)
+			if operation.Kind != core.OpConstructProduct || !validPostLoopProductTail(function, operation.ID) {
+				return nil, nil, v.check(false, "core.product_control_flow_refused", operation.ID)
+			}
 		}
 		if operation.Kind != core.OpConstructProduct && operation.Kind != core.OpProjectProduct && (operation.ProductID != "" || operation.ProductField != "" || len(operation.ProductFields) != 0) {
 			return nil, nil, v.check(false, "core.product_fields_kind_exclusive", operation.ID)
@@ -3636,7 +3638,7 @@ func (v *validator) replayBlocks(function *core.Function, types map[string]core.
 	returnedBlocks := make(map[string]bool, len(linear.Blocks))
 	for index, operation := range operations {
 		source := places[operation.SourceID]
-		if !v.check(optionalOperationSource(function, operation) || initialized[operation.SourceID], finalOrTransitionCode(operation.Kind), operation.SourceID) {
+		if !v.check(optionalOperationSource(function, operation) || operation.Kind == core.OpConstructProduct || initialized[operation.SourceID], finalOrTransitionCode(operation.Kind), operation.SourceID) {
 			return false
 		}
 		// See replayStraightLine's identical check (D-07-29): CalleeID is
@@ -3666,6 +3668,20 @@ func (v *validator) replayBlocks(function *core.Function, types map[string]core.
 				validTarget = v.targetMatches(function, index, operation, places, produced)
 			}
 			if !validTarget {
+				return false
+			}
+			initialized[operation.TargetID] = true
+			produced[operation.TargetID] = true
+		case core.OpConstructProduct:
+			if !v.check(validPostLoopProductTail(function, operation.ID), "core.product_control_flow_refused", operation.ID) {
+				return false
+			}
+			for _, field := range operation.ProductFields {
+				if !v.check(initialized[field.PlaceID] && types[places[field.PlaceID].TypeID].Shape.Constructor == "U64", "core.place_uninitialized", field.PlaceID) {
+					return false
+				}
+			}
+			if !scalarTargetMatches(function, index, operation, places, produced) {
 				return false
 			}
 			initialized[operation.TargetID] = true
@@ -5118,6 +5134,153 @@ func hasScalarCFG(function *core.Function) bool {
 	return false
 }
 
+// validPostLoopProductTail independently recognizes the only product shape
+// admitted in a scalar CFG: one construction and its return in the terminal
+// block selected by a loop's false edge. The loop's true edge must reach its
+// own condition again, so an ordinary conditional tail cannot masquerade as
+// the after-loop join.
+func validPostLoopProductTail(function *core.Function, constructID string) bool {
+	if function == nil || function.Linear == nil || function.Parameter.Type != "ByteView" || function.ReturnType == "" {
+		return false
+	}
+	operations := make(map[string]core.LinearOperation, len(function.Linear.Operations))
+	blocks := make(map[string]core.Block, len(function.Linear.Blocks))
+	operationBlock := make(map[string]string, len(function.Linear.Operations))
+	for _, operation := range function.Linear.Operations {
+		operations[operation.ID] = operation
+	}
+	for _, block := range function.Linear.Blocks {
+		blocks[block.ID] = block
+		for _, operationID := range block.OperationIDs {
+			operationBlock[operationID] = block.ID
+		}
+	}
+	construct, exists := operations[constructID]
+	if !exists || construct.Kind != core.OpConstructProduct || construct.ProductID != function.ReturnType || construct.TypeID == "" || construct.TargetID == "" {
+		return false
+	}
+	tailID := operationBlock[constructID]
+	tail, exists := blocks[tailID]
+	if !exists || len(tail.OperationIDs) != 2 || tail.OperationIDs[0] != constructID || len(tail.Successors) != 0 {
+		return false
+	}
+	returned := operations[tail.OperationIDs[1]]
+	if returned.Kind != core.OpReturn || returned.SourceID != construct.TargetID || returned.TypeID != construct.TypeID {
+		return false
+	}
+	backEdges := []core.Edge{}
+	for _, edge := range function.Linear.Edges {
+		if edge.Pattern == "back" {
+			backEdges = append(backEdges, edge)
+		}
+	}
+	if len(backEdges) != 1 {
+		return false
+	}
+	back := backEdges[0]
+	condition, exists := blocks[back.ToBlockID]
+	if !exists || len(condition.OperationIDs) == 0 {
+		return false
+	}
+	branch := operations[condition.OperationIDs[len(condition.OperationIDs)-1]]
+	if branch.Kind != core.OpBranch {
+		return false
+	}
+	var exitEdge, bodyEdge *core.Edge
+	for index := range function.Linear.Edges {
+		edge := &function.Linear.Edges[index]
+		if edge.ID == branch.FalseEdgeID && edge.FromBlockID == condition.ID && edge.Pattern == "false" {
+			exitEdge = edge
+		}
+		if edge.ID == branch.TrueEdgeID && edge.FromBlockID == condition.ID && edge.Pattern == "true" {
+			bodyEdge = edge
+		}
+	}
+	if exitEdge == nil || bodyEdge == nil {
+		return false
+	}
+	reaches := func(from, to, skippedEdge string) bool {
+		queue := []string{from}
+		visited := map[string]bool{}
+		for len(queue) > 0 && len(visited) <= len(blocks) {
+			current := queue[0]
+			queue = queue[1:]
+			if current == to {
+				return true
+			}
+			if visited[current] {
+				continue
+			}
+			visited[current] = true
+			for _, edge := range function.Linear.Edges {
+				if edge.ID != skippedEdge && edge.FromBlockID == current {
+					queue = append(queue, edge.ToBlockID)
+				}
+			}
+		}
+		return false
+	}
+	if !reaches(bodyEdge.ToBlockID, back.FromBlockID, "") || !reaches(exitEdge.ToBlockID, tailID, "") ||
+		reaches(function.EntryPointID, tailID, exitEdge.ID) {
+		return false
+	}
+	// No cyclic scalar work may appear after the loop exit. Check only nodes
+	// on a path from that exit to the product tail, with work bounded by the
+	// already-validated block/edge inventory.
+	forward := map[string]bool{exitEdge.ToBlockID: true}
+	queue := []string{exitEdge.ToBlockID}
+	for len(queue) > 0 && len(forward) <= len(blocks) {
+		current := queue[0]
+		queue = queue[1:]
+		for _, edge := range function.Linear.Edges {
+			if edge.FromBlockID == current && !forward[edge.ToBlockID] {
+				forward[edge.ToBlockID] = true
+				queue = append(queue, edge.ToBlockID)
+			}
+		}
+	}
+	reverse := map[string]bool{tailID: true}
+	queue = []string{tailID}
+	for len(queue) > 0 && len(reverse) <= len(blocks) {
+		current := queue[0]
+		queue = queue[1:]
+		for _, edge := range function.Linear.Edges {
+			if edge.ToBlockID == current && !reverse[edge.FromBlockID] {
+				reverse[edge.FromBlockID] = true
+				queue = append(queue, edge.FromBlockID)
+			}
+		}
+	}
+	colors := map[string]uint8{}
+	var acyclic func(string) bool
+	acyclic = func(current string) bool {
+		colors[current] = 1
+		for _, edge := range function.Linear.Edges {
+			if edge.FromBlockID != current || !forward[edge.ToBlockID] || !reverse[edge.ToBlockID] {
+				continue
+			}
+			if colors[edge.ToBlockID] == 1 || colors[edge.ToBlockID] == 0 && !acyclic(edge.ToBlockID) {
+				return false
+			}
+		}
+		colors[current] = 2
+		return true
+	}
+	return forward[tailID] && reverse[exitEdge.ToBlockID] && acyclic(exitEdge.ToBlockID)
+}
+
+func validPostLoopProductTailPlace(function *core.Function, placeID string) bool {
+	if function == nil || function.Linear == nil {
+		return false
+	}
+	for _, operation := range function.Linear.Operations {
+		if operation.Kind == core.OpConstructProduct && operation.TargetID == placeID && validPostLoopProductTail(function, operation.ID) {
+			return true
+		}
+	}
+	return false
+}
+
 // scalarByteBridgePresent identifies the structured scalar producer without
 // using the signature, local types or formal uses that the bridge law checks.
 // Constant-only bodies retain its reserved Bool/Unit facts even when forged
@@ -5228,7 +5391,8 @@ func (v *validator) validateScalarFixedPoint(function *core.Function, types map[
 		constructor := types[place.TypeID].Shape.Constructor
 		viewParameter := constructor == "ByteView" && place.ID == function.Parameter.ID && function.Parameter.Type == "ByteView"
 		byteParameter := place.ID == function.Parameter.ID && function.Parameter.Type == "Byte" && scalarByteFormalUnused(function)
-		if !disableBackEdgeAuthorityLawForTest && !v.check(constructor == "U64" || constructor == "Bool" || viewParameter || byteParameter && constructor == "Byte", "core.scalar_backedge_authority", place.ID) {
+		productTail := constructor != "" && validPostLoopProductTailPlace(function, place.ID)
+		if !disableBackEdgeAuthorityLawForTest && !v.check(constructor == "U64" || constructor == "Bool" || viewParameter || byteParameter && constructor == "Byte" || productTail, "core.scalar_backedge_authority", place.ID) {
 			return false
 		}
 	}
@@ -5367,6 +5531,17 @@ func (v *validator) validateScalarFixedPoint(function *core.Function, types map[
 					right := state[operation.RightID]
 					if !v.check(source.initialized && (operation.Kind == core.OpBytesLen || right.initialized), "core.place_uninitialized", operation.ID) {
 						return false
+					}
+					state[operation.TargetID] = scalarAbstractValue{initialized: true}
+				case core.OpConstructProduct:
+					if !v.check(validPostLoopProductTail(function, operation.ID), "core.product_control_flow_refused", operation.ID) {
+						return false
+					}
+					for _, field := range operation.ProductFields {
+						value := state[field.PlaceID]
+						if !v.check(value.initialized && types[places[field.PlaceID].TypeID].Shape.Constructor == "U64", "core.place_uninitialized", field.PlaceID) {
+							return false
+						}
 					}
 					state[operation.TargetID] = scalarAbstractValue{initialized: true}
 				case core.OpScalarStore:

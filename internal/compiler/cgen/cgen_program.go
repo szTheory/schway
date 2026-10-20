@@ -1035,9 +1035,9 @@ func emitProgramWithShell(program core.Program, shell programEntryShell, executi
 		} else if isLocalFileByteFunction(function) {
 			err = emitProgramLocalFileByteFunction(&out, function, parameterTypeNames[index], returnTypeNames[index], functionNames[index], globalNames)
 		} else if dynamicInvocationSupport && isDynamicScalarFunctionBody(function, byID) {
-			err = emitProgramScalarFunction(&out, function, parameterTypeNames[index], returnTypeNames[index], functionNames[index], shell, lookup, childTableNames, true)
+			err = emitProgramScalarFunction(&out, function, parameterTypeNames[index], returnTypeNames[index], functionNames[index], shell, lookup, childTableNames, true, productCTypes, productCFields)
 		} else if hasScalarOperations(function) && productCTypes[function.ReturnType] == "" {
-			err = emitProgramScalarFunction(&out, function, parameterTypeNames[index], returnTypeNames[index], functionNames[index], shell, lookup, childTableNames, dynamicInvocationSupport)
+			err = emitProgramScalarFunction(&out, function, parameterTypeNames[index], returnTypeNames[index], functionNames[index], shell, lookup, childTableNames, dynamicInvocationSupport, productCTypes, productCFields)
 		} else {
 			err = emitProgramFunction(&out, function, parameterTypeNames[index], returnTypeNames[index], functionNames[index], globalNames, lookup, childTableNames, pointerABIFacts[function.ID], shell, productCTypes, productCFields)
 		}
@@ -2498,8 +2498,14 @@ func emitProgramByteConstants(out *strings.Builder, data []byte) {
 // return value is written to stdout exactly once, by `main`, after it
 // returns).
 func emitProgramFunction(out *strings.Builder, function core.Function, parameterTypeName, returnTypeName, functionName string, globalNames []string, lookup *emitCallLookup, childTableNames map[string]string, pointerABI pointerABIFact, shell programEntryShell, productCTypes map[string]string, productCFields map[string]map[string]string) error {
-	if hasScalarOperations(function) && productCTypes[function.ReturnType] == "" {
-		return emitProgramScalarFunction(out, function, parameterTypeName, returnTypeName, functionName, shell, nil, nil, false)
+	if hasScalarOperations(function) {
+		if productCTypes[function.ReturnType] == "" {
+			return emitProgramScalarFunction(out, function, parameterTypeName, returnTypeName, functionName, shell, nil, nil, false, productCTypes, productCFields)
+		}
+		if !programScalarProductTail(function, productCTypes) {
+			return fmt.Errorf("function %q: unsupported scalar product tail", function.ID)
+		}
+		return emitProgramScalarFunction(out, function, parameterTypeName, returnTypeName, functionName, shell, nil, nil, false, productCTypes, productCFields)
 	}
 	places := make(map[string]core.Place, len(function.Linear.Places))
 	for _, place := range function.Linear.Places {
@@ -2856,6 +2862,124 @@ func isStraightLineScalarBody(function core.Function) bool {
 	return true
 }
 
+func programScalarProductTail(function core.Function, productCTypes map[string]string) bool {
+	linear := function.Linear
+	if function.Match != nil || linear == nil || function.Parameter.Type != "ByteView" || productCTypes[function.ReturnType] == "" || len(linear.Blocks) == 0 || len(linear.Edges) == 0 {
+		return false
+	}
+	types := make(map[string]string, len(linear.Types))
+	places := make(map[string]core.Place, len(linear.Places))
+	for _, fact := range linear.Types {
+		types[fact.ID] = fact.Shape.Constructor
+	}
+	for _, place := range linear.Places {
+		places[place.ID] = place
+		constructor := types[place.TypeID]
+		if constructor != "U64" && constructor != "Bool" && !(place.ID == function.Parameter.ID && constructor == "ByteView") && !(constructor == function.ReturnType && place.ID != function.Parameter.ID) {
+			return false
+		}
+		if constructor == function.ReturnType && place.Mutable {
+			return false
+		}
+	}
+	operations := make(map[string]core.LinearOperation, len(linear.Operations))
+	constructors := []core.LinearOperation{}
+	for _, operation := range linear.Operations {
+		operations[operation.ID] = operation
+		switch operation.Kind {
+		case core.OpConst, core.OpCopy, core.OpAddChecked, core.OpLessU64, core.OpEqualU64,
+			core.OpBitXorU64, core.OpBitAndU64, core.OpBitOrU64, core.OpShiftLeftU64, core.OpShiftRightU64,
+			core.OpBytesLen, core.OpBytesAt, core.OpScalarStore, core.OpBranch, core.OpReturn:
+		case core.OpConstructProduct:
+			constructors = append(constructors, operation)
+		default:
+			return false
+		}
+	}
+	if len(constructors) != 1 {
+		return false
+	}
+	construct := constructors[0]
+	if construct.ProductID != function.ReturnType || types[construct.TypeID] != function.ReturnType || places[construct.TargetID].TypeID != construct.TypeID {
+		return false
+	}
+	for _, field := range construct.ProductFields {
+		place, ok := places[field.PlaceID]
+		if !ok || types[place.TypeID] != "U64" {
+			return false
+		}
+	}
+	operationBlock := map[string]string{}
+	blocks := map[string]core.Block{}
+	for _, block := range linear.Blocks {
+		blocks[block.ID] = block
+		for _, operationID := range block.OperationIDs {
+			operationBlock[operationID] = block.ID
+		}
+	}
+	tailID := operationBlock[construct.ID]
+	tail := blocks[tailID]
+	if tailID == "" || len(tail.OperationIDs) != 2 || tail.OperationIDs[0] != construct.ID || len(tail.Successors) != 0 {
+		return false
+	}
+	returned := operations[tail.OperationIDs[1]]
+	if returned.Kind != core.OpReturn || returned.SourceID != construct.TargetID || returned.TypeID != construct.TypeID {
+		return false
+	}
+	var back core.Edge
+	backCount := 0
+	edgesByID := map[string]core.Edge{}
+	adjacency := map[string][]core.Edge{}
+	for _, edge := range linear.Edges {
+		edgesByID[edge.ID] = edge
+		adjacency[edge.FromBlockID] = append(adjacency[edge.FromBlockID], edge)
+		if edge.Pattern == "back" {
+			back, backCount = edge, backCount+1
+		}
+	}
+	if backCount != 1 {
+		return false
+	}
+	condition := blocks[back.ToBlockID]
+	if len(condition.OperationIDs) == 0 {
+		return false
+	}
+	branch := operations[condition.OperationIDs[len(condition.OperationIDs)-1]]
+	trueEdge, trueOK := edgesByID[branch.TrueEdgeID]
+	falseEdge, falseOK := edgesByID[branch.FalseEdgeID]
+	if branch.Kind != core.OpBranch || !trueOK || !falseOK || trueEdge.FromBlockID != condition.ID || falseEdge.FromBlockID != condition.ID || trueEdge.Pattern != "true" || falseEdge.Pattern != "false" {
+		return false
+	}
+	reaches := func(start, target, omitted string) bool {
+		seen := map[string]bool{}
+		queue := []string{start}
+		for head := 0; head < len(queue) && len(seen) <= len(blocks); head++ {
+			current := queue[head]
+			if current == target {
+				return true
+			}
+			if seen[current] {
+				continue
+			}
+			seen[current] = true
+			for _, edge := range adjacency[current] {
+				if edge.ID != omitted && !seen[edge.ToBlockID] {
+					queue = append(queue, edge.ToBlockID)
+				}
+			}
+		}
+		return false
+	}
+	entryID := ""
+	for _, block := range linear.Blocks {
+		if block.PointID == function.EntryPointID {
+			entryID = block.ID
+			break
+		}
+	}
+	return entryID != "" && reaches(trueEdge.ToBlockID, back.FromBlockID, "") && reaches(falseEdge.ToBlockID, tailID, "") && !reaches(entryID, tailID, falseEdge.ID)
+}
+
 func hasCyclicScalarCopy(program core.Program) bool {
 	for _, function := range program.Functions {
 		linear := function.Linear
@@ -2937,7 +3061,7 @@ func cfgBlockReachable(adjacency map[string][]string, from, target string) bool 
 	return false
 }
 
-func emitProgramScalarFunction(out *strings.Builder, function core.Function, parameterTypeName, returnTypeName, functionName string, shell programEntryShell, lookup *emitCallLookup, childTableNames map[string]string, dynamicInvocationSupport bool) error {
+func emitProgramScalarFunction(out *strings.Builder, function core.Function, parameterTypeName, returnTypeName, functionName string, shell programEntryShell, lookup *emitCallLookup, childTableNames map[string]string, dynamicInvocationSupport bool, productCTypes map[string]string, productCFields map[string]map[string]string) error {
 	places := make(map[string]core.Place, len(function.Linear.Places))
 	locals := make(map[string]string, len(function.Linear.Places))
 	for index, place := range function.Linear.Places {
@@ -2983,8 +3107,14 @@ func emitProgramScalarFunction(out *strings.Builder, function core.Function, par
 		ctype := "uint64_t"
 		if typeName == "Bool" {
 			ctype = "int"
+		} else if productType := productCTypes[typeName]; productType != "" {
+			ctype = productType
 		}
-		fmt.Fprintf(out, "  %s %s = 0;\n  (void)%s;\n", ctype, locals[place.ID], locals[place.ID])
+		initial := "0"
+		if productCTypes[typeName] != "" {
+			initial = "{0}"
+		}
+		fmt.Fprintf(out, "  %s %s = %s;\n  (void)%s;\n", ctype, locals[place.ID], initial, locals[place.ID])
 	}
 	label := func(id string) string {
 		return "schway_block_" + strconv.Itoa(blockOrdinal(function.Linear.Blocks, id))
@@ -3060,6 +3190,21 @@ func emitProgramScalarFunction(out *strings.Builder, function core.Function, par
 				}
 				out.WriteString("  }\n")
 				fmt.Fprintf(out, "  %s = (uint64_t)%s.data[%s];\n", locals[op.TargetID], locals[op.SourceID], locals[op.RightID])
+			case core.OpConstructProduct:
+				productCType := productCTypes[op.ProductID]
+				fields := productCFields[op.ProductID]
+				if productCType == "" || op.TargetID == "" || places[op.TargetID].TypeID != op.TypeID || placesTypeName(function.Linear, op.TypeID) != op.ProductID {
+					return fmt.Errorf("operation %q: invalid scalar product construction", op.ID)
+				}
+				fmt.Fprintf(out, "  %s = (%s){0}; /* product construct: %s */\n", locals[op.TargetID], productCType, op.ID)
+				for _, field := range op.ProductFields {
+					fieldName, exists := fields[field.Name]
+					if !exists || placesTypeName(function.Linear, places[field.PlaceID].TypeID) != "U64" {
+						return fmt.Errorf("operation %q: invalid scalar product field %q", op.ID, field.Name)
+					}
+					fmt.Fprintf(out, "  %s.%s = %s;\n", locals[op.TargetID], fieldName, locals[field.PlaceID])
+				}
+				fmt.Fprintf(out, "  if (!schway_record_event(%s, %s, %s, NULL, %s, %s, schway_invocations[invocation_index], NULL)) abort();\n", strconv.Quote("value.product_constructed"), strconv.Quote(op.ID+":event"), strconv.Quote(function.ID), strconv.Quote(op.TargetID), strconv.Quote(op.TypeID))
 			case core.OpScalarStore:
 				fmt.Fprintf(out, "  %s = %s;\n", locals[op.StoreTargetID], locals[op.SourceID])
 			case core.OpCall:

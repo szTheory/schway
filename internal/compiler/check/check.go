@@ -462,6 +462,18 @@ func Program(program ast.Program) Result {
 				}
 				continue
 			}
+			if scalarProductTailFunction(function, visibleProducts) {
+				checked, diagnostics, work := checkScalarProductTailFunction(functionID, function, visibleProducts)
+				result.Work += work
+				for _, problem := range diagnostics {
+					result.Diagnostics = append(result.Diagnostics, stampUnit(problem, function.Module))
+				}
+				if len(diagnostics) == 0 {
+					result.Program.Schema = core.Schema1
+					result.Program.Functions = append(result.Program.Functions, checked)
+				}
+				continue
+			}
 			if productFunction(function, visibleProducts) {
 				checked, diagnostics, work, callSpans := checkProductFunction(functionID, function, calleeContracts, visibleProducts, program)
 				result.Work += work
@@ -4223,6 +4235,48 @@ func productFunction(function ast.FuncDecl, products map[string]core.ProductType
 	return false
 }
 
+// byteViewProductProjectionFunction admits only the import-facing bridge from
+// a ByteView scan call to one projected U64 field. The exact two-binding shape
+// keeps product values out of general scalar and ownership expressions while
+// allowing consumers to inspect the shared scanner's nominal result.
+func byteViewProductProjectionFunction(function ast.FuncDecl, callees map[string]calleeContract, products map[string]core.ProductType) bool {
+	body := function.Body.Linear
+	if body == nil || function.Parameter.Type.Constructor != "ByteView" || len(function.Parameter.Type.Arguments) != 0 || function.ReturnType.Constructor != "U64" || len(function.ReturnType.Arguments) != 0 || len(body.Statements) != 0 || len(body.Bindings) != 2 {
+		return false
+	}
+	callBinding, projectionBinding := body.Bindings[0], body.Bindings[1]
+	if callBinding.Mutable || projectionBinding.Mutable || callBinding.RHS.Kind != "call" || len(callBinding.RHS.Arguments) != 1 || callBinding.RHS.Arguments[0] != function.Parameter.Name || projectionBinding.RHS.Kind != "project_product" || projectionBinding.RHS.Source != callBinding.Name || body.Result != projectionBinding.Name {
+		return false
+	}
+	contract, ok := callees[callBinding.RHS.Callee]
+	if !ok || contract.ParameterType != "ByteView" || contract.ReturnProductID == "" {
+		return false
+	}
+	product, ok := products[contract.ReturnType]
+	if !ok || product.ID != contract.ReturnProductID {
+		return false
+	}
+	for _, field := range product.Fields {
+		if field.Name == projectionBinding.RHS.ProjectionField {
+			return true
+		}
+	}
+	return false
+}
+
+func scalarProductTailFunction(function ast.FuncDecl, products map[string]core.ProductType) bool {
+	body := function.Body.Linear
+	if body == nil || function.Parameter.Type.Constructor != "ByteView" || len(function.Parameter.Type.Arguments) != 0 || len(body.Statements) == 0 || len(body.Bindings) != 1 {
+		return false
+	}
+	product, returnsProduct := products[function.ReturnType.Constructor]
+	if !returnsProduct {
+		return false
+	}
+	binding := body.Bindings[0]
+	return binding.RHS.Kind == "construct_product" && binding.RHS.ProductName == product.Name && body.Result == binding.Name
+}
+
 func unsupportedProductForm(span diagnostic.Span) diagnostic.Diagnostic {
 	refusal, ok := surface.LookupRefusal("surface.unsupported_product_form")
 	if !ok {
@@ -4244,7 +4298,9 @@ func checkProductFunction(functionID string, function ast.FuncDecl, callees map[
 	}
 	parameterConstructor := function.Parameter.Type.Constructor
 	byteViewScanner := parameterConstructor == "ByteView" && len(function.Parameter.Type.Arguments) == 0 && function.ReturnType.Constructor != "U64"
-	if (parameterConstructor != "U64" && !byteViewScanner) || len(function.Parameter.Type.Arguments) != 0 {
+	byteViewProductProjection := byteViewProductProjectionFunction(function, callees, products)
+	byteViewProduct := byteViewScanner || byteViewProductProjection
+	if (parameterConstructor != "U64" && !byteViewProduct) || len(function.Parameter.Type.Arguments) != 0 {
 		problem := unsupportedProductForm(function.Parameter.Span)
 		return core.Function{}, []diagnostic.Diagnostic{problem}, len(body.Bindings) + 1, nil
 	}
@@ -4255,9 +4311,11 @@ func checkProductFunction(functionID string, function ast.FuncDecl, callees map[
 	}
 	typeShapes := []core.TypeRef{{Constructor: "U64"}}
 	shapeIDs := map[string]string{"U64": functionID + ":type:0"}
-	if byteViewScanner {
+	if byteViewProduct {
 		shapeIDs["ByteView"] = functionID + ":type:" + strconv.Itoa(len(typeShapes))
 		typeShapes = append(typeShapes, core.TypeRef{Constructor: "ByteView"})
+	}
+	if byteViewScanner {
 		byteLenCount := 0
 		for _, binding := range body.Bindings {
 			if binding.RHS.Kind == "byte_len" {
@@ -4474,8 +4532,9 @@ func checkProductFunction(functionID string, function ast.FuncDecl, callees map[
 			if !exists {
 				return fail("name.unknown", binding.RHS.ArgumentSpans[0], "call argument must name an already-bound local")
 			}
-			if contract.ParameterType != "U64" {
-				return fail("check.call_argument_type_mismatch", binding.RHS.ArgumentSpans[0], "call argument must have type U64")
+			expectedArgumentType := shapeIDs[contract.ParameterType]
+			if expectedArgumentType == "" || argument.TypeID != expectedArgumentType {
+				return fail("check.call_argument_type_mismatch", binding.RHS.ArgumentSpans[0], "call argument does not match the callee parameter type")
 			}
 			if contract.ReturnProductID != "" {
 				visibleProduct, imported := products[contract.ReturnType]

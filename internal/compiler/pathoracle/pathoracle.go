@@ -354,7 +354,9 @@ func validateLocalProducts(program core.Program) string {
 			}
 			if operation.Kind == core.OpConstructProduct || operation.Kind == core.OpProjectProduct {
 				if len(function.Linear.Blocks) != 0 || len(function.Linear.Edges) != 0 {
-					return "product operation in structured control flow"
+					if operation.Kind != core.OpConstructProduct || !pathPostLoopProductTail(function, operation.ID) || !pathProductTailInputsInitialized(function, operation) {
+						return "product operation in structured control flow"
+					}
 				}
 			}
 			switch operation.Kind {
@@ -362,7 +364,7 @@ func validateLocalProducts(program core.Program) string {
 				product, productOK := products[operation.ProductID]
 				target, targetOK := places[operation.TargetID]
 				targetFact, factOK := types[target.TypeID]
-				if !productOK || !targetOK || !factOK || targetFact.Shape.Constructor != operation.ProductID || operation.TypeID != target.TypeID || len(operation.ProductFields) != len(product.Fields) {
+				if !productOK || !targetOK || target.Mutable || !factOK || targetFact.Shape.Constructor != operation.ProductID || operation.TypeID != target.TypeID || len(operation.ProductFields) != len(product.Fields) {
 					return "invalid product construction identity or shape"
 				}
 				for index, field := range product.Fields {
@@ -390,6 +392,205 @@ func validateLocalProducts(program core.Program) string {
 		}
 	}
 	return ""
+}
+
+func pathPostLoopProductTail(function core.Function, constructID string) bool {
+	linear := function.Linear
+	if linear == nil || function.Parameter.Type != "ByteView" || function.ReturnType == "" {
+		return false
+	}
+	operations := make(map[string]core.LinearOperation, len(linear.Operations))
+	blocks := make(map[string]core.Block, len(linear.Blocks))
+	operationBlock := make(map[string]string, len(linear.Operations))
+	for _, operation := range linear.Operations {
+		operations[operation.ID] = operation
+	}
+	for _, block := range linear.Blocks {
+		blocks[block.ID] = block
+		for _, operationID := range block.OperationIDs {
+			operationBlock[operationID] = block.ID
+		}
+	}
+	constructor, ok := operations[constructID]
+	if !ok || constructor.Kind != core.OpConstructProduct || constructor.ProductID != function.ReturnType {
+		return false
+	}
+	tailID := operationBlock[constructID]
+	tail := blocks[tailID]
+	if tail.ID == "" || len(tail.OperationIDs) != 2 || tail.OperationIDs[0] != constructID || len(tail.Successors) != 0 {
+		return false
+	}
+	returned := operations[tail.OperationIDs[1]]
+	if returned.Kind != core.OpReturn || returned.SourceID != constructor.TargetID || returned.TypeID != constructor.TypeID {
+		return false
+	}
+	var back core.Edge
+	backCount := 0
+	adjacency := make(map[string][]core.Edge, len(linear.Blocks))
+	reverse := make(map[string][]core.Edge, len(linear.Blocks))
+	edges := make(map[string]core.Edge, len(linear.Edges))
+	for _, edge := range linear.Edges {
+		adjacency[edge.FromBlockID] = append(adjacency[edge.FromBlockID], edge)
+		reverse[edge.ToBlockID] = append(reverse[edge.ToBlockID], edge)
+		edges[edge.ID] = edge
+		if edge.Pattern == "back" {
+			back, backCount = edge, backCount+1
+		}
+	}
+	if backCount != 1 {
+		return false
+	}
+	condition := blocks[back.ToBlockID]
+	if condition.ID == "" || len(condition.OperationIDs) == 0 {
+		return false
+	}
+	branch := operations[condition.OperationIDs[len(condition.OperationIDs)-1]]
+	trueEdge, hasTrue := edges[branch.TrueEdgeID]
+	falseEdge, hasFalse := edges[branch.FalseEdgeID]
+	if branch.Kind != core.OpBranch || !hasTrue || !hasFalse || trueEdge.FromBlockID != condition.ID || falseEdge.FromBlockID != condition.ID || trueEdge.Pattern != "true" || falseEdge.Pattern != "false" {
+		return false
+	}
+	reaches := func(start, goal, omitted string) bool {
+		seen := map[string]bool{}
+		queue := []string{start}
+		for head := 0; head < len(queue) && len(seen) <= len(blocks); head++ {
+			current := queue[head]
+			if current == goal {
+				return true
+			}
+			if seen[current] {
+				continue
+			}
+			seen[current] = true
+			for _, edge := range adjacency[current] {
+				if edge.ID != omitted && !seen[edge.ToBlockID] {
+					queue = append(queue, edge.ToBlockID)
+				}
+			}
+		}
+		return false
+	}
+	entryID := ""
+	for _, block := range linear.Blocks {
+		if block.PointID == function.EntryPointID {
+			entryID = block.ID
+			break
+		}
+	}
+	if entryID == "" || !reaches(trueEdge.ToBlockID, back.FromBlockID, "") || !reaches(falseEdge.ToBlockID, tailID, "") || reaches(entryID, tailID, falseEdge.ID) {
+		return false
+	}
+	forward := map[string]bool{falseEdge.ToBlockID: true}
+	queue := []string{falseEdge.ToBlockID}
+	for head := 0; head < len(queue) && len(forward) <= len(blocks); head++ {
+		for _, edge := range adjacency[queue[head]] {
+			if !forward[edge.ToBlockID] {
+				forward[edge.ToBlockID] = true
+				queue = append(queue, edge.ToBlockID)
+			}
+		}
+	}
+	toTail := map[string]bool{tailID: true}
+	queue = []string{tailID}
+	for head := 0; head < len(queue) && len(toTail) <= len(blocks); head++ {
+		for _, edge := range reverse[queue[head]] {
+			if !toTail[edge.FromBlockID] {
+				toTail[edge.FromBlockID] = true
+				queue = append(queue, edge.FromBlockID)
+			}
+		}
+	}
+	degree := map[string]int{}
+	relevant := 0
+	for blockID := range forward {
+		if toTail[blockID] {
+			relevant++
+		}
+	}
+	for _, edge := range linear.Edges {
+		if forward[edge.FromBlockID] && toTail[edge.FromBlockID] && forward[edge.ToBlockID] && toTail[edge.ToBlockID] {
+			degree[edge.ToBlockID]++
+		}
+	}
+	queue = queue[:0]
+	for blockID := range forward {
+		if toTail[blockID] && degree[blockID] == 0 {
+			queue = append(queue, blockID)
+		}
+	}
+	removed := 0
+	for head := 0; head < len(queue); head++ {
+		removed++
+		for _, edge := range adjacency[queue[head]] {
+			if forward[edge.ToBlockID] && toTail[edge.ToBlockID] {
+				degree[edge.ToBlockID]--
+				if degree[edge.ToBlockID] == 0 {
+					queue = append(queue, edge.ToBlockID)
+				}
+			}
+		}
+	}
+	return forward[tailID] && toTail[falseEdge.ToBlockID] && removed == relevant
+}
+
+func pathProductTailInputsInitialized(function core.Function, constructor core.LinearOperation) bool {
+	linear := function.Linear
+	if linear == nil {
+		return false
+	}
+	loopBranchIndex := -1
+	for index, edge := range linear.Edges {
+		if edge.Pattern != "back" {
+			continue
+		}
+		conditionID := edge.ToBlockID
+		for _, block := range linear.Blocks {
+			if block.ID == conditionID && len(block.OperationIDs) > 0 {
+				loopBranchIndex = -1
+				branchID := block.OperationIDs[len(block.OperationIDs)-1]
+				for operationIndex, operation := range linear.Operations {
+					if operation.ID == branchID {
+						loopBranchIndex = operationIndex
+						break
+					}
+				}
+			}
+		}
+		_ = index
+	}
+	if loopBranchIndex < 0 {
+		return false
+	}
+	places := make(map[string]core.Place, len(linear.Places))
+	types := make(map[string]string, len(linear.Types))
+	for _, fact := range linear.Types {
+		types[fact.ID] = fact.Shape.Constructor
+	}
+	for _, place := range linear.Places {
+		places[place.ID] = place
+	}
+	firstWrite := map[string]int{function.Parameter.ID: -1}
+	for index, operation := range linear.Operations {
+		for _, target := range []string{operation.TargetID, operation.StoreTargetID} {
+			if target != "" {
+				if _, exists := firstWrite[target]; !exists {
+					firstWrite[target] = index
+				}
+			}
+		}
+	}
+	for _, field := range constructor.ProductFields {
+		place, exists := places[field.PlaceID]
+		if !exists || types[place.TypeID] != "U64" || firstWrite[field.PlaceID] < 0 || firstWrite[field.PlaceID] >= loopBranchIndex {
+			return false
+		}
+		for _, operation := range linear.Operations {
+			if (operation.Kind == core.OpMove || operation.Kind == core.OpRelease) && operation.SourceID == field.PlaceID {
+				return false
+			}
+		}
+	}
+	return true
 }
 
 func validateLocalProductImports(program core.Program, products map[string]core.ProductType) string {

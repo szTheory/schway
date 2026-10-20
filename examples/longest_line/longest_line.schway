@@ -1,7 +1,8 @@
 module examples.longest_line.longest_line
 
-import lib.longest_line {
-  fn longest_line
+import lib.scan {
+  type ScanStats
+  fn scan
 }
 
 export {
@@ -43,6 +44,7 @@ data FileError =
 fn main(path: PathToken) -> U64 {
   let owner = try schway_file_bytes_acquire(path)
   let view = schway_file_bytes_view(owner)
-  let result = longest_line(view)
+  let stats = scan(view)
+  let result = stats.longest_line_bytes
   result
 }
