@@ -1,0 +1,10 @@
+{
+  "command": "GOCACHE=/tmp/ai-lang-verification-gocache go test -v -count=1 -run '^TestPhase41InstalledUnitSurface$' ./cmd/schway",
+  "exitCode": 1,
+  "output": "=== RUN   TestPhase41InstalledUnitSurface\n    main_phase41_discovery_test.go:57: installed surface omits the bounded Unit file-output route\n--- FAIL: TestPhase41InstalledUnitSurface (0.31s)\nFAIL\nFAIL\tgithub.com/szTheory/schway/cmd/schway\t0.313s\nFAIL\n",
+  "targetTest": "TestPhase41InstalledUnitSurface",
+  "targetFile": "cmd/schway/main_phase41_discovery_test.go",
+  "expected": "The installed surface JSON describes the bounded Unit route and its wc and legacy U64 witnesses execute.",
+  "actual": "The target assertion reports the installed surface omits the bounded Unit file-output route.",
+  "semanticAssessment": "The named target test built and invoked the public surface route, then failed on the planned missing-route assertion; no build or fixture failure occurred."
+}

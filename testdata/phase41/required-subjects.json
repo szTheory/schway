@@ -1,6 +1,50 @@
 {
   "schema": "schway.phase41.required-subjects/1",
   "tasks": {
+    "41-04-01": {
+      "packages": [
+        {
+          "package": "./internal/compiler/surfacemanifest",
+          "import_path": "github.com/szTheory/schway/internal/compiler/surfacemanifest",
+          "roots": [
+            {
+              "name": "TestPhase41UnitOwnerRouteSurface",
+              "completed": [
+                "TestPhase41UnitOwnerRouteSurface",
+                "TestPhase41UnitOwnerRouteSurface/stale-route",
+                "TestPhase41UnitOwnerRouteSurface/overstated-route",
+                "TestPhase41UnitOwnerRouteSurface/missing-refusal",
+                "TestPhase41UnitOwnerRouteSurface/wrong-cap"
+              ]
+            }
+          ]
+        },
+        {
+          "package": "./cmd/schway",
+          "import_path": "github.com/szTheory/schway/cmd/schway",
+          "roots": [
+            {
+              "name": "TestPhase41InstalledUnitSurface",
+              "completed": [
+                "TestPhase41InstalledUnitSurface",
+                "TestPhase41InstalledUnitSurface/installed-json",
+                "TestPhase41InstalledUnitSurface/unit-interpreter",
+                "TestPhase41InstalledUnitSurface/unit-native",
+                "TestPhase41InstalledUnitSurface/legacy-u64"
+              ]
+            }
+          ]
+        }
+      ],
+      "source_files": [
+        "internal/compiler/surfacemanifest/manifest.go",
+        "internal/compiler/surfacemanifest/manifest_phase41_unit_test.go",
+        "internal/compiler/surfacemanifest/manifest_phase40_product_test.go",
+        "cmd/schway/main_phase41_discovery_test.go",
+        "scripts/verify-phase41.sh",
+        "testdata/phase41/required-subjects.json"
+      ]
+    },
     "41-01-01": {
       "packages": [
         {

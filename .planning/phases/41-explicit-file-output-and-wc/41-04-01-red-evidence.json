@@ -1,0 +1,10 @@
+{
+  "command": "GOCACHE=/tmp/ai-lang-verification-gocache go test -v -count=1 -run '^TestPhase41UnitOwnerRouteSurface$' ./internal/compiler/surfacemanifest",
+  "exitCode": 1,
+  "output": "=== RUN   TestPhase41UnitOwnerRouteSurface\n    manifest_phase41_unit_test.go:76: current Unit owner route surface is inaccurate: unit_file_output_route is absent\n--- FAIL: TestPhase41UnitOwnerRouteSurface (0.00s)\nFAIL\nFAIL\tgithub.com/szTheory/schway/internal/compiler/surfacemanifest\t0.006s\nFAIL\n",
+  "targetTest": "TestPhase41UnitOwnerRouteSurface",
+  "targetFile": "internal/compiler/surfacemanifest/manifest_phase41_unit_test.go",
+  "expected": "The exact Unit route surface passes and rejects stale, overstated, missing-refusal and wrong-cap mutants.",
+  "actual": "The target assertion reports unit_file_output_route is absent.",
+  "semanticAssessment": "The named target test ran and failed on the planned manifest assertion because the Unit route is not yet described; there was no build, setup, collection or fixture failure."
+}

@@ -278,7 +278,7 @@ func phase40ProductOwnerSurfaceIssues(manifest Manifest) []string {
 func TestPhase40OwnerRouteSurface(t *testing.T) {
 	children := []string{
 		"valid-route", "ordinary-U64-file-entry", "imported-type-and-function", "projection-before-release", "current-U64-stdout",
-		"Unit-entry-refused", "product-parameter-refused", "interleaving-refused", "stale-route-copy-control", "overstated-route-control",
+		"Unit-entry-separate-output-route", "product-parameter-refused", "interleaving-refused", "stale-route-copy-control", "overstated-route-control",
 	}
 	seen := map[string]bool{}
 	for _, child := range children {
@@ -309,6 +309,12 @@ func TestPhase40OwnerRouteSurface(t *testing.T) {
 				}
 				if issues := phase40ProductOwnerSurfaceIssues(manifest); len(issues) == 0 {
 					t.Fatal("overstated Unit entry did not invalidate the owner surface")
+				}
+				return
+			}
+			if child == "Unit-entry-separate-output-route" {
+				if issues := phase41UnitOwnerRouteSurfaceIssues(manifest); len(issues) != 0 {
+					t.Fatalf("separate Unit output route is inaccurate: %s", strings.Join(issues, "; "))
 				}
 				return
 			}
