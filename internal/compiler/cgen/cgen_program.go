@@ -695,7 +695,12 @@ func emitProgramWithShell(program core.Program, shell programEntryShell, executi
 		fieldU64: make(map[string]map[string]bool, len(program.ProductTypes)),
 		imports:  make(map[string]bool, len(program.TypeImports)),
 	}
+	serializationVisits := 0
 	for index, product := range program.ProductTypes {
+		if !core.ProductWorkWithin(core.MaxProductRawCells, serializationVisits, 1+len(product.Fields)) {
+			return "", fmt.Errorf("cgen.product_limit: product serialization exceeds the raw-cell reservation")
+		}
+		serializationVisits += 1 + len(product.Fields)
 		if work != nil && (!work.Observe(1) || !work.Observe(len(product.Fields))) {
 			return "", fmt.Errorf("cgen.product_limit: product emitter index exceeds the charged-work bound")
 		}
@@ -1010,14 +1015,6 @@ func emitProgramWithShell(program core.Program, shell programEntryShell, executi
 		out.WriteString("typedef struct SCHWAY_BUFFER {\n  unsigned char bytes[4];\n  size_t length;\n} SCHWAY_BUFFER;\n\n")
 	}
 	if work != nil {
-		serializationVisits := len(program.ProductTypes)
-		for _, product := range program.ProductTypes {
-			phase40SerializationSizingVisitsForTest++
-			if len(product.Fields) > core.MaxProductRawCells-serializationVisits {
-				return "", fmt.Errorf("cgen.product_limit: product serialization exceeds the charged-work bound")
-			}
-			serializationVisits += len(product.Fields)
-		}
 		if !work.Observe(serializationVisits) {
 			return "", fmt.Errorf("cgen.product_limit: product serialization exceeds the charged-work bound")
 		}

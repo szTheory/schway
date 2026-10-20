@@ -297,6 +297,19 @@ func preflightProductFacts(program core.Program, rawCells *int) string {
 		return true
 	}
 	productRef := func(value string) bool { return strings.HasPrefix(value, "s1:") && strings.Contains(value, ":record:") }
+	productCallResultRef := func(function core.Function, typeID string) bool {
+		linear := function.Linear
+		prefix := function.ID + ":type:"
+		if linear == nil || len(typeID) > core.MaxProductMetadataBytes || !strings.HasPrefix(typeID, prefix) {
+			return false
+		}
+		index, err := strconv.Atoi(strings.TrimPrefix(typeID, prefix))
+		if err != nil || index < 0 || index >= len(linear.Types) || function.ID+":type:"+strconv.Itoa(index) != typeID {
+			return false
+		}
+		fact := linear.Types[index]
+		return fact.ID == typeID && productRef(fact.Shape.Constructor)
+	}
 	for _, product := range program.ProductTypes {
 		if !addCell() || !addMetadata(product.ID) || !addMetadata(product.Module) || !addMetadata(product.Name) {
 			return "core.product_limit"
@@ -349,6 +362,9 @@ func preflightProductFacts(program core.Program, rawCells *int) string {
 				return "core.product_limit"
 			}
 			if productRef(operation.TypeID) && (!addCell() || !addMetadata(operation.TypeID)) {
+				return "core.product_limit"
+			}
+			if operation.Kind == core.OpCall && productCallResultRef(function, operation.TypeID) && (!addCell() || !addMetadata(operation.TypeID)) {
 				return "core.product_limit"
 			}
 			for _, field := range operation.ProductFields {

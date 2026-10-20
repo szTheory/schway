@@ -1445,6 +1445,19 @@ func preflightProductFacts(program core.Program, rawCells *int) error {
 		return true
 	}
 	productRef := func(value string) bool { return strings.HasPrefix(value, "s1:") && strings.Contains(value, ":record:") }
+	productCallResultRef := func(function core.Function, typeID string) bool {
+		linear := function.Linear
+		prefix := function.ID + ":type:"
+		if linear == nil || len(typeID) > core.MaxProductMetadataBytes || !strings.HasPrefix(typeID, prefix) {
+			return false
+		}
+		index, err := strconv.Atoi(strings.TrimPrefix(typeID, prefix))
+		if err != nil || index < 0 || index >= len(linear.Types) || function.ID+":type:"+strconv.Itoa(index) != typeID {
+			return false
+		}
+		fact := linear.Types[index]
+		return fact.ID == typeID && productRef(fact.Shape.Constructor)
+	}
 	limit := func() error {
 		return fmt.Errorf("interp.product_limit: product metadata, cells, or work exceed the bound")
 	}
@@ -1496,6 +1509,9 @@ func preflightProductFacts(program core.Program, rawCells *int) error {
 				return limit()
 			}
 			if productRef(operation.TypeID) && (!addCell() || !addMetadata(operation.TypeID)) {
+				return limit()
+			}
+			if operation.Kind == core.OpCall && productCallResultRef(function, operation.TypeID) && (!addCell() || !addMetadata(operation.TypeID)) {
 				return limit()
 			}
 			for _, field := range operation.ProductFields {

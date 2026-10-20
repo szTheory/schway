@@ -2453,6 +2453,19 @@ func preflightProductFacts(program core.Program, rawCells *int) string {
 		return true
 	}
 	productRef := func(value string) bool { return strings.HasPrefix(value, "s1:") && strings.Contains(value, ":record:") }
+	productCallResultRef := func(function core.Function, typeID string) bool {
+		linear := function.Linear
+		prefix := function.ID + ":type:"
+		if linear == nil || len(typeID) > core.MaxProductMetadataBytes || !strings.HasPrefix(typeID, prefix) {
+			return false
+		}
+		index, err := strconv.Atoi(strings.TrimPrefix(typeID, prefix))
+		if err != nil || index < 0 || index >= len(linear.Types) || function.ID+":type:"+strconv.Itoa(index) != typeID {
+			return false
+		}
+		fact := linear.Types[index]
+		return fact.ID == typeID && productRef(fact.Shape.Constructor)
+	}
 	for _, product := range program.ProductTypes {
 		if !addCell() || !addMetadata(product.ID) || !addMetadata(product.Module) || !addMetadata(product.Name) {
 			return "raw product metadata or cells exceed the bound"
@@ -2501,6 +2514,9 @@ func preflightProductFacts(program core.Program, rawCells *int) string {
 				return "raw product metadata or cells exceed the bound"
 			}
 			if productRef(operation.TypeID) && (!addCell() || !addMetadata(operation.TypeID)) {
+				return "raw product metadata or cells exceed the bound"
+			}
+			if operation.Kind == core.OpCall && productCallResultRef(function, operation.TypeID) && (!addCell() || !addMetadata(operation.TypeID)) {
 				return "raw product metadata or cells exceed the bound"
 			}
 			for _, field := range operation.ProductFields {
@@ -2880,6 +2896,9 @@ func validateImportedProductFacts(program core.Program, products map[string]core
 	seen := map[string]bool{}
 	wantedUnits := make(map[string]bool, len(program.TypeImports))
 	for _, imported := range program.TypeImports {
+		if !work.Observe(1) {
+			return nil, "origin.product_limit: wanted import unit index exceeded its reservation"
+		}
 		wantedUnits[imported.From] = true
 	}
 	units := map[string]bool{"": true}

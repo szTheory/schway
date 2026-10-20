@@ -53,6 +53,9 @@ func validateLocalProductFactsWithLimit(program core.Program, rawCells, forcedLi
 	}
 	wantedUnits := make(map[string]bool, len(program.TypeImports))
 	for _, imported := range program.TypeImports {
+		if !work.Observe(1) {
+			return limitError()
+		}
 		wantedUnits[imported.From] = true
 	}
 	units := map[string]bool{"": true}
