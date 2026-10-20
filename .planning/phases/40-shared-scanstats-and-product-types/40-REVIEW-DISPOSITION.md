@@ -5,13 +5,13 @@ titles: json
 findings:
   - id: CR-01
     severity: critical
-    disposition: open
+    disposition: fixed
     title: "BLOCKER — Product declarations can retain the incompatible core schema"
   - id: CR-02
     severity: critical
-    disposition: open
+    disposition: fixed
     title: "BLOCKER — Record names can shadow sum-type names"
-open: 2
+open: 0
 total: 2
 ---
 
@@ -19,7 +19,9 @@ total: 2
 
 | Finding | Severity | Disposition | Source |
 |---|---|---|---|
-| CR-01 | critical | open | 40-REVIEW.md; authorized focused fix queued |
-| CR-02 | critical | open | 40-REVIEW.md; authorized focused fix queued |
+| CR-01 | critical | fixed | 40-REVIEW-FIX.md; independently re-reviewed clean |
+| CR-02 | critical | fixed | 40-REVIEW-FIX.md; independently re-reviewed clean |
 
 Neither finding is deferred or accepted. Fix and independent re-review precede final phase verification.
+
+Independent re-review confirmed CR-01/CR-02 resolved after `f0103a22`/`46dfd418`, with both focused regressions passing and no new findings. Initial review remains in `40-REVIEW.iter2.md`; current canonical review is clean.

@@ -1,6 +1,6 @@
 ---
 phase: 40-shared-scanstats-and-product-types
-reviewed: 2026-10-20T06:44:47Z
+reviewed: 2026-10-20T06:57:30Z
 depth: standard
 files_reviewed: 64
 files_reviewed_list:
@@ -69,50 +69,35 @@ files_reviewed_list:
   - internal/compiler/cgen/product_admission.go
   - internal/compiler/interp/product_admission.go
 findings:
-  critical: 2
+  critical: 0
   warning: 0
   info: 0
-  total: 2
-status: issues_found
+  total: 0
+status: clean
 ---
 
 # Phase 40: Code Review Report
 
-**Reviewed:** 2026-10-20T06:44:47Z  
+**Reviewed:** 2026-10-20T06:57:30Z  
 **Depth:** standard  
 **Files Reviewed:** 64  
-**Status:** issues_found
+**Status:** clean
 
 ## Summary
 
-Reviewed the 62-file canonical Phase40 scope and the two connected consumer admission implementations. The shared scanner and owner route appear consistent with their stated byte and release contracts. Two checker defects remain: products can be emitted under the legacy core schema, and record names are not checked against sum-type names in the shared type namespace. No tests were run during this read-only review.
+Re-reviewed the 64-file Phase40 scope after the CR-01 and CR-02 fixes. Product retention now selects core schema 1 even when the only function body uses the legacy match form. The checker builds a per-unit type namespace before resolving type imports or constructing function contracts, refusing local data/record collisions, imported-product/local-data collisions, and reserved primitive/resource names while preserving same-spelled declarations in separate units. The collision diagnostics point to the conflicting declaration or import item, and the fixes do not create ambiguous function contracts. No remaining correctness, security, or quality findings were confirmed.
 
 ## Narrative Findings (AI reviewer)
 
-## Critical Issues
+The schema regression and namespace regression both pass with their exact bounded selectors:
 
-### CR-01: BLOCKER — Product declarations can retain the incompatible core schema
+- `GOCACHE=/tmp/ai-lang-verification-gocache go test ./internal/compiler/session -run '^TestPhase40ProductSchemaCompatibility$' -count=1 -v -timeout=180s`
+- `GOCACHE=/tmp/ai-lang-verification-gocache go test ./internal/compiler/modload -run '^TestPhase40ProductVisibleTypeNamespace$' -count=1 -v -timeout=180s`
 
-**File:** `internal/compiler/check/check.go:184-219`  
-**Issue:** The checker appends each valid declaration to `Program.ProductTypes` without upgrading `Program.Schema`; the program starts as `lang.core/0` at line 97. The schema is upgraded later only on selected function-lowering paths. A module with a product declaration and only a legacy match-bodied function therefore returns `lang.core/0` with product facts, which `corevalidate` rejects as `core.product_schema_required` (`corevalidate.go:547-549`). This makes otherwise accepted source fail at downstream validation/emission based on an unrelated function body shape.
-**Fix:** Upgrade the program schema when the first product declaration is retained (or perform an equivalent post-declaration check), while preserving the existing `/1` schema rules:
-
-```go
-if len(product.Fields) == len(declaration.Fields) {
-    productsByID[product.ID] = product
-    result.Program.ProductTypes = append(result.Program.ProductTypes, product)
-    result.Program.Schema = core.Schema1
-}
-```
-
-### CR-02: BLOCKER — Record names can shadow sum-type names
-
-**File:** `internal/compiler/check/check.go:156-203, 351-353, 2670-2700`  
-**Issue:** Data declarations and records are indexed in separate maps, and record identity checks only detect duplicate records. The import collision map likewise contains only records. A `data Count` and `record Count` can therefore coexist, although source type references use the unqualified spelling `Count`. Match-bodied functions resolve it through the data-type map, while product lowering resolves it through `productsByUnit`; `functionContract` also assigns the product return identity to any function whose return spelling matches a record. The same type name can consequently denote different nominal identities based on body form, or an imported product can shadow a local sum type. This violates the declared no-shadowing rule and can produce inconsistent call/type facts.
-**Fix:** Build one per-unit namespace for all type declarations before resolving imports or function contracts. Reject a record/data duplicate and reject imported product names that collide with any local visible type; only then populate the product lookup used for lowering.
+Together these cover unchanged legacy no-product schema output, unused-product schema selection with a legacy match body, both data/record declaration orders, imported product versus local sum, reserved primitive/resource names, valid separate-module same-spelling types, retained `Box`/`Pair` spellings, and precise refusal spans.
 
 ---
 
-_Reviewed: 2026-10-20T06:44:47Z_  
+_Reviewed: 2026-10-20T06:57:30Z_  
 _Reviewer: the agent (gsd-code-reviewer)_  
 _Depth: standard_
