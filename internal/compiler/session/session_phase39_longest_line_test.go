@@ -92,6 +92,7 @@ func TestPhase39LongestLineBindingIdentity(t *testing.T) {
 	sort.Strings(sources)
 	wantSources := []string{
 		"examples/longest_line/lib/longest_line.schway",
+		"examples/longest_line/lib/scan.schway",
 		"examples/longest_line/longest_line.schway",
 	}
 	if strings.Join(sources, "\n") != strings.Join(wantSources, "\n") {
@@ -106,28 +107,31 @@ func TestPhase39LongestLineBindingIdentity(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if strings.Count(string(entryBytes), "import lib.longest_line {") != 1 || strings.Contains(string(entryBytes), "while ") || strings.Contains(string(entryBytes), "byte_at(") {
-		t.Fatal("longest_line entry must import the one library implementation without copying its scan")
+	if strings.Count(string(entryBytes), "import lib.scan {") != 1 || strings.Contains(string(entryBytes), "import lib.longest_line {") || !strings.Contains(string(entryBytes), "let stats = scan(view)") || !strings.Contains(string(entryBytes), "let result = stats.longest_line_bytes") || strings.Contains(string(entryBytes), "while ") || strings.Contains(string(entryBytes), "byte_at(") {
+		t.Fatal("longest_line entry must import and project the shared ScanStats result without copying its scan")
 	}
-	if strings.Count(string(libraryBytes), "fn longest_line(") != 1 || !strings.Contains(string(libraryBytes), "export {\n  fn longest_line\n}") {
-		t.Fatal("longest_line library must export exactly one scan implementation")
+	if strings.Count(string(libraryBytes), "fn longest_line(") != 1 || !strings.Contains(string(libraryBytes), "export {\n  fn longest_line\n}") || !strings.Contains(string(libraryBytes), "let stats = scan(bytes)") || !strings.Contains(string(libraryBytes), "let result = stats.longest_line_bytes") || strings.Contains(string(libraryBytes), "while ") || strings.Contains(string(libraryBytes), "byte_at(") {
+		t.Fatal("longest_line compatibility library must only delegate and project the shared scanner")
 	}
 	checked, err := session.CheckFile(filepath.Join(exampleRoot, "longest_line.schway"))
 	if err != nil || len(checked.Diagnostics) != 0 {
 		t.Fatalf("check imported longest_line closure: err=%v diagnostics=%+v", err, checked.Diagnostics)
 	}
-	definitions := 0
+	scanDefinitions := 0
 	for _, function := range checked.Program.Functions {
-		if function.Name == "longest_line" {
-			definitions++
-			if function.Module != "lib.longest_line" {
-				t.Fatalf("longest_line definition module = %q, want lib.longest_line", function.Module)
+		if function.Name == "scan" {
+			scanDefinitions++
+			if function.Module != "lib.scan" {
+				t.Fatalf("scan definition module = %q, want lib.scan", function.Module)
 			}
 		}
 	}
-	if definitions != 1 {
-		t.Fatalf("checked closure has %d longest_line definitions, want exactly one imported implementation", definitions)
+	if scanDefinitions != 1 {
+		t.Fatalf("checked entry closure has %d scan definitions, want exactly one shared implementation", scanDefinitions)
 	}
+	// This copied closure is the Phase39 test seam: it must preserve the exact
+	// three-source import graph while later roots mutate the shared scan.
+	phase39CheckedClosure(t, nil)
 }
 
 func TestPhase39LongestLineAnswersAndDefects(t *testing.T) {

@@ -1,0 +1,10 @@
+{
+  "command": "GOCACHE=/tmp/ai-lang-verification-gocache go test ./internal/compiler/session -run ^TestPhase39LongestLineBindingIdentity$ -count=1 -v",
+  "exitCode": 1,
+  "output": "=== RUN   TestPhase39LongestLineBindingIdentity\n    session_phase39_longest_line_test.go:134: check longest-line source closure: err=<nil> diagnostics=[module.not_found [50:58]: module \"lib.scan\" was not found at lib/scan.schway]\n--- FAIL: TestPhase39LongestLineBindingIdentity (0.01s)\nFAIL\nFAIL\tgithub.com/szTheory/schway/internal/compiler/session\t0.011s\nFAIL\n",
+  "targetTest": "github.com/szTheory/schway/internal/compiler/session.TestPhase39LongestLineBindingIdentity",
+  "targetFile": "internal/compiler/session/session_phase39_longest_line_test.go",
+  "expected": "The Phase39 source identity regression now checks the three-path shared-scan closure and current entry/helper relationship; its private copied-source seam must include lib.scan.schway before it can check the current closure.",
+  "actual": "The Go target ran and reached the updated copied-closure check, which reports module.not_found for lib.scan because phase39CheckedClosure still copies only the entry and compatibility helper.",
+  "semanticAssessment": "Valid semantic RED. The target executed and failed at the intended Phase39 current-source regression seam: its copied source set does not yet include the new shared scanner. This is a test-harness gap introduced by the authorized source successor, not a Go syntax/load error. The GREEN change will copy and mutate the exact three-file source closure while keeping historical acceptance bytes unchanged."
+}
