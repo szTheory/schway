@@ -1489,9 +1489,13 @@ func preflightProductFacts(program core.Program, rawCells *int) error {
 		if function.Linear == nil {
 			continue
 		}
-		for _, fact := range function.Linear.Types {
+		for factIndex, fact := range function.Linear.Types {
 			if productRef(fact.Shape.Constructor) {
 				if !addCell() || !addMetadata(fact.ID) || !addMetadata(fact.Shape.Constructor) {
+					return limit()
+				}
+				suffix := ":type:" + strconv.Itoa(factIndex)
+				if len(function.ID) > len(fact.ID) || len(fact.ID)-len(function.ID) != len(suffix) || !strings.HasPrefix(fact.ID, function.ID) || fact.ID[len(function.ID):] != suffix {
 					return limit()
 				}
 			}
