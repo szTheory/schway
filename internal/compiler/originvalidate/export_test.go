@@ -104,9 +104,17 @@ func SetPhase40ProductWorkLimitForTest(limit int) (restore func()) {
 // recent ValidatePublished call.
 func Phase40ProductWorkObservedForTest() int { return phase40ProductWorkObservedForTest }
 
+// Phase41FileBytesUnitHelperClosureForTest calls originvalidate's own
+// transitive Unit helper walk directly, without relying on another peer's
+// admission or its whole-program owner-transfer gate.
+func Phase41FileBytesUnitHelperClosureForTest(program core.Program, root string) bool {
+	work := core.NewProductWorkMeter(core.MaxProductChargedWork)
+	return originFileBytesUnitHelperClosureValid(program, root, &work)
+}
+
 // RawProductCellsForTest returns the production raw preflight count.
 func RawProductCellsForTest(program core.Program) (int, string) {
-	var cells int
-	code := preflightProductFacts(program, &cells)
+	var cells, closureCells int
+	code := preflightProductFacts(program, &cells, &closureCells)
 	return cells, code
 }

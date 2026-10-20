@@ -234,16 +234,16 @@ var disableReturnValueLawForTest bool
 // truthfully.
 func Validate(input core.Program) Result {
 	phase40ProductCloneReachedForTest = false
-	rawProductCells := 0
-	if code := preflightProductFacts(input, &rawProductCells); code != "" {
+	rawProductCells, closureCells := 0, 0
+	if code := preflightProductFacts(input, &rawProductCells, &closureCells); code != "" {
 		return Result{Valid: false, Problems: []Problem{{Code: code}}}
 	}
-	productWorkLimit := core.ProductWorkLimit(rawProductCells)
+	productWorkLimit := core.ProductWorkLimit(rawProductCells + closureCells)
 	if phase40ProductWorkLimitForTest > 0 {
 		productWorkLimit = phase40ProductWorkLimitForTest
 	}
 	productWork := core.NewProductWorkMeter(productWorkLimit)
-	if !productWork.Observe(rawProductCells) {
+	if !productWork.Observe(rawProductCells + closureCells) {
 		return Result{Valid: false, Problems: []Problem{{Code: "core.product_limit"}}, productWorkObserved: productWork.Observed()}
 	}
 	// cloneProgram uses JSON serialization, which replaces malformed UTF-8
@@ -279,8 +279,8 @@ func Validate(input core.Program) Result {
 // exact point cloneProgram begins.
 var phase40ProductCloneReachedForTest bool
 
-func preflightProductFacts(program core.Program, rawCells *int) string {
-	cells, metadata, visits := 0, 0, 0
+func preflightProductFacts(program core.Program, rawCells, closureCells *int) string {
+	cells, metadata, visits, closureWork := 0, 0, 0, 0
 	addCell := func() bool {
 		if cells >= core.MaxProductRawCells || !core.ProductWorkWithin(core.MaxProductChargedWork, visits, 1) {
 			return false
@@ -294,6 +294,14 @@ func preflightProductFacts(program core.Program, rawCells *int) string {
 			return false
 		}
 		metadata += len(value)
+		return true
+	}
+	addClosureCell := func() bool {
+		if closureWork >= core.MaxProductRawCells || !core.ProductWorkWithin(core.MaxProductChargedWork, visits, 1) {
+			return false
+		}
+		closureWork++
+		visits++
 		return true
 	}
 	productRef := func(value string) bool { return strings.HasPrefix(value, "s1:") && strings.Contains(value, ":record:") }
@@ -329,6 +337,9 @@ func preflightProductFacts(program core.Program, rawCells *int) string {
 		}
 	}
 	for _, function := range program.Functions {
+		if !addClosureCell() {
+			return "core.product_limit"
+		}
 		if productRef(function.Parameter.Type) {
 			if !addCell() || !addMetadata(function.Parameter.Type) {
 				return "core.product_limit"
@@ -342,6 +353,16 @@ func preflightProductFacts(program core.Program, rawCells *int) string {
 		if function.Linear == nil {
 			continue
 		}
+		for range function.Linear.Blocks {
+			if !addClosureCell() {
+				return "core.product_limit"
+			}
+		}
+		for range function.Linear.Edges {
+			if !addClosureCell() {
+				return "core.product_limit"
+			}
+		}
 		for factIndex, fact := range function.Linear.Types {
 			if productRef(fact.Shape.Constructor) {
 				if !addCell() || !addMetadata(fact.ID) || !addMetadata(fact.Shape.Constructor) {
@@ -354,6 +375,9 @@ func preflightProductFacts(program core.Program, rawCells *int) string {
 			}
 		}
 		for _, operation := range function.Linear.Operations {
+			if !addClosureCell() {
+				return "core.product_limit"
+			}
 			productPayload := operation.ProductID != "" || operation.ProductField != "" || len(operation.ProductFields) > 0
 			construct := operation.Kind == core.OpConstructProduct
 			project := operation.Kind == core.OpProjectProduct
@@ -381,12 +405,15 @@ func preflightProductFacts(program core.Program, rawCells *int) string {
 			}
 		}
 	}
-	workLimit := core.ProductWorkLimit(cells)
+	workLimit := core.ProductWorkLimit(cells + closureWork)
 	if !core.ProductWorkWithin(workLimit, 0, visits) {
 		return "core.product_limit"
 	}
 	if rawCells != nil {
 		*rawCells = cells
+	}
+	if closureCells != nil {
+		*closureCells = closureWork
 	}
 	return ""
 }
@@ -2122,6 +2149,10 @@ func (v *validator) fileBytesUnitHelperClosureValid(root string) bool {
 		}
 		active[id] = true
 		for _, op := range function.Linear.Operations {
+			if !v.productWork.Observe(1) {
+				delete(active, id)
+				return false
+			}
 			switch op.Kind {
 			case core.OpWriteU64, core.OpWriteNewline, core.OpWriteText, core.OpForeignCall, core.OpRelease:
 				delete(active, id)

@@ -5757,7 +5757,11 @@ func checkFileBytesUnitEntry(functionID string, function ast.FuncDecl, symbols m
 			return refuse("check.file_bytes_owner_shape_unsupported", "the Unit file route suffix accepts only existing explicit write operations", statement.Span)
 		}
 	}
-	if len(body.Bindings)+len(body.Statements) > ScalarAnalysisWorkLimit {
+	unitWorkLimit := ScalarAnalysisWorkLimit
+	if phase41UnitEntryWorkLimitForTest > 0 {
+		unitWorkLimit = phase41UnitEntryWorkLimitForTest
+	}
+	if len(body.Bindings)+len(body.Statements) > unitWorkLimit {
 		return refuse("check.scalar_analysis_limit", "Unit owner projections and output statements exceed the bounded checker work limit", body.Span)
 	}
 	if closureWork, closureProblem := checkPreReleaseHelperClosure(program, scopes, function.Module, contract.ID); closureProblem != "" {
@@ -5815,13 +5819,35 @@ func checkFileBytesUnitEntry(functionID string, function ast.FuncDecl, symbols m
 	return checked, nil, b.work + len(body.Bindings) + len(body.Statements)
 }
 
+// phase41PreReleaseClosureWorkLimitForTest and its observation are local,
+// default-off controls for exact-boundary closure tests. Production always
+// uses ScalarAnalysisWorkLimit and never reads a caller-supplied limit.
+var (
+	phase41PreReleaseClosureWorkLimitForTest    int
+	phase41PreReleaseClosureWorkObservedForTest int
+	phase41UnitEntryWorkLimitForTest            int
+)
+
 func checkPreReleaseHelperClosure(program ast.Program, scopes map[string]moduleScope, module, rootID string) (int, string) {
+	limit := ScalarAnalysisWorkLimit
+	if phase41PreReleaseClosureWorkLimitForTest > 0 {
+		limit = phase41PreReleaseClosureWorkLimitForTest
+	}
 	byID := make(map[string]ast.FuncDecl, len(program.Funcs))
 	for _, function := range program.Funcs {
 		byID[semanticID(idModule(program, function), "fn", function.Name)] = function
 	}
 	visited, active := map[string]bool{}, map[string]bool{}
 	work := 0
+	phase41PreReleaseClosureWorkObservedForTest = 0
+	defer func() { phase41PreReleaseClosureWorkObservedForTest = work }()
+	charge := func() bool {
+		if work >= limit {
+			return false
+		}
+		work++
+		return true
+	}
 	var visit func(string) string
 	var expressionCalls func(*ast.Expr, func(string) string) string
 	expressionCalls = func(expression *ast.Expr, edge func(string) string) string {
@@ -5839,8 +5865,7 @@ func checkPreReleaseHelperClosure(program ast.Program, scopes map[string]moduleS
 		return expressionCalls(expression.Right, edge)
 	}
 	visit = func(id string) string {
-		work++
-		if work > ScalarAnalysisWorkLimit {
+		if !charge() {
 			return "reachable pre-release helper closure exceeds the bounded checker work limit"
 		}
 		if active[id] {
@@ -5856,8 +5881,7 @@ func checkPreReleaseHelperClosure(program ast.Program, scopes map[string]moduleS
 		active[id] = true
 		contracts := scopes[function.Module]
 		follow := func(name string) string {
-			work++
-			if work > ScalarAnalysisWorkLimit {
+			if !charge() {
 				return "reachable pre-release helper closure exceeds the bounded checker work limit"
 			}
 			contract, exists := contracts[name]
@@ -5873,6 +5897,10 @@ func checkPreReleaseHelperClosure(program ast.Program, scopes map[string]moduleS
 			return "pre-release helper closure contains a non-linear function body"
 		}
 		for _, binding := range body.Bindings {
+			if !charge() {
+				delete(active, id)
+				return "reachable pre-release helper closure exceeds the bounded checker work limit"
+			}
 			if binding.RHS.Kind == "try_call" || binding.RHS.Kind == "discard_call" || binding.RHS.Kind == "take" || binding.RHS.Kind == "borrow" || binding.RHS.Kind == "borrow_mut" {
 				delete(active, id)
 				return "pre-release helper closure contains a foreign or resource operation"
@@ -5887,8 +5915,7 @@ func checkPreReleaseHelperClosure(program ast.Program, scopes map[string]moduleS
 		var statements func([]ast.Statement) string
 		statements = func(items []ast.Statement) string {
 			for _, statement := range items {
-				work++
-				if work > ScalarAnalysisWorkLimit {
+				if !charge() {
 					return "reachable pre-release helper closure exceeds the bounded checker work limit"
 				}
 				if statement.Kind == "write_text" || statement.Kind == "write_u64" || statement.Kind == "write_newline" {

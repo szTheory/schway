@@ -319,6 +319,200 @@
         "scripts/verify-phase41.sh",
         "testdata/phase41/required-subjects.json"
       ]
+    },
+    "41-02-02": {
+      "packages": [
+        {
+          "package": "./internal/compiler/check",
+          "import_path": "github.com/szTheory/schway/internal/compiler/check",
+          "roots": [
+            {
+              "name": "TestPhase41UnitFileOwnerRoute",
+              "completed": [
+                "TestPhase41UnitFileOwnerRoute",
+                "TestPhase41UnitFileOwnerRoute/clean",
+                "TestPhase41UnitFileOwnerRoute/legacy-u64",
+                "TestPhase41UnitFileOwnerRoute/forged-unit",
+                "TestPhase41UnitFileOwnerRoute/forged-product-identity",
+                "TestPhase41UnitFileOwnerRoute/wrong-projection-source",
+                "TestPhase41UnitFileOwnerRoute/non-u64-projection",
+                "TestPhase41UnitFileOwnerRoute/wrong-owner",
+                "TestPhase41UnitFileOwnerRoute/wrong-view",
+                "TestPhase41UnitFileOwnerRoute/wrong-release-provenance",
+                "TestPhase41UnitFileOwnerRoute/early-release",
+                "TestPhase41UnitFileOwnerRoute/double-release",
+                "TestPhase41UnitFileOwnerRoute/missing-release",
+                "TestPhase41UnitFileOwnerRoute/post-release-view",
+                "TestPhase41UnitFileOwnerRoute/output-before-release",
+                "TestPhase41UnitFileOwnerRoute/implicit-unit-output",
+                "TestPhase41UnitFileOwnerRoute/extra-call",
+                "TestPhase41UnitFileOwnerRoute/entry-branch",
+                "TestPhase41UnitFileOwnerRoute/entry-loop",
+                "TestPhase41UnitFileOwnerRoute/hidden-direct-write",
+                "TestPhase41UnitFileOwnerRoute/hidden-transitive-write",
+                "TestPhase41UnitFileOwnerRoute/hidden-resource-effect",
+                "TestPhase41UnitFileOwnerRoute/hidden-untaken-branch",
+                "TestPhase41UnitFileOwnerRoute/closure-cycle",
+                "TestPhase41UnitFileOwnerRoute/closure-work-exact",
+                "TestPhase41UnitFileOwnerRoute/closure-work-over",
+                "TestPhase41UnitFileOwnerRoute/malformed-before-clone",
+                "TestPhase41UnitFileOwnerRoute/renamed-fields",
+                "TestPhase41UnitFileOwnerRoute/projection-write-work-exact"
+              ]
+            },
+            {
+              "name": "TestPhase40ProductFileOwnerRoute",
+              "completed": [
+                "TestPhase40ProductFileOwnerRoute",
+                "TestPhase40ProductFileOwnerRoute/valid-route",
+                "TestPhase40ProductFileOwnerRoute/early-release",
+                "TestPhase40ProductFileOwnerRoute/double-release",
+                "TestPhase40ProductFileOwnerRoute/missing-release",
+                "TestPhase40ProductFileOwnerRoute/projection-after-release",
+                "TestPhase40ProductFileOwnerRoute/forged-product-identity",
+                "TestPhase40ProductFileOwnerRoute/forged-field-mapping",
+                "TestPhase40ProductFileOwnerRoute/wrong-view-owner",
+                "TestPhase40ProductFileOwnerRoute/authority-escape",
+                "TestPhase40ProductFileOwnerRoute/unsupported-interleaving",
+                "TestPhase40ProductFileOwnerRoute/pure-product-not-file-authority",
+                "TestPhase40ProductFileOwnerRoute/Unit-entry-refused",
+                "TestPhase40ProductFileOwnerRoute/product-parameter-refused",
+                "TestPhase40ProductFileOwnerRoute/route-guard-fault-reached"
+              ]
+            }
+          ]
+        },
+        {
+          "package": "./internal/compiler/corevalidate",
+          "import_path": "github.com/szTheory/schway/internal/compiler/corevalidate",
+          "roots": [
+            {
+              "name": "TestPhase41UnitFileOwnerLifecycle",
+              "completed": [
+                "TestPhase41UnitFileOwnerLifecycle",
+                "TestPhase41UnitFileOwnerLifecycle/clean",
+                "TestPhase41UnitFileOwnerLifecycle/legacy-u64",
+                "TestPhase41UnitFileOwnerLifecycle/forged-unit",
+                "TestPhase41UnitFileOwnerLifecycle/forged-product-identity",
+                "TestPhase41UnitFileOwnerLifecycle/wrong-projection-source",
+                "TestPhase41UnitFileOwnerLifecycle/non-u64-projection",
+                "TestPhase41UnitFileOwnerLifecycle/wrong-owner",
+                "TestPhase41UnitFileOwnerLifecycle/wrong-view",
+                "TestPhase41UnitFileOwnerLifecycle/wrong-release-provenance",
+                "TestPhase41UnitFileOwnerLifecycle/early-release",
+                "TestPhase41UnitFileOwnerLifecycle/double-release",
+                "TestPhase41UnitFileOwnerLifecycle/missing-release",
+                "TestPhase41UnitFileOwnerLifecycle/post-release-view",
+                "TestPhase41UnitFileOwnerLifecycle/output-before-release",
+                "TestPhase41UnitFileOwnerLifecycle/implicit-unit-output",
+                "TestPhase41UnitFileOwnerLifecycle/extra-call",
+                "TestPhase41UnitFileOwnerLifecycle/entry-branch",
+                "TestPhase41UnitFileOwnerLifecycle/entry-loop",
+                "TestPhase41UnitFileOwnerLifecycle/hidden-direct-write",
+                "TestPhase41UnitFileOwnerLifecycle/hidden-transitive-write",
+                "TestPhase41UnitFileOwnerLifecycle/hidden-resource-effect",
+                "TestPhase41UnitFileOwnerLifecycle/hidden-untaken-branch",
+                "TestPhase41UnitFileOwnerLifecycle/closure-cycle",
+                "TestPhase41UnitFileOwnerLifecycle/closure-work-exact",
+                "TestPhase41UnitFileOwnerLifecycle/closure-work-over",
+                "TestPhase41UnitFileOwnerLifecycle/malformed-before-clone",
+                "TestPhase41UnitFileOwnerLifecycle/renamed-fields"
+              ]
+            },
+            {
+              "name": "TestPhase40ProductCoreOwnerLifecycle",
+              "completed": [
+                "TestPhase40ProductCoreOwnerLifecycle",
+                "TestPhase40ProductCoreOwnerLifecycle/valid-route",
+                "TestPhase40ProductCoreOwnerLifecycle/early-release",
+                "TestPhase40ProductCoreOwnerLifecycle/double-release",
+                "TestPhase40ProductCoreOwnerLifecycle/missing-release",
+                "TestPhase40ProductCoreOwnerLifecycle/projection-after-release",
+                "TestPhase40ProductCoreOwnerLifecycle/forged-product-identity",
+                "TestPhase40ProductCoreOwnerLifecycle/forged-field-mapping",
+                "TestPhase40ProductCoreOwnerLifecycle/wrong-view-owner",
+                "TestPhase40ProductCoreOwnerLifecycle/authority-escape",
+                "TestPhase40ProductCoreOwnerLifecycle/unsupported-interleaving",
+                "TestPhase40ProductCoreOwnerLifecycle/pure-product-not-file-authority",
+                "TestPhase40ProductCoreOwnerLifecycle/Unit-entry-refused",
+                "TestPhase40ProductCoreOwnerLifecycle/product-parameter-refused",
+                "TestPhase40ProductCoreOwnerLifecycle/route-guard-fault-reached"
+              ]
+            }
+          ]
+        },
+        {
+          "package": "./internal/compiler/originvalidate",
+          "import_path": "github.com/szTheory/schway/internal/compiler/originvalidate",
+          "roots": [
+            {
+              "name": "TestPhase41UnitFileOwnerOriginControls",
+              "completed": [
+                "TestPhase41UnitFileOwnerOriginControls",
+                "TestPhase41UnitFileOwnerOriginControls/clean",
+                "TestPhase41UnitFileOwnerOriginControls/legacy-u64",
+                "TestPhase41UnitFileOwnerOriginControls/forged-unit",
+                "TestPhase41UnitFileOwnerOriginControls/forged-product-identity",
+                "TestPhase41UnitFileOwnerOriginControls/wrong-projection-source",
+                "TestPhase41UnitFileOwnerOriginControls/non-u64-projection",
+                "TestPhase41UnitFileOwnerOriginControls/wrong-owner",
+                "TestPhase41UnitFileOwnerOriginControls/wrong-view",
+                "TestPhase41UnitFileOwnerOriginControls/wrong-release-provenance",
+                "TestPhase41UnitFileOwnerOriginControls/early-release",
+                "TestPhase41UnitFileOwnerOriginControls/double-release",
+                "TestPhase41UnitFileOwnerOriginControls/missing-release",
+                "TestPhase41UnitFileOwnerOriginControls/post-release-view",
+                "TestPhase41UnitFileOwnerOriginControls/output-before-release",
+                "TestPhase41UnitFileOwnerOriginControls/implicit-unit-output",
+                "TestPhase41UnitFileOwnerOriginControls/extra-call",
+                "TestPhase41UnitFileOwnerOriginControls/entry-branch",
+                "TestPhase41UnitFileOwnerOriginControls/entry-loop",
+                "TestPhase41UnitFileOwnerOriginControls/hidden-direct-write",
+                "TestPhase41UnitFileOwnerOriginControls/hidden-transitive-write",
+                "TestPhase41UnitFileOwnerOriginControls/hidden-resource-effect",
+                "TestPhase41UnitFileOwnerOriginControls/hidden-untaken-branch",
+                "TestPhase41UnitFileOwnerOriginControls/closure-cycle",
+                "TestPhase41UnitFileOwnerOriginControls/closure-work-exact",
+                "TestPhase41UnitFileOwnerOriginControls/closure-work-over",
+                "TestPhase41UnitFileOwnerOriginControls/malformed-before-clone",
+                "TestPhase41UnitFileOwnerOriginControls/renamed-fields"
+              ]
+            },
+            {
+              "name": "TestPhase40ProductOriginAndOwnerControls",
+              "completed": [
+                "TestPhase40ProductOriginAndOwnerControls",
+                "TestPhase40ProductOriginAndOwnerControls/valid-route",
+                "TestPhase40ProductOriginAndOwnerControls/early-release",
+                "TestPhase40ProductOriginAndOwnerControls/double-release",
+                "TestPhase40ProductOriginAndOwnerControls/missing-release",
+                "TestPhase40ProductOriginAndOwnerControls/projection-after-release",
+                "TestPhase40ProductOriginAndOwnerControls/forged-product-identity",
+                "TestPhase40ProductOriginAndOwnerControls/forged-field-mapping",
+                "TestPhase40ProductOriginAndOwnerControls/wrong-view-owner",
+                "TestPhase40ProductOriginAndOwnerControls/authority-escape",
+                "TestPhase40ProductOriginAndOwnerControls/unsupported-interleaving",
+                "TestPhase40ProductOriginAndOwnerControls/route-guard-fault-reached",
+                "TestPhase40ProductOriginAndOwnerControls/pure-product-not-file-authority",
+                "TestPhase40ProductOriginAndOwnerControls/Unit-entry-refused",
+                "TestPhase40ProductOriginAndOwnerControls/product-parameter-refused"
+              ]
+            }
+          ]
+        }
+      ],
+      "source_files": [
+        "internal/compiler/check/check.go",
+        "internal/compiler/check/check_phase41_unit_internal_test.go",
+        "internal/compiler/corevalidate/corevalidate.go",
+        "internal/compiler/corevalidate/export_test.go",
+        "internal/compiler/corevalidate/corevalidate_phase41_unit_internal_test.go",
+        "internal/compiler/originvalidate/originvalidate.go",
+        "internal/compiler/originvalidate/export_test.go",
+        "internal/compiler/originvalidate/originvalidate_phase41_unit_internal_test.go",
+        "scripts/verify-phase41.sh",
+        "testdata/phase41/required-subjects.json"
+      ]
     }
   }
 }

@@ -191,12 +191,12 @@ type calleeOriginFact struct {
 // never spell out a field on its element type, because that element type
 // carries no core.Function- or core.Program-shaped field to spell.
 func BuildCalleeOriginFacts(program core.Program) map[string]calleeOriginFact {
-	cells := 0
-	if preflightProductFacts(program, &cells) != "" {
+	cells, closureCells := 0, 0
+	if preflightProductFacts(program, &cells, &closureCells) != "" {
 		return map[string]calleeOriginFact{}
 	}
-	work := core.NewProductWorkMeter(core.ProductWorkLimit(cells))
-	if !work.Observe(cells) {
+	work := core.NewProductWorkMeter(core.ProductWorkLimit(cells + closureCells))
+	if !work.Observe(cells + closureCells) {
 		return map[string]calleeOriginFact{}
 	}
 	products := make(map[string]core.ProductType, len(program.ProductTypes))
@@ -2399,6 +2399,13 @@ func fileBytesUnitOwnerOriginProblem(program core.Program, function core.Functio
 	if ret.Kind != core.OpReturn || ret.SourceID != "" || shapes[ret.TypeID] != "Unit" {
 		return fail(ret.ID)
 	}
+	if !originFileBytesUnitHelperClosureValid(program, callee.ID, work) {
+		return fail(call.ID)
+	}
+	return nil
+}
+
+func originFileBytesUnitHelperClosureValid(program core.Program, root string, work *core.ProductWorkMeter) bool {
 	byID := make(map[string]*core.Function, len(program.Functions))
 	for index := range program.Functions {
 		byID[program.Functions[index].ID] = &program.Functions[index]
@@ -2418,6 +2425,10 @@ func fileBytesUnitOwnerOriginProblem(program core.Program, function core.Functio
 		}
 		active[id] = true
 		for _, op := range function.Linear.Operations {
+			if !work.Observe(1) {
+				delete(active, id)
+				return false
+			}
 			switch op.Kind {
 			case core.OpWriteU64, core.OpWriteText, core.OpWriteNewline, core.OpForeignCall, core.OpRelease:
 				delete(active, id)
@@ -2433,10 +2444,7 @@ func fileBytesUnitOwnerOriginProblem(program core.Program, function core.Functio
 		visited[id] = true
 		return true
 	}
-	if !visit(callee.ID) {
-		return fail(call.ID)
-	}
-	return nil
+	return visit(root)
 }
 
 var disableFileBytesProductOriginRouteForTest bool
@@ -2509,20 +2517,20 @@ func ValidatePublished(program core.Program) []Problem {
 	phase40ProductWorkObservedForTest = 0
 	work := core.NewProductWorkMeter(0)
 	defer func() { phase40ProductWorkObservedForTest = work.Observed() }()
-	rawProductCells := 0
-	if code := preflightProductFacts(program, &rawProductCells); code != "" {
+	rawProductCells, closureCells := 0, 0
+	if code := preflightProductFacts(program, &rawProductCells, &closureCells); code != "" {
 		problemCode := "origin.product_limit"
 		if code == "origin.product_field_limit" || code == "origin.product_payload_kind" {
 			problemCode = code
 		}
 		return []Problem{{Code: problemCode, Detail: code}}
 	}
-	limit := core.ProductWorkLimit(rawProductCells)
+	limit := core.ProductWorkLimit(rawProductCells + closureCells)
 	if phase40ProductWorkLimitForTest > 0 {
 		limit = phase40ProductWorkLimitForTest
 	}
 	work = core.NewProductWorkMeter(limit)
-	if !work.Observe(rawProductCells) {
+	if !work.Observe(rawProductCells + closureCells) {
 		return []Problem{{Code: "origin.product_limit", Detail: "charged raw product cells exceed the work reservation"}}
 	}
 	productIndex := originProductIndex{}
@@ -2560,8 +2568,8 @@ func ValidatePublished(program core.Program) []Problem {
 	return nil
 }
 
-func preflightProductFacts(program core.Program, rawCells *int) string {
-	cells, metadata, visits := 0, 0, 0
+func preflightProductFacts(program core.Program, rawCells, closureCells *int) string {
+	cells, metadata, visits, closureWork := 0, 0, 0, 0
 	addCell := func() bool {
 		if cells >= core.MaxProductRawCells || !core.ProductWorkWithin(core.MaxProductChargedWork, visits, 1) {
 			return false
@@ -2575,6 +2583,14 @@ func preflightProductFacts(program core.Program, rawCells *int) string {
 			return false
 		}
 		metadata += len(value)
+		return true
+	}
+	addClosureCell := func() bool {
+		if closureWork >= core.MaxProductRawCells || !core.ProductWorkWithin(core.MaxProductChargedWork, visits, 1) {
+			return false
+		}
+		closureWork++
+		visits++
 		return true
 	}
 	productRef := func(value string) bool { return strings.HasPrefix(value, "s1:") && strings.Contains(value, ":record:") }
@@ -2610,6 +2626,9 @@ func preflightProductFacts(program core.Program, rawCells *int) string {
 		}
 	}
 	for _, function := range program.Functions {
+		if !addClosureCell() {
+			return "raw product metadata or cells exceed the bound"
+		}
 		if productRef(function.Parameter.Type) && (!addCell() || !addMetadata(function.Parameter.Type)) {
 			return "raw product metadata or cells exceed the bound"
 		}
@@ -2618,6 +2637,16 @@ func preflightProductFacts(program core.Program, rawCells *int) string {
 		}
 		if function.Linear == nil {
 			continue
+		}
+		for range function.Linear.Blocks {
+			if !addClosureCell() {
+				return "raw product metadata or cells exceed the bound"
+			}
+		}
+		for range function.Linear.Edges {
+			if !addClosureCell() {
+				return "raw product metadata or cells exceed the bound"
+			}
 		}
 		for factIndex, fact := range function.Linear.Types {
 			if productRef(fact.Shape.Constructor) {
@@ -2631,6 +2660,9 @@ func preflightProductFacts(program core.Program, rawCells *int) string {
 			}
 		}
 		for _, operation := range function.Linear.Operations {
+			if !addClosureCell() {
+				return "raw product metadata or cells exceed the bound"
+			}
 			productPayload := operation.ProductID != "" || operation.ProductField != "" || len(operation.ProductFields) > 0
 			construct := operation.Kind == core.OpConstructProduct
 			project := operation.Kind == core.OpProjectProduct
@@ -2658,12 +2690,15 @@ func preflightProductFacts(program core.Program, rawCells *int) string {
 			}
 		}
 	}
-	limit := core.ProductWorkLimit(cells)
+	limit := core.ProductWorkLimit(cells + closureWork)
 	if !core.ProductWorkWithin(limit, 0, visits) {
 		return "product validation work exceeds the bound"
 	}
 	if rawCells != nil {
 		*rawCells = cells
+	}
+	if closureCells != nil {
+		*closureCells = closureWork
 	}
 	return ""
 }

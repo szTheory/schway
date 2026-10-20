@@ -125,6 +125,15 @@ func SetPhase40ProductWorkLimitForTest(limit int) (restore func()) {
 // Validate traversal, including its raw preflight pass.
 func Phase40ProductWorkObservedForTest(result Result) int { return result.productWorkObserved }
 
+// Phase41FileBytesUnitHelperClosureForTest reaches the core peer's own
+// transitive helper walk directly with raw facts, bypassing upstream
+// admission and the global cycle gate so its effect and recursion controls
+// prove this consumer's decision.
+func Phase41FileBytesUnitHelperClosureForTest(program core.Program, root string) bool {
+	v := validator{program: program, productWork: core.NewProductWorkMeter(core.MaxProductChargedWork)}
+	return v.fileBytesUnitHelperClosureValid(root)
+}
+
 // SetDisablePeerOriginContainmentForTest installs Task 1's D-09-19
 // origin-containment-disable seam and returns a restore func. Callers MUST
 // defer the restore immediately.
@@ -224,7 +233,7 @@ func Phase40ProductCloneReachedForTest() bool { return phase40ProductCloneReache
 
 // RawProductCellsForTest returns the production raw preflight count and code.
 func RawProductCellsForTest(program core.Program) (int, string) {
-	var cells int
-	code := preflightProductFacts(program, &cells)
+	var cells, closureCells int
+	code := preflightProductFacts(program, &cells, &closureCells)
 	return cells, code
 }
