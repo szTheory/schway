@@ -4360,6 +4360,57 @@ func unsupportedProductForm(span diagnostic.Span) diagnostic.Diagnostic {
 	return diagnostic.Error(refusal.Code, span, refusal.Hint)
 }
 
+const (
+	productFieldContextMaxNames  = 4
+	productFieldContextMaxLength = 48
+	productFieldContextPrefix    = "fields: "
+	productFieldContextEllipsis  = " ..."
+)
+
+func unknownProductFieldMessage(product core.ProductType, fieldName string) string {
+	message := fmt.Sprintf("record %q has no field %q; select a declared field", product.Name, fieldName)
+	context := productFieldContext(product.Fields)
+	if context != "" {
+		message += " (" + productFieldContextPrefix + context + ")"
+	}
+	return message
+}
+
+func productFieldContext(fields []core.ProductField) string {
+	names := make([]string, 0, productFieldContextMaxNames)
+	columns := len(productFieldContextPrefix)
+	omitted := false
+	for index, field := range fields {
+		if len(names) >= productFieldContextMaxNames {
+			omitted = true
+			continue
+		}
+		separator := 0
+		if len(names) > 0 {
+			separator = 2
+		}
+		reserve := 0
+		if index+1 < len(fields) {
+			reserve = len(productFieldContextEllipsis)
+		}
+		if len(field.Name) > productFieldContextMaxLength || columns+separator+len(field.Name)+reserve > productFieldContextMaxLength {
+			omitted = true
+			continue
+		}
+		names = append(names, field.Name)
+		columns += separator + len(field.Name)
+	}
+	context := strings.Join(names, ", ")
+	if omitted {
+		for len(names) > 0 && len(productFieldContextPrefix)+len(context)+len(productFieldContextEllipsis) > productFieldContextMaxLength {
+			names = names[:len(names)-1]
+			context = strings.Join(names, ", ")
+		}
+		context += productFieldContextEllipsis
+	}
+	return context
+}
+
 // checkProductFunction lowers the deliberately small local product subset.
 // Its closed binding loop is separate from general expressions so admitting
 // this syntax cannot widen scalar or ownership expression contexts.
@@ -4528,7 +4579,7 @@ func checkProductFunction(functionID string, function ast.FuncDecl, callees map[
 				if wasSeen {
 					causes = append(causes, diagnostic.Error("check.product_duplicate_field", field.NameSpan, "constructor field is duplicated"))
 				} else if !declared[field.Name] {
-					causes = append(causes, diagnostic.Error("check.product_unknown_field", field.NameSpan, "record has no field with this name"))
+					causes = append(causes, diagnostic.Error("check.product_unknown_field", field.NameSpan, unknownProductFieldMessage(decl, field.Name)))
 				}
 				seen[field.Name] = true
 				source, exists := visible[field.Value]
@@ -4586,7 +4637,7 @@ func checkProductFunction(functionID string, function ast.FuncDecl, callees map[
 				}
 			}
 			if !fieldOK {
-				return fail("check.product_projection", binding.RHS.ProjectionFieldSpan, "record has no field with this name")
+				return fail("check.product_projection", binding.RHS.ProjectionFieldSpan, unknownProductFieldMessage(decl, binding.RHS.ProjectionField))
 			}
 			targetTypeID = shapeIDs["U64"]
 			operation = core.LinearOperation{ID: opID, PointID: pointID, Kind: core.OpProjectProduct, SourceID: source.ID, TargetID: placeID, TypeID: targetTypeID, ProductID: decl.ID, ProductField: binding.RHS.ProjectionField}

@@ -89,3 +89,102 @@ func TestPhase40ProductDiagnostics(t *testing.T) {
 		t.Fatalf("diagnostic subjects=%d seen=%d", len(children), len(seen))
 	}
 }
+
+func TestPhase40NamedProductFieldDiagnostics(t *testing.T) {
+	const fields = `record Count {
+  zeta: U64
+  alpha: U64
+  beta: U64
+  gamma: U64
+  delta: U64
+  this_field_name_is_far_longer_than_forty_eight_columns: U64
+}`
+	checkSource := func(t *testing.T, source string) []diagnostic.Diagnostic {
+		t.Helper()
+		parsed := syntax.Parse([]byte(source))
+		if len(parsed.Diagnostics) != 0 {
+			t.Fatalf("fixture parse diagnostics: %+v", parsed.Diagnostics)
+		}
+		return Program(parsed.Program).Diagnostics
+	}
+	findCode := func(t *testing.T, problems []diagnostic.Diagnostic, code string) diagnostic.Diagnostic {
+		t.Helper()
+		for _, problem := range problems {
+			if problem.Code == code {
+				return problem
+			}
+		}
+		t.Fatalf("diagnostic code %q missing from %+v", code, problems)
+		return diagnostic.Diagnostic{}
+	}
+	assertNamed := func(t *testing.T, problem diagnostic.Diagnostic, source, record, field string) {
+		t.Helper()
+		start := strings.Index(source, field)
+		if start < 0 || problem.Primary.Start != start || problem.Primary.End != start+len(field) {
+			t.Fatalf("%s span = %+v, want offending field %q at [%d:%d]", problem.Code, problem.Primary, field, start, start+len(field))
+		}
+		for _, want := range []string{record, field, "select a declared field", "fields: zeta, alpha, beta, gamma ..."} {
+			if !strings.Contains(problem.Message, want) {
+				t.Errorf("%s message %q does not contain %q", problem.Code, problem.Message, want)
+			}
+		}
+		contextStart := strings.Index(problem.Message, "fields: ")
+		contextEnd := -1
+		if contextStart >= 0 {
+			contextEnd = strings.Index(problem.Message[contextStart:], ")")
+		}
+		if contextStart < 0 || contextEnd < 0 || len(problem.Message[contextStart:contextStart+contextEnd]) > 48 {
+			t.Errorf("%s valid-field context is not bounded to 48 ASCII columns: %q", problem.Code, problem.Message)
+		}
+		if strings.Contains(problem.Message, "this_field_name_is_far_longer") || strings.Contains(problem.Message, "delta") {
+			t.Errorf("%s suggestion context included an omitted name: %q", problem.Code, problem.Message)
+		}
+		if len(problem.Repairs) != 0 {
+			t.Errorf("%s acquired repair authority: %+v", problem.Code, problem.Repairs)
+		}
+	}
+
+	t.Run("unknown-projection", func(t *testing.T) {
+		source := "module phase40.named_projection\nexport {}\nrecord Count { value: U64 }\n" +
+			"fn read(input: U64) -> U64 { let count = Count { value: input } let result = count.typo result }\n"
+		problems := checkSource(t, source)
+		problem := findCode(t, problems, "check.product_projection")
+		if len(problems) != 1 {
+			t.Fatalf("projection diagnostics = %+v, want only the projection refusal", problems)
+		}
+		start := strings.Index(source, "typo")
+		if problem.Primary.Start != start || problem.Primary.End != start+len("typo") ||
+			!strings.Contains(problem.Message, `"Count"`) || !strings.Contains(problem.Message, `"typo"`) ||
+			!strings.Contains(problem.Message, "select a declared field") || len(problem.Repairs) != 0 {
+			t.Fatalf("projection diagnostic = %+v, want named Count/typo guidance at [%d:%d] without repairs", problem, start, start+len("typo"))
+		}
+	})
+
+	ordinarySource := "module phase40.named_constructor\nexport {}\n" + fields + "\n" +
+		"fn build(input: U64) -> Count { let count = Count { typo: input } count }\n"
+	ordinary := checkSource(t, ordinarySource)
+	ordinaryProblem := findCode(t, ordinary, "check.product_unknown_field")
+	assertNamed(t, ordinaryProblem, ordinarySource, `"Count"`, "typo")
+	if len(ordinary) < 2 || ordinary[0].Code != "check.product_missing_fields" || ordinary[0].Primary.Start >= ordinaryProblem.Primary.Start {
+		t.Fatalf("ordinary constructor causes are not in source order: %+v", ordinary)
+	}
+
+	scalarSource := "module phase40.named_scalar_tail\nexport {}\n" + fields + `
+fn scan(bytes: ByteView) -> Count {
+  var index = 0
+  let length = byte_len(bytes)
+  while index < length {
+    let current = byte_at(bytes, index)
+    index = index + 1
+  }
+  let count = Count { typo: index }
+  count
+}
+`
+	scalar := checkSource(t, scalarSource)
+	scalarProblem := findCode(t, scalar, "check.product_unknown_field")
+	assertNamed(t, scalarProblem, scalarSource, `"Count"`, "typo")
+	if ordinaryProblem.Message != scalarProblem.Message {
+		t.Fatalf("constructor guidance differs by route: ordinary=%q scalar-tail=%q", ordinaryProblem.Message, scalarProblem.Message)
+	}
+}

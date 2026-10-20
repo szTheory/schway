@@ -203,7 +203,7 @@ func checkScalarProductTailFunction(functionID string, function ast.FuncDecl, pr
 		}
 		seen[field.Name] = true
 		if !declared[field.Name] {
-			problems = append(problems, diagnostic.Error("check.product_unknown_field", field.NameSpan, "record has no field with this name"))
+			problems = append(problems, diagnostic.Error("check.product_unknown_field", field.NameSpan, unknownProductFieldMessage(product, field.Name)))
 			continue
 		}
 		placeID, exists := b.names[field.Value]
