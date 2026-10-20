@@ -5,16 +5,16 @@ milestone_name: Composable Byte Scans and File Utilities
 current_phase: 41
 current_phase_name: Explicit file output and wc
 status: executing
-stopped_at: User approved narrow D-07 Go signal-boundary amendment; resuming Plan 41-03 Task 2
-last_updated: "2026-10-20T20:29:20.710Z"
+stopped_at: Completed 41-03-PLAN.md
+last_updated: "2026-10-20T20:45:59.120Z"
 last_activity: 2026-10-20
 last_activity_desc: Phase 41 execution started
-state_head: 0e6d4e12bd187b45bf2ebc088d228c1b047de9c8
+state_head: 43a34011f6308488b9440cafd7b89868bb2d404c
 progress:
   total_phases: 4
   completed_phases: 2
   total_plans: 11
-  completed_plans: 9
+  completed_plans: 10
   percent: 50
 ---
 
@@ -125,7 +125,7 @@ plans.
 ## Current Position
 
 Phase: 41 (Explicit file output and wc) — EXECUTING
-Plan: 3 of 4
+Plan: 4 of 4
 Status: Ready to execute
 Last activity: 2026-10-20 — Phase 41 execution started
 
@@ -670,6 +670,7 @@ subset alone.
 | Phase 40 P5 | 11min | 3 tasks | 10 files |
 | Phase 41 P01 | 40m | 3 tasks | 24 files |
 | Phase 41 P41-02 | 46 min | 3 tasks | 26 files |
+| Phase 41 P03 | 41min | 3 tasks | 15 files |
 
 ## Accumulated Context
 
@@ -995,6 +996,8 @@ decision history; they no longer describe current status.
 - [Phase 41]: Each Unit route consumer independently validates raw ownership, projection, and closure effects.
 - [Phase 41]: Closure function, block, edge, and reached-operation cells are charged within consumer-local preflight budgets.
 - [Phase 41]: Pre-release checked defects remain terminal; evidence does not claim native unwinding or output-failure cleanup.
+- [Phase 41]: D-07 approved 2026-10-20: direct ignored native reaches EPIPE/status 3; Go 1.24 public startup resets inherited ignored SIGPIPE, so both public cases return 141 without production signal preservation.
+- [Phase 41]: Phase 42 owns final-source macOS/Linux confirmation; local Phase 41 receipts do not claim hosted or universal host evidence.
 
 ### Pending Todos
 
@@ -1278,9 +1281,9 @@ still has. Grade requirements against the tree, not the wiring diagram.
 
 ## Session Continuity
 
-Last session: 2026-10-20T20:29:20.273Z
-Stopped at: User approved narrow D-07 Go signal-boundary amendment; resuming Plan 41-03 Task 2
-Resume file: .planning/phases/41-explicit-file-output-and-wc/41-03-CHECKPOINT.md
+Last session: 2026-10-20T20:45:58.838Z
+Stopped at: Completed 41-03-PLAN.md
+Resume file: None
 Next action: `$gsd-discuss-phase 41` — Phase40 is complete (5/5 plans,37/37 truths,6 requirements); actual diagnostic UAT is approved. Phase39/40 verification passes. Phase41 owns the Unit/output failure table and wc; Phase42 owns final same-source hosted evidence. Review the remaining plan allocation and retain constructor literals as future polish. Preserve config/cache and historical receipts; no remote action is authorized.
 
 Routing resolution — 2026-10-10 (historical; superseded by the M006 line above): the Phase 27 routing notes below describe M005 and are complete.
