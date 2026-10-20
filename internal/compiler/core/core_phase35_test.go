@@ -10,6 +10,8 @@ import (
 
 func TestPhase35CoreShape(t *testing.T) {
 	wantKinds := []core.OperationKind{
+		core.OpConstructProduct,
+		core.OpProjectProduct,
 		core.OpBitXorU64,
 		core.OpBitAndU64,
 		core.OpBitOrU64,
@@ -25,8 +27,8 @@ func TestPhase35CoreShape(t *testing.T) {
 			t.Errorf("Phase 35 operation %q is absent from AllOperationKinds", kind)
 		}
 	}
-	if got, want := len(core.AllOperationKinds()), 29; got != want {
-		t.Fatalf("operation registry has %d entries, want %d", got, want)
+	if got, want := len(core.AllOperationKinds()), 29+2; got != want {
+		t.Fatalf("Phase 40 successor operation registry has %d entries, want 29 legacy plus 2 product kinds = %d", got, want)
 	}
 	if core.Schema != "lang.core/0" || core.Schema1 != "lang.core/1" {
 		t.Fatalf("Phase 35 changed the existing core schema IDs: %q / %q", core.Schema, core.Schema1)
@@ -37,8 +39,14 @@ func TestPhase35CoreShape(t *testing.T) {
 	if !ok || field.Type.Kind() != reflect.String || field.Tag.Get("json") != "const_u64,omitempty" {
 		t.Fatalf("ConstU64 field = %+v, found=%v; immediate shifts must reuse its existing optional string", field, ok)
 	}
-	if got, want := operationType.NumField(), 25; got != want {
-		t.Fatalf("Phase 35 changed LinearOperation field count to %d, want existing %d", got, want)
+	if got, want := operationType.NumField(), 25+3; got != want {
+		t.Fatalf("Phase 40 successor changed LinearOperation field count to %d, want 25 legacy plus 3 optional product fields = %d", got, want)
+	}
+	for name, tag := range map[string]string{"ProductID": "product_id,omitempty", "ProductFields": "product_fields,omitempty", "ProductField": "product_field,omitempty"} {
+		field, ok := operationType.FieldByName(name)
+		if !ok || field.Tag.Get("json") != tag {
+			t.Fatalf("%s field = %+v, found=%v; product facts must remain optional", name, field, ok)
+		}
 	}
 
 	legacy := core.LinearOperation{

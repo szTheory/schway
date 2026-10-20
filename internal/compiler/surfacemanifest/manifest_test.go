@@ -18,11 +18,11 @@ func TestPhase34SurfaceDocument(t *testing.T) {
 	}) {
 		t.Fatalf("coordinates = %+v", manifest.Coordinates)
 	}
-	if len(manifest.Types) == 0 || len(manifest.Operators) == 0 || len(manifest.Statements) == 0 || len(manifest.Builtins) == 0 || len(manifest.Restrictions) == 0 || len(manifest.Limits) == 0 || len(manifest.Refusals) != 9 {
+	if len(manifest.Types) == 0 || len(manifest.Operators) == 0 || len(manifest.Statements) == 0 || len(manifest.Builtins) == 0 || len(manifest.Restrictions) == 0 || len(manifest.Limits) == 0 || len(manifest.Refusals) != 10 {
 		t.Fatalf("manifest has empty or incomplete required arrays: types=%d operators=%d statements=%d builtins=%d restrictions=%d limits=%d refusals=%d", len(manifest.Types), len(manifest.Operators), len(manifest.Statements), len(manifest.Builtins), len(manifest.Restrictions), len(manifest.Limits), len(manifest.Refusals))
 	}
 
-	wantTypeIDs := []string{"bool", "buffer", "byte", "byte_view", "file_byte_owner", "file_bytes", "fixture_bytes", "path_token", "sealed_nominal", "u64", "unit"}
+	wantTypeIDs := []string{"bool", "buffer", "byte", "byte_view", "file_byte_owner", "file_bytes", "fixture_bytes", "path_token", "sealed_nominal", "u64", "u64_record", "unit"}
 	gotTypeIDs := make([]string, 0, len(manifest.Types))
 	for _, item := range manifest.Types {
 		gotTypeIDs = append(gotTypeIDs, item.ID)
@@ -36,7 +36,7 @@ func TestPhase34SurfaceDocument(t *testing.T) {
 	if !reflect.DeepEqual(gotTypeIDs, wantTypeIDs) {
 		t.Fatalf("type IDs = %v, want %v", gotTypeIDs, wantTypeIDs)
 	}
-	for id, arity := range map[string]int{"bool": 0, "buffer": 0, "byte": 0, "byte_view": 0, "file_byte_owner": 0, "file_bytes": 0, "fixture_bytes": 0, "path_token": 0, "sealed_nominal": 0, "u64": 0, "unit": 0} {
+	for id, arity := range map[string]int{"bool": 0, "buffer": 0, "byte": 0, "byte_view": 0, "file_byte_owner": 0, "file_bytes": 0, "fixture_bytes": 0, "path_token": 0, "sealed_nominal": 0, "u64": 0, "u64_record": 0, "unit": 0} {
 		if got := typeByID(t, manifest.Types, id).Arity; got != arity {
 			t.Errorf("type %s arity = %d, want %d", id, got, arity)
 		}
@@ -151,6 +151,7 @@ func TestPhase34SurfaceDocument(t *testing.T) {
 		{"surface.unsupported_logical_not", "!", "Logical ! is unsupported; use explicit if/else control flow."},
 		{"surface.unsupported_logical_or", "||", "Logical || is unsupported; use explicit if/else control flow."},
 		{"surface.unsupported_parameter_arity", "more than one declaration parameter", "Declarations require exactly one parameter; pass one admitted value."},
+		{"surface.unsupported_product_form", "unsupported product form", "Use a fully initialized local U64 record with named fields bound to U64 locals; product parameters, nested/resource fields and general record expressions are not admitted."},
 		{"surface.unsupported_shift_amount", "non-literal, negative, or out-of-range shift amount", "Shift amounts must be integer literals from 0 to 63; write a literal in that range."},
 		{"surface.unsupported_subtraction", "-", "Subtraction is unsupported; no unchecked emulation is recommended."},
 	}

@@ -62,7 +62,7 @@ func TestPhase40ProductSyntaxAndBounds(t *testing.T) {
 				}
 			case "empty-record-refused":
 				parsed := phase40Parse([]byte("module phase40.syntax\nrecord Empty {}\n"))
-				if !hasCode(parsed.Diagnostics, "check.product_empty") {
+				if !hasCode(parsed.Diagnostics, "check.product_identity") {
 					t.Fatalf("empty record diagnostics = %v", parsed.Diagnostics)
 				}
 			case "one-field-record":
@@ -77,7 +77,7 @@ func TestPhase40ProductSyntaxAndBounds(t *testing.T) {
 				}
 			case "per-record-field-limit-N-plus-one":
 				parsed := phase40Parse([]byte(phase40RecordSource(65)))
-				if !hasCode(parsed.Diagnostics, "syntax.product_field_limit") {
+				if !hasCode(parsed.Diagnostics, "check.product_limit") {
 					t.Fatalf("65-field record was not refused by parser: %v", parsed.Diagnostics)
 				}
 			case "source-cell-limit-N", "source-cell-limit-N-plus-one":

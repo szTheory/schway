@@ -1,0 +1,13 @@
+module phase40.dispatch
+
+export {}
+
+record Count {
+  value: U64
+}
+
+fn main(input: U64) -> U64 {
+  let count = Count { value: input }
+  let answer = count.value
+  answer
+}

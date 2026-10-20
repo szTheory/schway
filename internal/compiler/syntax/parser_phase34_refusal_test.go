@@ -23,12 +23,13 @@ func TestPhase34UnsupportedSurfaceRefusals(t *testing.T) {
 		{Code: "surface.unsupported_shift_amount", Form: "non-literal, negative, or out-of-range shift amount", Hint: "Shift amounts must be integer literals from 0 to 63; write a literal in that range."},
 		{Code: "surface.unsupported_expression_depth", Form: "scalar expression nesting beyond the parser limit", Hint: "Expression nesting exceeds the parser limit of 64; reduce nested groups or byte_at indices."},
 		{Code: "surface.unsupported_parameter_arity", Form: "more than one declaration parameter", Hint: "Declarations require exactly one parameter; pass one admitted value."},
+		{Code: "surface.unsupported_product_form", Form: "unsupported product form", Hint: "Use a fully initialized local U64 record with named fields bound to U64 locals; product parameters, nested/resource fields and general record expressions are not admitted."},
 		{Code: "surface.unsupported_if_without_else", Form: "if statement without else block", Hint: "An if statement requires an else block."},
 		{Code: "surface.unsupported_bool_literal_tail", Form: "unbound true or false in a result tail", Hint: "Bool literals are unsupported in result tails; return an initialized value allowed by the declared result type."},
 		{Code: "surface.unsupported_subtraction", Form: "-", Hint: "Subtraction is unsupported; no unchecked emulation is recommended."},
 	}
 	if got := surface.Refusals(); !reflect.DeepEqual(got, wantCatalog) {
-		t.Fatalf("surface.Refusals() = %+v, want the independent nine-entry catalog %+v", got, wantCatalog)
+		t.Fatalf("surface.Refusals() = %+v, want the independent ten-entry catalog %+v", got, wantCatalog)
 	}
 	for _, want := range wantCatalog {
 		if got, ok := surface.LookupRefusal(want.Code); !ok || got != want {

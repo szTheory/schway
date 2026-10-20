@@ -1,0 +1,176 @@
+package surfacemanifest
+
+import (
+	"fmt"
+	"strings"
+	"testing"
+)
+
+func phase40ProductSurfaceEntry(entries []Entry, id string) (Entry, bool) {
+	for _, item := range entries {
+		if item.ID == id {
+			return item, true
+		}
+	}
+	return Entry{}, false
+}
+
+func phase40ProductSurfaceType(entries []TypeEntry, id string) (TypeEntry, bool) {
+	for _, item := range entries {
+		if item.ID == id {
+			return item, true
+		}
+	}
+	return TypeEntry{}, false
+}
+
+func phase40ProductSurfaceLimit(entries []Limit, id string) (Limit, bool) {
+	for _, item := range entries {
+		if item.ID == id {
+			return item, true
+		}
+	}
+	return Limit{}, false
+}
+
+func phase40HasSurfaceText(values []string, needle string) bool {
+	for _, value := range values {
+		if strings.Contains(strings.ToLower(value), strings.ToLower(needle)) {
+			return true
+		}
+	}
+	return false
+}
+
+func phase40ProductSurfaceIssues(manifest Manifest) []string {
+	var issues []string
+	product, ok := phase40ProductSurfaceType(manifest.Types, "u64_record")
+	if !ok {
+		issues = append(issues, "u64_record type is absent")
+	} else {
+		if product.Syntax != "record Name { field: U64 }" || product.Arity != 0 {
+			issues = append(issues, "record syntax or arity is inaccurate")
+		}
+		for _, context := range []string{"local named-field construction", "by-value local return", "local field projection"} {
+			if !contains(product.Contexts, context) {
+				issues = append(issues, "record type omits context "+context)
+			}
+		}
+		if !phase40HasSurfaceText(product.Constraints, "all fields") || !phase40HasSurfaceText(product.Constraints, "U64") {
+			issues = append(issues, "record type does not state complete U64 field requirements")
+		}
+		for _, context := range product.Contexts {
+			lower := strings.ToLower(context)
+			if strings.Contains(lower, "parameter") || strings.Contains(lower, "import") || strings.Contains(lower, "owner") || strings.Contains(lower, "unit") {
+				issues = append(issues, "record type overstates an unadmitted context: "+context)
+			}
+		}
+	}
+	let, ok := phase40ProductSurfaceEntry(manifest.Statements, "let")
+	if !ok || !contains(let.Contexts, "local record values") {
+		issues = append(issues, "let does not publish local record bindings")
+	}
+	values, ok := phase40ProductSurfaceEntry(manifest.Restrictions, "local_record_values")
+	if !ok {
+		issues = append(issues, "local record value restriction is absent")
+	} else {
+		for _, required := range []string{"declaration-order fields", "complete initialization", "source order"} {
+			if !phase40HasSurfaceText(values.Constraints, required) {
+				issues = append(issues, "local record restriction omits "+required)
+			}
+		}
+		if phase40HasSurfaceText(values.Contexts, "general product parameter") || phase40HasSurfaceText(values.Contexts, "imported record") || phase40HasSurfaceText(values.Contexts, "owner route") {
+			issues = append(issues, "local record restriction advertises an unadmitted context")
+		}
+	}
+	for id, want := range map[string]int64{
+		"product.fields_per_record": 64,
+		"product.source_cells":      16384,
+		"product.raw_cells":         65536,
+		"product.metadata_bytes":    4194304,
+		"product.charged_work":      262160,
+	} {
+		got, found := phase40ProductSurfaceLimit(manifest.Limits, id)
+		if !found || got.Value != want {
+			issues = append(issues, fmt.Sprintf("limit %s = %+v, want %d", id, got, want))
+		}
+	}
+	for id, phrase := range map[string]string{
+		"product_type_imports": "not admitted",
+		"product_owner_route":  "not admitted",
+	} {
+		entry, found := phase40ProductSurfaceEntry(manifest.Restrictions, id)
+		if !found || !phase40HasSurfaceText(entry.Constraints, phrase) {
+			issues = append(issues, "restriction "+id+" does not state its current refusal")
+		}
+	}
+	unit, ok := phase40ProductSurfaceType(manifest.Types, "unit")
+	if !ok || phase40HasSurfaceText(unit.Contexts, "record") || phase40HasSurfaceText(unit.Constraints, "product result") {
+		issues = append(issues, "Unit overstates a record result or entry context")
+	}
+	refusal := false
+	for _, item := range manifest.Refusals {
+		if item.Code == "surface.unsupported_product_form" && strings.Contains(item.Hint, "product parameters") && strings.Contains(item.Hint, "resource") {
+			refusal = true
+		}
+	}
+	if !refusal {
+		issues = append(issues, "unsupported product-form refusal is absent or not actionable")
+	}
+	return issues
+}
+
+func contains(values []string, expected string) bool {
+	for _, value := range values {
+		if value == expected {
+			return true
+		}
+	}
+	return false
+}
+
+func TestPhase40LocalProductSurface(t *testing.T) {
+	children := []string{
+		"complete-construction", "let-projection", "bound-local-return", "arbitrary-field-order", "current-budgets",
+		"product-parameters-refused", "nested-authority-refused", "type-import-not-yet-admitted", "owner-product-not-yet-admitted",
+		"Unit-entry-absent", "stale-manifest-control", "overstated-form-control",
+	}
+	seen := map[string]bool{}
+	for _, child := range children {
+		child := child
+		t.Run(child, func(t *testing.T) {
+			if seen[child] {
+				t.Fatalf("duplicate surface subject %q", child)
+			}
+			seen[child] = true
+			manifest := Current()
+			switch child {
+			case "complete-construction", "let-projection", "bound-local-return", "arbitrary-field-order", "current-budgets", "product-parameters-refused", "nested-authority-refused", "type-import-not-yet-admitted", "owner-product-not-yet-admitted", "Unit-entry-absent":
+				if issues := phase40ProductSurfaceIssues(manifest); len(issues) != 0 {
+					t.Fatalf("current product surface is inaccurate: %s", strings.Join(issues, "; "))
+				}
+			case "stale-manifest-control":
+				for index := range manifest.Limits {
+					if manifest.Limits[index].ID == "product.raw_cells" {
+						manifest.Limits[index].Value--
+					}
+				}
+				if issues := phase40ProductSurfaceIssues(manifest); len(issues) == 0 {
+					t.Fatal("stale raw-cell cap did not invalidate the surface contract")
+				}
+			case "overstated-form-control":
+				for index := range manifest.Types {
+					if manifest.Types[index].ID == "u64_record" {
+						manifest.Types[index].Contexts = append(manifest.Types[index].Contexts, "general product parameters")
+					}
+				}
+				if issues := phase40ProductSurfaceIssues(manifest); len(issues) == 0 {
+					t.Fatal("overstated parameter support did not invalidate the surface contract")
+				}
+			}
+		})
+	}
+	if len(seen) != len(children) {
+		t.Fatalf("surface subjects=%d seen=%d", len(children), len(seen))
+	}
+}

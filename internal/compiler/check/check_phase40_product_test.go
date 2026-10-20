@@ -4,6 +4,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/szTheory/schway/internal/compiler/diagnostic"
 	"github.com/szTheory/schway/internal/compiler/syntax"
 )
 
@@ -28,7 +29,7 @@ func phase40OneRecord(body string, result string) string {
 }
 
 func TestPhase40ProductConstructionProjectionAndDiagnostics(t *testing.T) {
-	children := []string{"all-fields-declaration-order", "all-fields-any-order", "let-var-snapshot", "repeated-projection-copyable", "bound-local-return", "unary-product-call-return", "missing-fields-declaration-order-and-name-anchor", "duplicate-field", "duplicate-declared-field", "unknown-field", "wrong-field-type", "unknown-projection-local", "unknown-projection-field", "non-u64-Bool", "nested-product", "resource-field", "owner-field", "ByteView-field", "borrow-field", "pointer-field", "expression-valued-field", "positional-field", "shorthand-field", "default-field", "spread-field", "product-parameter", "copy-expression", "chained-expression", "equality", "mutation", "partial-initialization", "product-loop-carry", "U64-zero", "U64-max", "U64-max-plus-one", "independent-causes-source-order", "CRLF-and-unicode-spans", "semantic-id-location-invariant", "no-semantic-repairs"}
+	children := []string{"all-fields-declaration-order", "all-fields-any-order", "let-var-snapshot", "repeated-projection-copyable", "bound-local-return", "unary-product-call-return", "missing-fields-declaration-order-and-name-anchor", "duplicate-field", "duplicate-declared-field", "unknown-field", "wrong-field-type", "unknown-projection-local", "unknown-projection-field", "non-u64-Bool", "nested-product", "resource-field", "owner-field", "ByteView-field", "borrow-field", "pointer-field", "expression-valued-field", "positional-field", "shorthand-field", "default-field", "spread-field", "product-parameter", "copy-expression", "chained-expression", "equality", "mutation", "partial-initialization", "product-loop-carry", "U64-zero", "U64-max", "U64-max-plus-one", "independent-causes-source-order", "CRLF-and-unicode-spans", "semantic-id-location-invariant", "no-semantic-repairs", "stable-diagnostic-codes-and-spans", "diagnostic-identity-location-invariant"}
 	seen := map[string]bool{}
 	for _, child := range children {
 		child := child
@@ -141,14 +142,61 @@ func TestPhase40ProductConstructionProjectionAndDiagnostics(t *testing.T) {
 				return
 			case "no-semantic-repairs":
 				source = phase40OneRecord("let count = Count { other: input } count", "Count")
+			case "stable-diagnostic-codes-and-spans":
+				source = "module phase40.check\nexport {}\nrecord Pair { first: U64\nsecond: U64 }\nfn main(input: U64) -> Pair { let pair = Pair { first: input } pair }\n"
+			case "diagnostic-identity-location-invariant":
+				left := phase40CheckSource("module phase40.check\nexport {}\nrecord Count { value: U64 }\nfn main(input: U64) -> Count { let count = Count { other: input } count }\n")
+				right := phase40CheckSource("module phase40.check\nexport {}\nrecord Count { value: U64 }\nfn main(iλut: U64) -> Count { let count = Count { other: iλut } count }\n")
+				if len(left.Diagnostics) != 1 || len(right.Diagnostics) != 1 {
+					t.Fatalf("diagnostic identity fixtures = left:%+v right:%+v", left.Diagnostics, right.Diagnostics)
+				}
+				if left.Diagnostics[0].Code != "check.product_unknown_field" || right.Diagnostics[0].Code != "check.product_unknown_field" || left.Diagnostics[0].ID != right.Diagnostics[0].ID || left.Diagnostics[0].Primary.Start != right.Diagnostics[0].Primary.Start || left.Diagnostics[0].Primary.End != right.Diagnostics[0].Primary.End || left.Diagnostics[0].Primary.Col == right.Diagnostics[0].Primary.Col {
+					t.Fatalf("diagnostic identity includes rendered coordinates or lost byte offsets: left=%+v right=%+v", left.Diagnostics[0], right.Diagnostics[0])
+				}
+				return
 			}
 			result := phase40CheckSource(source)
 			if (len(result.Diagnostics) == 0) != wantPass {
 				t.Fatalf("source pass=%v want=%v diagnostics=%v", len(result.Diagnostics) == 0, wantPass, result.Diagnostics)
 			}
+			expectedCodes := map[string]string{
+				"missing-fields-declaration-order-and-name-anchor": "check.product_missing_fields",
+				"duplicate-field": "check.product_duplicate_field", "duplicate-declared-field": "check.product_duplicate_field",
+				"unknown-field": "check.product_unknown_field", "unknown-projection-local": "check.product_projection", "unknown-projection-field": "check.product_projection",
+				"wrong-field-type": "check.product_field_type_unsupported", "non-u64-Bool": "check.product_field_type_unsupported", "nested-product": "check.product_field_type_unsupported",
+				"resource-field": "check.product_field_type_unsupported", "owner-field": "check.product_field_type_unsupported", "ByteView-field": "check.product_field_type_unsupported",
+				"borrow-field": "check.product_field_type_unsupported", "pointer-field": "check.product_field_type_unsupported",
+				"expression-valued-field": "surface.unsupported_product_form", "positional-field": "surface.unsupported_product_form", "shorthand-field": "surface.unsupported_product_form",
+				"default-field": "surface.unsupported_product_form", "spread-field": "surface.unsupported_product_form", "product-parameter": "surface.unsupported_product_form",
+				"copy-expression": "surface.unsupported_product_form", "chained-expression": "surface.unsupported_product_form", "equality": "surface.unsupported_product_form",
+				"mutation": "surface.unsupported_product_form", "partial-initialization": "check.product_missing_fields", "product-loop-carry": "surface.unsupported_product_form",
+			}
+			if expected := expectedCodes[child]; expected != "" {
+				found := false
+				for _, problem := range result.Diagnostics {
+					if problem.Code == expected {
+						found = true
+						if len(problem.Repairs) != 0 {
+							t.Fatalf("%s diagnostic gained repair authority: %+v", child, problem.Repairs)
+						}
+					}
+				}
+				if !found {
+					t.Fatalf("%s diagnostic codes = %v, want %s", child, diagnosticCodes(result.Diagnostics), expected)
+				}
+			}
 			if child == "missing-fields-declaration-order-and-name-anchor" {
-				if len(result.Diagnostics) == 0 || result.Diagnostics[0].Code != "check.product_missing_field" || result.Diagnostics[0].Primary.Start == result.Diagnostics[0].Primary.End {
+				if len(result.Diagnostics) == 0 || result.Diagnostics[0].Code != "check.product_missing_fields" || result.Diagnostics[0].Primary.Start == result.Diagnostics[0].Primary.End || !strings.Contains(result.Diagnostics[0].Message, "second") || strings.Contains(result.Diagnostics[0].Message, "first") {
 					t.Fatalf("missing field anchor = %v", result.Diagnostics)
+				}
+			}
+			if child == "stable-diagnostic-codes-and-spans" {
+				if len(result.Diagnostics) != 1 || result.Diagnostics[0].Code != "check.product_missing_fields" || !strings.Contains(result.Diagnostics[0].Message, "second") {
+					t.Fatalf("missing field diagnostic = %+v", result.Diagnostics)
+				}
+				start := strings.LastIndex(source, "Pair {")
+				if result.Diagnostics[0].Primary.Start != start || result.Diagnostics[0].Primary.End != start+len("Pair") {
+					t.Fatalf("missing field primary=%+v, want constructor type token [%d:%d]", result.Diagnostics[0].Primary, start, start+len("Pair"))
 				}
 			}
 			if child == "independent-causes-source-order" && len(result.Diagnostics) < 2 {
@@ -169,4 +217,12 @@ func TestPhase40ProductConstructionProjectionAndDiagnostics(t *testing.T) {
 	if len(seen) != len(children) {
 		t.Fatalf("children=%d seen=%d", len(children), len(seen))
 	}
+}
+
+func diagnosticCodes(diagnostics []diagnostic.Diagnostic) []string {
+	codes := make([]string, len(diagnostics))
+	for index, problem := range diagnostics {
+		codes[index] = problem.Code
+	}
+	return codes
 }
