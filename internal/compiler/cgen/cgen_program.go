@@ -642,7 +642,7 @@ func emitProgram(program core.Program, executionJSON bool) (string, error) {
 }
 
 func emitProgramWithShell(program core.Program, shell programEntryShell, executionJSON bool) (string, error) {
-	if err := preflightProductFacts(program); err != nil {
+	if err := preflightProductFacts(program, nil); err != nil {
 		return "", err
 	}
 	_ = executionJSON

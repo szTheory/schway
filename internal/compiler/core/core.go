@@ -61,6 +61,37 @@ func ProductWorkWithin(limit, charged, amount int) bool {
 	return amount <= limit-charged
 }
 
+// ProductWorkMeter is an inert per-call visit counter. It owns no product
+// facts and makes no admission decision beyond safely accounting the visits
+// a peer reports from its own bounded indexing and semantic checks.
+type ProductWorkMeter struct {
+	limit    int
+	observed int
+}
+
+// NewProductWorkMeter creates an empty meter with a caller-selected limit.
+// Product consumers derive that limit from their own raw-cell count.
+func NewProductWorkMeter(limit int) ProductWorkMeter {
+	return ProductWorkMeter{limit: limit}
+}
+
+// Observe charges actual visits before the corresponding traversal. A failed
+// charge leaves the count unchanged, so a rejected pass cannot overflow or
+// claim that its unperformed work was observed.
+func (m *ProductWorkMeter) Observe(amount int) bool {
+	if m == nil || !ProductWorkWithin(m.limit, m.observed, amount) {
+		return false
+	}
+	m.observed += amount
+	return true
+}
+
+// Observed reports successful visits charged to the meter.
+func (m ProductWorkMeter) Observed() int { return m.observed }
+
+// Limit reports the per-call visit ceiling.
+func (m ProductWorkMeter) Limit() int { return m.limit }
+
 // ProductType is a flat nominal record declaration. Fields are always in
 // declaration order and each field has the fixed U64 type in this phase.
 type ProductType struct {

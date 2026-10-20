@@ -109,11 +109,12 @@ func wrongPayloadSlot(dataType core.DataType, payloadFieldBySource map[string]st
 }
 
 func Emit(program core.Program) (string, error) {
-	if err := preflightProductFacts(program); err != nil {
+	rawProductCells := 0
+	if err := preflightProductFacts(program, &rawProductCells); err != nil {
 		return "", err
 	}
 	if !disablePhase40LocalProductAdmissionForTest {
-		if err := validateLocalProductFacts(program); err != nil {
+		if _, err := validateLocalProductFactsWithLimit(program, rawProductCells, 0); err != nil {
 			return "", err
 		}
 	}
@@ -130,11 +131,12 @@ func Emit(program core.Program) (string, error) {
 // EmitNative shares Emit's one production lowering authority. The program
 // emitter owns the execution document contract at the child-process boundary.
 func EmitNative(program core.Program) (string, error) {
-	if err := preflightProductFacts(program); err != nil {
+	rawProductCells := 0
+	if err := preflightProductFacts(program, &rawProductCells); err != nil {
 		return "", err
 	}
 	if !disablePhase40LocalProductAdmissionForTest {
-		if err := validateLocalProductFacts(program); err != nil {
+		if _, err := validateLocalProductFactsWithLimit(program, rawProductCells, 0); err != nil {
 			return "", err
 		}
 	}
@@ -152,11 +154,12 @@ func EmitNative(program core.Program) (string, error) {
 // bodies as the conformance emitter, with an ordinary decimal application
 // boundary instead of an execution-document boundary.
 func EmitApplication(program core.Program) (string, error) {
-	if err := preflightProductFacts(program); err != nil {
+	rawProductCells := 0
+	if err := preflightProductFacts(program, &rawProductCells); err != nil {
 		return "", err
 	}
 	if !disablePhase40LocalProductAdmissionForTest {
-		if err := validateLocalProductFacts(program); err != nil {
+		if _, err := validateLocalProductFactsWithLimit(program, rawProductCells, 0); err != nil {
 			return "", err
 		}
 	}
@@ -179,9 +182,12 @@ var (
 
 // validateLocalProductFacts is filled by the C emitter's independent product
 // admission peer; the initial no-op keeps its test seam explicit.
-func validateLocalProductFacts(program core.Program) error { return nil }
+func validateLocalProductFacts(program core.Program) error {
+	_, err := validateLocalProductFactsWithLimit(program, 0, 0)
+	return err
+}
 
-func preflightProductFacts(program core.Program) error {
+func preflightProductFacts(program core.Program, rawCells *int) error {
 	cells, metadata, visits := 0, 0, 0
 	addCell := func() bool {
 		if cells >= core.MaxProductRawCells || !core.ProductWorkWithin(core.MaxProductChargedWork, visits, 1) {
@@ -265,6 +271,9 @@ func preflightProductFacts(program core.Program) error {
 	workLimit := core.ProductWorkLimit(cells)
 	if !core.ProductWorkWithin(workLimit, 0, visits) {
 		return limit()
+	}
+	if rawCells != nil {
+		*rawCells = cells
 	}
 	return nil
 }

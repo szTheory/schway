@@ -1299,13 +1299,17 @@ func frameLiveResourcePlaces(f *frame) []string {
 }
 
 func Run(program core.Program, functionName, input string) (Execution, error) {
-	if err := preflightProductFacts(program); err != nil {
+	rawProductCells := 0
+	if err := preflightProductFacts(program, &rawProductCells); err != nil {
 		return Execution{}, err
 	}
+	var productWork *core.ProductWorkMeter
 	if !disablePhase40LocalProductAdmissionForTest {
-		if err := validateLocalProductFacts(program); err != nil {
+		work, err := validateLocalProductFactsWithLimit(program, rawProductCells, 0)
+		if err != nil {
 			return Execution{}, err
 		}
+		productWork = &work
 	}
 	if !bypassPhase40CoreValidationForTest {
 		validated := corevalidate.Validate(program)
@@ -1322,10 +1326,10 @@ func Run(program core.Program, functionName, input string) (Execution, error) {
 		return Execution{}, fmt.Errorf("function %q has invalid body union", functionName)
 	}
 	if function.Linear != nil && function.Match == nil {
-		return runLinear(program, function, input)
+		return runLinear(program, function, input, productWork)
 	}
 	if function.Match != nil && function.Linear != nil && len(function.Linear.Blocks) > 0 && len(function.Linear.Blocks[0].OperationIDs) > 0 {
-		return runLinearBlocks(program, function, input)
+		return runLinearBlocks(program, function, input, productWork)
 	}
 	for _, arm := range function.Match.Arms {
 		if arm.Pattern != input {
@@ -1350,7 +1354,7 @@ func Run(program core.Program, functionName, input string) (Execution, error) {
 				Events: []Event{event}, LiveResources: []string{},
 			}, nil
 		}
-		return runBranchArm(program, function, arm, input)
+		return runBranchArm(program, function, arm, input, productWork)
 	}
 	return Execution{}, fmt.Errorf("checked match %q has no arm for %q", function.Match.ID, input)
 }
@@ -1364,9 +1368,12 @@ var (
 
 // validateLocalProductFacts is filled by the interpreter's independent
 // product admission peer; the initial no-op keeps its test seam explicit.
-func validateLocalProductFacts(program core.Program) error { return nil }
+func validateLocalProductFacts(program core.Program) error {
+	_, err := validateLocalProductFactsWithLimit(program, 0, 0)
+	return err
+}
 
-func preflightProductFacts(program core.Program) error {
+func preflightProductFacts(program core.Program, rawCells *int) error {
 	cells, metadata, visits := 0, 0, 0
 	addCell := func() bool {
 		if cells >= core.MaxProductRawCells || !core.ProductWorkWithin(core.MaxProductChargedWork, visits, 1) {
@@ -1450,6 +1457,9 @@ func preflightProductFacts(program core.Program) error {
 	workLimit := core.ProductWorkLimit(cells)
 	if !core.ProductWorkWithin(workLimit, 0, visits) {
 		return limit()
+	}
+	if rawCells != nil {
+		*rawCells = cells
 	}
 	return nil
 }
@@ -1542,7 +1552,7 @@ func runApplicationWithOutputLimit(program core.Program, functionName, input str
 // and runFrameStack -- the same helper and driver runLinear uses -- rather
 // than a hand-copied loop (D-10-39 permits this ONE in-package helper
 // across all three execution paths).
-func runBranchArm(program core.Program, function core.Function, arm core.MatchArm, input string) (Execution, error) {
+func runBranchArm(program core.Program, function core.Function, arm core.MatchArm, input string, productWork ...*core.ProductWorkMeter) (Execution, error) {
 	found := false
 	for _, candidate := range function.Linear.Blocks {
 		if candidate.ID == arm.BlockID {
@@ -1558,7 +1568,7 @@ func runBranchArm(program core.Program, function core.Function, arm core.MatchAr
 		return Execution{}, err
 	}
 	base := newArmFrame(function, map[string]value{function.Parameter.ID: initial}, arm.BlockID)
-	return runProgramFrameStack(program, base)
+	return runProgramFrameStack(program, base, productWork...)
 }
 
 // runLinearBlocks executes a fallible-call function's Blocks/Edges
@@ -1570,13 +1580,13 @@ func runBranchArm(program core.Program, function core.Function, arm core.MatchAr
 // edge. Its own core.OpCall arm routes through the SAME
 // partitionFrameForCall helper and runFrameStack driver runLinear and
 // runBranchArm use, rather than a third hand-copied loop.
-func runLinearBlocks(program core.Program, function core.Function, input string) (Execution, error) {
+func runLinearBlocks(program core.Program, function core.Function, input string, productWork ...*core.ProductWorkMeter) (Execution, error) {
 	initial, err := inputValue(program, function, input)
 	if err != nil {
 		return Execution{}, err
 	}
 	base := newBlockFrame(function, map[string]value{function.Parameter.ID: initial}, function.ID+":block:entry")
-	return runProgramFrameStack(program, base)
+	return runProgramFrameStack(program, base, productWork...)
 }
 
 // nonlocalExitDefectReason is the stable Phase 4 interpreter probe result.
@@ -1628,7 +1638,7 @@ func CanonicalBytes(execution Execution) ([]byte, error) {
 
 func execution2bytes(value Execution) ([]byte, error) { return execution.CanonicalBytes(value) }
 
-func runLinear(program core.Program, function core.Function, input string) (Execution, error) {
+func runLinear(program core.Program, function core.Function, input string, productWork ...*core.ProductWorkMeter) (Execution, error) {
 	// A straight-line body that carries Blocks/Edges is Phase 4's fallible-
 	// call shape (D-04-04): the flat Operations list alone is not enough to
 	// know which edge to follow, so it is walked block-by-block instead.
@@ -1636,14 +1646,14 @@ func runLinear(program core.Program, function core.Function, input string) (Exec
 	// only checkFallibleLinear ever populates it for a Match-less function --
 	// so this branch changes nothing for any existing program.
 	if len(function.Linear.Blocks) > 0 {
-		return runLinearBlocks(program, function, input)
+		return runLinearBlocks(program, function, input, productWork...)
 	}
 	initial, err := inputValue(program, function, input)
 	if err != nil {
 		return Execution{}, err
 	}
 	base := newFlatFrame(function, map[string]value{function.Parameter.ID: initial})
-	return runProgramFrameStack(program, base)
+	return runProgramFrameStack(program, base, productWork...)
 }
 
 // RunByteViewForTest is the harness entry for Stage A and evidence tests: it
@@ -1733,7 +1743,10 @@ func inputValue(program core.Program, function core.Function, input string) (val
 // this stack (D-10-26), never a special case: the base frame is simply
 // the one frame with hasCaller == false.
 type frame struct {
-	function core.Function
+	function            core.Function
+	productByID         map[string]core.ProductType
+	productFieldIndexes map[string]map[string]int
+	productWork         *core.ProductWorkMeter
 	// captureEnabled is explicit execution policy. Ordinary interpreter frames
 	// retain historical evidence; fixed file applications turn it off before
 	// any evidence or invocation identity is constructed.
@@ -2096,7 +2109,39 @@ func hasScalarValueCalls(program core.Program) bool {
 	return false
 }
 
-func runProgramFrameStack(program core.Program, base frame) (Execution, error) {
+func runProgramFrameStack(program core.Program, base frame, productWork ...*core.ProductWorkMeter) (Execution, error) {
+	if len(productWork) > 0 {
+		base.productWork = productWork[0]
+	}
+	if base.productWork == nil && !disablePhase40LocalProductAdmissionForTest && (len(program.ProductTypes) > 0 || len(program.TypeImports) > 0) {
+		rawProductCells := 0
+		if err := preflightProductFacts(program, &rawProductCells); err != nil {
+			return Execution{}, err
+		}
+		work, err := validateLocalProductFactsWithLimit(program, rawProductCells, 0)
+		if err != nil {
+			return Execution{}, err
+		}
+		base.productWork = &work
+	}
+	if len(program.ProductTypes) > 0 {
+		if base.productWork != nil && !base.productWork.Observe(len(program.ProductTypes)) {
+			return Execution{}, fmt.Errorf("interp.product_limit: runtime product index exceeds the charged-work bound")
+		}
+		base.productByID = make(map[string]core.ProductType, len(program.ProductTypes))
+		base.productFieldIndexes = make(map[string]map[string]int, len(program.ProductTypes))
+		for _, product := range program.ProductTypes {
+			if base.productWork != nil && !base.productWork.Observe(len(product.Fields)) {
+				return Execution{}, fmt.Errorf("interp.product_limit: runtime product field index exceeds the charged-work bound")
+			}
+			base.productByID[product.ID] = product
+			fields := make(map[string]int, len(product.Fields))
+			for index, field := range product.Fields {
+				fields[field.Name] = index
+			}
+			base.productFieldIndexes[product.ID] = fields
+		}
+	}
 	var schema, invocation string
 	var err error
 	if !base.captureEnabled {
@@ -2142,6 +2187,9 @@ func (f *frame) eventSchema() string {
 }
 
 func (f *frame) configureChild(child *frame, operation core.LinearOperation, segments []execution.InvocationSegment, invocation string) {
+	child.productByID = f.productByID
+	child.productFieldIndexes = f.productFieldIndexes
+	child.productWork = f.productWork
 	child.applicationOutput = f.applicationOutput
 	child.captureEnabled = f.captureEnabled
 	child.terminal = f.terminal
@@ -2727,16 +2775,12 @@ func runFrameStack(program core.Program, base frame) (result Execution, runErr e
 			events = appendFrameEvent(top, events, func() Event { return ownedEvent(top, operation, "value.copied") })
 			top.idx++
 		case core.OpConstructProduct:
-			var declaration core.ProductType
-			found := false
-			for _, candidate := range program.ProductTypes {
-				if candidate.ID == operation.ProductID {
-					declaration, found = candidate, true
-					break
-				}
-			}
+			declaration, found := top.productByID[operation.ProductID]
 			if !found || len(operation.ProductFields) != len(declaration.Fields) {
 				return Execution{}, fmt.Errorf("operation %q has invalid product declaration or field count", operation.ID)
+			}
+			if top.productWork != nil && !top.productWork.Observe(len(operation.ProductFields)) {
+				return Execution{}, fmt.Errorf("interp.product_limit: runtime product construction exceeds the charged-work bound")
 			}
 			values := make([]uint64, len(declaration.Fields))
 			for index, field := range declaration.Fields {
@@ -2754,25 +2798,12 @@ func runFrameStack(program core.Program, base frame) (result Execution, runErr e
 			if !sourceValue.isProduct || sourceValue.productID != operation.ProductID {
 				return Execution{}, fmt.Errorf("operation %q projection source has the wrong product identity", operation.ID)
 			}
-			var declaration core.ProductType
-			found := false
-			for _, candidate := range program.ProductTypes {
-				if candidate.ID == operation.ProductID {
-					declaration, found = candidate, true
-					break
-				}
-			}
+			declaration, found := top.productByID[operation.ProductID]
 			if !found || len(sourceValue.productValues) != len(declaration.Fields) {
 				return Execution{}, fmt.Errorf("operation %q projection has no matching product layout", operation.ID)
 			}
-			fieldIndex := -1
-			for index, field := range declaration.Fields {
-				if field.Name == operation.ProductField {
-					fieldIndex = index
-					break
-				}
-			}
-			if fieldIndex < 0 {
+			fieldIndex, fieldFound := top.productFieldIndexes[operation.ProductID][operation.ProductField]
+			if !fieldFound {
 				return Execution{}, fmt.Errorf("operation %q names unknown product field", operation.ID)
 			}
 			top.values[operation.TargetID] = value{u64: sourceValue.productValues[fieldIndex], isU64: true}
