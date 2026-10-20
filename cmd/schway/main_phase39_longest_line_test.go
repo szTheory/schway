@@ -259,3 +259,127 @@ func TestPhase39LongestLinePublicMutationControls(t *testing.T) {
 		t.Fatalf("reached public mutation subjects = %d, want 4", mutantSubjects)
 	}
 }
+
+func TestPhase39FileRunOutcomes(t *testing.T) {
+	type successCase struct {
+		name  string
+		input []byte
+		want  string
+	}
+	successes := []successCase{
+		{name: "zero-non-lf-bytes", input: []byte{}, want: "0\n"},
+		{name: "one-non-lf-byte", input: []byte{'x'}, want: "1\n"},
+		{name: "maximum-minus-one-non-lf-bytes", input: bytes.Repeat([]byte{'x'}, 65535), want: "65535\n"},
+		{name: "maximum-non-lf-bytes", input: bytes.Repeat([]byte{'x'}, 65536), want: "65536\n"},
+		{name: "maximum-size-lf-only", input: bytes.Repeat([]byte{'\n'}, 65536), want: "0\n"},
+		{name: "maximum-size-ending-lf", input: append(bytes.Repeat([]byte{'x'}, 65535), '\n'), want: "65535\n"},
+	}
+	if len(successes) != 6 {
+		t.Fatalf("fixed successful boundary rows = %d, want 6", len(successes))
+	}
+
+	source, manifest := phase39RunFixture()
+	inputRoot := t.TempDir()
+	makeInput := func(parent, basename string, data []byte) (string, string) {
+		t.Helper()
+		dir := filepath.Join(inputRoot, parent)
+		if err := os.MkdirAll(dir, 0o700); err != nil {
+			t.Fatal(err)
+		}
+		return phase39WriteBytes(t, dir, basename, data), dir
+	}
+	assertPrivate := func(stdout, stderr string, markers ...string) {
+		t.Helper()
+		for _, marker := range markers {
+			if marker == "" {
+				t.Fatal("private path marker must not be empty")
+			}
+			if strings.Contains(stdout, marker) || strings.Contains(stderr, marker) {
+				t.Fatalf("private path marker %q leaked: stdout=%q stderr=%q", marker, stdout, stderr)
+			}
+		}
+	}
+
+	for _, engine := range []string{"interpreter", "native"} {
+		t.Run(engine, func(t *testing.T) {
+			manifestArg := ""
+			if engine == "native" {
+				manifestArg = manifest
+			}
+			for _, test := range successes {
+				t.Run(test.name, func(t *testing.T) {
+					path, _ := makeInput("phase39-success-"+test.name, "input.bin", test.input)
+					code, stdout, stderr := captureLangRun(t, phase37RunArgs(engine, source, manifestArg, path))
+					if code != 0 || stdout != test.want || stderr != "" {
+						t.Fatalf("%s boundary result = (%d,%q,%q), want (0,%q,empty)", engine, code, stdout, stderr, test.want)
+					}
+				})
+			}
+
+			path, parent := makeInput("phase39 private parent marker", "--json ;$(literal) 雪.bin", []byte("x\nlast"))
+			t.Run("opaque-path", func(t *testing.T) {
+				code, stdout, stderr := captureLangRun(t, phase37RunArgs(engine, source, manifestArg, path))
+				if code != 0 || stdout != "4\n" || stderr != "" {
+					t.Fatalf("opaque path result = (%d,%q,%q), want (0,%q,empty)", code, stdout, stderr, "4\n")
+				}
+				assertPrivate(stdout, stderr, filepath.Base(parent), filepath.Base(path))
+			})
+
+			t.Run("typed-errors-have-exact-private-tuples", func(t *testing.T) {
+				type failureCase struct {
+					name   string
+					path   string
+					parent string
+					base   string
+					stderr string
+				}
+				oversize, oversizeParent := makeInput("phase39-private-oversize-parent-marker", "phase39-private-oversize-basename", bytes.Repeat([]byte{'x'}, 65537))
+				missingDir := filepath.Join(inputRoot, "phase39-private-missing-parent-marker")
+				if err := os.MkdirAll(missingDir, 0o700); err != nil {
+					t.Fatal(err)
+				}
+				missing := filepath.Join(missingDir, "phase39-private-missing-basename")
+				unreadable, unreadableParent := makeInput("phase39-private-unreadable-parent-marker", "phase39-private-unreadable-basename", []byte("secret bytes"))
+				if err := os.Chmod(unreadable, 0); err != nil {
+					t.Fatal(err)
+				}
+				t.Cleanup(func() {
+					if err := os.Chmod(unreadable, 0o600); err != nil {
+						t.Errorf("restore unreadable fixture permissions: %v", err)
+					}
+				})
+				info, err := os.Stat(unreadable)
+				if err != nil || !info.Mode().IsRegular() || info.Mode().Perm() != 0 {
+					t.Fatalf("unreadable fixture metadata = (%v,%v), want regular mode-000 file", info, err)
+				}
+				probe, openErr := os.Open(unreadable)
+				if openErr == nil {
+					_ = probe.Close()
+					t.Fatalf("environment blocker: mode-000 regular fixture remained readable on this host: %s", unreadable)
+				}
+				directory := filepath.Join(inputRoot, "phase39-private-directory-parent-marker", "phase39-private-directory-basename")
+				if err := os.MkdirAll(directory, 0o700); err != nil {
+					t.Fatal(err)
+				}
+				failures := []failureCase{
+					{name: "cap-plus-one", path: oversize, parent: filepath.Base(oversizeParent), base: filepath.Base(oversize), stderr: "FileError.FileTooLarge\n"},
+					{name: "missing-regular-file", path: missing, parent: filepath.Base(missingDir), base: filepath.Base(missing), stderr: "FileError.FileUnavailable\n"},
+					{name: "unreadable-regular-file", path: unreadable, parent: filepath.Base(unreadableParent), base: filepath.Base(unreadable), stderr: "FileError.FileUnavailable\n"},
+					{name: "directory-policy", path: directory, parent: filepath.Base(filepath.Dir(directory)), base: filepath.Base(directory), stderr: "FileError.FileUnavailable\n"},
+				}
+				if len(failures) != 4 {
+					t.Fatalf("fixed refusal rows = %d, want 4", len(failures))
+				}
+				for _, test := range failures {
+					t.Run(test.name, func(t *testing.T) {
+						code, stdout, stderr := captureLangRun(t, phase37RunArgs(engine, source, manifestArg, test.path))
+						if code != 65 || stdout != "" || stderr != test.stderr {
+							t.Fatalf("%s refusal = (%d,%q,%q), want (65,empty,%q)", engine, code, stdout, stderr, test.stderr)
+						}
+						assertPrivate(stdout, stderr, test.parent, test.base)
+					})
+				}
+			})
+		})
+	}
+}
