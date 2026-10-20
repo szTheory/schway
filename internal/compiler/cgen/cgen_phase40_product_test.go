@@ -260,3 +260,88 @@ func phase40CFileEntry(t *testing.T, program core.Program) core.Function {
 	t.Fatal("product-owner fixture has no entry main")
 	return core.Function{}
 }
+
+func TestPhase40ProductC17ByValueLowering(t *testing.T) {
+	children := []string{"four-field-by-value-projections", "declared-order-and-var-snapshot", "legacy-product-emission"}
+	seen := map[string]bool{}
+	var generated string
+	var program core.Program
+	for _, child := range children {
+		child := child
+		t.Run(child, func(t *testing.T) {
+			if seen[child] {
+				t.Fatalf("duplicate C17 product-lowering subject %q", child)
+			}
+			seen[child] = true
+			if child == "legacy-product-emission" {
+				legacy := phase40CProgram(t, "let count = Count { value: input }\nlet answer = count.value\nanswer")
+				legacyC, err := cgen.Emit(legacy)
+				if err != nil {
+					t.Fatalf("legacy local product emission: %v", err)
+				}
+				if !strings.Contains(legacyC, "schway_value_field_value") || !strings.Contains(legacyC, "schway_value_field_value =") {
+					t.Fatalf("legacy local product field mapping disappeared: %s", legacyC)
+				}
+				return
+			}
+			if generated == "" {
+				parsed := syntax.Parse([]byte(phase40productfixture.Phase40FourFieldProductProgram))
+				if len(parsed.Diagnostics) != 0 {
+					t.Fatalf("parse four-field lowering fixture: %+v", parsed.Diagnostics)
+				}
+				checked := check.Program(parsed.Program)
+				if len(checked.Diagnostics) != 0 {
+					t.Fatalf("check four-field lowering fixture: %+v", checked.Diagnostics)
+				}
+				program = checked.Program
+				var err error
+				generated, err = cgen.EmitNative(program)
+				if err != nil {
+					t.Fatalf("emit strict C17 four-field product: %v", err)
+				}
+			}
+			switch child {
+			case "four-field-by-value-projections":
+				for _, field := range []string{"first", "second", "third", "fourth"} {
+					if !strings.Contains(generated, "schway_value_field_"+field) {
+						t.Fatalf("generated C omitted U64 projection %s", field)
+					}
+				}
+				if strings.Contains(generated, "malloc(") || strings.Contains(generated, "realloc(") {
+					t.Fatalf("four-field value unexpectedly allocates: %s", generated)
+				}
+			case "declared-order-and-var-snapshot":
+				var makeQuad *core.Function
+				for index := range program.Functions {
+					if program.Functions[index].Name == "make_quad" {
+						makeQuad = &program.Functions[index]
+					}
+				}
+				if makeQuad == nil || makeQuad.Linear == nil {
+					t.Fatal("checked make_quad function is absent")
+				}
+				var construction *core.LinearOperation
+				for index := range makeQuad.Linear.Operations {
+					if makeQuad.Linear.Operations[index].Kind == core.OpConstructProduct {
+						construction = &makeQuad.Linear.Operations[index]
+						break
+					}
+				}
+				if construction == nil || len(construction.ProductFields) != 4 {
+					t.Fatalf("complete product construction facts = %+v", construction)
+				}
+				for index, name := range []string{"first", "second", "third", "fourth"} {
+					if construction.ProductFields[index].Name != name {
+						t.Fatalf("constructor source order escaped checker declaration map: %+v", construction.ProductFields)
+					}
+				}
+				if !strings.Contains(generated, "schway_value_field_first =") {
+					t.Fatal("C emitter did not materialize the snapshotted first field")
+				}
+			}
+		})
+	}
+	if len(seen) != len(children) {
+		t.Fatalf("C17 product-lowering subjects=%d seen=%d", len(children), len(seen))
+	}
+}

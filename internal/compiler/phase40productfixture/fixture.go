@@ -82,6 +82,102 @@ fn scan(view: ByteView) -> ScanStats {
 }
 `
 
+const Phase40FourFieldProductProgram = `module phase40.four_field_product
+export {}
+
+record Quad {
+  first: U64
+  second: U64
+  third: U64
+  fourth: U64
+}
+
+fn make_quad(input: U64) -> Quad {
+  var first = input
+  let second = 2
+  let third = 3
+  let fourth = 4
+  let value = Quad {
+    fourth: fourth
+    second: second
+    first: first
+    third: third
+  }
+  first = 99
+  value
+}
+
+fn get_first(input: U64) -> U64 {
+  let value = make_quad(input)
+  let answer = value.first
+  answer
+}
+
+fn get_second(input: U64) -> U64 {
+  let value = make_quad(input)
+  let answer = value.second
+  answer
+}
+
+fn get_third(input: U64) -> U64 {
+  let value = make_quad(input)
+  let answer = value.third
+  answer
+}
+
+fn get_fourth(input: U64) -> U64 {
+  let value = make_quad(input)
+  let answer = value.fourth
+  answer
+}
+
+fn main(selector: U64) -> U64 {
+  var first = selector
+  let second = 2
+  let third = 3
+  let fourth = 4
+  let value = Quad {
+    fourth: fourth
+    second: second
+    first: first
+    third: third
+  }
+  first = 99
+  let answer = value.first
+  answer
+}
+`
+
+const Phase40FourFieldProductOwnerLibrary = `module lib.scan
+
+export {
+  type ScanStats
+  fn scan
+}
+
+record ScanStats {
+  bytes: U64
+  lines: U64
+  marker: U64
+  tail: U64
+}
+
+fn scan(view: ByteView) -> ScanStats {
+  var bytes = byte_len(view)
+  let lines = 2
+  let marker = 3
+  let tail = 4
+  let stats = ScanStats {
+    tail: tail
+    marker: marker
+    bytes: bytes
+    lines: lines
+  }
+  bytes = 99
+  stats
+}
+`
+
 type Phase40ProductOwnerFixture struct {
 	Program   core.Program
 	EntryPath string
