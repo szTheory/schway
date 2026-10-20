@@ -38,3 +38,20 @@ func TestPhase40IllegalProductPayloadKindRefusesAtInterpreterBoundary(t *testing
 		t.Fatalf("illegal product payload kind escaped interpreter boundary: %v", err)
 	}
 }
+
+func TestPhase40InterpreterProductAdmissionIsLocalAndLoadBearing(t *testing.T) {
+	program := phase40InterpProgram(t, "let count = Count { value: input }\nlet answer = count.value\nanswer")
+	program.ProductTypes[0].Fields[0].Type = "Bool"
+	withGuard := interp.SetPhase40ProductGuardFaultsForTest(true, false)
+	_, guardedErr := interp.Run(program, "main", "5")
+	withGuard()
+	if guardedErr == nil || !strings.Contains(guardedErr.Error(), "interp.product_declaration_invalid") {
+		t.Fatalf("interpreter's own raw product admission did not reject a forged field under upstream bypass: %v", guardedErr)
+	}
+	withoutGuard := interp.SetPhase40ProductGuardFaultsForTest(true, true)
+	_, mutantErr := interp.Run(program, "main", "5")
+	withoutGuard()
+	if mutantErr != nil {
+		t.Fatalf("disabling only the owning product guard did not change the direct raw boundary outcome: %v", mutantErr)
+	}
+}

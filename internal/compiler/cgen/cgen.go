@@ -112,6 +112,14 @@ func Emit(program core.Program) (string, error) {
 	if err := preflightProductFacts(program); err != nil {
 		return "", err
 	}
+	if !disablePhase40LocalProductAdmissionForTest {
+		if err := validateLocalProductFacts(program); err != nil {
+			return "", err
+		}
+	}
+	if bypassPhase40CoreValidationForTest {
+		return emitProgram(program, false)
+	}
 	validated := corevalidate.Validate(program)
 	if !validated.Valid {
 		return "", fmt.Errorf("core validation failed: %s", validated.Problems[0].Code)
@@ -124,6 +132,14 @@ func Emit(program core.Program) (string, error) {
 func EmitNative(program core.Program) (string, error) {
 	if err := preflightProductFacts(program); err != nil {
 		return "", err
+	}
+	if !disablePhase40LocalProductAdmissionForTest {
+		if err := validateLocalProductFacts(program); err != nil {
+			return "", err
+		}
+	}
+	if bypassPhase40CoreValidationForTest {
+		return emitProgram(program, true)
 	}
 	validated := corevalidate.Validate(program)
 	if !validated.Valid {
@@ -139,12 +155,31 @@ func EmitApplication(program core.Program) (string, error) {
 	if err := preflightProductFacts(program); err != nil {
 		return "", err
 	}
+	if !disablePhase40LocalProductAdmissionForTest {
+		if err := validateLocalProductFacts(program); err != nil {
+			return "", err
+		}
+	}
+	if bypassPhase40CoreValidationForTest {
+		return emitProgramWithShell(program, programApplicationShell, false)
+	}
 	validated := corevalidate.Validate(program)
 	if !validated.Valid {
 		return "", fmt.Errorf("core validation failed: %s", validated.Problems[0].Code)
 	}
 	return emitProgramWithShell(validated.Program(), programApplicationShell, false)
 }
+
+// These two seams are only armed by Phase40 owner-route tests. Production
+// callers keep both independent admission layers enabled.
+var (
+	bypassPhase40CoreValidationForTest         bool
+	disablePhase40LocalProductAdmissionForTest bool
+)
+
+// validateLocalProductFacts is filled by the C emitter's independent product
+// admission peer; the initial no-op keeps its test seam explicit.
+func validateLocalProductFacts(program core.Program) error { return nil }
 
 func preflightProductFacts(program core.Program) error {
 	cells, metadata, visits := 0, 0, 0

@@ -1302,11 +1302,18 @@ func Run(program core.Program, functionName, input string) (Execution, error) {
 	if err := preflightProductFacts(program); err != nil {
 		return Execution{}, err
 	}
-	validated := corevalidate.Validate(program)
-	if !validated.Valid {
-		return Execution{}, fmt.Errorf("core validation failed: %s", validated.Problems[0].Code)
+	if !disablePhase40LocalProductAdmissionForTest {
+		if err := validateLocalProductFacts(program); err != nil {
+			return Execution{}, err
+		}
 	}
-	program = validated.Program()
+	if !bypassPhase40CoreValidationForTest {
+		validated := corevalidate.Validate(program)
+		if !validated.Valid {
+			return Execution{}, fmt.Errorf("core validation failed: %s", validated.Problems[0].Code)
+		}
+		program = validated.Program()
+	}
 	function, ok := findFunction(program, functionName)
 	if !ok {
 		return Execution{}, fmt.Errorf("function %q is absent from checked core", functionName)
@@ -1347,6 +1354,17 @@ func Run(program core.Program, functionName, input string) (Execution, error) {
 	}
 	return Execution{}, fmt.Errorf("checked match %q has no arm for %q", function.Match.ID, input)
 }
+
+// These two seams are only armed by Phase40 owner-route tests. Production
+// callers keep both independent admission layers enabled.
+var (
+	bypassPhase40CoreValidationForTest         bool
+	disablePhase40LocalProductAdmissionForTest bool
+)
+
+// validateLocalProductFacts is filled by the interpreter's independent
+// product admission peer; the initial no-op keeps its test seam explicit.
+func validateLocalProductFacts(program core.Program) error { return nil }
 
 func preflightProductFacts(program core.Program) error {
 	cells, metadata, visits := 0, 0, 0

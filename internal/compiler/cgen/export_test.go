@@ -119,6 +119,18 @@ func SetDisableFileBytesProductRouteEmitterForTest(disable bool) (restore func()
 	return func() { disableFileBytesProductRouteEmitterForTest = previous }
 }
 
+// SetPhase40ProductGuardFaultsForTest disables only named admission peers for
+// direct-boundary fault controls. Callers must restore immediately.
+func SetPhase40ProductGuardFaultsForTest(bypassCore, disableLocal bool) (restore func()) {
+	previousCore, previousLocal := bypassPhase40CoreValidationForTest, disablePhase40LocalProductAdmissionForTest
+	bypassPhase40CoreValidationForTest = bypassCore
+	disablePhase40LocalProductAdmissionForTest = disableLocal
+	return func() {
+		bypassPhase40CoreValidationForTest = previousCore
+		disablePhase40LocalProductAdmissionForTest = previousLocal
+	}
+}
+
 // ValidateFileBytesOwnerFunctionForTest reaches the emitter's own closed
 // route matcher without upstream whole-program validators.
 func ValidateFileBytesOwnerFunctionForTest(function core.Function) error {

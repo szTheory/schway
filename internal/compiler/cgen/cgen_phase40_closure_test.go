@@ -38,3 +38,31 @@ func TestPhase40IllegalProductPayloadKindRefusesAtCgenBoundary(t *testing.T) {
 		t.Fatalf("illegal product payload kind escaped cgen boundary: %v", err)
 	}
 }
+
+func TestPhase40CgenProductAdmissionIsLocalAndLoadBearing(t *testing.T) {
+	program := phase40CProgram(t, "let count = Count { value: input }\nlet answer = count.value\nanswer")
+	program.ProductTypes[0].Fields[0].Type = "Bool"
+	for _, entry := range []struct {
+		name string
+		emit func(core.Program) (string, error)
+	}{
+		{name: "Emit", emit: cgen.Emit},
+		{name: "EmitNative", emit: cgen.EmitNative},
+		{name: "EmitApplication", emit: cgen.EmitApplication},
+	} {
+		t.Run(entry.name, func(t *testing.T) {
+			withGuard := cgen.SetPhase40ProductGuardFaultsForTest(true, false)
+			_, guardedErr := entry.emit(program)
+			withGuard()
+			if guardedErr == nil || !strings.Contains(guardedErr.Error(), "cgen.product_declaration_invalid") {
+				t.Fatalf("%s own raw product admission did not reject a forged field under upstream bypass: %v", entry.name, guardedErr)
+			}
+			withoutGuard := cgen.SetPhase40ProductGuardFaultsForTest(true, true)
+			_, mutantErr := entry.emit(program)
+			withoutGuard()
+			if mutantErr != nil {
+				t.Fatalf("%s direct raw boundary did not change when only its own product guard was disabled: %v", entry.name, mutantErr)
+			}
+		})
+	}
+}
