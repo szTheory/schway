@@ -240,7 +240,7 @@ func TestPhase40ProductFileOwnerPaths(t *testing.T) {
 					"missing-release": "pathoracle.file_bytes_owner_product_route", "projection-after-release": "pathoracle.file_bytes_owner_borrow",
 					"forged-product-identity": "pathoracle.file_bytes_owner_product_projection", "forged-field-mapping": "pathoracle.file_bytes_owner_product_projection",
 					"wrong-view-owner": "pathoracle.file_bytes_owner_borrow", "authority-escape": "pathoracle.release_while_view_live",
-					"unsupported-interleaving": "pathoracle.file_bytes_owner_borrow", "Unit-entry-refused": "pathoracle.file_bytes_owner_product_route",
+					"unsupported-interleaving": "pathoracle.file_bytes_owner_borrow", "Unit-entry-refused": "pathoracle.file_bytes_owner_unit_route",
 					"product-parameter-refused": "pathoracle.file_bytes_owner_product_route",
 				}[child]
 				gotCode := ""

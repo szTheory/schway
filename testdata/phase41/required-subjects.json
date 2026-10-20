@@ -514,5 +514,224 @@
         "testdata/phase41/required-subjects.json"
       ]
     }
+    ,"41-02-03": {
+      "packages": [
+        {
+          "package": "./internal/compiler/pathoracle",
+          "import_path": "github.com/szTheory/schway/internal/compiler/pathoracle",
+          "roots": [
+            {
+              "name": "TestPhase41UnitFileOwnerPaths",
+              "completed": [
+                "TestPhase41UnitFileOwnerPaths",
+                "TestPhase41UnitFileOwnerPaths/clean",
+                "TestPhase41UnitFileOwnerPaths/forged-unit",
+                "TestPhase41UnitFileOwnerPaths/forged-product-identity",
+                "TestPhase41UnitFileOwnerPaths/forged-imported-type",
+                "TestPhase41UnitFileOwnerPaths/authority-bearing-result",
+                "TestPhase41UnitFileOwnerPaths/wrong-projection-source",
+                "TestPhase41UnitFileOwnerPaths/non-u64-projection",
+                "TestPhase41UnitFileOwnerPaths/wrong-owner",
+                "TestPhase41UnitFileOwnerPaths/wrong-view",
+                "TestPhase41UnitFileOwnerPaths/wrong-release-provenance",
+                "TestPhase41UnitFileOwnerPaths/early-release",
+                "TestPhase41UnitFileOwnerPaths/double-release",
+                "TestPhase41UnitFileOwnerPaths/missing-release",
+                "TestPhase41UnitFileOwnerPaths/post-release-view",
+                "TestPhase41UnitFileOwnerPaths/output-before-release",
+                "TestPhase41UnitFileOwnerPaths/implicit-unit-output",
+                "TestPhase41UnitFileOwnerPaths/extra-call",
+                "TestPhase41UnitFileOwnerPaths/missing-callee",
+                "TestPhase41UnitFileOwnerPaths/forged-result-identity",
+                "TestPhase41UnitFileOwnerPaths/entry-branch",
+                "TestPhase41UnitFileOwnerPaths/entry-loop",
+                "TestPhase41UnitFileOwnerPaths/hidden-direct-write",
+                "TestPhase41UnitFileOwnerPaths/hidden-transitive-write",
+                "TestPhase41UnitFileOwnerPaths/hidden-resource-effect/acquire",
+                "TestPhase41UnitFileOwnerPaths/hidden-resource-effect/borrow",
+                "TestPhase41UnitFileOwnerPaths/hidden-resource-effect/release",
+                "TestPhase41UnitFileOwnerPaths/hidden-untaken-branch/true-arm",
+                "TestPhase41UnitFileOwnerPaths/hidden-untaken-branch/false-arm",
+                "TestPhase41UnitFileOwnerPaths/closure-cycle",
+                "TestPhase41UnitFileOwnerPaths/closure-work-exact",
+                "TestPhase41UnitFileOwnerPaths/closure-work-over",
+                "TestPhase41UnitFileOwnerPaths/malformed-before-clone",
+                "TestPhase41UnitFileOwnerPaths/renamed-fields"
+              ]
+            },
+            {
+              "name": "TestPhase40ProductFileOwnerPaths",
+              "completed": [
+                "TestPhase40ProductFileOwnerPaths",
+                "TestPhase40ProductFileOwnerPaths/valid-route",
+                "TestPhase40ProductFileOwnerPaths/early-release",
+                "TestPhase40ProductFileOwnerPaths/double-release",
+                "TestPhase40ProductFileOwnerPaths/missing-release",
+                "TestPhase40ProductFileOwnerPaths/projection-after-release",
+                "TestPhase40ProductFileOwnerPaths/forged-product-identity",
+                "TestPhase40ProductFileOwnerPaths/forged-field-mapping",
+                "TestPhase40ProductFileOwnerPaths/wrong-view-owner",
+                "TestPhase40ProductFileOwnerPaths/authority-escape",
+                "TestPhase40ProductFileOwnerPaths/unsupported-interleaving",
+                "TestPhase40ProductFileOwnerPaths/pure-product-not-file-authority",
+                "TestPhase40ProductFileOwnerPaths/Unit-entry-refused",
+                "TestPhase40ProductFileOwnerPaths/product-parameter-refused",
+                "TestPhase40ProductFileOwnerPaths/route-guard-fault-reached"
+              ]
+            }
+          ]
+        },
+        {
+          "package": "./internal/compiler/interp",
+          "import_path": "github.com/szTheory/schway/internal/compiler/interp",
+          "roots": [
+            {
+              "name": "TestPhase41UnitFileInterpreterControls",
+              "completed": [
+                "TestPhase41UnitFileInterpreterControls",
+                "TestPhase41UnitFileInterpreterControls/clean",
+                "TestPhase41UnitFileInterpreterControls/forged-unit",
+                "TestPhase41UnitFileInterpreterControls/forged-product-identity",
+                "TestPhase41UnitFileInterpreterControls/forged-imported-type",
+                "TestPhase41UnitFileInterpreterControls/authority-bearing-result",
+                "TestPhase41UnitFileInterpreterControls/wrong-projection-source",
+                "TestPhase41UnitFileInterpreterControls/non-u64-projection",
+                "TestPhase41UnitFileInterpreterControls/wrong-owner",
+                "TestPhase41UnitFileInterpreterControls/wrong-view",
+                "TestPhase41UnitFileInterpreterControls/wrong-release-provenance",
+                "TestPhase41UnitFileInterpreterControls/early-release",
+                "TestPhase41UnitFileInterpreterControls/double-release",
+                "TestPhase41UnitFileInterpreterControls/missing-release",
+                "TestPhase41UnitFileInterpreterControls/post-release-view",
+                "TestPhase41UnitFileInterpreterControls/output-before-release",
+                "TestPhase41UnitFileInterpreterControls/implicit-unit-output",
+                "TestPhase41UnitFileInterpreterControls/extra-call",
+                "TestPhase41UnitFileInterpreterControls/missing-callee",
+                "TestPhase41UnitFileInterpreterControls/forged-result-identity",
+                "TestPhase41UnitFileInterpreterControls/entry-branch",
+                "TestPhase41UnitFileInterpreterControls/entry-loop",
+                "TestPhase41UnitFileInterpreterControls/hidden-direct-write",
+                "TestPhase41UnitFileInterpreterControls/hidden-transitive-write",
+                "TestPhase41UnitFileInterpreterControls/hidden-resource-effect/acquire",
+                "TestPhase41UnitFileInterpreterControls/hidden-resource-effect/borrow",
+                "TestPhase41UnitFileInterpreterControls/hidden-resource-effect/release",
+                "TestPhase41UnitFileInterpreterControls/hidden-untaken-branch/true-arm",
+                "TestPhase41UnitFileInterpreterControls/hidden-untaken-branch/false-arm",
+                "TestPhase41UnitFileInterpreterControls/closure-cycle",
+                "TestPhase41UnitFileInterpreterControls/closure-work-exact",
+                "TestPhase41UnitFileInterpreterControls/closure-work-over",
+                "TestPhase41UnitFileInterpreterControls/malformed-before-clone",
+                "TestPhase41UnitFileInterpreterControls/renamed-fields"
+              ]
+            },
+            {
+              "name": "TestPhase40ProductInterpreterOwnerControls",
+              "completed": [
+                "TestPhase40ProductInterpreterOwnerControls",
+                "TestPhase40ProductInterpreterOwnerControls/valid-route",
+                "TestPhase40ProductInterpreterOwnerControls/early-release",
+                "TestPhase40ProductInterpreterOwnerControls/double-release",
+                "TestPhase40ProductInterpreterOwnerControls/missing-release",
+                "TestPhase40ProductInterpreterOwnerControls/projection-after-release",
+                "TestPhase40ProductInterpreterOwnerControls/forged-product-identity",
+                "TestPhase40ProductInterpreterOwnerControls/forged-field-mapping",
+                "TestPhase40ProductInterpreterOwnerControls/wrong-view-owner",
+                "TestPhase40ProductInterpreterOwnerControls/authority-escape",
+                "TestPhase40ProductInterpreterOwnerControls/unsupported-interleaving",
+                "TestPhase40ProductInterpreterOwnerControls/pure-product-not-file-authority",
+                "TestPhase40ProductInterpreterOwnerControls/Unit-entry-refused",
+                "TestPhase40ProductInterpreterOwnerControls/product-parameter-refused",
+                "TestPhase40ProductInterpreterOwnerControls/route-guard-fault-reached",
+                "TestPhase40ProductInterpreterOwnerControls/concurrent-independent-file-runs"
+              ]
+            }
+          ]
+        },
+        {
+          "package": "./internal/compiler/cgen",
+          "import_path": "github.com/szTheory/schway/internal/compiler/cgen",
+          "roots": [
+            {
+              "name": "TestPhase41UnitFileEmitterControls",
+              "completed": [
+                "TestPhase41UnitFileEmitterControls",
+                "TestPhase41UnitFileEmitterControls/clean",
+                "TestPhase41UnitFileEmitterControls/forged-unit",
+                "TestPhase41UnitFileEmitterControls/forged-product-identity",
+                "TestPhase41UnitFileEmitterControls/forged-imported-type",
+                "TestPhase41UnitFileEmitterControls/authority-bearing-result",
+                "TestPhase41UnitFileEmitterControls/wrong-projection-source",
+                "TestPhase41UnitFileEmitterControls/non-u64-projection",
+                "TestPhase41UnitFileEmitterControls/wrong-owner",
+                "TestPhase41UnitFileEmitterControls/wrong-view",
+                "TestPhase41UnitFileEmitterControls/wrong-release-provenance",
+                "TestPhase41UnitFileEmitterControls/early-release",
+                "TestPhase41UnitFileEmitterControls/double-release",
+                "TestPhase41UnitFileEmitterControls/missing-release",
+                "TestPhase41UnitFileEmitterControls/post-release-view",
+                "TestPhase41UnitFileEmitterControls/output-before-release",
+                "TestPhase41UnitFileEmitterControls/implicit-unit-output",
+                "TestPhase41UnitFileEmitterControls/extra-call",
+                "TestPhase41UnitFileEmitterControls/missing-callee",
+                "TestPhase41UnitFileEmitterControls/forged-result-identity",
+                "TestPhase41UnitFileEmitterControls/entry-branch",
+                "TestPhase41UnitFileEmitterControls/entry-loop",
+                "TestPhase41UnitFileEmitterControls/hidden-direct-write",
+                "TestPhase41UnitFileEmitterControls/hidden-transitive-write",
+                "TestPhase41UnitFileEmitterControls/hidden-resource-effect/acquire",
+                "TestPhase41UnitFileEmitterControls/hidden-resource-effect/borrow",
+                "TestPhase41UnitFileEmitterControls/hidden-resource-effect/release",
+                "TestPhase41UnitFileEmitterControls/hidden-untaken-branch/true-arm",
+                "TestPhase41UnitFileEmitterControls/hidden-untaken-branch/false-arm",
+                "TestPhase41UnitFileEmitterControls/closure-cycle",
+                "TestPhase41UnitFileEmitterControls/closure-work-exact",
+                "TestPhase41UnitFileEmitterControls/closure-work-over",
+                "TestPhase41UnitFileEmitterControls/malformed-before-clone",
+                "TestPhase41UnitFileEmitterControls/renamed-fields"
+              ]
+            },
+            {
+              "name": "TestPhase40ProductEmitterOwnerControls",
+              "completed": [
+                "TestPhase40ProductEmitterOwnerControls",
+                "TestPhase40ProductEmitterOwnerControls/valid-route",
+                "TestPhase40ProductEmitterOwnerControls/early-release",
+                "TestPhase40ProductEmitterOwnerControls/double-release",
+                "TestPhase40ProductEmitterOwnerControls/missing-release",
+                "TestPhase40ProductEmitterOwnerControls/projection-after-release",
+                "TestPhase40ProductEmitterOwnerControls/forged-product-identity",
+                "TestPhase40ProductEmitterOwnerControls/forged-field-mapping",
+                "TestPhase40ProductEmitterOwnerControls/wrong-view-owner",
+                "TestPhase40ProductEmitterOwnerControls/authority-escape",
+                "TestPhase40ProductEmitterOwnerControls/unsupported-interleaving",
+                "TestPhase40ProductEmitterOwnerControls/pure-product-not-file-authority",
+                "TestPhase40ProductEmitterOwnerControls/Unit-entry-refused",
+                "TestPhase40ProductEmitterOwnerControls/product-parameter-refused",
+                "TestPhase40ProductEmitterOwnerControls/route-guard-fault-reached"
+              ]
+            }
+          ]
+        }
+      ],
+      "source_files": [
+        "internal/compiler/pathoracle/pathoracle.go",
+        "internal/compiler/pathoracle/export_test.go",
+        "internal/compiler/pathoracle/pathoracle_phase40_product_test.go",
+        "internal/compiler/pathoracle/pathoracle_phase41_unit_internal_test.go",
+        "internal/compiler/interp/interp.go",
+        "internal/compiler/interp/product_admission.go",
+        "internal/compiler/interp/export_test.go",
+        "internal/compiler/interp/interp_phase40_owner_controls_internal_test.go",
+        "internal/compiler/interp/interp_phase41_unit_internal_test.go",
+        "internal/compiler/cgen/cgen.go",
+        "internal/compiler/cgen/product_admission.go",
+        "internal/compiler/cgen/cgen_program.go",
+        "internal/compiler/cgen/export_test.go",
+        "internal/compiler/cgen/cgen_phase40_product_test.go",
+        "internal/compiler/cgen/cgen_phase41_unit_internal_test.go",
+        "scripts/verify-phase41.sh",
+        "testdata/phase41/required-subjects.json"
+      ]
+    }
   }
 }

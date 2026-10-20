@@ -8,13 +8,14 @@ import (
 	"github.com/szTheory/schway/internal/compiler/core"
 )
 
-func validateLocalProductFactsWithLimit(program core.Program, rawCells, forcedLimit int) (core.ProductWorkMeter, error) {
-	limit := core.ProductWorkLimit(rawCells)
+func validateLocalProductFactsWithLimit(program core.Program, rawCells, closureCells, forcedLimit int) (core.ProductWorkMeter, error) {
+	reservedCells := rawCells + closureCells
+	limit := core.ProductWorkLimit(reservedCells)
 	if forcedLimit > 0 {
 		limit = forcedLimit
 	}
 	work := core.NewProductWorkMeter(limit)
-	if !work.Observe(rawCells) {
+	if !work.Observe(reservedCells) {
 		return work, fmt.Errorf("cgen.product_limit: raw product pass exceeds the charged-work bound")
 	}
 	limitError := func() (core.ProductWorkMeter, error) {

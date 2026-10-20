@@ -17,11 +17,11 @@ func SetPhase40ProductGuardFaultsForTest(bypassCore, disableLocal bool) (restore
 // ProductWorkAdmissionObservedForTest reports only the independent local
 // admission pass, before Run's interpreter indexes and executes products.
 func ProductWorkAdmissionObservedForTest(program core.Program) int {
-	rawCells := 0
-	if err := preflightProductFacts(program, &rawCells); err != nil {
+	rawCells, closureCells := 0, 0
+	if err := preflightProductFacts(program, &rawCells, &closureCells); err != nil {
 		return 0
 	}
-	work, _ := validateLocalProductFactsWithLimit(program, rawCells, 0)
+	work, _ := validateLocalProductFactsWithLimit(program, rawCells, closureCells, 0)
 	return work.Observed()
 }
 
@@ -29,7 +29,7 @@ func ProductWorkAdmissionObservedForTest(program core.Program) int {
 // admission boundary.
 func RawProductCellsForTest(program core.Program) (int, error) {
 	var cells int
-	if err := preflightProductFacts(program, &cells); err != nil {
+	if err := preflightProductFacts(program, &cells, nil); err != nil {
 		return cells, err
 	}
 	return cells, nil

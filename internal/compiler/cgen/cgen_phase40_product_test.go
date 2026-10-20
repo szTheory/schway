@@ -265,7 +265,7 @@ func TestPhase40ProductEmitterOwnerControls(t *testing.T) {
 					"wrong-view-owner":          "operation sources, targets or order do not form the acquire-view-call-release-return path",
 					"authority-escape":          "operation sources, targets or order do not form the acquire-view-call-release-return path",
 					"unsupported-interleaving":  "entry operation count is outside the bounded owner route",
-					"Unit-entry-refused":        "entry is not a bounded PathToken-to-U64 owner body",
+					"Unit-entry-refused":        "entry does not complete with Unit",
 					"product-parameter-refused": "entry is not a bounded PathToken-to-U64 owner body",
 				}[child]
 				if err == nil || !strings.HasSuffix(err.Error(), wantSuffix) {

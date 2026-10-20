@@ -114,11 +114,11 @@ func EmitProgramForTest(program core.Program) (string, error) {
 // ProductWorkAdmissionObservedForTest reports only the local admission pass,
 // allowing a caller test to prove that emission also reserves its own visits.
 func ProductWorkAdmissionObservedForTest(program core.Program) int {
-	rawCells := 0
-	if err := preflightProductFacts(program, &rawCells); err != nil {
+	rawCells, closureCells := 0, 0
+	if err := preflightProductFacts(program, &rawCells, &closureCells); err != nil {
 		return 0
 	}
-	work, _ := validateLocalProductFactsWithLimit(program, rawCells, 0)
+	work, _ := validateLocalProductFactsWithLimit(program, rawCells, closureCells, 0)
 	return work.Observed()
 }
 
@@ -126,7 +126,7 @@ func ProductWorkAdmissionObservedForTest(program core.Program) int {
 // refuses at the same pre-clone boundary as the public emitter.
 func RawProductCellsForTest(program core.Program) (int, error) {
 	var cells int
-	if err := preflightProductFacts(program, &cells); err != nil {
+	if err := preflightProductFacts(program, &cells, nil); err != nil {
 		return cells, err
 	}
 	return cells, nil

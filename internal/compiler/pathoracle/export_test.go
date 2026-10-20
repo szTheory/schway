@@ -55,6 +55,6 @@ func Phase40ProductWorkObservedForTest() int { return phase40ProductWorkObserved
 // RawProductCellsForTest returns the production raw preflight count.
 func RawProductCellsForTest(program core.Program) (int, string) {
 	var cells int
-	code := preflightProductFacts(program, &cells)
+	code := preflightProductFacts(program, &cells, nil)
 	return cells, code
 }

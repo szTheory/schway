@@ -754,11 +754,11 @@ func runFileApplicationWithProbe(program core.Program, functionName, path string
 	if !ok {
 		return ApplicationResult{}, fmt.Errorf("function %q is absent from checked core", functionName)
 	}
-	rawProductCells := 0
-	if err := preflightProductFacts(program, &rawProductCells); err != nil {
+	rawProductCells, closureCells := 0, 0
+	if err := preflightProductFacts(program, &rawProductCells, &closureCells); err != nil {
 		return ApplicationResult{}, err
 	}
-	productWork, err := validateLocalProductFactsWithLimit(program, rawProductCells, phase40ProductWorkLimitForTest)
+	productWork, err := validateLocalProductFactsWithLimit(program, rawProductCells, closureCells, phase40ProductWorkLimitForTest)
 	if err != nil {
 		return ApplicationResult{}, err
 	}
@@ -816,12 +816,19 @@ func runFileApplicationWithProbe(program core.Program, functionName, path string
 }
 
 func validateFileApplicationEntry(program core.Program, function core.Function) (string, error) {
-	rawProductCells := 0
-	if err := preflightProductFacts(program, &rawProductCells); err != nil {
+	phase40ProductWorkObservedForTest = 0
+	work := core.NewProductWorkMeter(0)
+	defer func() { phase40ProductWorkObservedForTest = work.Observed() }()
+	rawProductCells, closureCells := 0, 0
+	if err := preflightProductFacts(program, &rawProductCells, &closureCells); err != nil {
 		return "", err
 	}
-	work := core.NewProductWorkMeter(core.ProductWorkLimit(rawProductCells))
-	if !work.Observe(rawProductCells) {
+	limit := core.ProductWorkLimit(rawProductCells + closureCells)
+	if phase40ProductWorkLimitForTest > 0 {
+		limit = phase40ProductWorkLimitForTest
+	}
+	work = core.NewProductWorkMeter(limit)
+	if !work.Observe(rawProductCells + closureCells) {
 		return "", fmt.Errorf("interp.product_limit: raw product pass exceeds the charged-work bound")
 	}
 	index, err := buildInterpreterProductRouteIndex(program, &work)
@@ -1051,9 +1058,14 @@ func validateFileApplicationUnitEntryIndexed(program core.Program, function core
 		byID[program.Functions[i].ID] = &program.Functions[i]
 	}
 	visited, active := map[string]bool{}, map[string]bool{}
+	closureWorkExceeded := false
 	var visit func(string) bool
 	visit = func(id string) bool {
-		if !work.Observe(1) || active[id] {
+		if !work.Observe(1) {
+			closureWorkExceeded = true
+			return false
+		}
+		if active[id] {
 			return false
 		}
 		if visited[id] {
@@ -1065,12 +1077,22 @@ func validateFileApplicationUnitEntryIndexed(program core.Program, function core
 		}
 		active[id] = true
 		for _, op := range function.Linear.Operations {
+			if !work.Observe(1) {
+				closureWorkExceeded = true
+				delete(active, id)
+				return false
+			}
 			switch op.Kind {
 			case core.OpWriteU64, core.OpWriteText, core.OpWriteNewline, core.OpForeignCall, core.OpRelease:
 				delete(active, id)
 				return false
 			case core.OpCall:
-				if !work.Observe(1) || !visit(op.CalleeID) {
+				if !work.Observe(1) {
+					closureWorkExceeded = true
+					delete(active, id)
+					return false
+				}
+				if !visit(op.CalleeID) {
 					delete(active, id)
 					return false
 				}
@@ -1081,6 +1103,9 @@ func validateFileApplicationUnitEntryIndexed(program core.Program, function core
 		return true
 	}
 	if !visit(callee.ID) {
+		if closureWorkExceeded {
+			return "", fmt.Errorf("interp.product_limit: Unit owner helper closure exceeds the charged-work bound")
+		}
 		return fail("reachable pre-release helper closure contains output/resource effects or a recursive/unresolved call")
 	}
 	return acquire.ID, nil
@@ -1503,8 +1528,8 @@ func frameLiveResourcePlaces(f *frame) []string {
 
 func Run(program core.Program, functionName, input string) (Execution, error) {
 	phase40ProductWorkObservedForTest = 0
-	rawProductCells := 0
-	if err := preflightProductFacts(program, &rawProductCells); err != nil {
+	rawProductCells, closureCells := 0, 0
+	if err := preflightProductFacts(program, &rawProductCells, &closureCells); err != nil {
 		return Execution{}, err
 	}
 	var productWork *core.ProductWorkMeter
@@ -1514,7 +1539,7 @@ func Run(program core.Program, functionName, input string) (Execution, error) {
 		}
 	}()
 	if !disablePhase40LocalProductAdmissionForTest {
-		work, err := validateLocalProductFactsWithLimit(program, rawProductCells, phase40ProductWorkLimitForTest)
+		work, err := validateLocalProductFactsWithLimit(program, rawProductCells, closureCells, phase40ProductWorkLimitForTest)
 		if err != nil {
 			phase40ProductWorkObservedForTest = work.Observed()
 			return Execution{}, err
@@ -1579,12 +1604,12 @@ var (
 // validateLocalProductFacts is filled by the interpreter's independent
 // product admission peer; the initial no-op keeps its test seam explicit.
 func validateLocalProductFacts(program core.Program) error {
-	_, err := validateLocalProductFactsWithLimit(program, 0, 0)
+	_, err := validateLocalProductFactsWithLimit(program, 0, 0, 0)
 	return err
 }
 
-func preflightProductFacts(program core.Program, rawCells *int) error {
-	cells, metadata, visits := 0, 0, 0
+func preflightProductFacts(program core.Program, rawCells, closureCells *int) error {
+	cells, metadata, visits, closureWork := 0, 0, 0, 0
 	addCell := func() bool {
 		if cells >= core.MaxProductRawCells || !core.ProductWorkWithin(core.MaxProductChargedWork, visits, 1) {
 			return false
@@ -1598,6 +1623,14 @@ func preflightProductFacts(program core.Program, rawCells *int) error {
 			return false
 		}
 		metadata += len(value)
+		return true
+	}
+	addClosureCell := func() bool {
+		if closureWork >= core.MaxProductRawCells || !core.ProductWorkWithin(core.MaxProductChargedWork, visits, 1) {
+			return false
+		}
+		closureWork++
+		visits++
 		return true
 	}
 	productRef := func(value string) bool { return strings.HasPrefix(value, "s1:") && strings.Contains(value, ":record:") }
@@ -1636,6 +1669,9 @@ func preflightProductFacts(program core.Program, rawCells *int) error {
 		}
 	}
 	for _, function := range program.Functions {
+		if !addClosureCell() {
+			return limit()
+		}
 		if productRef(function.Parameter.Type) && (!addCell() || !addMetadata(function.Parameter.Type)) {
 			return limit()
 		}
@@ -1644,6 +1680,16 @@ func preflightProductFacts(program core.Program, rawCells *int) error {
 		}
 		if function.Linear == nil {
 			continue
+		}
+		for range function.Linear.Blocks {
+			if !addClosureCell() {
+				return limit()
+			}
+		}
+		for range function.Linear.Edges {
+			if !addClosureCell() {
+				return limit()
+			}
 		}
 		for factIndex, fact := range function.Linear.Types {
 			if productRef(fact.Shape.Constructor) {
@@ -1657,6 +1703,9 @@ func preflightProductFacts(program core.Program, rawCells *int) error {
 			}
 		}
 		for _, operation := range function.Linear.Operations {
+			if !addClosureCell() {
+				return limit()
+			}
 			productPayload := operation.ProductID != "" || operation.ProductField != "" || len(operation.ProductFields) > 0
 			construct := operation.Kind == core.OpConstructProduct
 			project := operation.Kind == core.OpProjectProduct
@@ -1684,12 +1733,15 @@ func preflightProductFacts(program core.Program, rawCells *int) error {
 			}
 		}
 	}
-	workLimit := core.ProductWorkLimit(cells)
+	workLimit := core.ProductWorkLimit(cells + closureWork)
 	if !core.ProductWorkWithin(workLimit, 0, visits) {
 		return limit()
 	}
 	if rawCells != nil {
 		*rawCells = cells
+	}
+	if closureCells != nil {
+		*closureCells = closureWork
 	}
 	return nil
 }
@@ -2346,11 +2398,11 @@ func runProgramFrameStack(program core.Program, base frame, productWork ...*core
 		base.productWork = productWork[0]
 	}
 	if base.productWork == nil && !disablePhase40LocalProductAdmissionForTest && (len(program.ProductTypes) > 0 || len(program.TypeImports) > 0) {
-		rawProductCells := 0
-		if err := preflightProductFacts(program, &rawProductCells); err != nil {
+		rawProductCells, closureCells := 0, 0
+		if err := preflightProductFacts(program, &rawProductCells, &closureCells); err != nil {
 			return Execution{}, err
 		}
-		work, err := validateLocalProductFactsWithLimit(program, rawProductCells, 0)
+		work, err := validateLocalProductFactsWithLimit(program, rawProductCells, closureCells, 0)
 		if err != nil {
 			return Execution{}, err
 		}

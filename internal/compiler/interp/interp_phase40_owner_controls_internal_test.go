@@ -82,7 +82,7 @@ func TestPhase40ProductInterpreterOwnerControls(t *testing.T) {
 					"wrong-view-owner":          "file application borrow does not match the fixed FileBytes contract",
 					"authority-escape":          "file application does not return the FileBytes consumer result",
 					"unsupported-interleaving":  "file application requires the exact checked FileBytes entry shape",
-					"Unit-entry-refused":        "file application requires the checked root PathToken-to-U64 main entry",
+					"Unit-entry-refused":        "file Unit application does not complete with Unit",
 					"product-parameter-refused": "file application requires the checked root PathToken-to-U64 main entry",
 				}[child]
 				if directErr.Error() != wantMessage {

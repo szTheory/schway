@@ -651,7 +651,7 @@ func emitProgramWithShell(program core.Program, shell programEntryShell, executi
 	var work *core.ProductWorkMeter
 	if len(productWork) > 0 {
 		work = productWork[0]
-	} else if err := preflightProductFacts(program, nil); err != nil {
+	} else if err := preflightProductFacts(program, nil, nil); err != nil {
 		return "", err
 	}
 	_ = executionJSON
@@ -3745,6 +3745,9 @@ func validateFileBytesUnitOwnerFunction(function core.Function) error {
 }
 
 func validateFileBytesUnitOwnerProgram(program core.Program, function core.Function, productIndex cgenProductEmissionIndex, work *core.ProductWorkMeter) error {
+	if work != nil && function.Linear != nil && !work.Observe(len(function.Linear.Operations)) {
+		return fmt.Errorf("cgen.product_limit: Unit owner route operations exceed the charged-work bound")
+	}
 	if err := validateFileBytesUnitOwnerFunction(function); err != nil {
 		return err
 	}
@@ -3801,9 +3804,14 @@ func validateFileBytesUnitOwnerProgram(program core.Program, function core.Funct
 		byID[program.Functions[index].ID] = &program.Functions[index]
 	}
 	visited, active := map[string]bool{}, map[string]bool{}
+	closureWorkExceeded := false
 	var visit func(string) bool
 	visit = func(id string) bool {
-		if work != nil && !work.Observe(1) || active[id] {
+		if work != nil && !work.Observe(1) {
+			closureWorkExceeded = true
+			return false
+		}
+		if active[id] {
 			return false
 		}
 		if visited[id] {
@@ -3815,12 +3823,22 @@ func validateFileBytesUnitOwnerProgram(program core.Program, function core.Funct
 		}
 		active[id] = true
 		for _, op := range function.Linear.Operations {
+			if work != nil && !work.Observe(1) {
+				closureWorkExceeded = true
+				delete(active, id)
+				return false
+			}
 			switch op.Kind {
 			case core.OpWriteU64, core.OpWriteText, core.OpWriteNewline, core.OpForeignCall, core.OpRelease:
 				delete(active, id)
 				return false
 			case core.OpCall:
-				if work != nil && !work.Observe(1) || !visit(op.CalleeID) {
+				if work != nil && !work.Observe(1) {
+					closureWorkExceeded = true
+					delete(active, id)
+					return false
+				}
+				if !visit(op.CalleeID) {
 					delete(active, id)
 					return false
 				}
@@ -3831,6 +3849,9 @@ func validateFileBytesUnitOwnerProgram(program core.Program, function core.Funct
 		return true
 	}
 	if !visit(callee.ID) {
+		if closureWorkExceeded {
+			return fmt.Errorf("cgen.product_limit: Unit owner helper closure exceeds the charged-work bound")
+		}
 		return fmt.Errorf("function %q: reachable pre-release helper closure contains output/resource effects or a recursive/unresolved call", function.ID)
 	}
 	return nil

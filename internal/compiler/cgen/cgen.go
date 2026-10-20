@@ -110,13 +110,13 @@ func wrongPayloadSlot(dataType core.DataType, payloadFieldBySource map[string]st
 
 func Emit(program core.Program) (string, error) {
 	phase40ProductWorkObservedForTest = 0
-	rawProductCells := 0
-	if err := preflightProductFacts(program, &rawProductCells); err != nil {
+	rawProductCells, closureCells := 0, 0
+	if err := preflightProductFacts(program, &rawProductCells, &closureCells); err != nil {
 		return "", err
 	}
 	var work *core.ProductWorkMeter
 	if !disablePhase40LocalProductAdmissionForTest {
-		admitted, err := validateLocalProductFactsWithLimit(program, rawProductCells, phase40ProductWorkLimitForTest)
+		admitted, err := validateLocalProductFactsWithLimit(program, rawProductCells, closureCells, phase40ProductWorkLimitForTest)
 		if err != nil {
 			phase40ProductWorkObservedForTest = admitted.Observed()
 			return "", err
@@ -148,13 +148,13 @@ func Emit(program core.Program) (string, error) {
 // emitter owns the execution document contract at the child-process boundary.
 func EmitNative(program core.Program) (string, error) {
 	phase40ProductWorkObservedForTest = 0
-	rawProductCells := 0
-	if err := preflightProductFacts(program, &rawProductCells); err != nil {
+	rawProductCells, closureCells := 0, 0
+	if err := preflightProductFacts(program, &rawProductCells, &closureCells); err != nil {
 		return "", err
 	}
 	var work *core.ProductWorkMeter
 	if !disablePhase40LocalProductAdmissionForTest {
-		admitted, err := validateLocalProductFactsWithLimit(program, rawProductCells, phase40ProductWorkLimitForTest)
+		admitted, err := validateLocalProductFactsWithLimit(program, rawProductCells, closureCells, phase40ProductWorkLimitForTest)
 		if err != nil {
 			phase40ProductWorkObservedForTest = admitted.Observed()
 			return "", err
@@ -187,13 +187,13 @@ func EmitNative(program core.Program) (string, error) {
 // boundary instead of an execution-document boundary.
 func EmitApplication(program core.Program) (string, error) {
 	phase40ProductWorkObservedForTest = 0
-	rawProductCells := 0
-	if err := preflightProductFacts(program, &rawProductCells); err != nil {
+	rawProductCells, closureCells := 0, 0
+	if err := preflightProductFacts(program, &rawProductCells, &closureCells); err != nil {
 		return "", err
 	}
 	var work *core.ProductWorkMeter
 	if !disablePhase40LocalProductAdmissionForTest {
-		admitted, err := validateLocalProductFactsWithLimit(program, rawProductCells, phase40ProductWorkLimitForTest)
+		admitted, err := validateLocalProductFactsWithLimit(program, rawProductCells, closureCells, phase40ProductWorkLimitForTest)
 		if err != nil {
 			phase40ProductWorkObservedForTest = admitted.Observed()
 			return "", err
@@ -234,12 +234,12 @@ var (
 // validateLocalProductFacts is filled by the C emitter's independent product
 // admission peer; the initial no-op keeps its test seam explicit.
 func validateLocalProductFacts(program core.Program) error {
-	_, err := validateLocalProductFactsWithLimit(program, 0, 0)
+	_, err := validateLocalProductFactsWithLimit(program, 0, 0, 0)
 	return err
 }
 
-func preflightProductFacts(program core.Program, rawCells *int) error {
-	cells, metadata, visits := 0, 0, 0
+func preflightProductFacts(program core.Program, rawCells, closureCells *int) error {
+	cells, metadata, visits, closureWork := 0, 0, 0, 0
 	addCell := func() bool {
 		if cells >= core.MaxProductRawCells || !core.ProductWorkWithin(core.MaxProductChargedWork, visits, 1) {
 			return false
@@ -253,6 +253,14 @@ func preflightProductFacts(program core.Program, rawCells *int) error {
 			return false
 		}
 		metadata += len(value)
+		return true
+	}
+	addClosureCell := func() bool {
+		if closureWork >= core.MaxProductRawCells || !core.ProductWorkWithin(core.MaxProductChargedWork, visits, 1) {
+			return false
+		}
+		closureWork++
+		visits++
 		return true
 	}
 	productRef := func(value string) bool { return strings.HasPrefix(value, "s1:") && strings.Contains(value, ":record:") }
@@ -291,6 +299,9 @@ func preflightProductFacts(program core.Program, rawCells *int) error {
 		}
 	}
 	for _, function := range program.Functions {
+		if !addClosureCell() {
+			return limit()
+		}
 		if productRef(function.Parameter.Type) && (!addCell() || !addMetadata(function.Parameter.Type)) {
 			return limit()
 		}
@@ -299,6 +310,16 @@ func preflightProductFacts(program core.Program, rawCells *int) error {
 		}
 		if function.Linear == nil {
 			continue
+		}
+		for range function.Linear.Blocks {
+			if !addClosureCell() {
+				return limit()
+			}
+		}
+		for range function.Linear.Edges {
+			if !addClosureCell() {
+				return limit()
+			}
 		}
 		for factIndex, fact := range function.Linear.Types {
 			if productRef(fact.Shape.Constructor) {
@@ -312,6 +333,9 @@ func preflightProductFacts(program core.Program, rawCells *int) error {
 			}
 		}
 		for _, operation := range function.Linear.Operations {
+			if !addClosureCell() {
+				return limit()
+			}
 			productPayload := operation.ProductID != "" || operation.ProductField != "" || len(operation.ProductFields) > 0
 			construct := operation.Kind == core.OpConstructProduct
 			project := operation.Kind == core.OpProjectProduct
@@ -339,12 +363,15 @@ func preflightProductFacts(program core.Program, rawCells *int) error {
 			}
 		}
 	}
-	workLimit := core.ProductWorkLimit(cells)
+	workLimit := core.ProductWorkLimit(cells + closureWork)
 	if !core.ProductWorkWithin(workLimit, 0, visits) {
 		return limit()
 	}
 	if rawCells != nil {
 		*rawCells = cells
+	}
+	if closureCells != nil {
+		*closureCells = closureWork
 	}
 	return nil
 }

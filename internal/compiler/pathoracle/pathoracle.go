@@ -71,16 +71,16 @@ func ValidateLocalOwnerPaths(program core.Program) error {
 	phase40ProductWorkObservedForTest = 0
 	work := core.NewProductWorkMeter(0)
 	defer func() { phase40ProductWorkObservedForTest = work.Observed() }()
-	rawProductCells := 0
-	if detail := preflightProductFacts(program, &rawProductCells); detail != "" {
+	rawProductCells, closureCells := 0, 0
+	if detail := preflightProductFacts(program, &rawProductCells, &closureCells); detail != "" {
 		return fmt.Errorf("pathoracle.product_limit: %s", detail)
 	}
-	limit := core.ProductWorkLimit(rawProductCells)
+	limit := core.ProductWorkLimit(rawProductCells + closureCells)
 	if phase40ProductWorkLimitForTest > 0 {
 		limit = phase40ProductWorkLimitForTest
 	}
 	work = core.NewProductWorkMeter(limit)
-	if !work.Observe(rawProductCells) {
+	if !work.Observe(rawProductCells + closureCells) {
 		return fmt.Errorf("pathoracle.product_limit: charged raw product cells exceed the work reservation")
 	}
 	productIndex := pathProductIndex{}
@@ -199,8 +199,8 @@ func ValidateLocalOwnerPaths(program core.Program) error {
 	return nil
 }
 
-func preflightProductFacts(program core.Program, rawCells *int) string {
-	cells, metadata, visits := 0, 0, 0
+func preflightProductFacts(program core.Program, rawCells, closureCells *int) string {
+	cells, metadata, visits, closureWork := 0, 0, 0, 0
 	addCell := func() bool {
 		if cells >= core.MaxProductRawCells || !core.ProductWorkWithin(core.MaxProductChargedWork, visits, 1) {
 			return false
@@ -214,6 +214,14 @@ func preflightProductFacts(program core.Program, rawCells *int) string {
 			return false
 		}
 		metadata += len(value)
+		return true
+	}
+	addClosureCell := func() bool {
+		if closureWork >= core.MaxProductRawCells || !core.ProductWorkWithin(core.MaxProductChargedWork, visits, 1) {
+			return false
+		}
+		closureWork++
+		visits++
 		return true
 	}
 	productRef := func(value string) bool { return strings.HasPrefix(value, "s1:") && strings.Contains(value, ":record:") }
@@ -249,6 +257,9 @@ func preflightProductFacts(program core.Program, rawCells *int) string {
 		}
 	}
 	for _, function := range program.Functions {
+		if !addClosureCell() {
+			return "raw product metadata or cells exceed the bound"
+		}
 		if productRef(function.Parameter.Type) && (!addCell() || !addMetadata(function.Parameter.Type)) {
 			return "raw product metadata or cells exceed the bound"
 		}
@@ -257,6 +268,16 @@ func preflightProductFacts(program core.Program, rawCells *int) string {
 		}
 		if function.Linear == nil {
 			continue
+		}
+		for range function.Linear.Blocks {
+			if !addClosureCell() {
+				return "raw product metadata or cells exceed the bound"
+			}
+		}
+		for range function.Linear.Edges {
+			if !addClosureCell() {
+				return "raw product metadata or cells exceed the bound"
+			}
 		}
 		for factIndex, fact := range function.Linear.Types {
 			if productRef(fact.Shape.Constructor) {
@@ -270,6 +291,9 @@ func preflightProductFacts(program core.Program, rawCells *int) string {
 			}
 		}
 		for _, operation := range function.Linear.Operations {
+			if !addClosureCell() {
+				return "raw product metadata or cells exceed the bound"
+			}
 			productPayload := operation.ProductID != "" || operation.ProductField != "" || len(operation.ProductFields) > 0
 			construct := operation.Kind == core.OpConstructProduct
 			project := operation.Kind == core.OpProjectProduct
@@ -297,12 +321,15 @@ func preflightProductFacts(program core.Program, rawCells *int) string {
 			}
 		}
 	}
-	limit := core.ProductWorkLimit(cells)
+	limit := core.ProductWorkLimit(cells + closureWork)
 	if !core.ProductWorkWithin(limit, 0, visits) {
 		return "product validation work exceeds the bound"
 	}
 	if rawCells != nil {
 		*rawCells = cells
+	}
+	if closureCells != nil {
+		*closureCells = closureWork
 	}
 	return ""
 }
@@ -2238,12 +2265,19 @@ func fileBytesOwnerContract(contract *core.ForeignOperationContract) bool {
 // the result of exactly one trailing U64 -> U64 entry-module call is returned
 // (D-16). Any other order, count or source is refused.
 func ValidateFileBytesOwnerPaths(program core.Program) error {
-	rawProductCells := 0
-	if detail := preflightProductFacts(program, &rawProductCells); detail != "" {
+	phase40ProductWorkObservedForTest = 0
+	work := core.NewProductWorkMeter(0)
+	defer func() { phase40ProductWorkObservedForTest = work.Observed() }()
+	rawProductCells, closureCells := 0, 0
+	if detail := preflightProductFacts(program, &rawProductCells, &closureCells); detail != "" {
 		return fmt.Errorf("pathoracle.product_limit: %s", detail)
 	}
-	work := core.NewProductWorkMeter(core.ProductWorkLimit(rawProductCells))
-	if !work.Observe(rawProductCells) {
+	limit := core.ProductWorkLimit(rawProductCells + closureCells)
+	if phase40ProductWorkLimitForTest > 0 {
+		limit = phase40ProductWorkLimitForTest
+	}
+	work = core.NewProductWorkMeter(limit)
+	if !work.Observe(rawProductCells + closureCells) {
 		return fmt.Errorf("pathoracle.product_limit: charged raw product cells exceed the work reservation")
 	}
 	productIndex, err := buildPathProductIndex(program, &work)
@@ -2629,9 +2663,14 @@ func validateFileBytesUnitOwnerFunction(program core.Program, function core.Func
 		byID[program.Functions[index].ID] = &program.Functions[index]
 	}
 	visited, active := map[string]bool{}, map[string]bool{}
+	closureWorkExceeded := false
 	var visit func(string) bool
 	visit = func(id string) bool {
-		if !work.Observe(1) || active[id] {
+		if !work.Observe(1) {
+			closureWorkExceeded = true
+			return false
+		}
+		if active[id] {
 			return false
 		}
 		if visited[id] {
@@ -2643,12 +2682,22 @@ func validateFileBytesUnitOwnerFunction(program core.Program, function core.Func
 		}
 		active[id] = true
 		for _, op := range function.Linear.Operations {
+			if !work.Observe(1) {
+				closureWorkExceeded = true
+				delete(active, id)
+				return false
+			}
 			switch op.Kind {
 			case core.OpWriteU64, core.OpWriteText, core.OpWriteNewline, core.OpForeignCall, core.OpRelease:
 				delete(active, id)
 				return false
 			case core.OpCall:
-				if !work.Observe(1) || !visit(op.CalleeID) {
+				if !work.Observe(1) {
+					closureWorkExceeded = true
+					delete(active, id)
+					return false
+				}
+				if !visit(op.CalleeID) {
 					delete(active, id)
 					return false
 				}
@@ -2659,6 +2708,9 @@ func validateFileBytesUnitOwnerFunction(program core.Program, function core.Func
 		return true
 	}
 	if !visit(callee.ID) {
+		if closureWorkExceeded {
+			return fmt.Errorf("pathoracle.product_limit: Unit owner helper closure exceeded the charged-work bound")
+		}
 		return fail("file_bytes_owner_effect_closure", "reachable pre-release helper performs output/resource effects or has a recursive/unresolved call")
 	}
 	return nil

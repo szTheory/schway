@@ -106,6 +106,21 @@ while [ "$package_index" -le "$package_count" ]; do
 			import_path=github.com/szTheory/schway/internal/compiler/originvalidate
 			roots='TestPhase41UnitFileOwnerOriginControls TestPhase40ProductOriginAndOwnerControls'
 			;;
+		41-02-03:1)
+			package=./internal/compiler/pathoracle
+			import_path=github.com/szTheory/schway/internal/compiler/pathoracle
+			roots='TestPhase41UnitFileOwnerPaths TestPhase40ProductFileOwnerPaths'
+			;;
+		41-02-03:2)
+			package=./internal/compiler/interp
+			import_path=github.com/szTheory/schway/internal/compiler/interp
+			roots='TestPhase41UnitFileInterpreterControls TestPhase40ProductInterpreterOwnerControls'
+			;;
+		41-02-03:3)
+			package=./internal/compiler/cgen
+			import_path=github.com/szTheory/schway/internal/compiler/cgen
+			roots='TestPhase41UnitFileEmitterControls TestPhase40ProductEmitterOwnerControls'
+			;;
 		*) fail "fixed task/package mapping is incomplete for $task package $package_index" ;;
 	esac
 
