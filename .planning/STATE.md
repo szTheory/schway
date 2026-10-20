@@ -5,16 +5,16 @@ milestone_name: Composable Byte Scans and File Utilities
 current_phase: 39
 current_phase_name: Scalar longest_line
 status: executing
-stopped_at: M008 active; Phase 39 planned and checked; next $gsd-execute-phase 39
-last_updated: "2026-10-20T00:06:08.428Z"
+stopped_at: Completed 39-01-PLAN.md
+last_updated: "2026-10-20T00:22:15.207Z"
 last_activity: 2026-10-19
-last_activity_desc: "Phase 39 planned: two plans independently checked; execution not started"
-state_head: 1c79eea6f2c6cdd60dd1738bc2e2ff4b3075bfeb
+last_activity_desc: Phase 39 execution started
+state_head: e90e27c948ba04d70f16ecc351fa89aa225c8876
 progress:
   total_phases: 4
   completed_phases: 0
   total_plans: 2
-  completed_plans: 0
+  completed_plans: 1
   percent: 0
 ---
 
@@ -56,7 +56,7 @@ See: .planning/PROJECT.md (updated 2026-10-19)
 **Core value:** Give AI agents and human reviewers the shortest reliable path
 from intent to sound, reproducible evidence without wasting iteration time or
 hiding runtime costs.
-**Current focus:** M008 active; Phase 39 scalar longest_line planned and independently checked; ready to execute
+**Current focus:** Phase 39 — Scalar longest_line
 
 M007 closes EVD-17 with retained39305431405/1 receipts at1058d299/D096. Earlier M006 receipts retain their historical scope; final closeout checks preserve the M007 binding.
 
@@ -124,10 +124,10 @@ plans.
 
 ## Current Position
 
-Phase: 39 (Scalar longest_line) — READY TO EXECUTE
-Plan: Not started
+Phase: 39 (Scalar longest_line) — EXECUTING
+Plan: 2 of 2
 Status: Ready to execute
-Last activity: 2026-10-19 — Phase 39 planned: two plans independently checked; execution not started
+Last activity: 2026-10-19 — Phase 39 execution started
 
 ## M008 activation — 2026-10-19
 
@@ -659,6 +659,7 @@ subset alone.
 | Phase 37.2 P04 | 22min | 3 tasks | 6 files |
 | Phase 37.2 P05 | 205min | 3 tasks | 13 files |
 | Phase 37.2 P04 | 15min | 3 tasks | 6 files |
+| Phase 39 P01 | 10 min | 3 tasks | 11 files |
 
 ## Accumulated Context
 
@@ -960,6 +961,8 @@ decision history; they no longer describe current status.
 - [Phase 37.1-close-gap-legacy-terminal-outcomes]: Native scalar defects use structured conformance; only the application shell selects application failure handling.
 - [Phase 37.1-close-gap-legacy-terminal-outcomes]: Counted reason-byte emission preserves admitted valid UTF-8 while ordinary ASCII retains its existing path.
 - [Phase 37.1-close-gap-legacy-terminal-outcomes]: Compatibility amendments are limited to five exact source/core/old-C-bound path and route rows.
+- [Phase 39]: Keep longest_line counting in ordinary Schway source over the existing bounded unary file route.
+- [Phase 39]: Complete APP-15 in Plan 01; leave APP-16 to Plan 02 cap, error, and physical-cleanup evidence.
 
 ### Pending Todos
 
@@ -1243,9 +1246,9 @@ still has. Grade requirements against the tree, not the wiring diagram.
 
 ## Session Continuity
 
-Last session: 2026-10-20T00:06:08.402Z
-Stopped at: M008 active; Phase 39 planned and checked; next $gsd-execute-phase 39
-Resume file: .planning/phases/39-scalar-longest-line/39-01-PLAN.md
+Last session: 2026-10-20T00:22:15.181Z
+Stopped at: Completed 39-01-PLAN.md
+Resume file: None
 Next action: `$gsd-new-milestone` with fresh requirements. M007 is archived; preserve its receipt-bound phase/audit paths, two metadata limitations, six carried acknowledgments, config/cache/private sibling and immutable failed histories. No further remote action is authorized.
 
 Routing resolution — 2026-10-10 (historical; superseded by the M006 line above): the Phase 27 routing notes below describe M005 and are complete.
