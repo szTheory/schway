@@ -1,8 +1,8 @@
 ---
 phase: "40"
 slug: "shared-scanstats-and-product-types"
-status: draft
-threats_open: 2
+status: verified
+threats_open: 0
 asvs_level: 1
 created: "2026-10-20"
 ---
@@ -65,3 +65,11 @@ Original audit evidence is retained above. No risks accepted; phase advancement 
 Independent audit closes T-40-07: canonical call references are counted, all four wantedUnits passes reserve work, and C carries serialization totals instead of rescanning to size output. Actual measurements and exact/one-short controls substantiate the metered contract (42-product case:340 visits,356 limit). T-40-01 and the explicit T-40-SC registration remain closed.
 
 T-40-02 and its linked raw-cell claim T-40-15 remain open for one malformed-fact edge: productCallResultRef returns false for noncanonical/reordered TypeFact IDs without preflight rejecting them. A product TypeFact ID `x` plus OpCall TypeID `x` therefore omits call references and reaches clone/index before later semantic rejection. Reject malformed product fact IDs/table positions in each of five owning preflights, or count them with a bounded independent lookup. Direct malformed/reordered controls must prove pre-clone/pre-index refusal. No other remaining metering defect or unregistered flag was found. No risks accepted.
+
+## Security Audit — final closure, 2026-10-20
+
+**Current verdict: SECURED,17/17 declared threats closed;0 blocking or nonblocking open threats;ASVS1;no accepted risks.** The independent auditor inspected `bd362f5c` (residual implementation `45154f76`, RED `176de4a9`) and verified supplied logs:56 top-level passes across five packages, no failures/skips. Source inspection and supplied-log verification were read-only; this is not a fresh auditor test execution or full-suite/host-matrix claim.
+
+Each raw peer now rejects noncanonical, reordered or duplicate product TypeFact IDs before clone/index: corevalidate.go:345,cgen.go:303,interp.go:1492,originvalidate.go:2497,pathoracle.go:261. Canonical call references and all-kind malformed payload accounting remain present. Direct32-call malformed controls and clone/index sentinels close T-40-02 and the linked raw-cell claim T-40-15. Prior independent admission, real work reservations, exact/one-short controls and compiler-resource registration remain verified. T-40-01..16 and T-40-SC are all closed by mitigation; the earlier open tables above are historical audit provenance. The former compiler-resource flag is explicitly registered and closed. MOD-08's predicate-free probe remains unresolved and receives no security/test credit.
+
+Approval: verified2026-10-20.
