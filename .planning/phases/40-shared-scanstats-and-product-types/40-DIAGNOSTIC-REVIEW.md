@@ -1,0 +1,14 @@
+# Phase 40 diagnostic contract assessment — 2026-10-20
+
+This is an agent technical/product-copy assessment of DX-25 and D-08..D-10, under the user's delegation to synthesize and follow coherent recommendations. It is not a human readability study or a simulated user approval.
+
+| Case | Actual message / source | Assessment against the agreed contract |
+|---|---|---|
+| Missing fields | `constructor is missing declared fields: ` plus declaration-ordered names, check.go product construction | Identifies the incomplete construction and names exactly what must be supplied; constructor anchor and field order are independently tested. |
+| Unknown projection | `record has no field with this name`, at ProjectionFieldSpan | Identifies the invalid field selection at its actual token. The supported action is selecting a declared field; no semantic replacement is silently chosen. |
+| Hidden or mismatched type import | `module ... does not export type ...`; `callee product result requires an explicit import of its defining type`; mismatched identity message | Identifies the missing visibility or identity cause. The export/import must be made explicit or a matching type selected; the tool does not grant authority or apply that semantic edit. |
+| Adjacent unsupported form | `Use a fully initialized local U64 record with named fields bound to U64 locals; product parameters, nested/resource fields and general record expressions are not admitted.` | States a complete supported construction and names the relevant refused neighbors. It is prose guidance, not a machine-applicable repair. |
+
+The assessment checked the current production messages in check/check.go and surface/refusals.go, together with source-span/unit/privacy and installed-surface tests. These messages satisfy the phase's locatability, specific-cause and supported-form guidance requirements. It does not establish how a measured sample of human developers perceives the wording. The agreed CONTEXT explicitly makes no human-readability claim, VALIDATION anticipates no subjective/manual acceptance for objective criteria, and the readability experiment seed remains dormant.
+
+No new subjective human gate is introduced by this assessment. If future developer feedback names a concrete ambiguity, capture that observation and improve the specific message through the normal workflow; no broad readability result is inferred.
