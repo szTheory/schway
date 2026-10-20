@@ -208,3 +208,7 @@ The fresh progress resolver reports Phase39 as the earliest verification blocker
 ## Self-Check: PASSED
 
 The summary and required source, ledger, and transition artifacts exist. All ten recorded plan commits are ancestors of the current plan head.
+
+## Parent acceptance amendment — 2026-10-20
+
+Independent final-source acceptance ran 48 exact required roots (719 names), four composition roots (seven names), and six historical/doc roots (31 names), with no failures or skips in the final logs. Raw logs and source revisions are retained in `evidence/40-LOCAL-ACCEPTANCE.json`. The extra historical negative-control run initially found a stale literal row count in `TestPhase30PreChangeGoldenIsNotInert`; commit `d108bc6d` derives its exact missing/expected counts from the pinned tables and the six-root rerun passed. This repairs the test expectation without changing its validator or frozen golden. Security, code review and canonical phase verification remain separate subsequent gates.

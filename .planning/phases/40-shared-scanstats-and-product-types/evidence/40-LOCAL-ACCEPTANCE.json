@@ -1,0 +1,100 @@
+{
+  "schema": "schway.phase40.local-acceptance/1",
+  "recorded_at": "2026-10-20T05:10:25.029150+00:00",
+  "implementation_head": "b31edb9ab74111645c1656fe2a67a49e2349329c",
+  "historical_control_fix": "d108bc6dc7af536cff0f40298c1c6d9ba14a29aa",
+  "scope": "exact plan roots plus four composition and six historical/doc controls; no broad suite, race, Linux or hosted claim",
+  "runs": [
+    {
+      "log": ".planning/phases/40-shared-scanstats-and-product-types/evidence/required-roots.jsonl",
+      "sha256": "3474810fe2c2492a6fd3e7e147bd7e9d5e1765f7f9a465eac5cde8c104d6d051",
+      "roots": [
+        "TestAllOperationKindsHandledAtEverySite",
+        "TestAllOperationKindsRegistered",
+        "TestPhase35CoreShape",
+        "TestPhase39LongestLineAnswersAndDefects",
+        "TestPhase39LongestLineBindingIdentity",
+        "TestPhase39LongestLinePublicFileMatrix",
+        "TestPhase39LongestLinePublicFileRunTracer",
+        "TestPhase39LongestLinePublicMutationControls",
+        "TestPhase40FixtureLedgerAdmissions",
+        "TestPhase40FixtureLedgerControls",
+        "TestPhase40ImportedProductTracer",
+        "TestPhase40InstalledProductSurface",
+        "TestPhase40LocalProductNativeTracer",
+        "TestPhase40LocalProductSurface",
+        "TestPhase40LocalProductTracer",
+        "TestPhase40LongestLineMutationControls",
+        "TestPhase40LongestLineSharedScanPublicMatrix",
+        "TestPhase40OwnerRouteSurface",
+        "TestPhase40ProductC17ByValueLowering",
+        "TestPhase40ProductC17FieldMapping",
+        "TestPhase40ProductConstructionProjectionAndDiagnostics",
+        "TestPhase40ProductCoreOwnerLifecycle",
+        "TestPhase40ProductDiagnostics",
+        "TestPhase40ProductEmitterOwnerControls",
+        "TestPhase40ProductFileOwnerPaths",
+        "TestPhase40ProductFileOwnerRoute",
+        "TestPhase40ProductImportDigestControls",
+        "TestPhase40ProductImportedOriginIdentity",
+        "TestPhase40ProductImportedRawIdentity",
+        "TestPhase40ProductInterpreterOwnerControls",
+        "TestPhase40ProductLiteralFields",
+        "TestPhase40ProductNativeLowering",
+        "TestPhase40ProductNativeOwnerCleanup",
+        "TestPhase40ProductOriginAndOwnerControls",
+        "TestPhase40ProductOriginFactsAndBounds",
+        "TestPhase40ProductOwnerSanitizer",
+        "TestPhase40ProductOwnerTracer",
+        "TestPhase40ProductPathFactsAndBounds",
+        "TestPhase40ProductRawCoreFactsAndPreflight",
+        "TestPhase40ProductRuntimeValue",
+        "TestPhase40ProductSchemaCompatibility",
+        "TestPhase40ProductSyntaxAndBounds",
+        "TestPhase40ProductTypeImportIdentityAndMergedLimits",
+        "TestPhase40ScanMetricMutationControls",
+        "TestPhase40SharedScanPhysicalCleanup",
+        "TestPhase40SharedScanPublicTracer",
+        "TestPhase40SharedScanSourceIdentity",
+        "TestPhase40TypeImportSurface"
+      ],
+      "passing_names": 719,
+      "failures": 0,
+      "skips": 0
+    },
+    {
+      "log": ".planning/phases/40-shared-scanstats-and-product-types/evidence/composition-roots.jsonl",
+      "sha256": "c318f5532d6dad145a150adb30584da16cbaba9a33f4318443fcf5cc01bb2999",
+      "roots": [
+        "TestPhase40NativeEmitterSupportsSharedScannerProductTail",
+        "TestPhase40ScalarLoopProductTailRawCore",
+        "TestPhase40ScalarProductTailComposition",
+        "TestPhase40ScalarProductTailIndependentPeers"
+      ],
+      "passing_names": 7,
+      "failures": 0,
+      "skips": 0
+    },
+    {
+      "log": ".planning/phases/40-shared-scanstats-and-product-types/evidence/historical-doc-roots.jsonl",
+      "sha256": "6c382e667403819ae7b0367d180fb5bdbd2861901d2bc3bf84f18099daf5cc87",
+      "roots": [
+        "TestLanguageMaturityCountsAreCurrent",
+        "TestPhase28EntryExitClassManifest",
+        "TestPhase28EntryExitClassManifestIsNotInert",
+        "TestPhase30PreChangeGolden",
+        "TestPhase30PreChangeGoldenIsNotInert",
+        "TestSelfDescribingDocsGuardIsNotInert"
+      ],
+      "passing_names": 31,
+      "failures": 0,
+      "skips": 0
+    }
+  ],
+  "observed_control_failure": {
+    "root": "TestPhase30PreChangeGoldenIsNotInert/diagnostic-successor-bindings/removed-successor",
+    "before": "expected stale literal diagnostic successor table has 3 paths",
+    "fix": "derive exact removed-row count and expected count from the pinned tables; original validator and frozen golden unchanged",
+    "result": "six historical/doc roots passed after correction"
+  }
+}

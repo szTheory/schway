@@ -1,15 +1,15 @@
 ---
 phase: "40"
 slug: "shared-scanstats-and-product-types"
-status: planned
-nyquist_compliant: false
-wave_0_complete: false
+status: validated
+nyquist_compliant: true
+wave_0_complete: true
 created: "2026-10-19"
 ---
 
 # Phase 40 — Validation Contract
 
-Planning artifact, not a runtime receipt. All new roots/subjects below are to CREATE during their owning task, beginning with a failing check. Source inspection at planning HEAD found zero TestPhase40 roots. No Go/native/sanitizer project tests were run in planning. Existing Phase39 commands are historical proven runner patterns, not new Phase40 passes.
+Planning baseline (retained for provenance): All new roots/subjects below are to CREATE during their owning task, beginning with a failing check. Source inspection at planning HEAD found zero TestPhase40 roots. No Go/native/sanitizer project tests were run in planning. Existing Phase39 commands are historical proven runner patterns, not new Phase40 passes.
 
 ## Infrastructure, scheduling and failure policy
 
@@ -23,17 +23,17 @@ Each command stores a raw verbose log, checks nonzero exit, every expected root 
 
 | Task | Wave | Witness / safety obligation | Requirements | Threat Ref | Status |
 |---|---:|---|---|---|---|
-| 40-01-01 | 1 | Local source-to-interpreter/C17 tracer | REC-01 | T-40-01/04 | pending |
-| 40-01-02 | 1 | Closed values, raw facts and limits | REC-02 | T-40-01/02/04 | pending |
-| 40-01-03 | 1 | Diagnostics/surface/schema/registry | DX-25 | T-40-03/04 | pending |
-| 40-02-01 | 2 | Imported-product tracer | MOD-08 | T-40-05/06 | pending |
-| 40-02-02 | 2 | Imported identities/limits/digests | MOD-08, REC-02, DX-25 | T-40-05/06/07/08 | pending |
-| 40-03-01 | 3 | File-owner product tracer | APP-17 | T-40-09/10 | pending |
-| 40-03-02 | 3 | Six independent route peers | APP-17, REC-02, DX-25 | T-40-09/12 | pending |
-| 40-03-03 | 3 | By-value/native/physical/sanitizer | REC-01, APP-17 | T-40-10/11/12 | pending |
-| 40-04-01 | 4 | Actual shared-scan public tracer | MOD-09, APP-17 | T-40-13/15 | pending |
-| 40-04-02 | 4 | Literal metrics/mutations/public cleanup | MOD-09, APP-17, REC-01 | T-40-13/16 | pending |
-| 40-04-03 | 4 | Exact successors and installed boundary | DX-25, MOD-08 | T-40-14/15 | pending |
+| 40-01-01 | 1 | Local source-to-interpreter/C17 tracer | REC-01 | T-40-01/04 | pass |
+| 40-01-02 | 1 | Closed values, raw facts and limits | REC-02 | T-40-01/02/04 | pass |
+| 40-01-03 | 1 | Diagnostics/surface/schema/registry | DX-25 | T-40-03/04 | pass |
+| 40-02-01 | 2 | Imported-product tracer | MOD-08 | T-40-05/06 | pass |
+| 40-02-02 | 2 | Imported identities/limits/digests | MOD-08, REC-02, DX-25 | T-40-05/06/07/08 | pass |
+| 40-03-01 | 3 | File-owner product tracer | APP-17 | T-40-09/10 | pass |
+| 40-03-02 | 3 | Six independent route peers | APP-17, REC-02, DX-25 | T-40-09/12 | pass |
+| 40-03-03 | 3 | By-value/native/physical/sanitizer | REC-01, APP-17 | T-40-10/11/12 | pass |
+| 40-04-01 | 4 | Actual shared-scan public tracer | MOD-09, APP-17 | T-40-13/15 | pass |
+| 40-04-02 | 4 | Literal metrics/mutations/public cleanup | MOD-09, APP-17, REC-01 | T-40-13/16 | pass |
+| 40-04-03 | 4 | Exact successors and installed boundary | DX-25, MOD-08 | T-40-14/15 | pass |
 
 ## Exact task commands
 
@@ -41,7 +41,7 @@ A selected package may contain no matching root if another selected package owns
 
 ### 40-01-01
 
-Packages: ./internal/compiler/session ./internal/compiler/native. Required roots: TestPhase40LocalProductTracer, TestPhase40LocalProductNativeTracer. Status: pending.
+Packages: ./internal/compiler/session ./internal/compiler/native. Required roots: TestPhase40LocalProductTracer, TestPhase40LocalProductNativeTracer. Status: pass (2026-10-20 final local acceptance).
 
 ```sh
 log=$(mktemp /tmp/schway40-40-01-01.XXXXXX); GOCACHE=/tmp/ai-lang-verification-gocache go test ./internal/compiler/session ./internal/compiler/native -run '^(TestPhase40LocalProductTracer|TestPhase40LocalProductNativeTracer)$' -count=1 -v -timeout=180s >"$log" 2>&1; result=$?; cat "$log"; test "$result" -eq 0 && for root in TestPhase40LocalProductTracer TestPhase40LocalProductNativeTracer; do rg -q "^--- PASS: ${root} " "$log" || exit 1; done && ! rg -q -- '--- SKIP:|\[no tests to run\]' "$log"
@@ -49,7 +49,7 @@ log=$(mktemp /tmp/schway40-40-01-01.XXXXXX); GOCACHE=/tmp/ai-lang-verification-g
 
 ### 40-01-02
 
-Packages: ./internal/compiler/syntax ./internal/compiler/check ./internal/compiler/corevalidate ./internal/compiler/originvalidate ./internal/compiler/pathoracle ./internal/compiler/interp ./internal/compiler/cgen. Required roots: TestPhase40ProductSyntaxAndBounds, TestPhase40ProductConstructionProjectionAndDiagnostics, TestPhase40ProductRawCoreFactsAndPreflight, TestPhase40ProductOriginFactsAndBounds, TestPhase40ProductPathFactsAndBounds, TestPhase40ProductRuntimeValue, TestPhase40ProductC17FieldMapping. Status: pending.
+Packages: ./internal/compiler/syntax ./internal/compiler/check ./internal/compiler/corevalidate ./internal/compiler/originvalidate ./internal/compiler/pathoracle ./internal/compiler/interp ./internal/compiler/cgen. Required roots: TestPhase40ProductSyntaxAndBounds, TestPhase40ProductConstructionProjectionAndDiagnostics, TestPhase40ProductRawCoreFactsAndPreflight, TestPhase40ProductOriginFactsAndBounds, TestPhase40ProductPathFactsAndBounds, TestPhase40ProductRuntimeValue, TestPhase40ProductC17FieldMapping. Status: pass (2026-10-20 final local acceptance).
 
 ```sh
 log=$(mktemp /tmp/schway40-40-01-02.XXXXXX); GOCACHE=/tmp/ai-lang-verification-gocache go test ./internal/compiler/syntax ./internal/compiler/check ./internal/compiler/corevalidate ./internal/compiler/originvalidate ./internal/compiler/pathoracle ./internal/compiler/interp ./internal/compiler/cgen -run '^(TestPhase40ProductSyntaxAndBounds|TestPhase40ProductConstructionProjectionAndDiagnostics|TestPhase40ProductRawCoreFactsAndPreflight|TestPhase40ProductOriginFactsAndBounds|TestPhase40ProductPathFactsAndBounds|TestPhase40ProductRuntimeValue|TestPhase40ProductC17FieldMapping)$' -count=1 -v -timeout=60s >"$log" 2>&1; result=$?; cat "$log"; test "$result" -eq 0 && for root in TestPhase40ProductSyntaxAndBounds TestPhase40ProductConstructionProjectionAndDiagnostics TestPhase40ProductRawCoreFactsAndPreflight TestPhase40ProductOriginFactsAndBounds TestPhase40ProductPathFactsAndBounds TestPhase40ProductRuntimeValue TestPhase40ProductC17FieldMapping; do rg -q "^--- PASS: ${root} " "$log" || exit 1; done && ! rg -q -- '--- SKIP:|\[no tests to run\]' "$log"
@@ -57,7 +57,7 @@ log=$(mktemp /tmp/schway40-40-01-02.XXXXXX); GOCACHE=/tmp/ai-lang-verification-g
 
 ### 40-01-03
 
-Packages: ./internal/compiler/session ./internal/compiler/surfacemanifest ./internal/compiler/core. Required roots: TestPhase40ProductSchemaCompatibility, TestPhase40LocalProductSurface, TestAllOperationKindsRegistered, TestAllOperationKindsHandledAtEverySite, TestPhase35CoreShape. Status: pending.
+Packages: ./internal/compiler/session ./internal/compiler/surfacemanifest ./internal/compiler/core. Required roots: TestPhase40ProductSchemaCompatibility, TestPhase40LocalProductSurface, TestAllOperationKindsRegistered, TestAllOperationKindsHandledAtEverySite, TestPhase35CoreShape. Status: pass (2026-10-20 final local acceptance).
 
 ```sh
 log=$(mktemp /tmp/schway40-40-01-03.XXXXXX); GOCACHE=/tmp/ai-lang-verification-gocache go test ./internal/compiler/session ./internal/compiler/surfacemanifest ./internal/compiler/core -run '^(TestPhase40ProductSchemaCompatibility|TestPhase40LocalProductSurface|TestAllOperationKindsRegistered|TestAllOperationKindsHandledAtEverySite|TestPhase35CoreShape)$' -count=1 -v -timeout=180s >"$log" 2>&1; result=$?; cat "$log"; test "$result" -eq 0 && for root in TestPhase40ProductSchemaCompatibility TestPhase40LocalProductSurface TestAllOperationKindsRegistered TestAllOperationKindsHandledAtEverySite TestPhase35CoreShape; do rg -q "^--- PASS: ${root} " "$log" || exit 1; done && ! rg -q -- '--- SKIP:|\[no tests to run\]' "$log"
@@ -65,7 +65,7 @@ log=$(mktemp /tmp/schway40-40-01-03.XXXXXX); GOCACHE=/tmp/ai-lang-verification-g
 
 ### 40-02-01
 
-Packages: ./internal/compiler/session. Required roots: TestPhase40ImportedProductTracer. Status: pending.
+Packages: ./internal/compiler/session. Required roots: TestPhase40ImportedProductTracer. Status: pass (2026-10-20 final local acceptance).
 
 ```sh
 log=$(mktemp /tmp/schway40-40-02-01.XXXXXX); GOCACHE=/tmp/ai-lang-verification-gocache go test ./internal/compiler/session -run '^(TestPhase40ImportedProductTracer)$' -count=1 -v -timeout=180s >"$log" 2>&1; result=$?; cat "$log"; test "$result" -eq 0 && for root in TestPhase40ImportedProductTracer; do rg -q "^--- PASS: ${root} " "$log" || exit 1; done && ! rg -q -- '--- SKIP:|\[no tests to run\]' "$log"
@@ -73,7 +73,7 @@ log=$(mktemp /tmp/schway40-40-02-01.XXXXXX); GOCACHE=/tmp/ai-lang-verification-g
 
 ### 40-02-02
 
-Packages: ./internal/compiler/modload ./internal/compiler/corevalidate ./internal/compiler/originvalidate ./internal/compiler/session ./internal/compiler/surfacemanifest. Required roots: TestPhase40ProductTypeImportIdentityAndMergedLimits, TestPhase40ProductImportedRawIdentity, TestPhase40ProductImportedOriginIdentity, TestPhase40ProductImportDigestControls, TestPhase40TypeImportSurface. Status: pending.
+Packages: ./internal/compiler/modload ./internal/compiler/corevalidate ./internal/compiler/originvalidate ./internal/compiler/session ./internal/compiler/surfacemanifest. Required roots: TestPhase40ProductTypeImportIdentityAndMergedLimits, TestPhase40ProductImportedRawIdentity, TestPhase40ProductImportedOriginIdentity, TestPhase40ProductImportDigestControls, TestPhase40TypeImportSurface. Status: pass (2026-10-20 final local acceptance).
 
 ```sh
 log=$(mktemp /tmp/schway40-40-02-02.XXXXXX); GOCACHE=/tmp/ai-lang-verification-gocache go test ./internal/compiler/modload ./internal/compiler/corevalidate ./internal/compiler/originvalidate ./internal/compiler/session ./internal/compiler/surfacemanifest -run '^(TestPhase40ProductTypeImportIdentityAndMergedLimits|TestPhase40ProductImportedRawIdentity|TestPhase40ProductImportedOriginIdentity|TestPhase40ProductImportDigestControls|TestPhase40TypeImportSurface)$' -count=1 -v -timeout=180s >"$log" 2>&1; result=$?; cat "$log"; test "$result" -eq 0 && for root in TestPhase40ProductTypeImportIdentityAndMergedLimits TestPhase40ProductImportedRawIdentity TestPhase40ProductImportedOriginIdentity TestPhase40ProductImportDigestControls TestPhase40TypeImportSurface; do rg -q "^--- PASS: ${root} " "$log" || exit 1; done && ! rg -q -- '--- SKIP:|\[no tests to run\]' "$log"
@@ -81,7 +81,7 @@ log=$(mktemp /tmp/schway40-40-02-02.XXXXXX); GOCACHE=/tmp/ai-lang-verification-g
 
 ### 40-03-01
 
-Packages: ./internal/compiler/session. Required roots: TestPhase40ProductOwnerTracer. Status: pending.
+Packages: ./internal/compiler/session. Required roots: TestPhase40ProductOwnerTracer. Status: pass (2026-10-20 final local acceptance).
 
 ```sh
 log=$(mktemp /tmp/schway40-40-03-01.XXXXXX); GOCACHE=/tmp/ai-lang-verification-gocache go test ./internal/compiler/session -run '^(TestPhase40ProductOwnerTracer)$' -count=1 -v -timeout=180s >"$log" 2>&1; result=$?; cat "$log"; test "$result" -eq 0 && for root in TestPhase40ProductOwnerTracer; do rg -q "^--- PASS: ${root} " "$log" || exit 1; done && ! rg -q -- '--- SKIP:|\[no tests to run\]' "$log"
@@ -89,7 +89,7 @@ log=$(mktemp /tmp/schway40-40-03-01.XXXXXX); GOCACHE=/tmp/ai-lang-verification-g
 
 ### 40-03-02
 
-Packages: ./internal/compiler/check ./internal/compiler/corevalidate ./internal/compiler/originvalidate ./internal/compiler/pathoracle ./internal/compiler/interp ./internal/compiler/cgen ./internal/compiler/surfacemanifest. Required roots: TestPhase40ProductFileOwnerRoute, TestPhase40ProductCoreOwnerLifecycle, TestPhase40ProductOriginAndOwnerControls, TestPhase40ProductFileOwnerPaths, TestPhase40ProductInterpreterOwnerControls, TestPhase40ProductEmitterOwnerControls, TestPhase40OwnerRouteSurface. Status: pending.
+Packages: ./internal/compiler/check ./internal/compiler/corevalidate ./internal/compiler/originvalidate ./internal/compiler/pathoracle ./internal/compiler/interp ./internal/compiler/cgen ./internal/compiler/surfacemanifest. Required roots: TestPhase40ProductFileOwnerRoute, TestPhase40ProductCoreOwnerLifecycle, TestPhase40ProductOriginAndOwnerControls, TestPhase40ProductFileOwnerPaths, TestPhase40ProductInterpreterOwnerControls, TestPhase40ProductEmitterOwnerControls, TestPhase40OwnerRouteSurface. Status: pass (2026-10-20 final local acceptance).
 
 ```sh
 log=$(mktemp /tmp/schway40-40-03-02.XXXXXX); GOCACHE=/tmp/ai-lang-verification-gocache go test ./internal/compiler/check ./internal/compiler/corevalidate ./internal/compiler/originvalidate ./internal/compiler/pathoracle ./internal/compiler/interp ./internal/compiler/cgen ./internal/compiler/surfacemanifest -run '^(TestPhase40ProductFileOwnerRoute|TestPhase40ProductCoreOwnerLifecycle|TestPhase40ProductOriginAndOwnerControls|TestPhase40ProductFileOwnerPaths|TestPhase40ProductInterpreterOwnerControls|TestPhase40ProductEmitterOwnerControls|TestPhase40OwnerRouteSurface)$' -count=1 -v -timeout=60s >"$log" 2>&1; result=$?; cat "$log"; test "$result" -eq 0 && for root in TestPhase40ProductFileOwnerRoute TestPhase40ProductCoreOwnerLifecycle TestPhase40ProductOriginAndOwnerControls TestPhase40ProductFileOwnerPaths TestPhase40ProductInterpreterOwnerControls TestPhase40ProductEmitterOwnerControls TestPhase40OwnerRouteSurface; do rg -q "^--- PASS: ${root} " "$log" || exit 1; done && ! rg -q -- '--- SKIP:|\[no tests to run\]' "$log"
@@ -97,7 +97,7 @@ log=$(mktemp /tmp/schway40-40-03-02.XXXXXX); GOCACHE=/tmp/ai-lang-verification-g
 
 ### 40-03-03
 
-Packages: ./internal/compiler/cgen ./internal/compiler/native. Required roots: TestPhase40ProductC17ByValueLowering, TestPhase40ProductNativeLowering, TestPhase40ProductNativeOwnerCleanup, TestPhase40ProductOwnerSanitizer. Status: pending.
+Packages: ./internal/compiler/cgen ./internal/compiler/native. Required roots: TestPhase40ProductC17ByValueLowering, TestPhase40ProductNativeLowering, TestPhase40ProductNativeOwnerCleanup, TestPhase40ProductOwnerSanitizer. Status: pass (2026-10-20 final local acceptance).
 
 ```sh
 log=$(mktemp /tmp/schway40-40-03-03.XXXXXX); GOCACHE=/tmp/ai-lang-verification-gocache go test ./internal/compiler/cgen ./internal/compiler/native -run '^(TestPhase40ProductC17ByValueLowering|TestPhase40ProductNativeLowering|TestPhase40ProductNativeOwnerCleanup|TestPhase40ProductOwnerSanitizer)$' -count=1 -v -timeout=600s >"$log" 2>&1; result=$?; cat "$log"; test "$result" -eq 0 && for root in TestPhase40ProductC17ByValueLowering TestPhase40ProductNativeLowering TestPhase40ProductNativeOwnerCleanup TestPhase40ProductOwnerSanitizer; do rg -q "^--- PASS: ${root} " "$log" || exit 1; done && ! rg -q -- '--- SKIP:|\[no tests to run\]' "$log"
@@ -105,7 +105,7 @@ log=$(mktemp /tmp/schway40-40-03-03.XXXXXX); GOCACHE=/tmp/ai-lang-verification-g
 
 ### 40-04-01
 
-Packages: ./cmd/schway. Required roots: TestPhase40SharedScanPublicTracer. Status: pending.
+Packages: ./cmd/schway. Required roots: TestPhase40SharedScanPublicTracer. Status: pass (2026-10-20 final local acceptance).
 
 ```sh
 log=$(mktemp /tmp/schway40-40-04-01.XXXXXX); GOCACHE=/tmp/ai-lang-verification-gocache go test ./cmd/schway -run '^(TestPhase40SharedScanPublicTracer)$' -count=1 -v -timeout=180s >"$log" 2>&1; result=$?; cat "$log"; test "$result" -eq 0 && for root in TestPhase40SharedScanPublicTracer; do rg -q "^--- PASS: ${root} " "$log" || exit 1; done && ! rg -q -- '--- SKIP:|\[no tests to run\]' "$log"
@@ -113,7 +113,7 @@ log=$(mktemp /tmp/schway40-40-04-01.XXXXXX); GOCACHE=/tmp/ai-lang-verification-g
 
 ### 40-04-02
 
-Packages: ./internal/compiler/session ./cmd/schway ./internal/compiler/native. Required roots: TestPhase40ProductLiteralFields, TestPhase40ScanMetricMutationControls, TestPhase40LongestLineSharedScanPublicMatrix, TestPhase40LongestLineMutationControls, TestPhase40SharedScanPhysicalCleanup, TestPhase40ProductNativeLowering. Status: pending.
+Packages: ./internal/compiler/session ./cmd/schway ./internal/compiler/native. Required roots: TestPhase40ProductLiteralFields, TestPhase40ScanMetricMutationControls, TestPhase40LongestLineSharedScanPublicMatrix, TestPhase40LongestLineMutationControls, TestPhase40SharedScanPhysicalCleanup, TestPhase40ProductNativeLowering. Status: pass (2026-10-20 final local acceptance).
 
 ```sh
 log=$(mktemp /tmp/schway40-40-04-02.XXXXXX); GOCACHE=/tmp/ai-lang-verification-gocache go test ./internal/compiler/session ./cmd/schway ./internal/compiler/native -run '^(TestPhase40ProductLiteralFields|TestPhase40ScanMetricMutationControls|TestPhase40LongestLineSharedScanPublicMatrix|TestPhase40LongestLineMutationControls|TestPhase40SharedScanPhysicalCleanup|TestPhase40ProductNativeLowering)$' -count=1 -v -timeout=600s >"$log" 2>&1; result=$?; cat "$log"; test "$result" -eq 0 && for root in TestPhase40ProductLiteralFields TestPhase40ScanMetricMutationControls TestPhase40LongestLineSharedScanPublicMatrix TestPhase40LongestLineMutationControls TestPhase40SharedScanPhysicalCleanup TestPhase40ProductNativeLowering; do rg -q "^--- PASS: ${root} " "$log" || exit 1; done && ! rg -q -- '--- SKIP:|\[no tests to run\]' "$log"
@@ -121,7 +121,7 @@ log=$(mktemp /tmp/schway40-40-04-02.XXXXXX); GOCACHE=/tmp/ai-lang-verification-g
 
 ### 40-04-03
 
-Packages: ./internal/compiler/session ./internal/compiler/surfacemanifest. Required roots: TestPhase40FixtureLedgerAdmissions, TestPhase40FixtureLedgerControls, TestPhase40SharedScanSourceIdentity, TestPhase40InstalledProductSurface. Status: pending.
+Packages: ./internal/compiler/session ./internal/compiler/surfacemanifest. Required roots: TestPhase40FixtureLedgerAdmissions, TestPhase40FixtureLedgerControls, TestPhase40SharedScanSourceIdentity, TestPhase40InstalledProductSurface. Status: pass (2026-10-20 final local acceptance).
 
 ```sh
 log=$(mktemp /tmp/schway40-40-04-03.XXXXXX); GOCACHE=/tmp/ai-lang-verification-gocache go test ./internal/compiler/session ./internal/compiler/surfacemanifest -run '^(TestPhase40FixtureLedgerAdmissions|TestPhase40FixtureLedgerControls|TestPhase40SharedScanSourceIdentity|TestPhase40InstalledProductSurface)$' -count=1 -v -timeout=180s >"$log" 2>&1; result=$?; cat "$log"; test "$result" -eq 0 && for root in TestPhase40FixtureLedgerAdmissions TestPhase40FixtureLedgerControls TestPhase40SharedScanSourceIdentity TestPhase40InstalledProductSurface; do rg -q "^--- PASS: ${root} " "$log" || exit 1; done && ! rg -q -- '--- SKIP:|\[no tests to run\]' "$log"
@@ -302,17 +302,23 @@ Active contribution results: API detector actually ran over nonempty final plan/
 
 ## Transition and next consumers
 
-Source inspection confirms product forms/type imports currently refused and actual longest_line owns the required future direct projection. Planning claims chosen future behavior only. Retain z1g dormant at QueryCommandFile/ordinary search without a measured gap; trz dormant at bounded readApplicationCapture/replay/physical observers without an unexplained named failure; z1s dormant at syntax.Format/checked-source without an actual contested-form reviewer. No experiment is promoted. Plan04 owns refreshing actual facts after execution.
+Planning-time source inspection (historical): product forms/type imports were refused and actual longest_line owns the required future direct projection. Planning claims chosen future behavior only. Retain z1g dormant at QueryCommandFile/ordinary search without a measured gap; trz dormant at bounded readApplicationCapture/replay/physical observers without an unexplained named failure; z1s dormant at syntax.Format/checked-source without an actual contested-form reviewer. No experiment is promoted. Plan04 owns refreshing actual facts after execution.
 
 Three useful next capability slices retain current context owners: (1) longest_line shared ScanStats, blocker product/import/owner route, complete slice these four plans, checker/evidence REC/MOD/APP controls, change priority on concrete refusal or genuine budget overrun; (2) wc using the same scan, blocker Unit/output/error laws, complete Phase41 exact three-field output, owner Phase41 output/checker and EVD-18 later, change priority if write/cleanup composition disagrees; (3) named-tool bounded key=value checker, blocker absent real tool/schema, complete finite-schema byte/line utility, future parser/tool owner and separately owned malformed/bounded evidence, change priority on actual JSON demand or smaller-format fit. No new requirement is promoted.
 
 ## Sign-off
 
-- [ ] All eleven task selectors and exact inventories execute successfully on final source.
-- [ ] All six peers have independent direct forged/lifetime controls and reached local guard mutants.
-- [ ] Four-metric literals, actual public utility, O0/O3/O3-LTO, focused sanitizer and physical cleanup are distinct verified claims.
-- [ ] Both successor consumers and historical preservation checks run with no missing/extra subjects.
-- [ ] Required unavailable/skipped lanes and MOD-08 unclassified flag remain visible, never green by omission.
-- [ ] Fresh execution evidence justifies nyquist_compliant promotion; until then false remains.
+- [x] All eleven task selectors and exact inventories execute successfully on final source.
+- [x] All six peers have independent direct forged/lifetime controls and reached local guard mutants.
+- [x] Four-metric literals, actual public utility, O0/O3/O3-LTO, focused sanitizer and physical cleanup are distinct verified claims.
+- [x] Both successor consumers and historical preservation checks run with no missing/extra subjects.
+- [x] Required unavailable/skipped lanes and MOD-08 unclassified flag remain visible, never green by omission.
+- [x] Fresh execution evidence justifies nyquist_compliant promotion; until then false remains.
 
-Status: planned; every runtime row pending. No subjective/manual acceptance anticipated for objective criteria; final hosted authority/receipts remain Phase42.
+Status: validated. All eleven task rows have automated final-source evidence. Objective requirements are covered; the MOD-08 unclassified probe remains flagged unresolved and receives no coverage credit. Final hosted authority/receipts remain Phase42.
+
+## Validation Audit — 2026-10-20
+
+The parent independently ran the final plan union: 48 exact roots / 719 passing test and subtest names across 13 packages, then four composition roots / seven names and six historical/doc roots / 31 names. No selected test failed or skipped. `go build ./...` passed. Durable raw logs, exact selector, hashes and source revisions are in `evidence/40-LOCAL-ACCEPTANCE.json`. These are local macOS arm64 results, not host-matrix, full-race or latency-distribution evidence.
+
+All six requirements have runnable automated controls; no objective coverage gap was found in the requirement/task map. The earlier planning matrix is retained above as intent provenance. The anonymous MOD-08 probe has no predicate and stays flagged unresolved; this audit does not turn it into a passed test. A newly run historical negative control exposed a stale removed-row count; commit `d108bc6d` fixes only that test expectation, and the six historical/doc roots then passed. Frozen golden and historical receipts were not regenerated. Code review, security and canonical goal verification follow this validation audit.
