@@ -1,0 +1,49 @@
+---
+phase: "40"
+slug: "shared-scanstats-and-product-types"
+status: draft
+threats_open: 4
+asvs_level: 1
+created: "2026-10-20"
+---
+
+# Phase 40 — Security
+
+## Audit — 2026-10-20
+
+Independent typed security audit inspected `196cf0ad` read-only. It found 13/17 declared mitigations present and four blocking gaps. Passing runtime selectors do not establish the missing defenses. No risks are accepted. Parent is implementing the defenses before requesting re-audit.
+
+| Threat ID | Category | Component | Severity | Disposition | Mitigation / evidence | Status |
+|---|---|---|---|---|---|---|
+| T-40-01 | Tampering | construct/project facts and nominal IDs | high | mitigate | Interpreter/C emitter still rely on upstream validation for nominal declarations, U64 field/ability facts and import visibility; local guard-mutant controls are not reached independently. | open |
+| T-40-02 | Denial of service | parser/raw-core clone and product traversal | high | mitigate | Non-construct operations can carry uncounted ProductFields/ProductID/ProductField before clone; only preflight work is charged. | open |
+| T-40-03 | Information disclosure | diagnostic spans/units and repair authority | medium | mitigate | 40-01-03 path-free multi-unit diagnostics, semantic identity invariance and no semantic repairs; independent auditor found the named implementation/control pattern | closed |
+| T-40-04 | Tampering | C17 field mapping/schema compatibility | high | mitigate | real O0 literal tracer, arbitrary-order/var-snapshot tests, schema matrix and old-JSON assertions; independent auditor found the named implementation/control pattern | closed |
+| T-40-SC | Tampering | package installs | high | mitigate | No package-manager install is planned; preserve standard-library-only boundary. Any newly proposed install returns to package-legitimacy protocol before execution.; independent auditor found the named implementation/control pattern | closed |
+| T-40-05 | Spoofing | product defining-module/declaration identity | high | mitigate | 40-02-02 same-shape cross-module/mismatched-ID direct raw and origin controls; independent auditor found the named implementation/control pattern | closed |
+| T-40-06 | Elevation of privilege | type exports/imports and inferred return visibility | high | mitigate | 40-02-02 fn-only, hidden/forged-export, missing-type and re-export controls; independent auditor found the named implementation/control pattern | closed |
+| T-40-07 | Denial of service | merged product/import fan-out | high | mitigate | Subsequent semantic product traversals and repeated import/declaration scans have no observed work reservations. | open |
+| T-40-08 | Tampering | stale source/type/evidence identity | high | mitigate | 40-02-02 actual library-body/field/declaration edits and source/core/evidence digest controls; independent auditor found the named implementation/control pattern | closed |
+| T-40-09 | Elevation of privilege | specialized owner route | high | mitigate | 40-03-02 six independent direct-entry forged/lifetime matrices and armed guard controls; independent auditor found the named implementation/control pattern | closed |
+| T-40-10 | Tampering | by-value C17 fields/initialization | high | mitigate | 40-03-03 O0/O3/O3-LTO literal field/snapshot tests plus focused ASan/UBSan initialized slot access; independent auditor found the named implementation/control pattern | closed |
+| T-40-11 | Denial of service | owner release and fault precedence | high | mitigate | ten exact physical subjects, actual free/close observer and reached missing-free/short-read mutants; independent auditor found the named implementation/control pattern | closed |
+| T-40-12 | Information disclosure | file failure stderr and invocation state | high | mitigate | exact path-free tuples, empty acquisition-failure stdout, per-invocation observers and concurrent interpreter isolation; independent auditor found the named implementation/control pattern | closed |
+| T-40-13 | Tampering | source metric labels/predicates/counts | high | mitigate | 40-04-02 literal 120-field-result matrix and seven metric-specific reached mutants; words projection owns words defects; independent auditor found the named implementation/control pattern | closed |
+| T-40-14 | Repudiation | historical ledger/source successor binding | high | mitigate | 40-04-03 exact predecessor/successor rows, two independent consumers and twelve defect controls each; independent auditor found the named implementation/control pattern | closed |
+| T-40-15 | Tampering | running utility dataflow and capability claims | high | mitigate | Installed manifest promises four indexed product-cell passes plus 16 visits, but production only meters preflight. | open |
+| T-40-16 | Information disclosure | public file errors/cleanup | high | mitigate | 40-04-02 actual-source public matrix and physical subjects plus unchanged Phase39 exact outcome tests; independent auditor found the named implementation/control pattern | closed |
+
+## Blocking evidence
+
+- T-40-01: `interp.go:1305,2710`; `cgen.go:115,128,142`; `cgen_program.go:2624`; the existing pure-product tests accept upstream refusals instead of exercising consumer-local guards. Owner-route guards are independently reached and remain closed under T-40-09.
+- T-40-02: `corevalidate.go:329–350` only counts construction-kind fields before `cloneProgram` at line253; analogous preflights exist in origin/path/interpreter/C. Malformed product payload on an unrelated kind is excluded.
+- T-40-07: production `ProductWorkWithin` calls occur only in preflight; later repeated import/declaration scans are uncharged. Existing work-N controls exercise arithmetic alone.
+- T-40-15: `surfacemanifest/manifest.go:240` publishes the unimplemented semantic-work claim.
+
+## Compiler-resource flag and dated registration
+
+The auditor separately flagged Plan03's narrow ASan ignorelist allowance as unregistered. The dated Plan03 amendment now explicitly registers that exact compiler-resource input under T-40-SC. This is a new audit obligation, not a silently closed package-install check: prove its compiler-derived exact-path restriction and refusal of project/sibling/spoofed inputs with focused tests. Its closure remains subject to re-audit.
+
+## Accepted Risks
+
+None. The MOD-08 predicate-free probe remains flagged unresolved, with no security or test credit.
