@@ -908,7 +908,6 @@ var exhaustiveDispatchFixtures = []string{
 	"testdata/phase12/payload_drop_obligation.schway",
 	"testdata/phase12/payload_borrow_interaction.schway",
 	"testdata/phase19/literal_tracer.schway",
-	"testdata/phase40/local_product_dispatch.schway",
 	"examples/sum_to_n.schway",
 	"examples/fizzbuzz.schway",
 	"examples/bitwise.schway",
@@ -935,7 +934,11 @@ func runExhaustiveDispatchControl(fixtures []string, requiredKinds []core.Operat
 	encountered := make(map[core.OperationKind]bool)
 	phase19ConstObserved := false
 	for _, path := range fixtures {
-		source, err := os.ReadFile(testsupport.ProjectPath(splitPath(path)...))
+		fixturePath := testsupport.ProjectPath(splitPath(path)...)
+		if filepath.IsAbs(path) {
+			fixturePath = path
+		}
+		source, err := os.ReadFile(fixturePath)
 		if err != nil {
 			return fmt.Errorf("%s: read: %w", path, err)
 		}
@@ -1068,7 +1071,26 @@ func containsFixture(fixtures []string, want string) bool {
 // them to a stronger, kind-aware notion of "handled" is D-04-29, out of this
 // plan's scope.
 func TestAllOperationKindsHandledAtEverySite(t *testing.T) {
-	if err := runExhaustiveDispatchControl(exhaustiveDispatchFixtures, core.AllOperationKinds()); err != nil {
+	const localProductSource = `module phase40.dispatch
+
+export {}
+
+record Count {
+  value: U64
+}
+
+fn main(input: U64) -> U64 {
+  let count = Count { value: input }
+  let answer = count.value
+  answer
+}
+`
+	localProductFixture := filepath.Join(t.TempDir(), "local_product_dispatch.schway")
+	if err := os.WriteFile(localProductFixture, []byte(localProductSource), 0o600); err != nil {
+		t.Fatalf("write temporary local product dispatch fixture: %v", err)
+	}
+	fixtures := append(append([]string(nil), exhaustiveDispatchFixtures...), localProductFixture)
+	if err := runExhaustiveDispatchControl(fixtures, core.AllOperationKinds()); err != nil {
 		t.Fatal(err)
 	}
 }
