@@ -121,7 +121,7 @@ Plans:
 
 **Plans:** TBD; target allocation 4, subject to planning review.
 **Wave 1**
-- [ ] 41-01-PLAN.md
+- [x] 41-01-PLAN.md
 
 **Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 41-02-PLAN.md
@@ -164,7 +164,7 @@ Plans:
 |-------|--------------|-----------------|--------|-----------|
 | 39. Scalar longest_line | 2 | 2 plans / 2 waves | Complete    | 2026-10-19 |
 | 40. Shared ScanStats and product types | 6 | 5/5 complete | Complete    | 2026-10-20 |
-| 41. Explicit file output and wc | 5 | 4, provisional | Planned     | — |
+| 41. Explicit file output and wc | 5 | 4, provisional | In Progress | — |
 | 42. Final-source evidence | 1 | 2, provisional | Not started | — |
 | Total | 14 | 7 executed; remaining allocation under review | Active — next Phase 41 | — |
 

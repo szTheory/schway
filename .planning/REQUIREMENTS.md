@@ -60,9 +60,9 @@ APP-15 and APP-16 are complete; all remaining entries are pending implementation
 | APP-17 | Phase 40 | Complete |
 | MOD-09 | Phase 40 | Complete |
 | DX-25 | Phase 40 | Complete |
-| APP-18 | Phase 41 | Pending |
-| APP-19 | Phase 41 | Pending |
-| APP-20 | Phase 41 | Pending |
+| APP-18 | Phase 41 | Complete |
+| APP-19 | Phase 41 | Complete |
+| APP-20 | Phase 41 | Complete |
 | DX-26 | Phase 41 | Pending |
 | DX-27 | Phase 41 | Pending |
 | EVD-18 | Phase 42 | Pending |

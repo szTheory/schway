@@ -5,16 +5,16 @@ milestone_name: Composable Byte Scans and File Utilities
 current_phase: 41
 current_phase_name: Explicit file output and wc
 status: executing
-stopped_at: Phase 41 context gathered; auto-advance to planning
-last_updated: "2026-10-20T18:12:31.217Z"
+stopped_at: Completed 41-01-PLAN.md
+last_updated: "2026-10-20T18:55:14.993Z"
 last_activity: 2026-10-20
-last_activity_desc: Phase 40 complete, transitioned to Phase 41
-state_head: 7f2cfd1b38a608d84adceba92c2e40d9c7a516b2
+last_activity_desc: Phase 41 execution started
+state_head: 46218d41e80953b5b040592394c4b8c2265a1a22
 progress:
   total_phases: 4
   completed_phases: 2
   total_plans: 11
-  completed_plans: 7
+  completed_plans: 8
   percent: 50
 ---
 
@@ -124,10 +124,10 @@ plans.
 
 ## Current Position
 
-Phase: 41 (Explicit file output and wc) — READY TO EXECUTE
-Plan: Not started
+Phase: 41 (Explicit file output and wc) — EXECUTING
+Plan: 2 of 4
 Status: Ready to execute
-Last activity: 2026-10-20 — Phase 40 complete, transitioned to Phase 41
+Last activity: 2026-10-20 — Phase 41 execution started
 
 ## M008 activation — 2026-10-19
 
@@ -668,6 +668,7 @@ subset alone.
 | Phase 40 P03 | 45m | 3 tasks | 25 files |
 | Phase 40 P04 | 55m | 3 tasks | 37 files |
 | Phase 40 P5 | 11min | 3 tasks | 10 files |
+| Phase 41 P01 | 40m | 3 tasks | 24 files |
 
 ## Accumulated Context
 
@@ -986,6 +987,10 @@ decision history; they no longer describe current status.
 - [Phase 40]: Keep lib.longest_line as a delegating compatibility helper while the executable entry imports lib.scan and projects the product itself.
 - [Phase 40]: Admit only three exact current-source successors and retain the previous Phase39 ledger and M007 evidence bytes unchanged.
 - [Phase 40]: Retain z1g, trz, and z1s as dormant until a named consumer demonstrates their recorded trigger.
+- [Phase 41]: Keep explicit Unit output as a separately checked finite route; preserve the legacy implicit U64 serializer and Phase27 outcomes.
+- [Phase 41]: Require independent bounded helper-effect/provenance checks and generated owner release before writes.
+- [Phase 41]: Admit wc as one additive current source while preserving historical ledgers and receipts.
+- [Phase 41]: Give detected transport failure flushing accepted output precedence over output-cap diagnosis.
 
 ### Pending Todos
 
@@ -1269,9 +1274,9 @@ still has. Grade requirements against the tree, not the wiring diagram.
 
 ## Session Continuity
 
-Last session: 2026-10-20T17:20:58.573Z
-Stopped at: Phase 41 context gathered; auto-advance to planning
-Resume file: .planning/phases/41-explicit-file-output-and-wc/41-CONTEXT.md
+Last session: 2026-10-20T18:55:14.674Z
+Stopped at: Completed 41-01-PLAN.md
+Resume file: None
 Next action: `$gsd-discuss-phase 41` — Phase40 is complete (5/5 plans,37/37 truths,6 requirements); actual diagnostic UAT is approved. Phase39/40 verification passes. Phase41 owns the Unit/output failure table and wc; Phase42 owns final same-source hosted evidence. Review the remaining plan allocation and retain constructor literals as future polish. Preserve config/cache and historical receipts; no remote action is authorized.
 
 Routing resolution — 2026-10-10 (historical; superseded by the M006 line above): the Phase 27 routing notes below describe M005 and are complete.
