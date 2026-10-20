@@ -159,7 +159,8 @@ func phase34TrackedSchwayPaths(t *testing.T) []string {
 	}
 	ledger := phase34LoadNewFixtureLedger(t)
 	phase37Ledger := phase34LoadPhase37FixtureLedger(t)
-	if problems := phase34AdditionProblems(paths, ledger, phase37Ledger, additions); len(problems) != 0 {
+	phase39Ledger := phase34LoadPhase39FixtureLedger(t)
+	if problems := phase34AdditionProblems(paths, ledger, phase37Ledger, phase39Ledger, additions); len(problems) != 0 {
 		t.Fatalf("tracked source inventory additions: %s", strings.Join(problems, "; "))
 	}
 	delta, err := os.ReadFile(testsupport.ProjectPath(".planning", "phases", "35-bitwise-operators-literal-shifts-and-hex-literals", "35-COMPATIBILITY-DELTA.md"))
@@ -211,6 +212,21 @@ type phase34Phase37FixtureLedger struct {
 	Entries []phase34NewFixtureRow `json:"entries"`
 }
 
+type phase34Phase39FixtureLedger struct {
+	Schema  string                 `json:"schema"`
+	Entries []phase34NewFixtureRow `json:"entries"`
+}
+
+var phase34Phase39ExpectedLedger = map[string]string{
+	"examples/longest_line/lib/longest_line.schway": "sha256:c33a513118059536de381cba200600ff496e4c47c855f67aeab46024e017ebb0",
+	"examples/longest_line/longest_line.schway":     "sha256:a21dbbb86de1449f64945ec1a669e5a5e19a62e9bc4ce4ebbce62e4634e9c856",
+}
+
+var phase34Phase39ExpectedLedgerPaths = []string{
+	"examples/longest_line/lib/longest_line.schway",
+	"examples/longest_line/longest_line.schway",
+}
+
 func phase34LoadNewFixtureLedger(t *testing.T) phase34NewFixtureLedger {
 	t.Helper()
 	raw, err := os.ReadFile(testsupport.ProjectPath("testdata", "phase36", "new-fixture-ledger.json"))
@@ -237,7 +253,20 @@ func phase34LoadPhase37FixtureLedger(t *testing.T) phase34Phase37FixtureLedger {
 	return ledger
 }
 
-func phase34AdditionProblems(frozen []string, ledger phase34NewFixtureLedger, phase37 phase34Phase37FixtureLedger, additions []string) []string {
+func phase34LoadPhase39FixtureLedger(t *testing.T) phase34Phase39FixtureLedger {
+	t.Helper()
+	raw, err := os.ReadFile(testsupport.ProjectPath("testdata", "phase39", "new-fixture-ledger.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var ledger phase34Phase39FixtureLedger
+	if err := json.Unmarshal(raw, &ledger); err != nil {
+		t.Fatalf("decode Phase39 fixture ledger: %v", err)
+	}
+	return ledger
+}
+
+func phase34AdditionProblems(frozen []string, ledger phase34NewFixtureLedger, phase37 phase34Phase37FixtureLedger, phase39 phase34Phase39FixtureLedger, additions []string) []string {
 	want := []string{
 		"examples/helper_calls/crc_step.schway",
 		"examples/helper_calls/importer.schway",
@@ -318,8 +347,58 @@ func phase34AdditionProblems(frozen []string, ledger phase34NewFixtureLedger, ph
 	if !equalStrings(phase37Paths, wantPhase37) {
 		problems = append(problems, "Phase37 ledger must contain exactly the three CRC source paths in order")
 	}
+	if phase39.Schema != "phase39.new-fixture-ledger/1" {
+		problems = append(problems, "Phase39 fixture ledger schema changed")
+	}
+	phase39Paths := make([]string, 0, len(phase39.Entries))
+	phase39Seen := map[string]bool{}
+	for _, row := range phase39.Entries {
+		phase39Paths = append(phase39Paths, row.Path)
+		if phase34Contains(frozen, row.Path) || row.Path == "examples/bitwise.schway" {
+			problems = append(problems, row.Path+": old corpus source cannot be exempted by the Phase39 ledger")
+			continue
+		}
+		if phase34Contains(want, row.Path) || phase34Contains(wantPhase37, row.Path) {
+			problems = append(problems, row.Path+": earlier ledger source cannot be exempted by the Phase39 ledger")
+			continue
+		}
+		if !phase34Contains(phase34Phase39ExpectedLedgerPaths, row.Path) {
+			problems = append(problems, row.Path+": unsafe Phase39 new-fixture ledger path")
+			continue
+		}
+		cleanPath := filepath.Clean(filepath.FromSlash(row.Path))
+		if row.Path == "" || filepath.IsAbs(cleanPath) || cleanPath == ".." || strings.HasPrefix(cleanPath, ".."+string(filepath.Separator)) || filepath.ToSlash(cleanPath) != row.Path {
+			problems = append(problems, row.Path+": unsafe Phase39 new-fixture ledger path")
+			continue
+		}
+		if phase39Seen[row.Path] {
+			problems = append(problems, "Phase39 ledger paths must be sorted and unique")
+		}
+		phase39Seen[row.Path] = true
+		if strings.TrimSpace(row.Reason) == "" {
+			problems = append(problems, row.Path+": Phase39 ledger requires a nonblank reason")
+		}
+		if len(row.SourceSHA) != len("sha256:")+64 || !strings.HasPrefix(row.SourceSHA, "sha256:") || strings.Trim(row.SourceSHA[len("sha256:"):], "0123456789abcdef") != "" {
+			problems = append(problems, row.Path+": Phase39 source hash is malformed")
+		} else if row.SourceSHA != phase34Phase39ExpectedLedger[row.Path] {
+			problems = append(problems, row.Path+": Phase39 source hash differs from its pinned addition")
+		}
+		source, err := os.ReadFile(testsupport.ProjectPath(filepath.FromSlash(row.Path)))
+		if err != nil {
+			problems = append(problems, row.Path+": Phase39 source is missing from the working tree")
+		} else if row.SourceSHA != fmt.Sprintf("sha256:%x", sha256.Sum256(source)) {
+			problems = append(problems, row.Path+": Phase39 source hash differs from the working tree")
+		}
+	}
+	if !sort.StringsAreSorted(phase39Paths) || phase34DuplicateStrings(phase39Paths) {
+		problems = append(problems, "Phase39 ledger paths must be sorted and unique")
+	}
+	if !equalStrings(phase39Paths, phase34Phase39ExpectedLedgerPaths) {
+		problems = append(problems, "Phase39 ledger must contain exactly the two declared source paths in order")
+	}
 	allowed := append([]string{"examples/bitwise.schway"}, ledgerPaths...)
 	allowed = append(allowed, phase37Paths...)
+	allowed = append(allowed, phase39Paths...)
 	for _, path := range additions {
 		if !phase34Contains(allowed, path) {
 			problems = append(problems, path+": tracked source is neither frozen nor explicitly ledgered")
@@ -331,6 +410,17 @@ func phase34AdditionProblems(frozen []string, ledger phase34NewFixtureLedger, ph
 		}
 	}
 	return problems
+}
+
+func phase34DuplicateStrings(paths []string) bool {
+	seen := make(map[string]bool, len(paths))
+	for _, path := range paths {
+		if seen[path] {
+			return true
+		}
+		seen[path] = true
+	}
+	return false
 }
 
 func phase34ObserveCorpus(t *testing.T) []phase34PreChangeEntry {
@@ -853,7 +943,8 @@ func TestPhase34PreChangeCGoldenIsNotInert(t *testing.T) {
 	frozen := phase34EntryPaths(corpus.Entries)
 	ledger := phase34LoadNewFixtureLedger(t)
 	phase37Ledger := phase34LoadPhase37FixtureLedger(t)
-	additions := []string{"examples/bitwise.schway", "examples/crc32/crc32.schway", "examples/crc32/crc_low.schway", "examples/crc32/lib/crc32.schway", "examples/helper_calls/crc_step.schway", "examples/helper_calls/importer.schway", "examples/helper_calls/public.schway"}
+	phase39Ledger := phase34LoadPhase39FixtureLedger(t)
+	additions := []string{"examples/bitwise.schway", "examples/crc32/crc32.schway", "examples/crc32/crc_low.schway", "examples/crc32/lib/crc32.schway", "examples/helper_calls/crc_step.schway", "examples/helper_calls/importer.schway", "examples/helper_calls/public.schway", "examples/longest_line/lib/longest_line.schway", "examples/longest_line/longest_line.schway"}
 	for _, control := range []struct {
 		name   string
 		mutate func(*phase34NewFixtureLedger, *[]string)
@@ -878,17 +969,17 @@ func TestPhase34PreChangeCGoldenIsNotInert(t *testing.T) {
 		{"extra-source", func(_ *phase34NewFixtureLedger, a *[]string) { *a = append(*a, "examples/undeclared.schway") }, "tracked source is neither frozen nor explicitly ledgered"},
 	} {
 		t.Run("additions/"+control.name, func(t *testing.T) {
-			if problems := phase34AdditionProblems(frozen, ledger, phase37Ledger, additions); len(problems) != 0 {
+			if problems := phase34AdditionProblems(frozen, ledger, phase37Ledger, phase39Ledger, additions); len(problems) != 0 {
 				t.Fatalf("clean addition closure: %v", problems)
 			}
 			changed := phase34NewFixtureLedger{Schema: ledger.Schema, Entries: append([]phase34NewFixtureRow(nil), ledger.Entries...)}
 			changedAdditions := append([]string(nil), additions...)
 			control.mutate(&changed, &changedAdditions)
-			problems := phase34AdditionProblems(frozen, changed, phase37Ledger, changedAdditions)
+			problems := phase34AdditionProblems(frozen, changed, phase37Ledger, phase39Ledger, changedAdditions)
 			if !strings.Contains(strings.Join(problems, "; "), control.want) {
 				t.Fatalf("addition control did not reach %q: %v", control.want, problems)
 			}
-			if problems := phase34AdditionProblems(frozen, ledger, phase37Ledger, additions); len(problems) != 0 {
+			if problems := phase34AdditionProblems(frozen, ledger, phase37Ledger, phase39Ledger, additions); len(problems) != 0 {
 				t.Fatalf("restored addition closure: %v", problems)
 			}
 		})
@@ -975,6 +1066,7 @@ func TestPhase37Phase34AdditionLedgerControls(t *testing.T) {
 	frozen := phase34EntryPaths(corpus.Entries)
 	phase36 := phase34LoadNewFixtureLedger(t)
 	phase37 := phase34LoadPhase37FixtureLedger(t)
+	phase39 := phase34LoadPhase39FixtureLedger(t)
 	phase34TrackedSchwayPaths(t) // The clean control uses the actual staged git inventory.
 	var additions []string
 	for _, path := range phase34CurrentTrackedSchwayPaths(t) {
@@ -982,7 +1074,7 @@ func TestPhase37Phase34AdditionLedgerControls(t *testing.T) {
 			additions = append(additions, path)
 		}
 	}
-	if problems := phase34AdditionProblems(frozen, phase36, phase37, additions); len(problems) != 0 {
+	if problems := phase34AdditionProblems(frozen, phase36, phase37, phase39, additions); len(problems) != 0 {
 		t.Fatalf("clean Phase37 addition closure: %v", problems)
 	}
 	for _, control := range []struct {
@@ -1015,39 +1107,167 @@ func TestPhase37Phase34AdditionLedgerControls(t *testing.T) {
 			changed := phase34Phase37FixtureLedger{Schema: phase37.Schema, Entries: append([]phase34NewFixtureRow(nil), phase37.Entries...)}
 			changedAdditions := append([]string(nil), additions...)
 			control.mutate(&changed, &changedAdditions)
-			problems := phase34AdditionProblems(frozen, phase36, changed, changedAdditions)
+			problems := phase34AdditionProblems(frozen, phase36, changed, phase39, changedAdditions)
 			if !strings.Contains(strings.Join(problems, "; "), control.want) {
 				t.Fatalf("control did not reach %q: %v", control.want, problems)
 			}
-			if clean := phase34AdditionProblems(frozen, phase36, phase37, additions); len(clean) != 0 {
+			if clean := phase34AdditionProblems(frozen, phase36, phase37, phase39, additions); len(clean) != 0 {
 				t.Fatalf("restored Phase37 addition closure: %v", clean)
 			}
 		})
 	}
 }
 
-func phase34RequirePhase39FixtureLedgerAdmission(t *testing.T) {
+type phase34Phase39AdmissionInputs struct {
+	frozen    []string
+	phase36   phase34NewFixtureLedger
+	phase37   phase34Phase37FixtureLedger
+	phase39   phase34Phase39FixtureLedger
+	additions []string
+}
+
+func phase34Phase39Inputs(t *testing.T) phase34Phase39AdmissionInputs {
 	t.Helper()
 	corpus := phase34LoadCorpus(t)
-	frozen := phase34EntryPaths(corpus.Entries)
-	phase36 := phase34LoadNewFixtureLedger(t)
-	phase37 := phase34LoadPhase37FixtureLedger(t)
-	tracked := phase34CurrentTrackedSchwayPaths(t)
-	var additions []string
-	for _, path := range tracked {
-		if !phase34Contains(frozen, path) {
-			additions = append(additions, path)
+	inputs := phase34Phase39AdmissionInputs{
+		frozen:  phase34EntryPaths(corpus.Entries),
+		phase36: phase34LoadNewFixtureLedger(t),
+		phase37: phase34LoadPhase37FixtureLedger(t),
+		phase39: phase34LoadPhase39FixtureLedger(t),
+	}
+	for _, path := range phase34CurrentTrackedSchwayPaths(t) {
+		if !phase34Contains(inputs.frozen, path) {
+			inputs.additions = append(inputs.additions, path)
 		}
 	}
-	if problems := phase34AdditionProblems(frozen, phase36, phase37, additions); len(problems) != 0 {
-		t.Fatalf("Phase34 consumer rejected the committed Phase39 source additions: %s", strings.Join(problems, "; "))
+	return inputs
+}
+
+func phase34Phase39Problems(inputs phase34Phase39AdmissionInputs, additions []string) []string {
+	return phase34AdditionProblems(inputs.frozen, inputs.phase36, inputs.phase37, inputs.phase39, additions)
+}
+
+func phase34Phase39HistoricalSnapshot(t *testing.T) map[string][]byte {
+	t.Helper()
+	paths := []string{
+		testsupport.ProjectPath("testdata", "phase34", "prechange-corpus.json"),
+		testsupport.ProjectPath("testdata", "phase36", "prechange-corpus.json"),
+		testsupport.ProjectPath("testdata", "phase36", "new-fixture-ledger.json"),
+		testsupport.ProjectPath("testdata", "phase37", "new-fixture-ledger.json"),
+	}
+	snapshot := make(map[string][]byte, len(paths))
+	for _, path := range paths {
+		data, err := os.ReadFile(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		snapshot[path] = data
+	}
+	return snapshot
+}
+
+func phase34Phase39AssertHistoricalSnapshot(t *testing.T, snapshot map[string][]byte) {
+	t.Helper()
+	for path, original := range snapshot {
+		current, err := os.ReadFile(path)
+		if err != nil || !bytes.Equal(current, original) {
+			t.Errorf("Phase34 Phase39 control changed historical JSON bytes: %s (read error: %v)", path, err)
+		}
 	}
 }
 
 func TestPhase39FixtureLedgerAdmissions(t *testing.T) {
-	phase34RequirePhase39FixtureLedgerAdmission(t)
+	snapshot := phase34Phase39HistoricalSnapshot(t)
+	inputs := phase34Phase39Inputs(t)
+	if problems := phase34Phase39Problems(inputs, inputs.additions); len(problems) != 0 {
+		t.Fatalf("Phase34 consumer rejected Phase39 ledger admission: %s", strings.Join(problems, "; "))
+	}
+	if len(inputs.phase39.Entries) != 2 || !equalStrings([]string{inputs.phase39.Entries[0].Path, inputs.phase39.Entries[1].Path}, phase34Phase39ExpectedLedgerPaths) {
+		t.Fatalf("Phase34 Phase39 ledger entries = %+v, want the exact sorted two-path allowlist", inputs.phase39.Entries)
+	}
+	phase34Phase39AssertHistoricalSnapshot(t, snapshot)
 }
 
 func TestPhase39FixtureLedgerControls(t *testing.T) {
-	phase34RequirePhase39FixtureLedgerAdmission(t)
+	snapshot := phase34Phase39HistoricalSnapshot(t)
+	inputs := phase34Phase39Inputs(t)
+	if clean := phase34Phase39Problems(inputs, inputs.additions); len(clean) != 0 {
+		t.Fatalf("Phase34 clean Phase39 ledger baseline: %v", clean)
+	}
+	for _, control := range []struct {
+		name   string
+		mutate func(*phase34Phase39FixtureLedger, *[]string, phase34Phase39AdmissionInputs)
+		want   string
+	}{
+		{"schema", func(ledger *phase34Phase39FixtureLedger, _ *[]string, _ phase34Phase39AdmissionInputs) {
+			ledger.Schema = "invalid"
+		}, "Phase39 fixture ledger schema changed"},
+		{"missing-ledger-row", func(ledger *phase34Phase39FixtureLedger, _ *[]string, _ phase34Phase39AdmissionInputs) {
+			ledger.Entries = ledger.Entries[:1]
+		}, "Phase39 ledger must contain exactly the two declared source paths in order"},
+		{"extra-ledger-row", func(ledger *phase34Phase39FixtureLedger, _ *[]string, _ phase34Phase39AdmissionInputs) {
+			ledger.Entries = append(ledger.Entries, phase34NewFixtureRow{Path: "examples/longest_line/extra.schway", SourceSHA: "sha256:" + strings.Repeat("0", 64), Reason: "control extra path"})
+		}, "unsafe Phase39 new-fixture ledger path"},
+		{"duplicate-row", func(ledger *phase34Phase39FixtureLedger, _ *[]string, _ phase34Phase39AdmissionInputs) {
+			ledger.Entries[1] = ledger.Entries[0]
+		}, "Phase39 ledger paths must be sorted and unique"},
+		{"unsorted-rows", func(ledger *phase34Phase39FixtureLedger, _ *[]string, _ phase34Phase39AdmissionInputs) {
+			ledger.Entries[0], ledger.Entries[1] = ledger.Entries[1], ledger.Entries[0]
+		}, "Phase39 ledger must contain exactly the two declared source paths in order"},
+		{"malformed-hash", func(ledger *phase34Phase39FixtureLedger, _ *[]string, _ phase34Phase39AdmissionInputs) {
+			ledger.Entries[0].SourceSHA = "bad"
+		}, "Phase39 source hash is malformed"},
+		{"wrong-hash", func(ledger *phase34Phase39FixtureLedger, _ *[]string, _ phase34Phase39AdmissionInputs) {
+			ledger.Entries[0].SourceSHA = "sha256:" + strings.Repeat("0", 64)
+		}, "Phase39 source hash differs from its pinned addition"},
+		{"blank-reason", func(ledger *phase34Phase39FixtureLedger, _ *[]string, _ phase34Phase39AdmissionInputs) {
+			ledger.Entries[0].Reason = " \t"
+		}, "Phase39 ledger requires a nonblank reason"},
+		{"unsafe-path", func(ledger *phase34Phase39FixtureLedger, _ *[]string, _ phase34Phase39AdmissionInputs) {
+			ledger.Entries[0].Path = "../outside.schway"
+		}, "unsafe Phase39 new-fixture ledger path"},
+		{"old-frozen-path", func(ledger *phase34Phase39FixtureLedger, _ *[]string, inputs phase34Phase39AdmissionInputs) {
+			ledger.Entries[0].Path = inputs.frozen[0]
+		}, "old corpus source cannot be exempted by the Phase39 ledger"},
+		{"earlier-ledger-path", func(ledger *phase34Phase39FixtureLedger, _ *[]string, _ phase34Phase39AdmissionInputs) {
+			ledger.Entries[0].Path = "examples/helper_calls/crc_step.schway"
+		}, "earlier ledger source cannot be exempted by the Phase39 ledger"},
+		{"earlier-phase37-ledger-path", func(ledger *phase34Phase39FixtureLedger, _ *[]string, _ phase34Phase39AdmissionInputs) {
+			ledger.Entries[0].Path = "examples/crc32/crc32.schway"
+		}, "earlier ledger source cannot be exempted by the Phase39 ledger"},
+		{"missing-tracked-source", func(_ *phase34Phase39FixtureLedger, additions *[]string, _ phase34Phase39AdmissionInputs) {
+			for index, path := range *additions {
+				if path == phase34Phase39ExpectedLedgerPaths[0] {
+					*additions = append((*additions)[:index], (*additions)[index+1:]...)
+					return
+				}
+			}
+		}, phase34Phase39ExpectedLedgerPaths[0] + ": frozen or ledgered source is missing from tracked inventory"},
+		{"unknown-extra-tracked-source", func(_ *phase34Phase39FixtureLedger, additions *[]string, _ phase34Phase39AdmissionInputs) {
+			*additions = append(*additions, "examples/longest_line/undeclared.schway")
+			sort.Strings(*additions)
+		}, "tracked source is neither frozen nor explicitly ledgered"},
+	} {
+		t.Run("phase34/"+control.name, func(t *testing.T) {
+			if clean := phase34Phase39Problems(inputs, inputs.additions); len(clean) != 0 {
+				t.Fatalf("clean Phase34 baseline before %s: %v", control.name, clean)
+			}
+			mutant := phase34Phase39AdmissionInputs{
+				frozen:    inputs.frozen,
+				phase36:   inputs.phase36,
+				phase37:   inputs.phase37,
+				phase39:   phase34Phase39FixtureLedger{Schema: inputs.phase39.Schema, Entries: append([]phase34NewFixtureRow(nil), inputs.phase39.Entries...)},
+				additions: append([]string(nil), inputs.additions...),
+			}
+			control.mutate(&mutant.phase39, &mutant.additions, inputs)
+			problems := phase34Phase39Problems(mutant, mutant.additions)
+			if !strings.Contains(strings.Join(problems, "; "), control.want) {
+				t.Fatalf("Phase34 control did not reach %q: %v", control.want, problems)
+			}
+			if clean := phase34Phase39Problems(inputs, inputs.additions); len(clean) != 0 {
+				t.Fatalf("restored Phase34 baseline after %s: %v", control.name, clean)
+			}
+			phase34Phase39AssertHistoricalSnapshot(t, snapshot)
+		})
+	}
 }

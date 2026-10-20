@@ -1,0 +1,15 @@
+{
+  "schema": "phase39.new-fixture-ledger/1",
+  "entries": [
+    {
+      "path": "examples/longest_line/lib/longest_line.schway",
+      "source_sha256": "sha256:c33a513118059536de381cba200600ff496e4c47c855f67aeab46024e017ebb0",
+      "reason": "Phase39 APP-15 library witness exports the LF-delimited byte scan used by the runnable longest_line utility."
+    },
+    {
+      "path": "examples/longest_line/longest_line.schway",
+      "source_sha256": "sha256:a21dbbb86de1449f64945ec1a669e5a5e19a62e9bc4ce4ebbce62e4634e9c856",
+      "reason": "Phase39 APP-15 application witness routes a bounded FileBytes PATH input through the exported scan."
+    }
+  ]
+}

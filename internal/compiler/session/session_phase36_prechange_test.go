@@ -23,6 +23,7 @@ import (
 const phase36PreChangeSchema = "phase36.prechange-corpus/1"
 const phase36LedgerSchema = "phase36.new-fixture-ledger/1"
 const phase37LedgerSchema = "phase37.new-fixture-ledger/1"
+const phase39LedgerSchema = "phase39.new-fixture-ledger/1"
 
 var phase36ExpectedLedger = map[string]string{
 	"examples/helper_calls/crc_step.schway": "sha256:0242b3a253a80d8818310897220494722eda3029e12f67baa34cfeb529a50d0f",
@@ -34,6 +35,16 @@ var phase37ExpectedLedgerPaths = []string{
 	"examples/crc32/crc32.schway",
 	"examples/crc32/crc_low.schway",
 	"examples/crc32/lib/crc32.schway",
+}
+
+var phase39ExpectedLedger = map[string]string{
+	"examples/longest_line/lib/longest_line.schway": "sha256:c33a513118059536de381cba200600ff496e4c47c855f67aeab46024e017ebb0",
+	"examples/longest_line/longest_line.schway":     "sha256:a21dbbb86de1449f64945ec1a669e5a5e19a62e9bc4ce4ebbce62e4634e9c856",
+}
+
+var phase39ExpectedLedgerPaths = []string{
+	"examples/longest_line/lib/longest_line.schway",
+	"examples/longest_line/longest_line.schway",
 }
 
 type phase36PreChangeCorpus struct {
@@ -99,6 +110,11 @@ type phase36Phase37FixtureLedger struct {
 	Entries []phase36FixtureLedgerRow `json:"entries"`
 }
 
+type phase36Phase39FixtureLedger struct {
+	Schema  string                    `json:"schema"`
+	Entries []phase36FixtureLedgerRow `json:"entries"`
+}
+
 type phase36FixtureLedgerRow struct {
 	Path      string `json:"path"`
 	SourceSHA string `json:"source_sha256"`
@@ -120,8 +136,9 @@ func TestPhase36NoCallGeneratedCByteBaseline(t *testing.T) {
 	corpus := phase36LoadPreChangeCorpus(t)
 	ledger := phase36LoadFixtureLedger(t)
 	phase37Ledger := phase36LoadPhase37FixtureLedger(t)
+	phase39Ledger := phase36LoadPhase39FixtureLedger(t)
 	phase36VerifyRevision(t, testsupport.ProjectPath("."), corpus)
-	if problems := phase36InventoryProblems(corpus, ledger, phase37Ledger, phase36TrackedSources(t)); len(problems) != 0 {
+	if problems := phase36InventoryProblems(corpus, ledger, phase37Ledger, phase39Ledger, phase36TrackedSources(t)); len(problems) != 0 {
 		t.Fatalf("tracked source inventory is not closed: %s", strings.Join(problems, "; "))
 	}
 	observed := phase36ObservePreChangeCorpus(t, corpus)
@@ -136,8 +153,9 @@ func TestPhase36NoCallGeneratedCByteBaselineControls(t *testing.T) {
 	corpus := phase36LoadPreChangeCorpus(t)
 	ledger := phase36LoadFixtureLedger(t)
 	phase37Ledger := phase36LoadPhase37FixtureLedger(t)
+	phase39Ledger := phase36LoadPhase39FixtureLedger(t)
 	phase36VerifyRevision(t, testsupport.ProjectPath("."), corpus)
-	if problems := phase36InventoryProblems(corpus, ledger, phase37Ledger, phase36TrackedSources(t)); len(problems) != 0 {
+	if problems := phase36InventoryProblems(corpus, ledger, phase37Ledger, phase39Ledger, phase36TrackedSources(t)); len(problems) != 0 {
 		t.Fatalf("tracked source inventory is not closed before controls: %s", strings.Join(problems, "; "))
 	}
 	observed := phase36ObservePreChangeCorpus(t, corpus)
@@ -218,14 +236,14 @@ func TestPhase36NoCallGeneratedCByteBaselineControls(t *testing.T) {
 
 	old := corpus.Entries[0]
 	mutatedLedger := phase36FixtureLedger{Schema: phase36LedgerSchema, Entries: []phase36FixtureLedgerRow{{Path: old.Path, SourceSHA: old.SourceSHA, Reason: "control: attempt to exempt an old source"}}}
-	if problems := phase36InventoryProblems(corpus, mutatedLedger, phase37Ledger, phase36TrackedSources(t)); !phase36HasProblem(problems, old.Path+": old corpus source cannot be exempted by the new-fixture ledger") {
+	if problems := phase36InventoryProblems(corpus, mutatedLedger, phase37Ledger, phase39Ledger, phase36TrackedSources(t)); !phase36HasProblem(problems, old.Path+": old corpus source cannot be exempted by the new-fixture ledger") {
 		t.Fatalf("old source false exemption was not rejected: %v", problems)
 	}
 	unsafeLedger := phase36FixtureLedger{Schema: phase36LedgerSchema, Entries: []phase36FixtureLedgerRow{{Path: "../outside.schway", SourceSHA: "sha256:bad", Reason: "control: traversal"}}}
-	if problems := phase36InventoryProblems(corpus, unsafeLedger, phase37Ledger, phase36TrackedSources(t)); !phase36HasProblem(problems, "../outside.schway: unsafe new-fixture ledger path") {
+	if problems := phase36InventoryProblems(corpus, unsafeLedger, phase37Ledger, phase39Ledger, phase36TrackedSources(t)); !phase36HasProblem(problems, "../outside.schway: unsafe new-fixture ledger path") {
 		t.Fatalf("unsafe ledger path was not rejected before file access: %v", problems)
 	}
-	if problems := phase36InventoryProblems(corpus, ledger, phase37Ledger, phase36TrackedSources(t)); len(problems) != 0 {
+	if problems := phase36InventoryProblems(corpus, ledger, phase37Ledger, phase39Ledger, phase36TrackedSources(t)); len(problems) != 0 {
 		t.Fatalf("restored fixture ledger did not pass: %s", strings.Join(problems, "; "))
 	}
 }
@@ -234,8 +252,9 @@ func TestPhase37Phase36AdditionLedgerControls(t *testing.T) {
 	corpus := phase36LoadPreChangeCorpus(t)
 	phase36 := phase36LoadFixtureLedger(t)
 	phase37 := phase36LoadPhase37FixtureLedger(t)
+	phase39 := phase36LoadPhase39FixtureLedger(t)
 	tracked := phase36TrackedSources(t)
-	if problems := phase36InventoryProblems(corpus, phase36, phase37, tracked); len(problems) != 0 {
+	if problems := phase36InventoryProblems(corpus, phase36, phase37, phase39, tracked); len(problems) != 0 {
 		t.Fatalf("clean composed source inventory: %v", problems)
 	}
 	for _, control := range []struct {
@@ -276,11 +295,11 @@ func TestPhase37Phase36AdditionLedgerControls(t *testing.T) {
 			changed := phase36Phase37FixtureLedger{Schema: phase37.Schema, Entries: append([]phase36FixtureLedgerRow(nil), phase37.Entries...)}
 			changedTracked := append([]string(nil), tracked...)
 			control.mutate(&changed, &changedTracked)
-			problems := phase36InventoryProblems(corpus, phase36, changed, changedTracked)
+			problems := phase36InventoryProblems(corpus, phase36, changed, phase39, changedTracked)
 			if !strings.Contains(strings.Join(problems, "; "), control.want) {
 				t.Fatalf("control did not reach %q: %v", control.want, problems)
 			}
-			if clean := phase36InventoryProblems(corpus, phase36, phase37, tracked); len(clean) != 0 {
+			if clean := phase36InventoryProblems(corpus, phase36, phase37, phase39, tracked); len(clean) != 0 {
 				t.Fatalf("restored composed source inventory: %v", clean)
 			}
 		})
@@ -394,7 +413,7 @@ func phase36TrackedSources(t *testing.T) []string {
 	return paths
 }
 
-func phase36InventoryProblems(corpus phase36PreChangeCorpus, ledger phase36FixtureLedger, phase37 phase36Phase37FixtureLedger, tracked []string) []string {
+func phase36InventoryProblems(corpus phase36PreChangeCorpus, ledger phase36FixtureLedger, phase37 phase36Phase37FixtureLedger, phase39 phase36Phase39FixtureLedger, tracked []string) []string {
 	var problems []string
 	if ledger.Schema != phase36LedgerSchema {
 		problems = append(problems, fmt.Sprintf("fixture ledger schema is %q, want %q", ledger.Schema, phase36LedgerSchema))
@@ -494,8 +513,56 @@ func phase36InventoryProblems(corpus phase36PreChangeCorpus, ledger phase36Fixtu
 	if !phase36EqualStrings(phase37Paths, phase37ExpectedLedgerPaths) {
 		problems = append(problems, "Phase37 ledger must contain exactly the three CRC source paths in order")
 	}
+	if phase39.Schema != phase39LedgerSchema {
+		problems = append(problems, fmt.Sprintf("Phase39 fixture ledger schema is %q, want %q", phase39.Schema, phase39LedgerSchema))
+	}
+	phase39Paths := make([]string, 0, len(phase39.Entries))
+	phase39Seen := make(map[string]bool, len(phase39.Entries))
+	for _, row := range phase39.Entries {
+		phase39Paths = append(phase39Paths, row.Path)
+		if _, old := base[row.Path]; old {
+			problems = append(problems, row.Path+": old corpus source cannot be exempted by the Phase39 ledger")
+			continue
+		}
+		if phase36ContainsString(phase36Allowed, row.Path) || phase36ContainsString(phase37ExpectedLedgerPaths, row.Path) {
+			problems = append(problems, row.Path+": earlier ledger source cannot be exempted by the Phase39 ledger")
+			continue
+		}
+		if !phase36ContainsString(phase39ExpectedLedgerPaths, row.Path) {
+			problems = append(problems, row.Path+": unsafe Phase39 new-fixture ledger path")
+			continue
+		}
+		cleanPath := filepath.Clean(filepath.FromSlash(row.Path))
+		if row.Path == "" || filepath.IsAbs(cleanPath) || cleanPath == ".." || strings.HasPrefix(cleanPath, ".."+string(filepath.Separator)) || filepath.ToSlash(cleanPath) != row.Path {
+			problems = append(problems, row.Path+": unsafe Phase39 new-fixture ledger path")
+			continue
+		}
+		if phase39Seen[row.Path] {
+			problems = append(problems, "Phase39 ledger paths must be sorted and unique")
+		}
+		phase39Seen[row.Path] = true
+		if strings.TrimSpace(row.Reason) == "" {
+			problems = append(problems, row.Path+": Phase39 ledger requires a nonblank reason")
+		}
+		if len(row.SourceSHA) != len("sha256:")+64 || !strings.HasPrefix(row.SourceSHA, "sha256:") || strings.Trim(row.SourceSHA[len("sha256:"):], "0123456789abcdef") != "" {
+			problems = append(problems, row.Path+": Phase39 source hash is malformed")
+		} else if row.SourceSHA != phase39ExpectedLedger[row.Path] {
+			problems = append(problems, row.Path+": Phase39 fixture ledger pinned source hash changed")
+		}
+		if source, err := os.ReadFile(testsupport.ProjectPath(filepath.FromSlash(row.Path))); err != nil {
+			problems = append(problems, row.Path+": Phase39 source is missing from the working tree")
+		} else if phase36Digest(source) != row.SourceSHA {
+			problems = append(problems, row.Path+": Phase39 source hash differs from the working tree")
+		}
+	}
+	if !sort.StringsAreSorted(phase39Paths) || phase36HasDuplicates(phase39Paths) {
+		problems = append(problems, "Phase39 ledger paths must be sorted and unique")
+	}
+	if !phase36EqualStrings(phase39Paths, phase39ExpectedLedgerPaths) {
+		problems = append(problems, "Phase39 ledger must contain exactly the two declared source paths in order")
+	}
 
-	allowed := make(map[string]bool, len(base)+len(phase36Allowed)+len(phase37ExpectedLedgerPaths))
+	allowed := make(map[string]bool, len(base)+len(phase36Allowed)+len(phase37ExpectedLedgerPaths)+len(phase39ExpectedLedgerPaths))
 	for path := range base {
 		allowed[path] = true
 	}
@@ -503,6 +570,9 @@ func phase36InventoryProblems(corpus phase36PreChangeCorpus, ledger phase36Fixtu
 		allowed[path] = true
 	}
 	for _, path := range phase37ExpectedLedgerPaths {
+		allowed[path] = true
+	}
+	for _, path := range phase39ExpectedLedgerPaths {
 		allowed[path] = true
 	}
 	if !sort.StringsAreSorted(tracked) || phase36HasDuplicates(tracked) {
@@ -735,6 +805,19 @@ func phase36LoadPhase37FixtureLedger(t *testing.T) phase36Phase37FixtureLedger {
 	var ledger phase36Phase37FixtureLedger
 	if err := json.Unmarshal(raw, &ledger); err != nil {
 		t.Fatalf("decode Phase37 additive source ledger: %v", err)
+	}
+	return ledger
+}
+
+func phase36LoadPhase39FixtureLedger(t *testing.T) phase36Phase39FixtureLedger {
+	t.Helper()
+	raw, err := os.ReadFile(testsupport.ProjectPath("testdata", "phase39", "new-fixture-ledger.json"))
+	if err != nil {
+		t.Fatalf("read Phase39 additive source ledger: %v", err)
+	}
+	var ledger phase36Phase39FixtureLedger
+	if err := json.Unmarshal(raw, &ledger); err != nil {
+		t.Fatalf("decode Phase39 additive source ledger: %v", err)
 	}
 	return ledger
 }
