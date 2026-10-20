@@ -1,0 +1,50 @@
+{
+  "schema": "schway.phase41.required-subjects/1",
+  "tasks": {
+    "41-01-01": {
+      "packages": [
+        {
+          "package": "./cmd/schway",
+          "import_path": "github.com/szTheory/schway/cmd/schway",
+          "roots": [
+            {
+              "name": "TestPhase41WCPublicTracer",
+              "completed": [
+                "TestPhase41WCPublicTracer",
+                "TestPhase41WCPublicTracer/interpreter",
+                "TestPhase41WCPublicTracer/native",
+                "TestPhase41WCPublicTracer/legacy-u64"
+              ]
+            },
+            {
+              "name": "TestPhase40SharedScanPublicTracer",
+              "completed": [
+                "TestPhase40SharedScanPublicTracer",
+                "TestPhase40SharedScanPublicTracer/source-one-pass",
+                "TestPhase40SharedScanPublicTracer/direct-product-entry",
+                "TestPhase40SharedScanPublicTracer/interpreter-with-clang-unavailable",
+                "TestPhase40SharedScanPublicTracer/native-private-one-shot"
+              ]
+            }
+          ]
+        }
+      ],
+      "source_files": [
+        "examples/longest_line/wc.schway",
+        "internal/compiler/syntax/parser.go",
+        "internal/compiler/check/check.go",
+        "internal/compiler/check/scalar.go",
+        "internal/compiler/corevalidate/corevalidate.go",
+        "internal/compiler/originvalidate/originvalidate.go",
+        "internal/compiler/pathoracle/pathoracle.go",
+        "internal/compiler/interp/interp.go",
+        "internal/compiler/cgen/cgen.go",
+        "internal/compiler/cgen/cgen_program.go",
+        "cmd/schway/main.go",
+        "cmd/schway/main_phase41_wc_test.go",
+        "scripts/verify-phase41.sh",
+        "testdata/phase41/required-subjects.json"
+      ]
+    }
+  }
+}
