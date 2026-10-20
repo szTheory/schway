@@ -10,3 +10,34 @@ The independent audit found four blocking declared-defense gaps (T-40-01/02/07/1
 Ownership: interpreter/C admission and their tests, core raw facts/preflights and each core/origin/path/interpreter/C consumer traversal/indexing code/tests, exact installed manifest/tests, narrow native binding resource classification/tests if needed. No unrelated source algorithms, inventory/golden/receipt rewrites, new dependencies, backends, source forms, ABI, broad test sweeps or remote actions.
 
 Use separate failing test evidence then fixes; preserve raw logs and exact package/root/subject inventories. Repeat the actual shared scanner/public/owner/schema/identity regressions affected by these fixes. Preserve config/cache and historical bytes. Add a dated closure section with actual commands, observations and commit IDs, then return for independent security re-audit; do not self-close SECURITY threats or phase.complete.
+
+## Closure implementation evidence — 2026-10-20
+
+All four declared-defense gaps received implementation or focused evidence closure in this existing Plan40-04 workflow. No new plan or summary count was created. The source controls are committed separately from their classified RED tests:
+
+| Gap | RED evidence commits | Implementation/evidence commit |
+| --- | --- | --- |
+| T40-01: independent consumer admission | `5d836453`, `24d2c631` | `35b335d5` |
+| T40-02: malformed payload preflight | `23edfc5b`, `54fd3ec1` | `4c91e2f6` |
+| T40-07: measured per-consumer work | `006ae233`, `a1b0fc71`, `b9b5ae5f`, `bbef7631` | `84bdf4b9` |
+| Manifest and compiler dependency boundary | `362cb6bc`, `28f1de46` | `5dba12a9` (manifest); exact compiler resource binding was already implemented and is now guarded by the focused test |
+
+T40-01 now gives `interp.Run` and the three C emitter entries independent nominal identity, field, ability, operation-fact, and import-visibility admission. The direct raw-boundary controls bypass upstream validation through test seams, then show that arming the owning guard changes the result; owner-route controls remain active.
+
+T40-02 makes the five raw consumers (`cgen`, `corevalidate`, `interp`, `originvalidate`, and `pathoracle`) count product IDs, fields, field metadata, and payload entries regardless of operation kind, and refuse illegal payload kinds before clone or semantic traversal. Exact N/N+1 limits remain intact; malformed oversized payload and metadata sentinels are exercised at every boundary, including the core clone-reached witness.
+
+T40-07 charges actual declaration/import/reference indexing, product validation, owner-route queries, interpreter runtime indexing, and C serialization/emission to each owning consumer's `ProductWorkMeter`. The independent controls record observed work and verify exact and one-visit-short reservations through production paths. `ProductWorkLimit` remains `4*C+16`, saturating at `262160`; no cap or installed claim was relaxed. Product-tail initialization now uses one move/release pass plus field lookups under the same reservation. The existing scalar-loop topology and checked product initialization/projection/release order are retained.
+
+The installed manifest now states the exact bounded work contract and tests that text. The focused native binding test derives the allowed ignorelist from the active compiler's `-print-resource-dir`, accepts only the exact resolved `share/asan_ignorelist.txt` file, and rejects project-local, sibling-suffix, and other-compiler-release paths. The binding implementation already enforced this narrow allowance, so this required no wider dependency exception.
+
+Bounded verification ran with `GOCACHE=/tmp/ai-lang-verification-gocache`. Raw JSON logs are retained at `/tmp/schway40-closure-consumers.jsonl`, `/tmp/schway40-closure-public.jsonl`, `/tmp/schway40-closure-native.jsonl`, and `/tmp/schway40-closure-manifest.jsonl`. A parser asserted the exact root and top-level test inventories, terminal PASS records, and absence of skips: consumer roots `cgen` (10), `corevalidate` (9), `interp` (8), `originvalidate` (7), and `pathoracle` (7); public roots `check` (3), `modload` (1), and `session` (6); `native` (6); `surfacemanifest` (5). That is 10 package roots and 62 exact top-level test names. Commands were:
+
+```sh
+GOCACHE=/tmp/ai-lang-verification-gocache go test -json ./internal/compiler/cgen ./internal/compiler/corevalidate ./internal/compiler/interp ./internal/compiler/originvalidate ./internal/compiler/pathoracle -run '^TestPhase40' > /tmp/schway40-closure-consumers.jsonl
+GOCACHE=/tmp/ai-lang-verification-gocache go test -json ./internal/compiler/check ./internal/compiler/modload ./internal/compiler/session -run '^(TestPhase40ProductConstructionProjectionAndDiagnostics|TestPhase40ProductFileOwnerRoute|TestPhase40ScalarProductTailComposition|TestPhase40ProductTypeImportIdentityAndMergedLimits|TestPhase40ImportedProductTracer|TestPhase40LocalProductTracer|TestPhase40ProductImportDigestControls|TestPhase40ProductOwnerTracer|TestPhase40ProductSchemaCompatibility|TestPhase40SharedScanSourceIdentity)$' > /tmp/schway40-closure-public.jsonl
+GOCACHE=/tmp/ai-lang-verification-gocache go test -json ./internal/compiler/native -run '^TestPhase40' > /tmp/schway40-closure-native.jsonl
+GOCACHE=/tmp/ai-lang-verification-gocache go test -json ./internal/compiler/surfacemanifest -run '^TestPhase40' > /tmp/schway40-closure-manifest.jsonl
+git diff --check
+```
+
+Protected config and all five pre-existing research-cache hashes matched `/tmp/schway40-protected.json`; those user files and the pre-existing state/lock/cache entries were not staged. No all-package sweep, full race, Linux run, or final host matrix was invoked or claimed. This evidence returns the gaps for independent security re-audit; `40-SECURITY.md`, validation promotion, and phase compliance remain parent-owned.

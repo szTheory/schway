@@ -212,3 +212,37 @@ The summary and required source, ledger, and transition artifacts exist. All ten
 ## Parent acceptance amendment — 2026-10-20
 
 Independent final-source acceptance ran 48 exact required roots (719 names), four composition roots (seven names), and six historical/doc roots (31 names), with no failures or skips in the final logs. Raw logs and source revisions are retained in `evidence/40-LOCAL-ACCEPTANCE.json`. The extra historical negative-control run initially found a stale literal row count in `TestPhase30PreChangeGoldenIsNotInert`; commit `d108bc6d` derives its exact missing/expected counts from the pinned tables and the six-root rerun passed. This repairs the test expectation without changing its validator or frozen golden. Security, code review and canonical phase verification remain separate subsequent gates.
+
+## Security closure evidence — 2026-10-20 (additive)
+
+This appendix closes the four declared-defense gaps discovered during the Plan40-04 quality review. It does not create a fifth plan or alter the four-plan phase count. The implementation is committed for independent security re-audit; `40-SECURITY.md`, compliance status, and validation promotion remain parent-owned.
+
+| Gap | Classified RED commit(s) | Fix or evidence commit |
+| --- | --- | --- |
+| T40-01 independent interpreter/C admission | `5d836453`, `24d2c631` | `35b335d5` |
+| T40-02 all-kind raw preflight | `23edfc5b`, `54fd3ec1` | `4c91e2f6` |
+| T40-07 real charged-work reservations | `006ae233`, `a1b0fc71`, `b9b5ae5f`, `bbef7631` | `84bdf4b9` |
+| Exact manifest work claim | `362cb6bc` | `5dba12a9` |
+| T40-SC active compiler ignorelist boundary | `28f1de46` | exact binding already existed; focused evidence now verifies it |
+
+`cgen.Emit`, `EmitNative`, and `EmitApplication`, plus `interp.Run`, now derive their own product declaration, complete U64 field, ability, operand, and pure import-visibility facts. Direct raw-boundary tests bypass upstream validation through test seams and arm the owning guard, proving the local result changes when its guard is removed. The preflight tests cover all five raw consumers (`cgen`, `corevalidate`, `interp`, `originvalidate`, `pathoracle`) with unrelated-operation payloads, oversized metadata/fields, illegal kinds, and reached-before-clone controls. Existing raw-cell and field caps remain unchanged.
+
+Product validation, declaration/import indexing, owner route lookups, interpreter runtime indexes, and C serialization/emission now consume work from their owning code paths. Exact and one-visit-short controls exercise the actual meters; the manifest and implementation retain `4*C+16` with the `262160` charged-work ceiling. The shared scanner's scalar loop, product-after-loop construction, and projection-before-owner-release path remain unchanged. The sanitizer dependency test uses a compiler test double that returns a specific `-print-resource-dir`: the exact resolved active compiler `share/asan_ignorelist.txt` is accepted, while project-local, sibling-suffix, and other compiler-version paths are rejected.
+
+### Bounded verification receipts
+
+With `GOCACHE=/tmp/ai-lang-verification-gocache`, exact JSON selector runs passed across 10 package roots and 62 top-level tests, with the root and child-name sets asserted independently and no skipped tests: `cgen` 10, `corevalidate` 9, `interp` 8, `originvalidate` 7, `pathoracle` 7; `check` 3, `modload` 1, `session` 6; `native` 6; `surfacemanifest` 5. Logs are retained in `/tmp/schway40-closure-consumers.jsonl`, `/tmp/schway40-closure-public.jsonl`, `/tmp/schway40-closure-native.jsonl`, and `/tmp/schway40-closure-manifest.jsonl`.
+
+```sh
+GOCACHE=/tmp/ai-lang-verification-gocache go test -json ./internal/compiler/cgen ./internal/compiler/corevalidate ./internal/compiler/interp ./internal/compiler/originvalidate ./internal/compiler/pathoracle -run '^TestPhase40' > /tmp/schway40-closure-consumers.jsonl
+GOCACHE=/tmp/ai-lang-verification-gocache go test -json ./internal/compiler/check ./internal/compiler/modload ./internal/compiler/session -run '^(TestPhase40ProductConstructionProjectionAndDiagnostics|TestPhase40ProductFileOwnerRoute|TestPhase40ScalarProductTailComposition|TestPhase40ProductTypeImportIdentityAndMergedLimits|TestPhase40ImportedProductTracer|TestPhase40LocalProductTracer|TestPhase40ProductImportDigestControls|TestPhase40ProductOwnerTracer|TestPhase40ProductSchemaCompatibility|TestPhase40SharedScanSourceIdentity)$' > /tmp/schway40-closure-public.jsonl
+GOCACHE=/tmp/ai-lang-verification-gocache go test -json ./internal/compiler/native -run '^TestPhase40' > /tmp/schway40-closure-native.jsonl
+GOCACHE=/tmp/ai-lang-verification-gocache go test -json ./internal/compiler/surfacemanifest -run '^TestPhase40' > /tmp/schway40-closure-manifest.jsonl
+git diff --check
+```
+
+The protected project config and all five research-cache files still match the pre-dirty hashes recorded in `/tmp/schway40-protected.json`. Pre-existing state, milestone lock, and cache entries were left untouched and unstaged. This bounded run did not invoke or claim a full package sweep, full race, Linux run, or final host matrix. These receipts support re-audit; they do not replace the parent-owned security review or canonical phase verification.
+
+### Closure self-check — PASSED
+
+Both closure documents and all four raw JSON logs exist. All 14 listed RED/fix evidence commits are ancestors of `84bdf4b9`.
