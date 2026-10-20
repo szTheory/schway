@@ -94,6 +94,10 @@ type Result struct {
 
 func Program(program ast.Program) Result {
 	result := Result{Program: core.Program{Schema: core.Schema, Module: program.Module, ModuleID: semanticID(program.Module, "module", program.Module)}}
+	if span, over := productSourceLimitSpan(program); over {
+		result.Diagnostics = append(result.Diagnostics, diagnostic.Error("check.product_limit", span, "product source exceeds 16,384 cells"))
+		return result
+	}
 	// D-22: imports are resolved only by the module-aware commands, which hand
 	// check a merged program carrying Units. An import-bearing program with no
 	// Units reached check through a single-file caller and fails closed.
@@ -749,6 +753,50 @@ func Program(program ast.Program) Result {
 		}
 	}
 	return result
+}
+
+// productSourceLimitSpan re-counts product-only AST fan-out at the checker
+// boundary so an in-memory AST cannot bypass the parser's per-file quota.
+func productSourceLimitSpan(program ast.Program) (diagnostic.Span, bool) {
+	remaining := core.MaxProductSourceCells
+	charge := func(amount int, span diagnostic.Span) (diagnostic.Span, bool) {
+		if amount < 0 || amount > remaining {
+			return span, true
+		}
+		remaining -= amount
+		return diagnostic.Span{}, false
+	}
+	for _, record := range program.Records {
+		if span, over := charge(1, record.NameSpan); over {
+			return span, true
+		}
+		for _, field := range record.Fields {
+			if span, over := charge(1, field.Span); over {
+				return span, true
+			}
+		}
+	}
+	for _, function := range program.Funcs {
+		if function.Body.Linear == nil {
+			continue
+		}
+		for _, binding := range function.Body.Linear.Bindings {
+			switch binding.RHS.Kind {
+			case "construct_product":
+				if span, over := charge(1, binding.RHS.ProductNameSpan); over {
+					return span, true
+				}
+				if span, over := charge(len(binding.RHS.ProductFields), binding.RHS.Span); over {
+					return span, true
+				}
+			case "project_product":
+				if span, over := charge(1, binding.RHS.ProjectionFieldSpan); over {
+					return span, true
+				}
+			}
+		}
+	}
+	return diagnostic.Span{}, false
 }
 
 // disableInterproceduralLoanLivenessForTest is Phase 09's own D-09-24/D-09-25
@@ -3992,6 +4040,9 @@ func checkProductFunction(functionID string, function ast.FuncDecl, callees map[
 	fail := func(code string, span diagnostic.Span, message string) (core.Function, []diagnostic.Diagnostic, int, map[string]diagnostic.Span) {
 		return core.Function{}, []diagnostic.Diagnostic{diagnostic.Error(code, span, message)}, len(body.Bindings) + 1, nil
 	}
+	failMany := func(problems []diagnostic.Diagnostic) (core.Function, []diagnostic.Diagnostic, int, map[string]diagnostic.Span) {
+		return core.Function{}, problems, len(body.Bindings) + 1, nil
+	}
 	if function.Parameter.Type.Constructor != "U64" || len(function.Parameter.Type.Arguments) != 0 {
 		return fail("check.product_parameter_refused", function.Parameter.Span, "product functions require a U64 parameter in this phase")
 	}
@@ -4056,44 +4107,93 @@ func checkProductFunction(functionID string, function ast.FuncDecl, callees map[
 	linear.Places = append(linear.Places, core.Place{ID: parameterID, Name: function.Parameter.Name, TypeID: parameterTypeID})
 	visible := map[string]core.Place{function.Parameter.Name: linear.Places[0]}
 	callSpans := map[string]diagnostic.Span{}
-	for index, binding := range body.Bindings {
-		placeID := functionID + ":place:" + strconv.Itoa(index+1)
-		pointID := functionID + ":point:linear:" + strconv.Itoa(index)
-		opID := functionID + ":op:" + strconv.Itoa(index)
+	for _, binding := range body.Bindings {
+		opOrdinal := len(linear.Operations)
+		placeID := functionID + ":place:" + strconv.Itoa(opOrdinal+1)
+		pointID := functionID + ":point:linear:" + strconv.Itoa(opOrdinal)
+		opID := functionID + ":op:" + strconv.Itoa(opOrdinal)
 		var targetTypeID string
+		targetMutable := binding.Mutable
 		var operation core.LinearOperation
 		switch binding.RHS.Kind {
+		case "numeric_literal":
+			value, err := parseU64Literal(binding.RHS.Source)
+			if err != nil {
+				return fail("check.literal_out_of_range", binding.RHS.Span, "numeric literal is outside the U64 range")
+			}
+			targetTypeID = shapeIDs["U64"]
+			operation = core.LinearOperation{ID: opID, PointID: pointID, Kind: core.OpConst, TargetID: placeID, TypeID: targetTypeID, ConstU64: strconv.FormatUint(value, 10)}
+		case "assign", "assign_literal":
+			target, exists := visible[binding.Name]
+			if !exists || !target.Mutable || target.TypeID != shapeIDs["U64"] {
+				return fail("check.product_mutation", binding.Span, "assignment requires a mutable local U64")
+			}
+			targetMutable = true
+			targetTypeID = shapeIDs["U64"]
+			if binding.RHS.Kind == "assign_literal" {
+				value, err := parseU64Literal(binding.RHS.Source)
+				if err != nil {
+					return fail("check.literal_out_of_range", binding.RHS.Span, "numeric literal is outside the U64 range")
+				}
+				operation = core.LinearOperation{ID: opID, PointID: pointID, Kind: core.OpConst, TargetID: placeID, TypeID: targetTypeID, ConstU64: strconv.FormatUint(value, 10)}
+			} else {
+				source, sourceExists := visible[binding.RHS.Source]
+				if !sourceExists {
+					return fail("name.unknown", binding.RHS.Span, "assignment source is unknown")
+				}
+				if source.TypeID != shapeIDs["U64"] {
+					return fail("check.product_field_type", binding.RHS.Span, "assignment source must have type U64")
+				}
+				operation = core.LinearOperation{ID: opID, PointID: pointID, Kind: core.OpCopy, SourceID: source.ID, TargetID: placeID, TypeID: targetTypeID}
+			}
 		case "construct_product":
 			decl, ok := products[binding.RHS.ProductName]
 			if !ok {
 				return fail("check.product_unknown_type", binding.RHS.ProductNameSpan, "record constructor names no local record")
 			}
+			if binding.Mutable {
+				return fail("check.product_mutation", binding.RHS.ProductNameSpan, "record values are immutable in this phase")
+			}
+			declared := make(map[string]bool, len(decl.Fields))
+			for _, field := range decl.Fields {
+				declared[field.Name] = true
+			}
 			seen := map[string]bool{}
 			byName := map[string]string{}
+			var causes []diagnostic.Diagnostic
 			for _, field := range binding.RHS.ProductFields {
-				if seen[field.Name] {
-					return fail("check.product_duplicate_field", field.NameSpan, "constructor field is duplicated")
+				wasSeen := seen[field.Name]
+				if wasSeen {
+					causes = append(causes, diagnostic.Error("check.product_duplicate_field", field.NameSpan, "constructor field is duplicated"))
+				} else if !declared[field.Name] {
+					causes = append(causes, diagnostic.Error("check.product_unknown_field", field.NameSpan, "record has no field with this name"))
 				}
 				seen[field.Name] = true
 				source, exists := visible[field.Value]
 				if !exists {
-					return fail("name.unknown", field.ValueSpan, "constructor value must name an already-bound local")
+					causes = append(causes, diagnostic.Error("name.unknown", field.ValueSpan, "constructor value must name an already-bound local"))
+					continue
 				}
 				if source.TypeID != shapeIDs["U64"] {
-					return fail("check.product_field_type", field.ValueSpan, "constructor field value must have type U64")
+					causes = append(causes, diagnostic.Error("check.product_field_type", field.ValueSpan, "constructor field value must have type U64"))
+					continue
 				}
-				byName[field.Name] = source.ID
+				if declared[field.Name] && !wasSeen {
+					byName[field.Name] = source.ID
+				}
 			}
 			fields := make([]core.ProductFieldValue, 0, len(decl.Fields))
 			for _, field := range decl.Fields {
 				place, exists := byName[field.Name]
 				if !exists {
-					return fail("check.product_missing_field", binding.RHS.ProductNameSpan, "constructor must provide every declared field")
+					causes = append(causes, diagnostic.Error("check.product_missing_field", binding.RHS.ProductNameSpan, "constructor must provide every declared field: "+field.Name))
+					continue
 				}
 				fields = append(fields, core.ProductFieldValue{Name: field.Name, PlaceID: place})
 			}
-			if len(seen) != len(decl.Fields) {
-				return fail("check.product_unknown_field", binding.RHS.ProductNameSpan, "constructor has an unknown field")
+			if len(causes) > 0 {
+				sort.SliceStable(causes, func(i, j int) bool { return causes[i].Primary.Start < causes[j].Primary.Start })
+				return failMany(causes)
 			}
 			targetTypeID = needProduct(decl)
 			operation = core.LinearOperation{ID: opID, PointID: pointID, Kind: core.OpConstructProduct, TypeID: targetTypeID, TargetID: placeID, ProductID: decl.ID, ProductFields: fields}
@@ -4150,7 +4250,10 @@ func checkProductFunction(functionID string, function ast.FuncDecl, callees map[
 			targetTypeID = source.TypeID
 			operation = core.LinearOperation{ID: opID, PointID: pointID, Kind: core.OpCopy, SourceID: source.ID, TargetID: placeID, TypeID: source.TypeID}
 		}
-		linear.Places = append(linear.Places, core.Place{ID: placeID, Name: binding.Name, TypeID: targetTypeID})
+		if binding.Mutable && targetTypeID != shapeIDs["U64"] {
+			return fail("check.product_mutation", binding.Span, "only U64 locals are mutable in this phase")
+		}
+		linear.Places = append(linear.Places, core.Place{ID: placeID, Name: binding.Name, TypeID: targetTypeID, Mutable: targetMutable})
 		visible[binding.Name] = linear.Places[len(linear.Places)-1]
 		linear.Operations = append(linear.Operations, operation)
 	}
@@ -4165,7 +4268,7 @@ func checkProductFunction(functionID string, function ast.FuncDecl, callees map[
 	if wantReturn == "" || returned.TypeID != wantReturn {
 		return fail("type.return_mismatch", body.ResultSpan, "linear result does not match the function return type")
 	}
-	ordinal := len(body.Bindings)
+	ordinal := len(linear.Operations)
 	linear.Operations = append(linear.Operations, core.LinearOperation{ID: functionID + ":op:" + strconv.Itoa(ordinal), PointID: functionID + ":point:linear:" + strconv.Itoa(ordinal), Kind: core.OpReturn, SourceID: returned.ID, TypeID: returned.TypeID})
 	return core.Function{ID: functionID, Name: function.Name, EntryPointID: functionID + ":point:entry", ReturnPointID: functionID + ":point:return", Parameter: core.Parameter{ID: parameterID, Name: function.Parameter.Name, Type: "U64"}, ReturnType: func() string {
 		if returnsProduct {

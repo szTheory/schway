@@ -13,9 +13,12 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	"reflect"
 	"sort"
 	"strconv"
+	"strings"
 
+	"github.com/szTheory/schway/internal/compiler/ability"
 	"github.com/szTheory/schway/internal/compiler/callgraph"
 	"github.com/szTheory/schway/internal/compiler/core"
 )
@@ -2229,6 +2232,16 @@ func originIdentifier(value string) bool {
 // whole-program first-problem contract exactly, byte-for-byte, by returning
 // the first non-empty PublishProblemsFor result it encounters.
 func ValidatePublished(program core.Program) []Problem {
+	if code := preflightProductFacts(program); code != "" {
+		problemCode := "origin.product_limit"
+		if code == "origin.product_field_limit" {
+			problemCode = code
+		}
+		return []Problem{{Code: problemCode, Detail: code}}
+	}
+	if detail := validateProductFacts(program); detail != "" {
+		return []Problem{{Code: "origin.product_invalid", Detail: detail}}
+	}
 	if problem := transferredOwnerProblem(program); problem != nil {
 		return []Problem{*problem}
 	}
@@ -2245,6 +2258,194 @@ func ValidatePublished(program core.Program) []Problem {
 		}
 	}
 	return nil
+}
+
+func preflightProductFacts(program core.Program) string {
+	cells, metadata, visits := 0, 0, 0
+	addCell := func() bool {
+		if cells >= core.MaxProductRawCells || !core.ProductWorkWithin(core.MaxProductChargedWork, visits, 1) {
+			return false
+		}
+		cells++
+		visits++
+		return true
+	}
+	addMetadata := func(value string) bool {
+		if len(value) > core.MaxProductMetadataBytes-metadata {
+			return false
+		}
+		metadata += len(value)
+		return true
+	}
+	productRef := func(value string) bool { return strings.HasPrefix(value, "s1:") && strings.Contains(value, ":record:") }
+	for _, product := range program.ProductTypes {
+		if !addCell() || !addMetadata(product.ID) || !addMetadata(product.Module) || !addMetadata(product.Name) {
+			return "raw product metadata or cells exceed the bound"
+		}
+		if len(product.Fields) > core.MaxProductFields {
+			return "origin.product_field_limit"
+		}
+		for _, field := range product.Fields {
+			if !addCell() || !addMetadata(field.Name) || !addMetadata(field.Type) {
+				return "raw product metadata or cells exceed the bound"
+			}
+		}
+	}
+	for _, function := range program.Functions {
+		if productRef(function.Parameter.Type) && (!addCell() || !addMetadata(function.Parameter.Type)) {
+			return "raw product metadata or cells exceed the bound"
+		}
+		if productRef(function.ReturnType) && (!addCell() || !addMetadata(function.ReturnType)) {
+			return "raw product metadata or cells exceed the bound"
+		}
+		if function.Linear == nil {
+			continue
+		}
+		productFacts := make(map[string]struct{})
+		for _, fact := range function.Linear.Types {
+			if productRef(fact.Shape.Constructor) {
+				if !addCell() || !addMetadata(fact.ID) || !addMetadata(fact.Shape.Constructor) {
+					return "raw product metadata or cells exceed the bound"
+				}
+				productFacts[fact.ID] = struct{}{}
+			}
+		}
+		for _, operation := range function.Linear.Operations {
+			switch operation.Kind {
+			case core.OpConstructProduct:
+				if !addCell() || !addMetadata(operation.ProductID) {
+					return "raw product metadata or cells exceed the bound"
+				}
+				for _, field := range operation.ProductFields {
+					if !addCell() || !addMetadata(field.Name) || !addMetadata(field.PlaceID) {
+						return "raw product metadata or cells exceed the bound"
+					}
+				}
+			case core.OpProjectProduct:
+				if !addCell() || !addMetadata(operation.ProductID) || !addMetadata(operation.ProductField) {
+					return "raw product metadata or cells exceed the bound"
+				}
+			case core.OpCall:
+				if _, productResult := productFacts[operation.TypeID]; productResult && (!addCell() || !addMetadata(operation.TypeID)) {
+					return "raw product metadata or cells exceed the bound"
+				}
+			}
+		}
+	}
+	limit := core.ProductWorkLimit(cells)
+	if !core.ProductWorkWithin(limit, 0, visits) {
+		return "product validation work exceeds the bound"
+	}
+	return ""
+}
+
+func validateProductFacts(program core.Program) string {
+	if len(program.ProductTypes) == 0 {
+		return ""
+	}
+	if program.Schema != core.Schema1 {
+		return "product facts require lang.core/1"
+	}
+	products := make(map[string]core.ProductType, len(program.ProductTypes))
+	names := make(map[string]bool, len(program.ProductTypes))
+	productNames := make(map[string]bool, len(program.ProductTypes))
+	for _, product := range program.ProductTypes {
+		if product.ID == "" || product.Module == "" || product.Name == "" || product.ID != "s1:"+product.Module+":record:"+product.Name || len(product.Fields) == 0 || len(product.Fields) > core.MaxProductFields || names[product.Module+"\x00"+product.Name] {
+			return "invalid or duplicate product declaration"
+		}
+		names[product.Module+"\x00"+product.Name] = true
+		productNames[product.Name] = true
+		if _, duplicate := products[product.ID]; duplicate {
+			return "duplicate product identity"
+		}
+		seenFields := make(map[string]bool, len(product.Fields))
+		for _, field := range product.Fields {
+			if field.Name == "" || field.Type != "U64" || seenFields[field.Name] {
+				return "invalid product field authority or label"
+			}
+			seenFields[field.Name] = true
+		}
+		products[product.ID] = product
+	}
+	for _, function := range program.Functions {
+		if _, productParameter := products[function.Parameter.Type]; productParameter || productNames[function.Parameter.Type] {
+			return "product parameters are not admitted"
+		}
+		if function.ReturnType != "U64" {
+			if _, productReturn := products[function.ReturnType]; !productReturn {
+				if strings.Contains(function.ReturnType, ":record:") || productNames[function.ReturnType] {
+					return "unknown product return identity"
+				}
+			}
+		}
+		if function.Linear == nil {
+			if _, productReturn := products[function.ReturnType]; productReturn {
+				return "product return lacks linear facts"
+			}
+			continue
+		}
+		types := make(map[string]core.TypeFact, len(function.Linear.Types))
+		for _, fact := range function.Linear.Types {
+			if _, duplicate := types[fact.ID]; duplicate {
+				return "duplicate product type fact identity"
+			}
+			types[fact.ID] = fact
+			if product, productFact := products[fact.Shape.Constructor]; productFact {
+				sealed := map[string]bool{product.ID: true}
+				derived, err := ability.DeriveSealed(fact.Shape, sealed)
+				if err != nil || !reflect.DeepEqual(fact.Abilities, derived.Granted) || !reflect.DeepEqual(fact.NegativeWitnesses, derived.NegativeWitnesses) {
+					return "forged product ability fact"
+				}
+			} else if strings.Contains(fact.Shape.Constructor, ":record:") || productNames[fact.Shape.Constructor] {
+				return "product type fact names an unknown identity"
+			}
+		}
+		places := make(map[string]core.Place, len(function.Linear.Places))
+		for _, place := range function.Linear.Places {
+			places[place.ID] = place
+		}
+		for _, operation := range function.Linear.Operations {
+			if operation.Kind != core.OpConstructProduct && operation.Kind != core.OpProjectProduct && (operation.ProductID != "" || operation.ProductField != "" || len(operation.ProductFields) != 0) {
+				return "product operation facts appear on an unrelated operation"
+			}
+			if operation.Kind == core.OpConstructProduct || operation.Kind == core.OpProjectProduct {
+				if len(function.Linear.Blocks) != 0 || len(function.Linear.Edges) != 0 {
+					return "product operations cannot occur in structured control flow"
+				}
+			}
+			switch operation.Kind {
+			case core.OpConstructProduct:
+				product, known := products[operation.ProductID]
+				target, targetKnown := places[operation.TargetID]
+				targetFact, targetFactKnown := types[target.TypeID]
+				if !known || !targetKnown || !targetFactKnown || targetFact.Shape.Constructor != operation.ProductID || operation.TypeID != target.TypeID || len(operation.ProductFields) != len(product.Fields) {
+					return "invalid product construction identity or arity"
+				}
+				for index, field := range product.Fields {
+					entry := operation.ProductFields[index]
+					source, sourceKnown := places[entry.PlaceID]
+					sourceFact, sourceFactKnown := types[source.TypeID]
+					if entry.Name != field.Name || !sourceKnown || !sourceFactKnown || sourceFact.Shape.Constructor != "U64" {
+						return "invalid product construction field mapping"
+					}
+				}
+			case core.OpProjectProduct:
+				product, known := products[operation.ProductID]
+				source, sourceKnown := places[operation.SourceID]
+				sourceFact, sourceFactKnown := types[source.TypeID]
+				target, targetKnown := places[operation.TargetID]
+				targetFact, targetFactKnown := types[target.TypeID]
+				fieldKnown := false
+				for _, field := range product.Fields {
+					fieldKnown = fieldKnown || field.Name == operation.ProductField
+				}
+				if !known || !sourceKnown || !sourceFactKnown || sourceFact.Shape.Constructor != operation.ProductID || !targetKnown || !targetFactKnown || targetFact.Shape.Constructor != "U64" || operation.TypeID != target.TypeID || !fieldKnown {
+					return "invalid product projection identity or field"
+				}
+			}
+		}
+	}
+	return ""
 }
 
 // pointerBorrowConflictProblem independently replays the bounded straight-

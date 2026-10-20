@@ -642,6 +642,9 @@ func emitProgram(program core.Program, executionJSON bool) (string, error) {
 }
 
 func emitProgramWithShell(program core.Program, shell programEntryShell, executionJSON bool) (string, error) {
+	if err := preflightProductFacts(program); err != nil {
+		return "", err
+	}
 	_ = executionJSON
 	// Every caller observes whether THIS attempt crossed into C
 	// serialization; ordered-refusal tests must not inherit a prior success.

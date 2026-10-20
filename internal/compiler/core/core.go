@@ -10,6 +10,14 @@ import (
 const (
 	Schema  = "lang.core/0"
 	Schema1 = "lang.core/1"
+
+	// Product limits are inert shared values. Independent consumers still
+	// compute their own counts and make their own admission decisions.
+	MaxProductFields        = 64
+	MaxProductSourceCells   = 16384
+	MaxProductRawCells      = 65536
+	MaxProductMetadataBytes = 4 << 20
+	MaxProductChargedWork   = 262160
 )
 
 type Program struct {
@@ -24,6 +32,29 @@ type Program struct {
 	// Name). Additive and omitempty, so a program with no imports keeps its
 	// serialized bytes unchanged (D-15).
 	Imports []ModuleImport `json:"imports,omitempty"`
+}
+
+// ProductWorkLimit returns the saturating charged-visit ceiling for a raw
+// product-cell count. It is arithmetic only; every peer still counts and
+// validates its own input independently.
+func ProductWorkLimit(cells int) int {
+	if cells < 0 {
+		return 0
+	}
+	if cells > (MaxProductChargedWork-16)/4 {
+		return MaxProductChargedWork
+	}
+	return cells*4 + 16
+}
+
+// ProductWorkWithin safely charges amount against limit before traversal.
+// Subtraction occurs only after the operands are known nonnegative and the
+// current charge is within the cap, so forged integer values cannot wrap.
+func ProductWorkWithin(limit, charged, amount int) bool {
+	if limit < 0 || charged < 0 || amount < 0 || charged > limit {
+		return false
+	}
+	return amount <= limit-charged
 }
 
 // ProductType is a flat nominal record declaration. Fields are always in

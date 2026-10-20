@@ -1252,6 +1252,9 @@ func frameLiveResourcePlaces(f *frame) []string {
 }
 
 func Run(program core.Program, functionName, input string) (Execution, error) {
+	if err := preflightProductFacts(program); err != nil {
+		return Execution{}, err
+	}
 	validated := corevalidate.Validate(program)
 	if !validated.Valid {
 		return Execution{}, fmt.Errorf("core validation failed: %s", validated.Problems[0].Code)
@@ -1296,6 +1299,88 @@ func Run(program core.Program, functionName, input string) (Execution, error) {
 		return runBranchArm(program, function, arm, input)
 	}
 	return Execution{}, fmt.Errorf("checked match %q has no arm for %q", function.Match.ID, input)
+}
+
+func preflightProductFacts(program core.Program) error {
+	cells, metadata, visits := 0, 0, 0
+	addCell := func() bool {
+		if cells >= core.MaxProductRawCells || !core.ProductWorkWithin(core.MaxProductChargedWork, visits, 1) {
+			return false
+		}
+		cells++
+		visits++
+		return true
+	}
+	addMetadata := func(value string) bool {
+		if len(value) > core.MaxProductMetadataBytes-metadata {
+			return false
+		}
+		metadata += len(value)
+		return true
+	}
+	productRef := func(value string) bool { return strings.HasPrefix(value, "s1:") && strings.Contains(value, ":record:") }
+	limit := func() error {
+		return fmt.Errorf("interp.product_limit: product metadata, cells, or work exceed the bound")
+	}
+	for _, product := range program.ProductTypes {
+		if !addCell() || !addMetadata(product.ID) || !addMetadata(product.Module) || !addMetadata(product.Name) {
+			return limit()
+		}
+		if len(product.Fields) > core.MaxProductFields {
+			return fmt.Errorf("interp.product_field_limit: record exceeds %d fields", core.MaxProductFields)
+		}
+		for _, field := range product.Fields {
+			if !addCell() || !addMetadata(field.Name) || !addMetadata(field.Type) {
+				return limit()
+			}
+		}
+	}
+	for _, function := range program.Functions {
+		if productRef(function.Parameter.Type) && (!addCell() || !addMetadata(function.Parameter.Type)) {
+			return limit()
+		}
+		if productRef(function.ReturnType) && (!addCell() || !addMetadata(function.ReturnType)) {
+			return limit()
+		}
+		if function.Linear == nil {
+			continue
+		}
+		productFacts := make(map[string]struct{})
+		for _, fact := range function.Linear.Types {
+			if productRef(fact.Shape.Constructor) {
+				if !addCell() || !addMetadata(fact.ID) || !addMetadata(fact.Shape.Constructor) {
+					return limit()
+				}
+				productFacts[fact.ID] = struct{}{}
+			}
+		}
+		for _, operation := range function.Linear.Operations {
+			switch operation.Kind {
+			case core.OpConstructProduct:
+				if !addCell() || !addMetadata(operation.ProductID) {
+					return limit()
+				}
+				for _, field := range operation.ProductFields {
+					if !addCell() || !addMetadata(field.Name) || !addMetadata(field.PlaceID) {
+						return limit()
+					}
+				}
+			case core.OpProjectProduct:
+				if !addCell() || !addMetadata(operation.ProductID) || !addMetadata(operation.ProductField) {
+					return limit()
+				}
+			case core.OpCall:
+				if _, productResult := productFacts[operation.TypeID]; productResult && (!addCell() || !addMetadata(operation.TypeID)) {
+					return limit()
+				}
+			}
+		}
+	}
+	workLimit := core.ProductWorkLimit(cells)
+	if !core.ProductWorkWithin(workLimit, 0, visits) {
+		return limit()
+	}
+	return nil
 }
 
 // RunApplication interprets the retained U64 application boundary. Explicit

@@ -5,6 +5,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/szTheory/schway/internal/compiler/ast"
+	"github.com/szTheory/schway/internal/compiler/core"
 	"github.com/szTheory/schway/internal/compiler/diagnostic"
 	"github.com/szTheory/schway/internal/compiler/surface"
 )
@@ -51,17 +52,19 @@ type ParseResult struct {
 }
 
 type parser struct {
-	source                    []byte
-	tokens                    []Token
-	position                  int
-	diagnostics               []diagnostic.Diagnostic
-	truncated                 bool
-	typeDepth                 int
-	expressionDepth           int
-	typeNodes                 int
-	malformedNumericSpans     map[recoveryTokenSpan]struct{}
-	claimedRecoverySpans      map[recoveryTokenSpan]struct{}
-	claimedRecoveryBoundaries map[recoveryTokenSpan]struct{}
+	source                     []byte
+	tokens                     []Token
+	position                   int
+	diagnostics                []diagnostic.Diagnostic
+	truncated                  bool
+	typeDepth                  int
+	expressionDepth            int
+	typeNodes                  int
+	productSourceCells         int
+	productSourceLimitReported bool
+	malformedNumericSpans      map[recoveryTokenSpan]struct{}
+	claimedRecoverySpans       map[recoveryTokenSpan]struct{}
+	claimedRecoveryBoundaries  map[recoveryTokenSpan]struct{}
 }
 
 type recoveryTokenSpan struct {
@@ -70,9 +73,11 @@ type recoveryTokenSpan struct {
 }
 
 const (
-	MaxExpressionDepth = 64
-	maxTypeDepth       = 64
-	maxTypeNodes       = 4096
+	MaxExpressionDepth    = 64
+	MaxProductFields      = core.MaxProductFields
+	MaxProductSourceCells = core.MaxProductSourceCells
+	maxTypeDepth          = 64
+	maxTypeNodes          = 4096
 )
 
 // AuthoringBounds exposes the parser's current structural caps to a named
@@ -158,7 +163,7 @@ func filterClaimedUnexpectedBytes(diagnostics []diagnostic.Diagnostic, claimed m
 }
 
 func programLimit(program ast.Program) string {
-	if len(program.Data)+len(program.Funcs) > MaxDeclarations || len(program.Funcs) > MaxFunctions {
+	if len(program.Data)+len(program.Records)+len(program.Funcs) > MaxDeclarations || len(program.Funcs) > MaxFunctions {
 		return "declarations"
 	}
 	alternatives, bindings := 0, 0
@@ -559,7 +564,9 @@ func (p *parser) recordDecl() ast.RecordDecl {
 	start := p.expect(TokenRecord, "syntax.expected_record")
 	name := p.identifier("syntax.expected_type_name")
 	decl := ast.RecordDecl{Name: name.Text, NameSpan: name.Span}
+	p.productCell(name)
 	p.expect(TokenLBrace, "syntax.expected_lbrace")
+	fieldLimitReported := false
 	for !p.atAny(TokenRBrace, TokenEOF, TokenData, TokenRecord, TokenFn, TokenForeign, TokenImport) {
 		before := p.position
 		fieldName := p.identifier("syntax.expected_field_name")
@@ -573,7 +580,15 @@ func (p *parser) recordDecl() ast.RecordDecl {
 				break
 			}
 		}
-		decl.Fields = append(decl.Fields, ast.RecordField{Name: fieldName.Text, Type: typ, NameSpan: fieldName.Span, TypeSpan: typeToken.Span, Span: diagnostic.Span{Start: fieldName.Span.Start, End: typeToken.Span.End}})
+		withinSourceLimit := p.productCell(fieldName)
+		if len(decl.Fields) >= MaxProductFields {
+			if !fieldLimitReported {
+				p.problem("syntax.product_field_limit", fieldName, "record has more than 64 fields")
+				fieldLimitReported = true
+			}
+		} else if withinSourceLimit {
+			decl.Fields = append(decl.Fields, ast.RecordField{Name: fieldName.Text, Type: typ, NameSpan: fieldName.Span, TypeSpan: typeToken.Span, Span: diagnostic.Span{Start: fieldName.Span.Start, End: typeToken.Span.End}})
+		}
 		if p.position == before {
 			p.advance()
 		}
@@ -584,6 +599,20 @@ func (p *parser) recordDecl() ast.RecordDecl {
 		p.problem("check.product_empty", name, "record must declare at least one field")
 	}
 	return decl
+}
+
+// productCell bounds product-specific AST fan-out before retaining each cell.
+// Parsing continues after the first overflow so recovery remains deterministic.
+func (p *parser) productCell(at Token) bool {
+	if p.productSourceCells >= MaxProductSourceCells {
+		if !p.productSourceLimitReported {
+			p.problem("syntax.product_source_limit", at, "product source exceeds 16,384 cells")
+			p.productSourceLimitReported = true
+		}
+		return false
+	}
+	p.productSourceCells++
+	return true
 }
 
 func (p *parser) funcDecl() ast.FuncDecl {
@@ -1335,7 +1364,7 @@ func (p *parser) typeRef() ast.TypeRef {
 func (p *parser) linearBody(allowTerminalMatch bool) ast.LinearBody {
 	start := p.peek()
 	body := ast.LinearBody{Span: start.Span}
-	for p.peek().Kind == TokenLet || p.peek().Kind == TokenDiscard {
+	for p.peek().Kind == TokenLet || p.peek().Kind == TokenVar || p.peek().Kind == TokenDiscard || p.productAssignmentStart() {
 		if p.peek().Kind == TokenDiscard {
 			binding, end := p.discardBecause()
 			body.Bindings = append(body.Bindings, binding)
@@ -1343,6 +1372,21 @@ func (p *parser) linearBody(allowTerminalMatch bool) ast.LinearBody {
 			continue
 		}
 		bindingStart := p.advance()
+		if bindingStart.Kind == TokenIdentifier {
+			p.expect(TokenEqual, "syntax.expected_equal")
+			value := p.peek()
+			if value.Kind == TokenNumber {
+				p.advance()
+				body.Bindings = append(body.Bindings, ast.Binding{Name: bindingStart.Text, RHS: ast.RHS{Kind: "assign_literal", Source: value.Text, Span: value.Span}, Span: diagnostic.Span{Start: bindingStart.Span.Start, End: value.Span.End}})
+				body.Span.End = value.Span.End
+			} else {
+				source := p.identifier("syntax.expected_assignment_source")
+				body.Bindings = append(body.Bindings, ast.Binding{Name: bindingStart.Text, RHS: ast.RHS{Kind: "assign", Source: source.Text, Span: source.Span}, Span: diagnostic.Span{Start: bindingStart.Span.Start, End: source.Span.End}})
+				body.Span.End = source.Span.End
+			}
+			continue
+		}
+		mutable := bindingStart.Kind == TokenVar
 		name := p.identifier("syntax.expected_binding_name")
 		p.expect(TokenEqual, "syntax.expected_equal")
 		if p.peek().Kind == TokenTry {
@@ -1354,15 +1398,17 @@ func (p *parser) linearBody(allowTerminalMatch bool) ast.LinearBody {
 		if number := p.peek(); number.Kind == TokenNumber {
 			p.advance()
 			body.Bindings = append(body.Bindings, ast.Binding{
-				Name: name.Text,
-				RHS:  ast.RHS{Kind: "numeric_literal", Source: number.Text, Span: number.Span},
-				Span: diagnostic.Span{Start: bindingStart.Span.Start, End: number.Span.End},
+				Name:    name.Text,
+				RHS:     ast.RHS{Kind: "numeric_literal", Source: number.Text, Span: number.Span},
+				Mutable: mutable,
+				Span:    diagnostic.Span{Start: bindingStart.Span.Start, End: number.Span.End},
 			})
 			body.Span.End = number.Span.End
 			continue
 		}
 		if p.peek().Kind == TokenIdentifier && p.peekNonTrivia(1).Kind == TokenLBrace {
 			product := p.identifier("syntax.expected_product_name")
+			keepProduct := p.productCell(product)
 			p.expect(TokenLBrace, "syntax.expected_lbrace")
 			rhs := ast.RHS{Kind: "construct_product", ProductName: product.Text, ProductNameSpan: product.Span, Span: product.Span}
 			for !p.atAny(TokenRBrace, TokenEOF, TokenData, TokenRecord, TokenFn, TokenForeign, TokenImport) {
@@ -1370,7 +1416,9 @@ func (p *parser) linearBody(allowTerminalMatch bool) ast.LinearBody {
 				field := p.identifier("syntax.expected_field_name")
 				p.expect(TokenColon, "syntax.expected_colon")
 				value := p.identifier("syntax.expected_field_value")
-				rhs.ProductFields = append(rhs.ProductFields, ast.ProductFieldValue{Name: field.Text, Value: value.Text, NameSpan: field.Span, ValueSpan: value.Span})
+				if p.productCell(field) && keepProduct {
+					rhs.ProductFields = append(rhs.ProductFields, ast.ProductFieldValue{Name: field.Text, Value: value.Text, NameSpan: field.Span, ValueSpan: value.Span})
+				}
 				rhs.Span.End = value.Span.End
 				if p.position == before {
 					p.advance()
@@ -1378,7 +1426,7 @@ func (p *parser) linearBody(allowTerminalMatch bool) ast.LinearBody {
 			}
 			end := p.expect(TokenRBrace, "syntax.expected_rbrace")
 			rhs.Span.End = end.Span.End
-			body.Bindings = append(body.Bindings, ast.Binding{Name: name.Text, RHS: rhs, Span: diagnostic.Span{Start: bindingStart.Span.Start, End: end.Span.End}})
+			body.Bindings = append(body.Bindings, ast.Binding{Name: name.Text, RHS: rhs, Mutable: mutable, Span: diagnostic.Span{Start: bindingStart.Span.Start, End: end.Span.End}})
 			body.Span.End = end.Span.End
 			continue
 		}
@@ -1394,7 +1442,9 @@ func (p *parser) linearBody(allowTerminalMatch bool) ast.LinearBody {
 		source := p.identifier("syntax.expected_binding_source")
 		if p.accept(TokenDot) {
 			field := p.identifier("syntax.expected_field_name")
-			body.Bindings = append(body.Bindings, ast.Binding{Name: name.Text, RHS: ast.RHS{Kind: "project_product", Source: source.Text, Span: source.Span, ProjectionField: field.Text, ProjectionFieldSpan: field.Span}, Span: diagnostic.Span{Start: bindingStart.Span.Start, End: field.Span.End}})
+			if p.productCell(field) {
+				body.Bindings = append(body.Bindings, ast.Binding{Name: name.Text, RHS: ast.RHS{Kind: "project_product", Source: source.Text, Span: source.Span, ProjectionField: field.Text, ProjectionFieldSpan: field.Span}, Mutable: mutable, Span: diagnostic.Span{Start: bindingStart.Span.Start, End: field.Span.End}})
+			}
 			body.Span.End = field.Span.End
 			continue
 		}
@@ -1431,7 +1481,7 @@ func (p *parser) linearBody(allowTerminalMatch bool) ast.LinearBody {
 			continue
 		}
 		body.Bindings = append(body.Bindings, ast.Binding{
-			Name: name.Text, RHS: ast.RHS{Kind: kind, Source: source.Text, Span: source.Span}, Span: spanFrom(bindingStart, source),
+			Name: name.Text, RHS: ast.RHS{Kind: kind, Source: source.Text, Span: source.Span}, Mutable: mutable, Span: spanFrom(bindingStart, source),
 		})
 		body.Span.End = source.Span.End
 	}
@@ -1492,6 +1542,10 @@ func (p *parser) linearBody(allowTerminalMatch bool) ast.LinearBody {
 		}
 	}
 	return body
+}
+
+func (p *parser) productAssignmentStart() bool {
+	return p.peek().Kind == TokenIdentifier && p.peekNonTrivia(1).Kind == TokenEqual
 }
 
 // refuseExtraDeclarationParameter consumes the first valid extra parameter

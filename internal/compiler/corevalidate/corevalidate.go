@@ -11,6 +11,7 @@ import (
 	"reflect"
 	"sort"
 	"strconv"
+	"strings"
 	"unicode/utf8"
 
 	"github.com/szTheory/schway/internal/compiler/core"
@@ -230,6 +231,10 @@ var disableReturnValueLawForTest bool
 // typed-core statement, not that a coordinated producer translated source
 // truthfully.
 func Validate(input core.Program) Result {
+	phase40ProductCloneReachedForTest = false
+	if code := preflightProductFacts(input); code != "" {
+		return Result{Valid: false, Problems: []Problem{{Code: code}}}
+	}
 	// cloneProgram uses JSON serialization, which replaces malformed UTF-8
 	// string bytes with U+FFFD. Check raw OpDefect reasons before that clone so
 	// this independent core boundary rejects rather than normalizes them.
@@ -243,6 +248,7 @@ func Validate(input core.Program) Result {
 			}
 		}
 	}
+	phase40ProductCloneReachedForTest = true
 	owned := cloneProgram(input)
 	v := validator{program: owned}
 	v.run()
@@ -254,6 +260,96 @@ func Validate(input core.Program) Result {
 		peerConsultedFields: v.peerConsultedFields,
 		peerLoanEndpoints:   v.peerLoanEndpoints,
 	}
+}
+
+// phase40ProductCloneReachedForTest is a read-only test witness for the
+// pre-clone product gate. Validate resets it per call and sets it only at the
+// exact point cloneProgram begins.
+var phase40ProductCloneReachedForTest bool
+
+func preflightProductFacts(program core.Program) string {
+	cells, metadata, visits := 0, 0, 0
+	addCell := func() bool {
+		if cells >= core.MaxProductRawCells || !core.ProductWorkWithin(core.MaxProductChargedWork, visits, 1) {
+			return false
+		}
+		cells++
+		visits++
+		return true
+	}
+	addMetadata := func(value string) bool {
+		if len(value) > core.MaxProductMetadataBytes-metadata {
+			return false
+		}
+		metadata += len(value)
+		return true
+	}
+	productRef := func(value string) bool { return strings.HasPrefix(value, "s1:") && strings.Contains(value, ":record:") }
+	for _, product := range program.ProductTypes {
+		if !addCell() || !addMetadata(product.ID) || !addMetadata(product.Module) || !addMetadata(product.Name) {
+			return "core.product_limit"
+		}
+		if len(product.Fields) > core.MaxProductFields {
+			return "core.product_field_limit"
+		}
+		for _, field := range product.Fields {
+			if !addCell() || !addMetadata(field.Name) || !addMetadata(field.Type) {
+				return "core.product_limit"
+			}
+		}
+	}
+	for _, function := range program.Functions {
+		if productRef(function.Parameter.Type) {
+			if !addCell() || !addMetadata(function.Parameter.Type) {
+				return "core.product_limit"
+			}
+		}
+		if productRef(function.ReturnType) {
+			if !addCell() || !addMetadata(function.ReturnType) {
+				return "core.product_limit"
+			}
+		}
+		if function.Linear == nil {
+			continue
+		}
+		productFacts := make(map[string]struct{})
+		for _, fact := range function.Linear.Types {
+			if productRef(fact.Shape.Constructor) {
+				if !addCell() || !addMetadata(fact.ID) || !addMetadata(fact.Shape.Constructor) {
+					return "core.product_limit"
+				}
+				productFacts[fact.ID] = struct{}{}
+			}
+		}
+		for _, operation := range function.Linear.Operations {
+			switch operation.Kind {
+			case core.OpConstructProduct:
+				if !addCell() || !addMetadata(operation.ProductID) {
+					return "core.product_limit"
+				}
+				for _, field := range operation.ProductFields {
+					if !addCell() || !addMetadata(field.Name) || !addMetadata(field.PlaceID) {
+						return "core.product_limit"
+					}
+				}
+			case core.OpProjectProduct:
+				if !addCell() || !addMetadata(operation.ProductID) || !addMetadata(operation.ProductField) {
+					return "core.product_limit"
+				}
+			case core.OpCall:
+				if _, productResult := productFacts[operation.TypeID]; productResult {
+					if !addCell() || !addMetadata(operation.TypeID) {
+						return "core.product_limit"
+					}
+				}
+			}
+		}
+	}
+	workLimit := core.ProductWorkLimit(cells)
+	if !core.ProductWorkWithin(workLimit, 0, visits) {
+		return "core.product_limit"
+	}
+	return ""
 }
 
 type validator struct {

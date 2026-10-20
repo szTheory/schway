@@ -48,9 +48,11 @@ package pathoracle
 
 import (
 	"fmt"
+	"reflect"
 	"sort"
 	"strings"
 
+	"github.com/szTheory/schway/internal/compiler/ability"
 	"github.com/szTheory/schway/internal/compiler/core"
 )
 
@@ -58,6 +60,12 @@ import (
 // local-owner path. Acquisition seeds obligations; a borrow must observe the
 // live owner and exactly one matching consuming release must discharge it.
 func ValidateLocalOwnerPaths(program core.Program) error {
+	if detail := preflightProductFacts(program); detail != "" {
+		return fmt.Errorf("pathoracle.product_limit: %s", detail)
+	}
+	if detail := validateLocalProducts(program); detail != "" {
+		return fmt.Errorf("pathoracle.product_invalid: %s", detail)
+	}
 	if err := validateScalarCallContracts(program); err != nil {
 		return err
 	}
@@ -165,6 +173,191 @@ func ValidateLocalOwnerPaths(program core.Program) error {
 		}
 	}
 	return nil
+}
+
+func preflightProductFacts(program core.Program) string {
+	cells, metadata, visits := 0, 0, 0
+	addCell := func() bool {
+		if cells >= core.MaxProductRawCells || !core.ProductWorkWithin(core.MaxProductChargedWork, visits, 1) {
+			return false
+		}
+		cells++
+		visits++
+		return true
+	}
+	addMetadata := func(value string) bool {
+		if len(value) > core.MaxProductMetadataBytes-metadata {
+			return false
+		}
+		metadata += len(value)
+		return true
+	}
+	productRef := func(value string) bool { return strings.HasPrefix(value, "s1:") && strings.Contains(value, ":record:") }
+	for _, product := range program.ProductTypes {
+		if !addCell() || !addMetadata(product.ID) || !addMetadata(product.Module) || !addMetadata(product.Name) {
+			return "raw product metadata or cells exceed the bound"
+		}
+		if len(product.Fields) > core.MaxProductFields {
+			return "raw product field count exceeds the bound"
+		}
+		for _, field := range product.Fields {
+			if !addCell() || !addMetadata(field.Name) || !addMetadata(field.Type) {
+				return "raw product metadata or cells exceed the bound"
+			}
+		}
+	}
+	for _, function := range program.Functions {
+		if productRef(function.Parameter.Type) && (!addCell() || !addMetadata(function.Parameter.Type)) {
+			return "raw product metadata or cells exceed the bound"
+		}
+		if productRef(function.ReturnType) && (!addCell() || !addMetadata(function.ReturnType)) {
+			return "raw product metadata or cells exceed the bound"
+		}
+		if function.Linear == nil {
+			continue
+		}
+		productFacts := make(map[string]struct{})
+		for _, fact := range function.Linear.Types {
+			if productRef(fact.Shape.Constructor) {
+				if !addCell() || !addMetadata(fact.ID) || !addMetadata(fact.Shape.Constructor) {
+					return "raw product metadata or cells exceed the bound"
+				}
+				productFacts[fact.ID] = struct{}{}
+			}
+		}
+		for _, operation := range function.Linear.Operations {
+			switch operation.Kind {
+			case core.OpConstructProduct:
+				if !addCell() || !addMetadata(operation.ProductID) {
+					return "raw product metadata or cells exceed the bound"
+				}
+				for _, field := range operation.ProductFields {
+					if !addCell() || !addMetadata(field.Name) || !addMetadata(field.PlaceID) {
+						return "raw product metadata or cells exceed the bound"
+					}
+				}
+			case core.OpProjectProduct:
+				if !addCell() || !addMetadata(operation.ProductID) || !addMetadata(operation.ProductField) {
+					return "raw product metadata or cells exceed the bound"
+				}
+			case core.OpCall:
+				if _, productResult := productFacts[operation.TypeID]; productResult && (!addCell() || !addMetadata(operation.TypeID)) {
+					return "raw product metadata or cells exceed the bound"
+				}
+			}
+		}
+	}
+	limit := core.ProductWorkLimit(cells)
+	if !core.ProductWorkWithin(limit, 0, visits) {
+		return "product validation work exceeds the bound"
+	}
+	return ""
+}
+
+func validateLocalProducts(program core.Program) string {
+	if len(program.ProductTypes) == 0 {
+		return ""
+	}
+	if program.Schema != core.Schema1 {
+		return "product facts require lang.core/1"
+	}
+	products := make(map[string]core.ProductType, len(program.ProductTypes))
+	names := make(map[string]bool, len(program.ProductTypes))
+	productNames := make(map[string]bool, len(program.ProductTypes))
+	for _, product := range program.ProductTypes {
+		if product.ID == "" || product.Module == "" || product.Name == "" || product.ID != "s1:"+product.Module+":record:"+product.Name || len(product.Fields) == 0 || len(product.Fields) > core.MaxProductFields || names[product.Module+"\x00"+product.Name] {
+			return "invalid or duplicate product declaration"
+		}
+		names[product.Module+"\x00"+product.Name] = true
+		productNames[product.Name] = true
+		if _, duplicate := products[product.ID]; duplicate {
+			return "duplicate product identity"
+		}
+		labels := make(map[string]bool, len(product.Fields))
+		for _, field := range product.Fields {
+			if field.Name == "" || field.Type != "U64" || labels[field.Name] {
+				return "unsupported product field authority or label"
+			}
+			labels[field.Name] = true
+		}
+		products[product.ID] = product
+	}
+	for _, function := range program.Functions {
+		if _, productParameter := products[function.Parameter.Type]; productParameter || productNames[function.Parameter.Type] {
+			return "product parameters are refused"
+		}
+		if function.ReturnType != "U64" {
+			if _, productReturn := products[function.ReturnType]; !productReturn && productNames[function.ReturnType] {
+				return "noncanonical product return identity"
+			}
+		}
+		if function.Linear == nil {
+			if _, productReturn := products[function.ReturnType]; productReturn {
+				return "product return has no linear facts"
+			}
+			continue
+		}
+		types := make(map[string]core.TypeFact, len(function.Linear.Types))
+		for _, fact := range function.Linear.Types {
+			if _, duplicate := types[fact.ID]; duplicate {
+				return "duplicate product type fact id"
+			}
+			types[fact.ID] = fact
+			if product, productFact := products[fact.Shape.Constructor]; productFact {
+				derived, err := ability.DeriveSealed(fact.Shape, map[string]bool{product.ID: true})
+				if err != nil || !reflect.DeepEqual(fact.Abilities, derived.Granted) || !reflect.DeepEqual(fact.NegativeWitnesses, derived.NegativeWitnesses) {
+					return "forged product ability fact"
+				}
+			} else if strings.Contains(fact.Shape.Constructor, ":record:") || productNames[fact.Shape.Constructor] {
+				return "unknown product type fact identity"
+			}
+		}
+		places := make(map[string]core.Place, len(function.Linear.Places))
+		for _, place := range function.Linear.Places {
+			places[place.ID] = place
+		}
+		for _, operation := range function.Linear.Operations {
+			if operation.Kind != core.OpConstructProduct && operation.Kind != core.OpProjectProduct && (operation.ProductID != "" || operation.ProductField != "" || len(operation.ProductFields) != 0) {
+				return "product facts occur on unrelated operation"
+			}
+			if operation.Kind == core.OpConstructProduct || operation.Kind == core.OpProjectProduct {
+				if len(function.Linear.Blocks) != 0 || len(function.Linear.Edges) != 0 {
+					return "product operation in structured control flow"
+				}
+			}
+			switch operation.Kind {
+			case core.OpConstructProduct:
+				product, productOK := products[operation.ProductID]
+				target, targetOK := places[operation.TargetID]
+				targetFact, factOK := types[target.TypeID]
+				if !productOK || !targetOK || !factOK || targetFact.Shape.Constructor != operation.ProductID || operation.TypeID != target.TypeID || len(operation.ProductFields) != len(product.Fields) {
+					return "invalid product construction identity or shape"
+				}
+				for index, field := range product.Fields {
+					value := operation.ProductFields[index]
+					source, sourceOK := places[value.PlaceID]
+					sourceFact, sourceFactOK := types[source.TypeID]
+					if value.Name != field.Name || !sourceOK || !sourceFactOK || sourceFact.Shape.Constructor != "U64" {
+						return "forged product field mapping"
+					}
+				}
+			case core.OpProjectProduct:
+				product, productOK := products[operation.ProductID]
+				source, sourceOK := places[operation.SourceID]
+				sourceFact, sourceFactOK := types[source.TypeID]
+				target, targetOK := places[operation.TargetID]
+				targetFact, targetFactOK := types[target.TypeID]
+				fieldOK := false
+				for _, field := range product.Fields {
+					fieldOK = fieldOK || field.Name == operation.ProductField
+				}
+				if !productOK || !sourceOK || !sourceFactOK || sourceFact.Shape.Constructor != operation.ProductID || !targetOK || !targetFactOK || targetFact.Shape.Constructor != "U64" || operation.TypeID != target.TypeID || !fieldOK {
+					return "invalid product projection identity or selector"
+				}
+			}
+		}
+	}
+	return ""
 }
 
 var disableScalarCallContextForTest bool

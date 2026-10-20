@@ -246,9 +246,10 @@ type Expr struct {
 }
 
 type Binding struct {
-	Name string
-	RHS  RHS
-	Span diagnostic.Span
+	Name    string
+	RHS     RHS
+	Mutable bool
+	Span    diagnostic.Span
 }
 
 type RHS struct {
