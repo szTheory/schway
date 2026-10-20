@@ -38,7 +38,7 @@ type phase40DiagnosticFact struct {
 }
 
 func TestPhase40ProductDiagnosticGuidance(t *testing.T) {
-	children := []string{"unknown-projection", "unsupported-constructor", "bound-local-correction", "unbound-local-control"}
+	children := []string{"unknown-projection", "unicode-field-context", "unsupported-constructor", "bound-local-correction", "unbound-local-control"}
 	seen := map[string]bool{}
 	for _, child := range children {
 		child := child
@@ -49,6 +49,18 @@ func TestPhase40ProductDiagnosticGuidance(t *testing.T) {
 			seen[child] = true
 			var source string
 			switch child {
+			case "unicode-field-context":
+				source = `module phase40.unicode_diagnostic_cli
+export {}
+record Count { 一: U64 二: U64 三: U64 四: U64 五: U64 }
+fn main(input: U64) -> U64 {
+  let count = Count {
+    一: input 二: input 三: input 四: input 五: input
+  }
+  let result = count.typo
+  result
+}
+`
 			case "unknown-projection":
 				source = `module phase40.diagnostic_cli
 export {}
@@ -107,6 +119,12 @@ fn main(input: U64) -> Count {
 			var wants []string
 			var markerLine, markerToken string
 			switch child {
+			case "unicode-field-context":
+				wants = []string{"check.product_projection", `fields: \u{4E00}, \u{4E8C}, \u{4E09} ...`}
+				if strings.Contains(stderr, `\u{56DB}`) {
+					t.Fatalf("Unicode field suggestions exceed the escaped column budget: %q", stderr)
+				}
+				markerLine, markerToken = "  let result = count.typo", "typo"
 			case "unknown-projection":
 				wants = []string{"check.product_projection", `record "Count"`, `field "typo"`, "select a declared field"}
 				markerLine, markerToken = "  let result = count.typo", "typo"

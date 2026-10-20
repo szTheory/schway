@@ -4376,6 +4376,25 @@ func unknownProductFieldMessage(product core.ProductType, fieldName string) stri
 	return message
 }
 
+// Match the existing human diagnostic presenter's ASCII escape widths. Names
+// remain source text here; escaping still belongs to presentation.
+func productFieldDisplayColumns(name string) int {
+	columns := 0
+	for _, character := range name {
+		switch {
+		case character < 0x20 || character == 0x7f:
+			columns += 4 // \\xNN
+		case character == '\\':
+			columns += 2
+		case character < 0x80:
+			columns++
+		default:
+			columns += 4 + len(strconv.FormatInt(int64(character), 16)) // \\u{HEX}
+		}
+	}
+	return columns
+}
+
 func productFieldContext(fields []core.ProductField) string {
 	names := make([]string, 0, productFieldContextMaxNames)
 	columns := len(productFieldContextPrefix)
@@ -4393,19 +4412,29 @@ func productFieldContext(fields []core.ProductField) string {
 		if index+1 < len(fields) {
 			reserve = len(productFieldContextEllipsis)
 		}
-		if len(field.Name) > productFieldContextMaxLength || columns+separator+len(field.Name)+reserve > productFieldContextMaxLength {
+		if len(field.Name) > productFieldContextMaxLength {
+			omitted = true
+			continue
+		}
+		width := productFieldDisplayColumns(field.Name)
+		if columns+separator+width+reserve > productFieldContextMaxLength {
 			omitted = true
 			continue
 		}
 		names = append(names, field.Name)
-		columns += separator + len(field.Name)
+		columns += separator + width
+	}
+	if omitted {
+		for len(names) > 0 && columns+len(productFieldContextEllipsis) > productFieldContextMaxLength {
+			columns -= productFieldDisplayColumns(names[len(names)-1])
+			names = names[:len(names)-1]
+			if len(names) > 0 {
+				columns -= 2
+			}
+		}
 	}
 	context := strings.Join(names, ", ")
 	if omitted {
-		for len(names) > 0 && len(productFieldContextPrefix)+len(context)+len(productFieldContextEllipsis) > productFieldContextMaxLength {
-			names = names[:len(names)-1]
-			context = strings.Join(names, ", ")
-		}
 		context += productFieldContextEllipsis
 	}
 	return context

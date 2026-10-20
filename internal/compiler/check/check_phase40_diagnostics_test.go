@@ -91,6 +91,27 @@ func TestPhase40ProductDiagnostics(t *testing.T) {
 }
 
 func TestPhase40NamedProductFieldDiagnostics(t *testing.T) {
+	t.Run("escaped-unicode-context", func(t *testing.T) {
+		source := "module phase40.unicode_fields\nexport {}\nrecord Count { 一: U64 二: U64 三: U64 四: U64 五: U64 }\n" +
+			"fn build(input: U64) -> Count { let count = Count { typo: input } count }\n"
+		parsed := syntax.Parse([]byte(source))
+		if len(parsed.Diagnostics) != 0 {
+			t.Fatalf("Unicode record parse diagnostics: %+v", parsed.Diagnostics)
+		}
+		for _, problem := range Program(parsed.Program).Diagnostics {
+			if problem.Code != "check.product_unknown_field" {
+				continue
+			}
+			// The human presenter renders each of these names as eight ASCII
+			// columns (\\u{4E00}, etc.), so only three fit with the prefix,
+			// separators and omission marker in the 48-column context budget.
+			if !strings.Contains(problem.Message, "fields: 一, 二, 三 ...") || strings.Contains(problem.Message, "四") {
+				t.Fatalf("Unicode field context exceeds its escaped display budget: %q", problem.Message)
+			}
+			return
+		}
+		t.Fatal("missing unknown-field diagnostic for Unicode record")
+	})
 	const fields = `record Count {
   zeta: U64
   alpha: U64
