@@ -111,6 +111,14 @@ func SetDisableFailsClosureJoinPeerForTest(disable bool) (restore func()) {
 	return func() { disableFailsClosureJoinPeerForTest = previous }
 }
 
+// SetPhase40ProductWorkLimitForTest sets the ceiling used by the real
+// validator traversal when the Phase40 work reservation is enforced.
+func SetPhase40ProductWorkLimitForTest(limit int) (restore func()) {
+	previous := phase40ProductWorkLimitForTest
+	phase40ProductWorkLimitForTest = limit
+	return func() { phase40ProductWorkLimitForTest = previous }
+}
+
 // SetDisablePeerOriginContainmentForTest installs Task 1's D-09-19
 // origin-containment-disable seam and returns a restore func. Callers MUST
 // defer the restore immediately.

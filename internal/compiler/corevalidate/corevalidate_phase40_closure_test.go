@@ -50,3 +50,16 @@ func TestPhase40IllegalProductPayloadKindRefusesBeforeClone(t *testing.T) {
 		t.Fatalf("illegal product payload kind was not refused before clone: problems=%+v clone=%v", result.Problems, corevalidate.Phase40ProductCloneReachedForTest())
 	}
 }
+
+func TestPhase40ProductWorkLimitStopsValidate(t *testing.T) {
+	program := phase40CoreProduct(t)
+	if result := corevalidate.Validate(program); !result.Valid {
+		t.Fatalf("baseline product program invalid: %+v", result.Problems)
+	}
+	restore := corevalidate.SetPhase40ProductWorkLimitForTest(1)
+	defer restore()
+	result := corevalidate.Validate(program)
+	if result.Valid || len(result.Problems) == 0 || result.Problems[0].Code != "core.product_limit" {
+		t.Fatalf("core validator did not enforce its lowered owning-work reservation: valid=%v problems=%+v", result.Valid, result.Problems)
+	}
+}
