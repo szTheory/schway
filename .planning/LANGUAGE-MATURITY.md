@@ -1,5 +1,9 @@
 # Schway Language Maturity — Current Evidence
 
+## Verification update — 2026-10-20
+
+Phase40 final local acceptance passed106package/root pairs and908test/subtest names across13packages, with no failures/skips, after independent security closure(17/17) and clean code re-review. The actual scanner exposed the missing scalar-loop/product-tail composition; adversarial review also required consumer-local admission, malformed-before-clone accounting and real traversal reservations. These are now implemented and tested, with scope and intermediate failures preserved in [40-QUALITY-FIX](phases/40-shared-scanstats-and-product-types/40-QUALITY-FIX.md) and the [final local receipt](phases/40-shared-scanstats-and-product-types/evidence/40-FINAL-LOCAL-ACCEPTANCE.json). Canonical phase verification follows; final dual-host evidence remainsPhase42. Immediate next capability isPhase41 `wc`; near-term isPhase42 same-source evidence for both utilities; subsequent parser/tool work remains conditional on a named consumer.
+
 **Current source review:** 2026-10-20. The three tracked
 `examples/longest_line` sources are pinned by the exact predecessor/successor
 rows in `testdata/phase40/new-fixture-ledger.json`. This snapshot supersedes

@@ -1,8 +1,8 @@
 ---
 phase: "40"
 slug: "shared-scanstats-and-product-types"
-status: partial
-nyquist_compliant: false
+status: validated
+nyquist_compliant: true
 wave_0_complete: true
 created: "2026-10-19"
 ---
@@ -326,3 +326,7 @@ All six requirements have runnable automated controls; no objective coverage gap
 ## Security audit coverage correction — 2026-10-20
 
 The independent audit found that the passing selectors do not prove interpreter/emitter independent product admission or actual semantic traversal-work accounting. REC-02 and the associated T-40-01/02/07/15 defenses therefore have coverage gaps despite the existing green tests. Nyquist compliance is withdrawn until the scoped `40-QUALITY-FIX.md` work adds reached independent-guard, malformed-before-clone and observed consumer-work controls and independent re-audit closes them. Existing raw logs remain valid records of their selected tests, not proof of these missing guarantees.
+
+## Validation Audit — final closure, 2026-10-20
+
+The security coverage correction above is now resolved by actual independent guards, all-kind/malformed-ID pre-clone controls and observed work reservations, independently re-audited17/17closed. Code review found and fixed schema and type-namespace defects; independent re-review is clean. Parent executed every currently named Phase40 test plus current Phase39 and exact inherited schema/inventory controls:106package/root pairs,908passing names,13packages,0failures/skips. Exact selector, raw JSONL and hashes are in `evidence/40-FINAL-LOCAL-ACCEPTANCE.json`. All six objective requirements have automated evidence; nyquist compliance is restored. The anonymous MOD-08 probe stays flagged unresolved with no credit. No full-suite/race/hosted/readability/latency-distribution claim follows.

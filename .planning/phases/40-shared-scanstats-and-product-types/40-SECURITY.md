@@ -73,3 +73,7 @@ T-40-02 and its linked raw-cell claim T-40-15 remain open for one malformed-fact
 Each raw peer now rejects noncanonical, reordered or duplicate product TypeFact IDs before clone/index: corevalidate.go:345,cgen.go:303,interp.go:1492,originvalidate.go:2497,pathoracle.go:261. Canonical call references and all-kind malformed payload accounting remain present. Direct32-call malformed controls and clone/index sentinels close T-40-02 and the linked raw-cell claim T-40-15. Prior independent admission, real work reservations, exact/one-short controls and compiler-resource registration remain verified. T-40-01..16 and T-40-SC are all closed by mitigation; the earlier open tables above are historical audit provenance. The former compiler-resource flag is explicitly registered and closed. MOD-08's predicate-free probe remains unresolved and receives no security/test credit.
 
 Approval: verified2026-10-20.
+
+## Security Audit — final checker delta, 2026-10-20
+
+Independent source inspection at `46dfd418` (docs `9d73c4d9`) confirms17/17closed after the schema and type-namespace fixes. Retaining products selectsSchema1; type collisions are refused before imports/contracts. T-40-03/04/05/06 are strengthened and all other declared defenses are unchanged. No accepted risks/unregistered flags; MOD-08 remains predicate-free/unresolved. Auditor did not rerun tests. Parent final current-source regression independently passed106package/root pairs and908test/subtest names across13packages, with zero failures/skips; raw receipt `evidence/40-FINAL-LOCAL-ACCEPTANCE.json`.

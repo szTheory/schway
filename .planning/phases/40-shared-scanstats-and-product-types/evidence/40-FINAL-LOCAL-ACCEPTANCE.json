@@ -1,0 +1,20 @@
+{
+  "schema": "schway.phase40.final-local-acceptance/1",
+  "time": "2026-10-20T07:03:28.171735+00:00",
+  "head": "9d73c4d9b3e36bd170a8655d76c9c2a7ac79d342",
+  "package_root_pairs": 106,
+  "passing_names": 908,
+  "packages": 13,
+  "failures": 0,
+  "skips": 0,
+  "phase39_pairs": 9,
+  "phase40_pairs": 88,
+  "raw_log_sha256": "dfdc4abe79dca94f5c0934c7d5244fbd2d9598299acd826839c5e6c5f7260c40",
+  "raw_log": "final-current.jsonl",
+  "selector": "final-current-selector.json",
+  "build": "GOCACHE=/tmp/ai-lang-verification-gocache go build ./... (exit0)",
+  "security": "17/17closed; source46dfd418 independently delta-audited",
+  "review": "clean after CR01/02 fixes and independent re-review",
+  "prior39_verification_sha256": "62d5363046f40c05acc095df0299e45c25edc959e1e74a5429d63125687b834a",
+  "limits": "local macOS arm64 bounded selectors; no full suite/race/Linux/hosted/latency-distribution/human-readability claim"
+}

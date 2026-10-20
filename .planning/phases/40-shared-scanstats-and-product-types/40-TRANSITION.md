@@ -123,3 +123,9 @@ cases. Phase42 still owns final dual-host receipts. Cold/warm latency and
 human-readability claims remain unmeasured. These limits do not weaken the
 local Plan40 source, field, mutation, owner or cleanup evidence described
 above.
+
+## Final parent verification update — 2026-10-20
+
+Fresh current-source acceptance at9d73c4d9 passed106package/root pairs and908test/subtest names across13packages, no failures/skips, with currentPhase39regressions included. The final local receipt preserves the exact selector and raw hashes. Independent security audit closes17/17declared threats; code review's schema/namespace findings were fixed and re-review is clean. Earlier passing selectors did not prove all safety claims: the preserved audit/closure trail records the missing guards, malformed-before-clone accounting and actual traversal work, then their reached controls and repairs. The resulting limits remain4*C+16<=262160. This is local evidence only.
+
+The immediate next runnable gain isPhase41 `wc` with an explicit Unit/output/failure table; Phase42 follows with final same-source hosted receipts for both utilities. The named-tool checker remains conditional. Phase39 historical scalar receipts retain their bytes; its mutable verification report needs a dated current-successor refresh becausePhase40 intentionally replaced the running source closure. This does not replayPhase39plans or reattribute products toPhase39. Seed dispositions remain scoped and dormant; no new navigation, unexplained failure, or actual human-form experiment trigger was observed during the closure.
