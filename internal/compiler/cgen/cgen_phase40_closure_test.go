@@ -223,8 +223,13 @@ func TestPhase40CgenManyUnusedProductsDoNotNeedAnUnchargedSizingPass(t *testing.
 	}
 	observed := cgen.Phase40ProductWorkObservedForTest()
 	sizingVisits := cgen.Phase40SerializationSizingVisitsForTest()
-	if observed <= 0 || observed > core.ProductWorkLimit(core.MaxProductRawCells) {
-		t.Fatalf("many-unused-product work escaped 4*C+16: observed=%d", observed)
+	rawCells, rawErr := cgen.RawProductCellsForTest(program)
+	if rawErr != nil {
+		t.Fatalf("many-unused-product raw fixture failed preflight: %v", rawErr)
+	}
+	workLimit := core.ProductWorkLimit(rawCells)
+	if observed <= 0 || observed > workLimit {
+		t.Fatalf("many-unused-product work escaped its 4*C+16 reservation: raw_cells=%d observed=%d limit=%d", rawCells, observed, workLimit)
 	}
 	setExact := cgen.SetPhase40ProductWorkLimitForTest(observed)
 	_, exactErr := cgen.Emit(program)
@@ -242,7 +247,7 @@ func TestPhase40CgenManyUnusedProductsDoNotNeedAnUnchargedSizingPass(t *testing.
 	if sizingVisits != 0 {
 		t.Errorf("cgen performed %d uncharged serialization sizing visits for unused products", sizingVisits)
 	}
-	t.Logf("unused product serialization: products=%d observed_work=%d sizing_header_visits=%d", len(program.ProductTypes), observed, sizingVisits)
+	t.Logf("unused product serialization: products=%d raw_cells=%d observed_work=%d limit=%d sizing_header_visits=%d", len(program.ProductTypes), rawCells, observed, workLimit, sizingVisits)
 }
 
 func phase40CProductImportFanout(program core.Program, count int) core.Program {
