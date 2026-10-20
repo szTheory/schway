@@ -50,7 +50,14 @@ Unchecked entries are accepted future work; no phase criterion or plan is comple
 2. A 65,536-byte file runs; 65,537-byte, missing and unreadable files produce the existing exact file-error stdout/stderr/exit outcomes, with no acquisition-failure stdout and exactly-once acquired-owner discharge. (APP-16)
 3. Independently authored expected answers and reached wrong-delimiter/final-suffix controls catch plausible wrong implementations on the interpreter/native routes. (APP-15)
 
-**Plans:** TBD; target allocation 2, subject to planning review.
+**Plans:** 2 plans.
+
+Plans:
+**Wave 1**
+- [ ] 39-01-PLAN.md — Run the scalar source utility with independent literal/mutation controls and exact live census admission.
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [ ] 39-02-PLAN.md — Preserve exact file boundaries, observe physical cleanup, and admit the two additions through frozen-corpus gates.
 
 **Owner / next action:** Language/checker and utility phase owner plans the ordinary-source algorithm, existing file adapter composition and focused byte/lifecycle controls.
 
@@ -130,7 +137,7 @@ Unchecked entries are accepted future work; no phase criterion or plan is comple
 
 | Phase | Requirements | Plan allocation | Status | Completed |
 |-------|--------------|-----------------|--------|-----------|
-| 39. Scalar longest_line | 2 | 2, provisional | Not started | — |
+| 39. Scalar longest_line | 2 | 2 plans / 2 waves | Planned | — |
 | 40. Shared ScanStats and product types | 6 | 4, provisional | Not started | — |
 | 41. Explicit file output and wc | 5 | 4, provisional | Not started | — |
 | 42. Final-source evidence | 1 | 2, provisional | Not started | — |

@@ -4,16 +4,16 @@ milestone: M008
 milestone_name: Composable Byte Scans and File Utilities
 current_phase: 39
 current_phase_name: Scalar longest_line
-status: planning
-stopped_at: M007 archived locally; next new-milestone with fresh requirements; no remote push authorized
-last_updated: "2026-10-19T23:44:07.069Z"
+status: executing
+stopped_at: M008 active; Phase 39 planned and checked; next $gsd-execute-phase 39
+last_updated: "2026-10-20T00:06:08.428Z"
 last_activity: 2026-10-19
-last_activity_desc: M008 activated; Phase 39 context ready
-state_head: 63ff3023f6da8eb6efe0cacff7146722faf06372
+last_activity_desc: "Phase 39 planned: two plans independently checked; execution not started"
+state_head: 1c79eea6f2c6cdd60dd1738bc2e2ff4b3075bfeb
 progress:
-  total_phases: 0
+  total_phases: 4
   completed_phases: 0
-  total_plans: 0
+  total_plans: 2
   completed_plans: 0
   percent: 0
 ---
@@ -56,7 +56,7 @@ See: .planning/PROJECT.md (updated 2026-10-19)
 **Core value:** Give AI agents and human reviewers the shortest reliable path
 from intent to sound, reproducible evidence without wasting iteration time or
 hiding runtime costs.
-**Current focus:** M008 active; plan Phase 39 scalar longest_line under approved APP-15/16
+**Current focus:** M008 active; Phase 39 scalar longest_line planned and independently checked; ready to execute
 
 M007 closes EVD-17 with retained39305431405/1 receipts at1058d299/D096. Earlier M006 receipts retain their historical scope; final closeout checks preserve the M007 binding.
 
@@ -124,10 +124,10 @@ plans.
 
 ## Current Position
 
-Phase: 39 of 42 (Scalar longest_line)
+Phase: 39 (Scalar longest_line) — READY TO EXECUTE
 Plan: Not started
-Status: Planning Phase 39
-Last activity: 2026-10-19 — M008 activated; Phase 39 context ready
+Status: Ready to execute
+Last activity: 2026-10-19 — Phase 39 planned: two plans independently checked; execution not started
 
 ## M008 activation — 2026-10-19
 
@@ -137,7 +137,8 @@ retains the decision; canonical [requirements](REQUIREMENTS.md) own 14 pending
 IDs mapped exactly once across [Phases 39–42](ROADMAP.md). The SDK milestone
 switch reset current state. Source libraries own counting; calls remain unary.
 
-Plan Phase 39 first: existing scalar longest_line and bounded file errors,
+Phase 39 planning is complete: two checked plans/six tasks cover scalar
+longest_line and bounded file errors. Next execute those plans,
 then product/shared scan and separate Unit/wc slices. Target twelve plans,
 subject to review before widening; every feature phase ends runnable. No
 implementation or hosted evidence is claimed by activation.
@@ -1242,9 +1243,9 @@ still has. Grade requirements against the tree, not the wiring diagram.
 
 ## Session Continuity
 
-Last session: 2026-10-19T22:11:19.752Z
-Stopped at: M007 archived locally; next new-milestone with fresh requirements; no remote push authorized
-Resume file: None
+Last session: 2026-10-20T00:06:08.402Z
+Stopped at: M008 active; Phase 39 planned and checked; next $gsd-execute-phase 39
+Resume file: .planning/phases/39-scalar-longest-line/39-01-PLAN.md
 Next action: `$gsd-new-milestone` with fresh requirements. M007 is archived; preserve its receipt-bound phase/audit paths, two metadata limitations, six carried acknowledgments, config/cache/private sibling and immutable failed histories. No further remote action is authorized.
 
 Routing resolution — 2026-10-10 (historical; superseded by the M006 line above): the Phase 27 routing notes below describe M005 and are complete.
@@ -1774,5 +1775,5 @@ Fresh completion documentation evidence: the exact16registry/reconciliation/grou
 
 ## Operator Next Steps
 
-- Plan Phase 39 scalar longest_line under APP-15/16. Preserve M007 paths and
-  approved scope; do not repeat fan-out or route to archived Phase 33.
+- Execute the two checked Phase 39 plans with $gsd-execute-phase 39. Preserve
+  M007 paths and approved scope; do not repeat planning or route to Phase 33.

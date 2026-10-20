@@ -198,7 +198,9 @@ Phase 39 is a composition milestone, not a checker or backend frontier change: c
 
 ## Open Questions
 
-No source-inspected blocker remains for planning. The first source check/run still needs to confirm that the new module is admitted and runs; if the current operators or existing file/U64 route refuse this exact source, stop and return the specific refusal to scope review instead of widening semantics. [VERIFIED: examples/crc32/lib/crc32.schway:7-34; examples/crc32/crc32.schway:43-48; .planning/ROADMAP.md:57-59]
+**Status: RESOLVED FOR PLANNING — no unresolved research questions.** Source inspection establishes that the existing file-owner route selects its unary helper by `ParameterType == "ByteView"` and `ReturnType == "U64"`, rather than a CRC-specific function name, and the current CRC library demonstrates the scalar byte loop, comparisons and updates required by longest_line. No unresolved design selection or semantic prerequisite remains. [VERIFIED: internal/compiler/check/check.go:4902; examples/crc32/lib/crc32.schway:7-34; examples/crc32/crc32.schway:43-48]
+
+Checking and running the newly authored program remain future tracer acceptance gates, not an unanswered planning research question. This resolution claims source fit only: no Phase39 application or test was executed. An unexpected refusal during authorized execution still returns its concrete diagnostic to scoped review before semantic widening, per D-05. [CITED: .planning/ROADMAP.md:57-59; .planning/phases/39-scalar-longest-line/39-01-PLAN.md]
 
 ## Environment Availability
 

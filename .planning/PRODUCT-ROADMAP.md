@@ -29,7 +29,9 @@ an independent synthesis and a roadmapper produced the
 [four-phase proposal](research/M008/ROADMAP-PROPOSAL.md). The user approved
 M008 as scoped with “yes”. [REQUIREMENTS.md](REQUIREMENTS.md) and
 [ROADMAP.md](ROADMAP.md) now own the 14 active requirements and Phases 39–42.
-The broader horizons remain conditional; Phase 39 planning is immediate.
+The broader horizons remain conditional. Phase 39 now has two independently
+checked plans in two waves; execution is immediate. No new runtime evidence
+was produced by activation or planning.
 
 The previous M007 forecast that this pair forces arity-N is superseded for
 these consumers: a unary scan suffices. Product values earn their cost through
@@ -76,6 +78,17 @@ longest_line consuming the shared product, then wc consuming that same scan.
 - After each feature phase, compare its runnable witness and actual authoring
   friction with the next slice. Refresh this direction, LANGUAGE-MATURITY and
   relevant seed dispositions through the existing transition procedure.
+
+### Phase 39 planning signal — 2026-10-19
+
+Source inspection found that adding the two ordinary-source examples requires
+maintenance in the Phase 28/30 live inventories, Phase 34/36 tracked-addition
+consumers and live maturity census. The two-plan/six-task allocation names
+those preservation obligations explicitly. This is a concrete maintenance
+surface, not a measured latency claim. Phase 40 planning should check whether
+repeated additions materially obstruct its consumer before proposing any
+inventory consolidation; preserve independent answers and frozen history.
+No registry/evidence refactor is promoted by this observation.
 
 ### Transition and seed disposition
 
