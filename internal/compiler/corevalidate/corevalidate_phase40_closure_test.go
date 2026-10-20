@@ -57,10 +57,12 @@ func TestPhase40ProductCallResultReferenceCountsRawCellBeforeClone(t *testing.T)
 	if code != "" || cells != core.MaxProductRawCells {
 		t.Fatalf("exact product-call result raw boundary = (%d, %q), want (%d, empty)", cells, code, core.MaxProductRawCells)
 	}
+	t.Logf("raw call-result cell control: exact_cells=%d plus_one_cells=refused_before_clone", cells)
 	result := corevalidate.Validate(exact)
 	if !corevalidate.Phase40ProductCloneReachedForTest() {
 		t.Fatalf("exact product-call result count stopped before clone: %+v", result.Problems)
 	}
+	t.Log("exact product-call result count reached clone=true")
 
 	over := phase40ProductCallResultRawProgram(1)
 	cells, code = corevalidate.RawProductCellsForTest(over)
@@ -71,6 +73,7 @@ func TestPhase40ProductCallResultReferenceCountsRawCellBeforeClone(t *testing.T)
 	if result.Valid || len(result.Problems) == 0 || result.Problems[0].Code != "core.product_limit" || corevalidate.Phase40ProductCloneReachedForTest() {
 		t.Fatalf("one-over product-call result reached clone or escaped the raw limit: %+v", result.Problems)
 	}
+	t.Logf("raw call-result one-over: clone_reached=%t code=%s", corevalidate.Phase40ProductCloneReachedForTest(), result.Problems[0].Code)
 }
 
 func phase40ProductCallResultRawProgram(extraFieldCells int) core.Program {

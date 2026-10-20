@@ -138,6 +138,7 @@ func TestPhase40ProductCallResultReferenceCountsRawCellAtCgenBoundary(t *testing
 	if exactErr == nil || strings.Contains(exactErr.Error(), "cgen.product_limit") || cgen.Phase40ProductWorkObservedForTest() == 0 {
 		t.Fatalf("exact raw count did not reach cgen's own product index: err=%v observed=%d", exactErr, cgen.Phase40ProductWorkObservedForTest())
 	}
+	t.Logf("raw call-result cell control: exact_cells=%d owning_index_visits=%d", cells, cgen.Phase40ProductWorkObservedForTest())
 
 	over := phase40CgenProductCallResultRawProgram(1)
 	cells, err = cgen.RawProductCellsForTest(over)
@@ -148,6 +149,7 @@ func TestPhase40ProductCallResultReferenceCountsRawCellAtCgenBoundary(t *testing
 	if overErr == nil || !strings.Contains(overErr.Error(), "cgen.product_limit") || cgen.Phase40ProductWorkObservedForTest() != 0 {
 		t.Fatalf("one-over cgen call-result cell crossed the pre-index gate: err=%v observed=%d", overErr, cgen.Phase40ProductWorkObservedForTest())
 	}
+	t.Logf("raw call-result one-over: pre_index_visits=%d refused=true", cgen.Phase40ProductWorkObservedForTest())
 }
 
 func phase40CgenProductCallResultRawProgram(extraFieldCells int) core.Program {
@@ -179,6 +181,7 @@ func TestPhase40CgenImportFanoutChargesEveryOwningPass(t *testing.T) {
 	if got, want := localFanout-localBase, 24*7; got != want {
 		t.Errorf("local admission import fanout observed %d visits, want %d (raw cells, product index, both import visits)", got, want)
 	}
+	t.Logf("import fanout local admission: imports=24 observed_delta=%d expected_delta=168", localFanout-localBase)
 	if _, err := cgen.Emit(base); err != nil {
 		t.Fatalf("base imported cgen program failed: %v", err)
 	}
@@ -203,6 +206,7 @@ func TestPhase40CgenImportFanoutChargesEveryOwningPass(t *testing.T) {
 	if shortErr == nil || !strings.Contains(shortErr.Error(), "cgen.product_limit") || shortObserved >= observed {
 		t.Errorf("one-short import-fanout cgen reservation missed its reached guard: err=%v observed=%d baseline=%d", shortErr, shortObserved, observed)
 	}
+	t.Logf("import fanout whole cgen entry: observed_delta=%d expected_delta=288 exact=%d one_short_observed=%d refused=%t", observed-baseObserved, observed, shortObserved, shortErr != nil)
 }
 
 func TestPhase40CgenManyUnusedProductsDoNotNeedAnUnchargedSizingPass(t *testing.T) {
@@ -238,6 +242,7 @@ func TestPhase40CgenManyUnusedProductsDoNotNeedAnUnchargedSizingPass(t *testing.
 	if sizingVisits != 0 {
 		t.Errorf("cgen performed %d uncharged serialization sizing visits for unused products", sizingVisits)
 	}
+	t.Logf("unused product serialization: products=%d observed_work=%d sizing_header_visits=%d", len(program.ProductTypes), observed, sizingVisits)
 }
 
 func phase40CProductImportFanout(program core.Program, count int) core.Program {

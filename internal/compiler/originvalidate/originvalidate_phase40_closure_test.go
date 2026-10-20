@@ -71,10 +71,12 @@ func TestPhase40ProductCallResultReferenceCountsRawCellAtOriginBoundary(t *testi
 	if code != "" || cells != core.MaxProductRawCells {
 		t.Fatalf("exact origin product-call raw boundary = (%d, %q), want (%d, empty)", cells, code, core.MaxProductRawCells)
 	}
+	t.Logf("raw call-result cell control: exact_cells=%d", cells)
 	_ = originvalidate.ValidatePublished(exact)
 	if originvalidate.Phase40ProductWorkObservedForTest() == 0 {
 		t.Fatal("exact raw count did not reach origin product indexing")
 	}
+	t.Logf("exact owning index visits=%d", originvalidate.Phase40ProductWorkObservedForTest())
 
 	over := phase40OriginProductCallResultRawProgram(1)
 	cells, code = originvalidate.RawProductCellsForTest(over)
@@ -85,6 +87,7 @@ func TestPhase40ProductCallResultReferenceCountsRawCellAtOriginBoundary(t *testi
 	if len(problems) == 0 || problems[0].Code != "origin.product_limit" || originvalidate.Phase40ProductWorkObservedForTest() != 0 {
 		t.Fatalf("one-over origin call-result cell crossed the pre-index gate: problems=%+v observed=%d", problems, originvalidate.Phase40ProductWorkObservedForTest())
 	}
+	t.Logf("raw call-result one-over: pre_index_visits=%d refused=true", originvalidate.Phase40ProductWorkObservedForTest())
 }
 
 func phase40OriginProductCallResultRawProgram(extraFieldCells int) core.Program {
@@ -134,6 +137,7 @@ func TestPhase40OriginImportFanoutChargesEveryOwningPass(t *testing.T) {
 	if len(problems) == 0 || problems[0].Code != "origin.product_limit" || originvalidate.Phase40ProductWorkObservedForTest() != observed-1 {
 		t.Errorf("one-short import-fanout origin reservation missed its reached guard: problems=%+v observed=%d want=%d", problems, originvalidate.Phase40ProductWorkObservedForTest(), observed-1)
 	}
+	t.Logf("import fanout origin validator: observed_delta=%d expected_delta=168 exact=%d one_short_observed=%d refused=%t", observed-baseObserved, observed, originvalidate.Phase40ProductWorkObservedForTest(), len(problems) != 0)
 }
 
 func phase40OriginProductImportFanout(program core.Program, count int) core.Program {

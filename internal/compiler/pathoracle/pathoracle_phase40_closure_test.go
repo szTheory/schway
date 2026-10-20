@@ -69,10 +69,12 @@ func TestPhase40ProductCallResultReferenceCountsRawCellAtPathBoundary(t *testing
 	if code != "" || cells != core.MaxProductRawCells {
 		t.Fatalf("exact path product-call raw boundary = (%d, %q), want (%d, empty)", cells, code, core.MaxProductRawCells)
 	}
+	t.Logf("raw call-result cell control: exact_cells=%d", cells)
 	_ = pathoracle.ValidateLocalOwnerPaths(exact)
 	if pathoracle.Phase40ProductWorkObservedForTest() == 0 {
 		t.Fatal("exact raw count did not reach pathoracle product indexing")
 	}
+	t.Logf("exact owning index visits=%d", pathoracle.Phase40ProductWorkObservedForTest())
 
 	over := phase40PathProductCallResultRawProgram(1)
 	cells, code = pathoracle.RawProductCellsForTest(over)
@@ -83,6 +85,7 @@ func TestPhase40ProductCallResultReferenceCountsRawCellAtPathBoundary(t *testing
 	if err == nil || !strings.Contains(err.Error(), "pathoracle.product_limit") || pathoracle.Phase40ProductWorkObservedForTest() != 0 {
 		t.Fatalf("one-over path call-result cell crossed the pre-index gate: err=%v observed=%d", err, pathoracle.Phase40ProductWorkObservedForTest())
 	}
+	t.Logf("raw call-result one-over: pre_index_visits=%d refused=true", pathoracle.Phase40ProductWorkObservedForTest())
 }
 
 func phase40PathProductCallResultRawProgram(extraFieldCells int) core.Program {
@@ -132,6 +135,7 @@ func TestPhase40PathImportFanoutChargesEveryOwningPass(t *testing.T) {
 	if err == nil || !strings.Contains(err.Error(), "pathoracle.product_limit") || pathoracle.Phase40ProductWorkObservedForTest() != observed-1 {
 		t.Errorf("one-short import-fanout path reservation missed its reached guard: err=%v observed=%d want=%d", err, pathoracle.Phase40ProductWorkObservedForTest(), observed-1)
 	}
+	t.Logf("import fanout path validator: observed_delta=%d expected_delta=168 exact=%d one_short_observed=%d refused=%t", observed-baseObserved, observed, pathoracle.Phase40ProductWorkObservedForTest(), err != nil)
 }
 
 func phase40PathProductImportFanout(program core.Program, count int) core.Program {

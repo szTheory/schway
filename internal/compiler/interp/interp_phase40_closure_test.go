@@ -127,6 +127,7 @@ func TestPhase40ProductCallResultReferenceCountsRawCellAtInterpreterBoundary(t *
 	if exactErr == nil || strings.Contains(exactErr.Error(), "interp.product_limit") || interp.Phase40ProductWorkObservedForTest() == 0 {
 		t.Fatalf("exact raw count did not reach interpreter's own product index: err=%v observed=%d", exactErr, interp.Phase40ProductWorkObservedForTest())
 	}
+	t.Logf("raw call-result cell control: exact_cells=%d owning_index_visits=%d", cells, interp.Phase40ProductWorkObservedForTest())
 
 	over := phase40InterpProductCallResultRawProgram(1)
 	cells, err = interp.RawProductCellsForTest(over)
@@ -137,6 +138,7 @@ func TestPhase40ProductCallResultReferenceCountsRawCellAtInterpreterBoundary(t *
 	if overErr == nil || !strings.Contains(overErr.Error(), "interp.product_limit") || interp.Phase40ProductWorkObservedForTest() != 0 {
 		t.Fatalf("one-over interpreter call-result cell crossed the pre-index gate: err=%v observed=%d", overErr, interp.Phase40ProductWorkObservedForTest())
 	}
+	t.Logf("raw call-result one-over: pre_index_visits=%d refused=true", interp.Phase40ProductWorkObservedForTest())
 }
 
 func phase40InterpProductCallResultRawProgram(extraFieldCells int) core.Program {
@@ -168,6 +170,7 @@ func TestPhase40InterpreterImportFanoutChargesEveryOwningPass(t *testing.T) {
 	if got, want := localFanout-localBase, 24*7; got != want {
 		t.Errorf("interpreter local admission import fanout observed %d visits, want %d", got, want)
 	}
+	t.Logf("import fanout local admission: imports=24 observed_delta=%d expected_delta=168", localFanout-localBase)
 	if _, err := interp.Run(base, "main", "5"); err != nil {
 		t.Fatalf("base imported interpreter program failed: %v", err)
 	}
@@ -187,6 +190,7 @@ func TestPhase40InterpreterImportFanoutChargesEveryOwningPass(t *testing.T) {
 	if shortErr == nil || !strings.Contains(shortErr.Error(), "interp.product_limit") || interp.Phase40ProductWorkObservedForTest() != observed-1 {
 		t.Errorf("one-short import-fanout interpreter reservation missed its reached guard: err=%v observed=%d want=%d", shortErr, interp.Phase40ProductWorkObservedForTest(), observed-1)
 	}
+	t.Logf("import fanout interpreter entry: observed=%d one_short_observed=%d refused=%t", observed, interp.Phase40ProductWorkObservedForTest(), shortErr != nil)
 }
 
 func phase40InterpProductImportFanout(program core.Program, count int) core.Program {
