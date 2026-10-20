@@ -742,7 +742,19 @@ func runFileApplicationWithProbe(program core.Program, functionName, path string
 	if !ok {
 		return ApplicationResult{}, fmt.Errorf("function %q is absent from checked core", functionName)
 	}
-	ownerOpID, err := validateFileApplicationEntry(program, function)
+	rawProductCells := 0
+	if err := preflightProductFacts(program, &rawProductCells); err != nil {
+		return ApplicationResult{}, err
+	}
+	productWork, err := validateLocalProductFactsWithLimit(program, rawProductCells, phase40ProductWorkLimitForTest)
+	if err != nil {
+		return ApplicationResult{}, err
+	}
+	productIndex, err := buildInterpreterProductRouteIndex(program, &productWork)
+	if err != nil {
+		return ApplicationResult{}, err
+	}
+	ownerOpID, err := validateFileApplicationEntryIndexed(program, function, productIndex, &productWork)
 	if err != nil {
 		return ApplicationResult{}, err
 	}
@@ -758,7 +770,7 @@ func runFileApplicationWithProbe(program core.Program, functionName, path string
 	base.fileBytes = read
 	base.copyFileBytes = captureEnabled
 	base.applicationOutput = sink
-	executionResult, runErr := runProgramFrameStack(program, base)
+	executionResult, runErr := runProgramFrameStack(program, base, &productWork)
 	capacityErr := errors.Is(runErr, ErrEvidenceCapacityExhausted)
 	if runErr != nil && !capacityErr {
 		return ApplicationResult{}, runErr
@@ -788,6 +800,54 @@ func runFileApplicationWithProbe(program core.Program, functionName, path string
 }
 
 func validateFileApplicationEntry(program core.Program, function core.Function) (string, error) {
+	rawProductCells := 0
+	if err := preflightProductFacts(program, &rawProductCells); err != nil {
+		return "", err
+	}
+	work := core.NewProductWorkMeter(core.ProductWorkLimit(rawProductCells))
+	if !work.Observe(rawProductCells) {
+		return "", fmt.Errorf("interp.product_limit: raw product pass exceeds the charged-work bound")
+	}
+	index, err := buildInterpreterProductRouteIndex(program, &work)
+	if err != nil {
+		return "", err
+	}
+	return validateFileApplicationEntryIndexed(program, function, index, &work)
+}
+
+type interpreterProductRouteIndex struct {
+	byID         map[string]core.ProductType
+	fieldU64     map[string]map[string]bool
+	importsExact map[string]bool
+}
+
+func buildInterpreterProductRouteIndex(program core.Program, work *core.ProductWorkMeter) (interpreterProductRouteIndex, error) {
+	index := interpreterProductRouteIndex{
+		byID:         make(map[string]core.ProductType, len(program.ProductTypes)),
+		fieldU64:     make(map[string]map[string]bool, len(program.ProductTypes)),
+		importsExact: make(map[string]bool, len(program.TypeImports)),
+	}
+	for _, product := range program.ProductTypes {
+		if !work.Observe(1) || !work.Observe(len(product.Fields)) {
+			return interpreterProductRouteIndex{}, fmt.Errorf("interp.product_limit: owner product index exceeds the charged-work bound")
+		}
+		index.byID[product.ID] = product
+		fields := make(map[string]bool, len(product.Fields))
+		for _, field := range product.Fields {
+			fields[field.Name] = field.Type == "U64"
+		}
+		index.fieldU64[product.ID] = fields
+	}
+	for _, imported := range program.TypeImports {
+		if !work.Observe(1) {
+			return interpreterProductRouteIndex{}, fmt.Errorf("interp.product_limit: owner product import index exceeds the charged-work bound")
+		}
+		index.importsExact[imported.From+"\x00"+imported.Module+"\x00"+imported.Name+"\x00"+imported.TypeID] = true
+	}
+	return index, nil
+}
+
+func validateFileApplicationEntryIndexed(program core.Program, function core.Function, productIndex interpreterProductRouteIndex, work *core.ProductWorkMeter) (string, error) {
 	if !function.HasClosedBody() || function.Linear == nil || function.Match != nil || len(function.Linear.Blocks) != 0 || len(function.Linear.Edges) != 0 ||
 		function.Name != "main" || function.Module != "" || function.Parameter.Type != "PathToken" || function.ReturnType != "U64" {
 		return "", fmt.Errorf("file application requires the checked root PathToken-to-U64 main entry")
@@ -829,19 +889,11 @@ func validateFileApplicationEntry(program core.Program, function core.Function) 
 	resultPlace := call.TargetID
 	if productRoute {
 		projection := ops[3]
-		product, found := core.ProductType{}, false
-		for _, candidate := range program.ProductTypes {
-			if candidate.ID == callee.ReturnType {
-				product, found = candidate, true
-				break
-			}
+		if !work.Observe(3) {
+			return "", fmt.Errorf("interp.product_limit: owner product route lookup exceeds the charged-work bound")
 		}
-		imported := false
-		for _, fact := range program.TypeImports {
-			if fact.From == function.Module && fact.TypeID == callee.ReturnType {
-				imported = true
-			}
-		}
+		product, found := productIndex.byID[callee.ReturnType]
+		imported := productIndex.importsExact[function.Module+"\x00"+product.Module+"\x00"+product.Name+"\x00"+product.ID]
 		placeTypes := make(map[string]string, len(function.Linear.Places))
 		typeShapes := make(map[string]string, len(function.Linear.Types))
 		for _, fact := range function.Linear.Types {
@@ -850,12 +902,7 @@ func validateFileApplicationEntry(program core.Program, function core.Function) 
 		for _, place := range function.Linear.Places {
 			placeTypes[place.ID] = typeShapes[place.TypeID]
 		}
-		fieldOK := false
-		for _, field := range product.Fields {
-			if field.Name == projection.ProductField && field.Type == "U64" {
-				fieldOK = true
-			}
-		}
+		fieldOK := productIndex.fieldU64[product.ID][projection.ProductField]
 		if callee.ReturnType == "U64" || !found || !imported || placeTypes[call.TargetID] != product.ID || projection.SourceID != call.TargetID || projection.ProductID != product.ID || placeTypes[projection.TargetID] != "U64" || !fieldOK {
 			return "", fmt.Errorf("file application product call and named U64 projection do not match the checked imported product")
 		}
@@ -1299,14 +1346,21 @@ func frameLiveResourcePlaces(f *frame) []string {
 }
 
 func Run(program core.Program, functionName, input string) (Execution, error) {
+	phase40ProductWorkObservedForTest = 0
 	rawProductCells := 0
 	if err := preflightProductFacts(program, &rawProductCells); err != nil {
 		return Execution{}, err
 	}
 	var productWork *core.ProductWorkMeter
+	defer func() {
+		if productWork != nil {
+			phase40ProductWorkObservedForTest = productWork.Observed()
+		}
+	}()
 	if !disablePhase40LocalProductAdmissionForTest {
-		work, err := validateLocalProductFactsWithLimit(program, rawProductCells, 0)
+		work, err := validateLocalProductFactsWithLimit(program, rawProductCells, phase40ProductWorkLimitForTest)
 		if err != nil {
+			phase40ProductWorkObservedForTest = work.Observed()
 			return Execution{}, err
 		}
 		productWork = &work
@@ -2795,6 +2849,9 @@ func runFrameStack(program core.Program, base frame) (result Execution, runErr e
 			events = appendFrameEvent(top, events, func() Event { return ownedEvent(top, operation, "value.product_constructed") })
 			top.idx++
 		case core.OpProjectProduct:
+			if top.productWork != nil && !top.productWork.Observe(1) {
+				return Execution{}, fmt.Errorf("interp.product_limit: runtime product projection exceeds the charged-work bound")
+			}
 			if !sourceValue.isProduct || sourceValue.productID != operation.ProductID {
 				return Execution{}, fmt.Errorf("operation %q projection source has the wrong product identity", operation.ID)
 			}

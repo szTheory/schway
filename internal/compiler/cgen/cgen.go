@@ -109,68 +109,116 @@ func wrongPayloadSlot(dataType core.DataType, payloadFieldBySource map[string]st
 }
 
 func Emit(program core.Program) (string, error) {
+	phase40ProductWorkObservedForTest = 0
 	rawProductCells := 0
 	if err := preflightProductFacts(program, &rawProductCells); err != nil {
 		return "", err
 	}
+	var work *core.ProductWorkMeter
 	if !disablePhase40LocalProductAdmissionForTest {
-		if _, err := validateLocalProductFactsWithLimit(program, rawProductCells, 0); err != nil {
+		admitted, err := validateLocalProductFactsWithLimit(program, rawProductCells, phase40ProductWorkLimitForTest)
+		if err != nil {
+			phase40ProductWorkObservedForTest = admitted.Observed()
 			return "", err
 		}
+		work = &admitted
 	}
 	if bypassPhase40CoreValidationForTest {
-		return emitProgram(program, false)
+		generated, err := emitProgram(program, false, work)
+		if work != nil {
+			phase40ProductWorkObservedForTest = work.Observed()
+		}
+		return generated, err
 	}
 	validated := corevalidate.Validate(program)
 	if !validated.Valid {
+		if work != nil {
+			phase40ProductWorkObservedForTest = work.Observed()
+		}
 		return "", fmt.Errorf("core validation failed: %s", validated.Problems[0].Code)
 	}
-	return emitProgram(validated.Program(), false)
+	generated, err := emitProgram(validated.Program(), false, work)
+	if work != nil {
+		phase40ProductWorkObservedForTest = work.Observed()
+	}
+	return generated, err
 }
 
 // EmitNative shares Emit's one production lowering authority. The program
 // emitter owns the execution document contract at the child-process boundary.
 func EmitNative(program core.Program) (string, error) {
+	phase40ProductWorkObservedForTest = 0
 	rawProductCells := 0
 	if err := preflightProductFacts(program, &rawProductCells); err != nil {
 		return "", err
 	}
+	var work *core.ProductWorkMeter
 	if !disablePhase40LocalProductAdmissionForTest {
-		if _, err := validateLocalProductFactsWithLimit(program, rawProductCells, 0); err != nil {
+		admitted, err := validateLocalProductFactsWithLimit(program, rawProductCells, phase40ProductWorkLimitForTest)
+		if err != nil {
+			phase40ProductWorkObservedForTest = admitted.Observed()
 			return "", err
 		}
+		work = &admitted
 	}
 	if bypassPhase40CoreValidationForTest {
-		return emitProgram(program, true)
+		generated, err := emitProgram(program, true, work)
+		if work != nil {
+			phase40ProductWorkObservedForTest = work.Observed()
+		}
+		return generated, err
 	}
 	validated := corevalidate.Validate(program)
 	if !validated.Valid {
+		if work != nil {
+			phase40ProductWorkObservedForTest = work.Observed()
+		}
 		return "", fmt.Errorf("core validation failed: %s", validated.Problems[0].Code)
 	}
-	return emitProgram(validated.Program(), true)
+	generated, err := emitProgram(validated.Program(), true, work)
+	if work != nil {
+		phase40ProductWorkObservedForTest = work.Observed()
+	}
+	return generated, err
 }
 
 // EmitApplication lowers a checked U64-to-U64 entry through the same function
 // bodies as the conformance emitter, with an ordinary decimal application
 // boundary instead of an execution-document boundary.
 func EmitApplication(program core.Program) (string, error) {
+	phase40ProductWorkObservedForTest = 0
 	rawProductCells := 0
 	if err := preflightProductFacts(program, &rawProductCells); err != nil {
 		return "", err
 	}
+	var work *core.ProductWorkMeter
 	if !disablePhase40LocalProductAdmissionForTest {
-		if _, err := validateLocalProductFactsWithLimit(program, rawProductCells, 0); err != nil {
+		admitted, err := validateLocalProductFactsWithLimit(program, rawProductCells, phase40ProductWorkLimitForTest)
+		if err != nil {
+			phase40ProductWorkObservedForTest = admitted.Observed()
 			return "", err
 		}
+		work = &admitted
 	}
 	if bypassPhase40CoreValidationForTest {
-		return emitProgramWithShell(program, programApplicationShell, false)
+		generated, err := emitProgramWithShell(program, programApplicationShell, false, work)
+		if work != nil {
+			phase40ProductWorkObservedForTest = work.Observed()
+		}
+		return generated, err
 	}
 	validated := corevalidate.Validate(program)
 	if !validated.Valid {
+		if work != nil {
+			phase40ProductWorkObservedForTest = work.Observed()
+		}
 		return "", fmt.Errorf("core validation failed: %s", validated.Problems[0].Code)
 	}
-	return emitProgramWithShell(validated.Program(), programApplicationShell, false)
+	generated, err := emitProgramWithShell(validated.Program(), programApplicationShell, false, work)
+	if work != nil {
+		phase40ProductWorkObservedForTest = work.Observed()
+	}
+	return generated, err
 }
 
 // These two seams are only armed by Phase40 owner-route tests. Production

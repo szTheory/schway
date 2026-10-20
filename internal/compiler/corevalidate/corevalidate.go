@@ -121,6 +121,8 @@ type Result struct {
 	// recomputeLoanEndpoints during this Validate call, keyed by function
 	// ID -- never re-derived a second way -- see LoanEndpoints below.
 	peerLoanEndpoints map[string][]core.LoanEndpoint
+
+	productWorkObserved int
 }
 
 // Program returns a content-owned copy of the validated program. Callers can
@@ -232,8 +234,17 @@ var disableReturnValueLawForTest bool
 // truthfully.
 func Validate(input core.Program) Result {
 	phase40ProductCloneReachedForTest = false
-	if code := preflightProductFacts(input); code != "" {
+	rawProductCells := 0
+	if code := preflightProductFacts(input, &rawProductCells); code != "" {
 		return Result{Valid: false, Problems: []Problem{{Code: code}}}
+	}
+	productWorkLimit := core.ProductWorkLimit(rawProductCells)
+	if phase40ProductWorkLimitForTest > 0 {
+		productWorkLimit = phase40ProductWorkLimitForTest
+	}
+	productWork := core.NewProductWorkMeter(productWorkLimit)
+	if !productWork.Observe(rawProductCells) {
+		return Result{Valid: false, Problems: []Problem{{Code: "core.product_limit"}}, productWorkObserved: productWork.Observed()}
 	}
 	// cloneProgram uses JSON serialization, which replaces malformed UTF-8
 	// string bytes with U+FFFD. Check raw OpDefect reasons before that clone so
@@ -244,13 +255,13 @@ func Validate(input core.Program) Result {
 		}
 		for _, operation := range function.Linear.Operations {
 			if operation.Kind == core.OpDefect && !utf8.ValidString(operation.Reason) {
-				return Result{Valid: false, Problems: []Problem{{Code: "core.final_claim_mismatch", Detail: operation.ID}}}
+				return Result{Valid: false, Problems: []Problem{{Code: "core.final_claim_mismatch", Detail: operation.ID}}, productWorkObserved: productWork.Observed()}
 			}
 		}
 	}
 	phase40ProductCloneReachedForTest = true
 	owned := cloneProgram(input)
-	v := validator{program: owned}
+	v := validator{program: owned, productWork: productWork}
 	v.run()
 	return Result{
 		Valid: len(v.problems) == 0, Problems: v.problems, Checks: v.checks, program: owned,
@@ -259,6 +270,7 @@ func Validate(input core.Program) Result {
 		peerRanBlocks:       v.peerRanBlocks,
 		peerConsultedFields: v.peerConsultedFields,
 		peerLoanEndpoints:   v.peerLoanEndpoints,
+		productWorkObserved: v.productWork.Observed(),
 	}
 }
 
@@ -267,7 +279,7 @@ func Validate(input core.Program) Result {
 // exact point cloneProgram begins.
 var phase40ProductCloneReachedForTest bool
 
-func preflightProductFacts(program core.Program) string {
+func preflightProductFacts(program core.Program, rawCells *int) string {
 	cells, metadata, visits := 0, 0, 0
 	addCell := func() bool {
 		if cells >= core.MaxProductRawCells || !core.ProductWorkWithin(core.MaxProductChargedWork, visits, 1) {
@@ -353,6 +365,9 @@ func preflightProductFacts(program core.Program) string {
 	if !core.ProductWorkWithin(workLimit, 0, visits) {
 		return "core.product_limit"
 	}
+	if rawCells != nil {
+		*rawCells = cells
+	}
 	return ""
 }
 
@@ -360,6 +375,13 @@ type validator struct {
 	program  core.Program
 	checks   int
 	problems []Problem
+
+	productWork          core.ProductWorkMeter
+	productByID          map[string]core.ProductType
+	productFieldNames    map[string]map[string]bool
+	visibleProductTypes  map[string]bool
+	importedProductTypes map[string]bool
+	sealedLeafCache      map[string]bool
 
 	// peerSignatures/peerRanStraightLine/peerRanBlocks are populated by
 	// recordSummaryPeer, called from BOTH replayStraightLine and
@@ -508,7 +530,19 @@ func (v *validator) run() {
 	}
 	productIDs := map[string]struct{}{}
 	productNames := map[string]bool{}
+	v.productByID = make(map[string]core.ProductType, len(v.program.ProductTypes))
+	v.productFieldNames = make(map[string]map[string]bool, len(v.program.ProductTypes))
+	v.visibleProductTypes = make(map[string]bool, len(v.program.TypeImports))
+	v.importedProductTypes = make(map[string]bool, len(v.program.TypeImports))
+	v.sealedLeafCache = make(map[string]bool, len(dataNames)+len(v.program.ProductTypes))
+	for name := range dataNames {
+		v.sealedLeafCache[name] = true
+	}
 	for _, product := range v.program.ProductTypes {
+		if !v.productWork.Observe(1) {
+			v.check(false, "core.product_limit", "product declaration index")
+			return
+		}
 		if !v.unique(productIDs, product.ID, "core.product_duplicate_id") || product.Module == "" || product.Name == "" || product.ID != "s1:"+product.Module+":record:"+product.Name || productNames[product.Module+"\x00"+product.Name] || len(product.Fields) == 0 || len(product.Fields) > 64 {
 			v.check(false, "core.product_declaration_invalid", product.ID)
 			return
@@ -516,12 +550,19 @@ func (v *validator) run() {
 		productNames[product.Module+"\x00"+product.Name] = true
 		fieldNames := map[string]bool{}
 		for _, field := range product.Fields {
+			if !v.productWork.Observe(1) {
+				v.check(false, "core.product_limit", "product field index")
+				return
+			}
 			if field.Name == "" || field.Type != "U64" || fieldNames[field.Name] {
 				v.check(false, "core.product_declaration_invalid", product.ID)
 				return
 			}
 			fieldNames[field.Name] = true
 		}
+		v.productByID[product.ID] = product
+		v.productFieldNames[product.ID] = fieldNames
+		v.sealedLeafCache[product.ID] = true
 	}
 	if !v.validateProductImports() {
 		return
@@ -630,10 +671,7 @@ func (v *validator) run() {
 }
 
 func (v *validator) validateProductImports() bool {
-	products := make(map[string]core.ProductType, len(v.program.ProductTypes))
-	for _, product := range v.program.ProductTypes {
-		products[product.ID] = product
-	}
+	products := v.productByID
 	seenNames := map[string]bool{}
 	seenFacts := map[string]bool{}
 	unitExists := map[string]bool{"": true}
@@ -642,6 +680,9 @@ func (v *validator) validateProductImports() bool {
 	}
 	previous := core.ModuleTypeImport{}
 	for index, imported := range v.program.TypeImports {
+		if !v.productWork.Observe(1) {
+			return v.check(false, "core.product_limit", "product import index")
+		}
 		product, productExists := products[imported.TypeID]
 		nameKey := imported.From + "\x00" + imported.Name
 		factKey := nameKey + "\x00" + imported.Module + "\x00" + imported.TypeID
@@ -650,6 +691,8 @@ func (v *validator) validateProductImports() bool {
 			return v.check(false, "core.product_type_import_invalid", imported.TypeID)
 		}
 		seenNames[nameKey], seenFacts[factKey] = true, true
+		v.visibleProductTypes[imported.From+"\x00"+product.ID] = true
+		v.importedProductTypes[imported.From+"\x00"+product.ID] = true
 		previous = imported
 	}
 	visible := func(importer string, product core.ProductType) bool {
@@ -660,17 +703,18 @@ func (v *validator) validateProductImports() bool {
 		if product.Module == localModule {
 			return true
 		}
-		for _, imported := range v.program.TypeImports {
-			if imported.From == importer && imported.Module == product.Module && imported.Name == product.Name && imported.TypeID == product.ID && product.Exported {
-				return true
-			}
-		}
-		return false
+		return product.Exported && v.visibleProductTypes[importer+"\x00"+product.ID]
 	}
 	for _, function := range v.program.Functions {
 		checkRef := func(typeID string) bool {
 			product, ok := products[typeID]
-			return !ok || visible(function.Module, product)
+			if !ok {
+				return true
+			}
+			if !v.productWork.Observe(1) {
+				return v.check(false, "core.product_limit", "product reference validation")
+			}
+			return visible(function.Module, product)
 		}
 		if !checkRef(function.ReturnType) || !checkRef(function.Parameter.Type) {
 			return v.check(false, "core.product_type_import_missing", function.ID)
@@ -684,8 +728,13 @@ func (v *validator) validateProductImports() bool {
 			}
 		}
 		for _, operation := range function.Linear.Operations {
-			if product, ok := products[operation.ProductID]; ok && !visible(function.Module, product) {
-				return v.check(false, "core.product_type_import_missing", operation.ID)
+			if product, ok := products[operation.ProductID]; ok {
+				if !v.productWork.Observe(1) {
+					return v.check(false, "core.product_limit", "product operation visibility")
+				}
+				if !visible(function.Module, product) {
+					return v.check(false, "core.product_type_import_missing", operation.ID)
+				}
 			}
 		}
 	}
@@ -1482,15 +1531,18 @@ func (v *validator) linearStructural(function *core.Function) (map[string]core.T
 		}
 		switch operation.Kind {
 		case core.OpConstructProduct:
-			product, known := findProduct(v.program.ProductTypes, operation.ProductID)
+			product, known := v.findProduct(operation.ProductID)
 			target, targetKnown := places[operation.TargetID]
 			valid := known && targetKnown && !target.Mutable && types[target.TypeID].Shape.Constructor == operation.ProductID && operation.TypeID == target.TypeID && operation.SourceID == "" && operation.ProductField == "" && len(operation.ProductFields) == len(product.Fields) && operation.TargetID != function.Parameter.ID && operation.RightID == "" && operation.StoreTargetID == "" && operation.TargetID != ""
-			for index, field := range product.Fields {
-				if index >= len(operation.ProductFields) {
+			for index, value := range operation.ProductFields {
+				if !v.productWork.Observe(1) {
+					return nil, nil, v.check(false, "core.product_limit", "product construction field validation")
+				}
+				if index >= len(product.Fields) {
 					valid = false
 					break
 				}
-				value := operation.ProductFields[index]
+				field := product.Fields[index]
 				place, exists := places[value.PlaceID]
 				valid = valid && value.Name == field.Name && exists && types[place.TypeID].Shape.Constructor == "U64"
 			}
@@ -1498,16 +1550,10 @@ func (v *validator) linearStructural(function *core.Function) (map[string]core.T
 				return nil, nil, false
 			}
 		case core.OpProjectProduct:
-			product, known := findProduct(v.program.ProductTypes, operation.ProductID)
+			_, known := v.findProduct(operation.ProductID)
 			source := places[operation.SourceID]
 			target, targetKnown := places[operation.TargetID]
-			fieldKnown := false
-			for _, field := range product.Fields {
-				if field.Name == operation.ProductField {
-					fieldKnown = true
-					break
-				}
-			}
+			fieldKnown := v.productFieldNames[operation.ProductID][operation.ProductField]
 			valid := known && targetKnown && types[source.TypeID].Shape.Constructor == operation.ProductID && types[target.TypeID].Shape.Constructor == "U64" && operation.TypeID == target.TypeID && fieldKnown && operation.ProductField != "" && len(operation.ProductFields) == 0 && operation.TargetID != function.Parameter.ID && operation.RightID == "" && operation.StoreTargetID == ""
 			if !v.check(valid, "core.product_project_invalid", operation.ID) {
 				return nil, nil, false
@@ -1912,27 +1958,10 @@ func (v *validator) fileBytesOwnerLifecycleValid(function *core.Function) bool {
 	result := call.TargetID
 	if productRoute {
 		projection := operations[3]
-		product, found := core.ProductType{}, false
-		for _, candidate := range v.program.ProductTypes {
-			if candidate.ID == callee.ReturnType {
-				product, found = candidate, true
-				break
-			}
-		}
-		imported := false
-		for _, fact := range v.program.TypeImports {
-			if fact.From == function.Module && fact.TypeID == callee.ReturnType {
-				imported = true
-				break
-			}
-		}
-		fieldType := ""
-		for _, field := range product.Fields {
-			if field.Name == projection.ProductField {
-				fieldType = field.Type
-			}
-		}
-		if !found || !imported || projection.SourceID != call.TargetID || projection.ProductID != product.ID || fieldType != "U64" || placeTypes[call.TargetID] != product.ID || placeTypes[projection.TargetID] != "U64" {
+		product, found := v.productByID[callee.ReturnType]
+		imported := v.importedProductTypes[function.Module+"\x00"+callee.ReturnType]
+		fieldFound := v.productFieldNames[callee.ReturnType][projection.ProductField]
+		if !found || !imported || projection.SourceID != call.TargetID || projection.ProductID != product.ID || !fieldFound || placeTypes[call.TargetID] != product.ID || placeTypes[projection.TargetID] != "U64" {
 			return false
 		}
 		releaseIndex = 4
@@ -3249,16 +3278,19 @@ func (v *validator) replayStraightLine(function *core.Function, types map[string
 				return false
 			}
 		case core.OpConstructProduct:
-			product, known := findProduct(v.program.ProductTypes, operation.ProductID)
+			product, known := v.findProduct(operation.ProductID)
 			target, targetKnown := places[operation.TargetID]
 			expected := fmt.Sprintf("%s:place:%d", function.ID, index+1)
 			valid := known && targetKnown && operation.TargetID == expected && !produced[operation.TargetID] && types[target.TypeID].Shape.Constructor == operation.ProductID && operation.TypeID == target.TypeID && len(operation.ProductFields) == len(product.Fields)
-			for fieldIndex, field := range product.Fields {
-				if fieldIndex >= len(operation.ProductFields) {
+			for fieldIndex, value := range operation.ProductFields {
+				if !v.productWork.Observe(1) {
+					return v.check(false, "core.product_limit", "product replay field validation")
+				}
+				if fieldIndex >= len(product.Fields) {
 					valid = false
 					break
 				}
-				value := operation.ProductFields[fieldIndex]
+				field := product.Fields[fieldIndex]
 				place, exists := places[value.PlaceID]
 				valid = valid && value.Name == field.Name && exists && initialized[value.PlaceID] && types[place.TypeID].Shape.Constructor == "U64"
 			}
@@ -3267,15 +3299,9 @@ func (v *validator) replayStraightLine(function *core.Function, types map[string
 			}
 			initialized[operation.TargetID], produced[operation.TargetID] = true, true
 		case core.OpProjectProduct:
-			product, known := findProduct(v.program.ProductTypes, operation.ProductID)
+			_, known := v.findProduct(operation.ProductID)
 			target, targetKnown := places[operation.TargetID]
-			fieldKnown := false
-			for _, field := range product.Fields {
-				if field.Name == operation.ProductField {
-					fieldKnown = true
-					break
-				}
-			}
+			fieldKnown := v.productFieldNames[operation.ProductID][operation.ProductField]
 			valid := known && initialized[operation.SourceID] && types[source.TypeID].Shape.Constructor == operation.ProductID && targetKnown && types[target.TypeID].Shape.Constructor == "U64" && operation.TypeID == target.TypeID && fieldKnown && operation.TargetID == fmt.Sprintf("%s:place:%d", function.ID, index+1) && !produced[operation.TargetID]
 			if !v.check(valid, "core.product_project_invalid", operation.ID) {
 				return false
@@ -4697,13 +4723,8 @@ func (v *validator) checkCallTypeContractForCaller(caller, callee core.Function,
 	}
 	argumentScalar := argumentConstructor == "U64" || argumentConstructor == "Bool"
 	resultScalar := targetConstructor == "U64" || targetConstructor == "Bool"
-	productReturn := false
-	for _, product := range v.program.ProductTypes {
-		if product.ID == targetConstructor && callee.ReturnType == product.ID {
-			productReturn = true
-			break
-		}
-	}
+	_, productReturn := v.productByID[targetConstructor]
+	productReturn = productReturn && callee.ReturnType == targetConstructor
 	// The existing fallible PathToken probe is an ownership/error call, even
 	// though its result is U64. Its complete error edges and cleanup remain
 	// independently checked by validateTransferredOwner, not scalar transfer.
@@ -5770,6 +5791,9 @@ func (v *validator) derive(shape core.TypeRef, depth int) ([]core.Ability, []cor
 // sealed structural leaf, exactly as check.go's ability.DeriveSealed does on
 // the checker side — an independent implementation of the same law, per D-12.
 func (v *validator) sealedLeaves() map[string]bool {
+	if v.sealedLeafCache != nil {
+		return v.sealedLeafCache
+	}
 	names := make(map[string]bool, len(v.program.DataTypes)+len(v.program.ProductTypes))
 	for _, dataType := range v.program.DataTypes {
 		names[dataType.Name] = true
@@ -5780,13 +5804,13 @@ func (v *validator) sealedLeaves() map[string]bool {
 	return names
 }
 
-func findProduct(products []core.ProductType, id string) (core.ProductType, bool) {
-	for _, product := range products {
-		if product.ID == id {
-			return product, true
-		}
+func (v *validator) findProduct(id string) (core.ProductType, bool) {
+	if !v.productWork.Observe(1) {
+		v.check(false, "core.product_limit", "product declaration lookup")
+		return core.ProductType{}, false
 	}
-	return core.ProductType{}, false
+	product, ok := v.productByID[id]
+	return product, ok
 }
 
 func boundedTypeNodes(shape core.TypeRef) (int, bool) {

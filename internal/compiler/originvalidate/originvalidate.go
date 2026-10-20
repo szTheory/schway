@@ -191,22 +191,44 @@ type calleeOriginFact struct {
 // never spell out a field on its element type, because that element type
 // carries no core.Function- or core.Program-shaped field to spell.
 func BuildCalleeOriginFacts(program core.Program) map[string]calleeOriginFact {
-	facts := make(map[string]calleeOriginFact, len(program.Functions))
-	productReturns := map[string]bool{}
-	for _, product := range program.ProductTypes {
-		productReturns[product.ID] = true
+	cells := 0
+	if preflightProductFacts(program, &cells) != "" {
+		return map[string]calleeOriginFact{}
 	}
-	for _, function := range program.Functions {
-		fact := calleeOriginFact{ParameterType: function.Parameter.Type, ReturnType: function.ReturnType}
-		fact.ProductReturn = productReturns[function.ReturnType]
-		if function.PublicOrigin == nil {
-			facts[function.ID] = fact
-			continue
+	work := core.NewProductWorkMeter(core.ProductWorkLimit(cells))
+	if !work.Observe(cells) {
+		return map[string]calleeOriginFact{}
+	}
+	products := make(map[string]core.ProductType, len(program.ProductTypes))
+	for _, product := range program.ProductTypes {
+		if !work.Observe(1) {
+			return map[string]calleeOriginFact{}
 		}
-		fact.Access, fact.Derived = function.PublicOrigin.Access, true
-		facts[function.ID] = fact
+		products[product.ID] = product
+	}
+	facts, ok := buildCalleeOriginFactsIndexed(program, products, &work)
+	if !ok {
+		return map[string]calleeOriginFact{}
 	}
 	return facts
+}
+
+func buildCalleeOriginFactsIndexed(program core.Program, products map[string]core.ProductType, work *core.ProductWorkMeter) (map[string]calleeOriginFact, bool) {
+	facts := make(map[string]calleeOriginFact, len(program.Functions))
+	for _, function := range program.Functions {
+		fact := calleeOriginFact{ParameterType: function.Parameter.Type, ReturnType: function.ReturnType}
+		if originProductRef(function.ReturnType) {
+			if !work.Observe(1) {
+				return nil, false
+			}
+			_, fact.ProductReturn = products[function.ReturnType]
+		}
+		if function.PublicOrigin != nil {
+			fact.Access, fact.Derived = function.PublicOrigin.Access, true
+		}
+		facts[function.ID] = fact
+	}
+	return facts, true
 }
 
 // RecomputeOriginPerReturn is the package's SOLE backward-walk site. It
@@ -2203,7 +2225,7 @@ func fileBytesOwnerOriginProblem(function core.Function) *Problem {
 	return nil
 }
 
-func fileBytesProductOwnerOriginProblem(program core.Program, function core.Function) *Problem {
+func fileBytesProductOwnerOriginProblem(program core.Program, function core.Function, productIndex originProductIndex, work *core.ProductWorkMeter) *Problem {
 	if disableFileBytesProductOriginRouteForTest {
 		return nil
 	}
@@ -2235,34 +2257,23 @@ func fileBytesProductOwnerOriginProblem(program core.Program, function core.Func
 	}
 	calleeOK := false
 	for _, candidate := range program.Functions {
+		if !work.Observe(1) {
+			return &Problem{Code: "origin.product_limit", Detail: function.ID + ": product owner callee lookup exceeded its reservation", FunctionID: function.ID}
+		}
 		if candidate.ID == call.CalleeID && candidate.Parameter.Type == "ByteView" && placeShape[call.TargetID] == candidate.ReturnType {
 			calleeOK = true
 			break
 		}
 	}
-	product, productFound := core.ProductType{}, false
-	for _, candidate := range program.ProductTypes {
-		if candidate.ID == placeShape[call.TargetID] {
-			product, productFound = candidate, true
-			break
-		}
+	if !work.Observe(3) {
+		return &Problem{Code: "origin.product_limit", Detail: function.ID + ": product owner projection index exceeded its reservation", FunctionID: function.ID}
 	}
-	imported := false
-	for _, fact := range program.TypeImports {
-		if fact.From == function.Module && fact.TypeID == placeShape[call.TargetID] {
-			imported = true
-			break
-		}
-	}
+	product, productFound := productIndex.byID[placeShape[call.TargetID]]
+	imported := productIndex.imported[function.Module+"\x00"+placeShape[call.TargetID]]
 	if call.Kind != core.OpCall || call.Foreign != nil || call.SourceID != borrow.TargetID || !calleeOK || !productFound || !imported {
 		return fail(call.ID)
 	}
-	fieldOK := false
-	for _, field := range product.Fields {
-		if field.Name == projection.ProductField && field.Type == "U64" {
-			fieldOK = true
-		}
-	}
+	fieldOK := productIndex.fieldName[product.ID][projection.ProductField]
 	if projection.Kind != core.OpProjectProduct || projection.Foreign != nil || projection.SourceID != call.TargetID || projection.ProductID != product.ID || !fieldOK || placeShape[projection.TargetID] != "U64" {
 		return fail(projection.ID)
 	}
@@ -2284,6 +2295,9 @@ func fileBytesProductOwnerOriginProblem(program core.Program, function core.Func
 		entryPrefix := strings.TrimSuffix(function.ID, function.Name)
 		validTail := false
 		for _, candidate := range program.Functions {
+			if !work.Observe(1) {
+				return &Problem{Code: "origin.product_limit", Detail: function.ID + ": product owner tail lookup exceeded its reservation", FunctionID: function.ID}
+			}
 			if candidate.ID == tail.CalleeID && candidate.ID == entryPrefix+candidate.Name && candidate.Parameter.Type == "U64" && candidate.ReturnType == "U64" {
 				validTail = true
 			}
@@ -2320,7 +2334,7 @@ func fileBytesProductOwnerCandidate(function core.Function) bool {
 // check resolves the callee in the program and refuses a trailing call whose
 // callee is not a U64 -> U64 function, with originvalidate's own code and
 // without relying on another peer.
-func fileBytesTrailingCalleeProblem(program core.Program) *Problem {
+func fileBytesTrailingCalleeProblem(program core.Program, work *core.ProductWorkMeter) *Problem {
 	for _, function := range program.Functions {
 		if !fileBytesOwnerPresent(function) {
 			continue
@@ -2331,7 +2345,11 @@ func fileBytesTrailingCalleeProblem(program core.Program) *Problem {
 				continue
 			}
 			trailing := operations[index+1]
+			productRoute := fileBytesProductOwnerCandidate(function)
 			for _, callee := range program.Functions {
+				if productRoute && !work.Observe(1) {
+					return &Problem{Code: "origin.product_limit", Detail: function.ID + ": product owner trailing-callee lookup exceeded its reservation", FunctionID: function.ID}
+				}
 				if callee.ID == trailing.CalleeID && (callee.Parameter.Type != "U64" || callee.ReturnType != "U64") {
 					return &Problem{Code: "core.file_bytes_owner_origin", Detail: fmt.Sprintf("%s: trailing callee %q is not a U64 -> U64 function", function.ID, trailing.CalleeID), FunctionID: function.ID}
 				}
@@ -2363,30 +2381,49 @@ func originIdentifier(value string) bool {
 // whole-program first-problem contract exactly, byte-for-byte, by returning
 // the first non-empty PublishProblemsFor result it encounters.
 func ValidatePublished(program core.Program) []Problem {
-	if code := preflightProductFacts(program); code != "" {
+	phase40ProductWorkObservedForTest = 0
+	work := core.NewProductWorkMeter(0)
+	defer func() { phase40ProductWorkObservedForTest = work.Observed() }()
+	rawProductCells := 0
+	if code := preflightProductFacts(program, &rawProductCells); code != "" {
 		problemCode := "origin.product_limit"
 		if code == "origin.product_field_limit" || code == "origin.product_payload_kind" {
 			problemCode = code
 		}
 		return []Problem{{Code: problemCode, Detail: code}}
 	}
-	if detail := validateProductFacts(program); detail != "" {
+	limit := core.ProductWorkLimit(rawProductCells)
+	if phase40ProductWorkLimitForTest > 0 {
+		limit = phase40ProductWorkLimitForTest
+	}
+	work = core.NewProductWorkMeter(limit)
+	if !work.Observe(rawProductCells) {
+		return []Problem{{Code: "origin.product_limit", Detail: "charged raw product cells exceed the work reservation"}}
+	}
+	productIndex := originProductIndex{}
+	if detail := validateProductFacts(program, &work, &productIndex); detail != "" {
+		if strings.HasPrefix(detail, "origin.product_limit:") {
+			return []Problem{{Code: "origin.product_limit", Detail: detail}}
+		}
 		return []Problem{{Code: "origin.product_invalid", Detail: detail}}
 	}
 	if problem := transferredOwnerProblem(program); problem != nil {
 		return []Problem{*problem}
 	}
-	if problem := fileBytesTrailingCalleeProblem(program); problem != nil {
+	if problem := fileBytesTrailingCalleeProblem(program, &work); problem != nil {
 		return []Problem{*problem}
 	}
 	for _, function := range program.Functions {
 		if fileBytesProductOwnerCandidate(function) {
-			if problem := fileBytesProductOwnerOriginProblem(program, function); problem != nil {
+			if problem := fileBytesProductOwnerOriginProblem(program, function, productIndex, &work); problem != nil {
 				return []Problem{*problem}
 			}
 		}
 	}
-	calleeContracts := BuildCalleeOriginFacts(program)
+	calleeContracts, ok := buildCalleeOriginFactsIndexed(program, productIndex.byID, &work)
+	if !ok {
+		return []Problem{{Code: "origin.product_limit", Detail: "callee product return facts exceeded their reservation"}}
+	}
 	for _, function := range program.Functions {
 		if problem := pointerBorrowConflictProblem(function); problem != nil {
 			return []Problem{*problem}
@@ -2398,7 +2435,7 @@ func ValidatePublished(program core.Program) []Problem {
 	return nil
 }
 
-func preflightProductFacts(program core.Program) string {
+func preflightProductFacts(program core.Program, rawCells *int) string {
 	cells, metadata, visits := 0, 0, 0
 	addCell := func() bool {
 		if cells >= core.MaxProductRawCells || !core.ProductWorkWithin(core.MaxProductChargedWork, visits, 1) {
@@ -2480,20 +2517,35 @@ func preflightProductFacts(program core.Program) string {
 	if !core.ProductWorkWithin(limit, 0, visits) {
 		return "product validation work exceeds the bound"
 	}
+	if rawCells != nil {
+		*rawCells = cells
+	}
 	return ""
 }
 
-func validateProductFacts(program core.Program) string {
-	if len(program.ProductTypes) == 0 && len(program.TypeImports) == 0 {
+type originProductIndex struct {
+	byID      map[string]core.ProductType
+	fieldName map[string]map[string]bool
+	visible   map[string]bool
+	imported  map[string]bool
+	names     map[string]bool
+}
+
+func validateProductFacts(program core.Program, work *core.ProductWorkMeter, index *originProductIndex) string {
+	if work.Observed() == 0 {
 		return ""
 	}
-	if program.Schema != core.Schema1 {
+	if (len(program.ProductTypes) > 0 || len(program.TypeImports) > 0) && program.Schema != core.Schema1 {
 		return "product facts require lang.core/1"
 	}
 	products := make(map[string]core.ProductType, len(program.ProductTypes))
 	names := make(map[string]bool, len(program.ProductTypes))
 	productNames := make(map[string]bool, len(program.ProductTypes))
+	fieldNames := make(map[string]map[string]bool, len(program.ProductTypes))
 	for _, product := range program.ProductTypes {
+		if !work.Observe(1) || !work.Observe(len(product.Fields)) {
+			return "origin.product_limit: product declaration index exceeded its reservation"
+		}
 		if product.ID == "" || product.Module == "" || product.Name == "" || product.ID != "s1:"+product.Module+":record:"+product.Name || len(product.Fields) == 0 || len(product.Fields) > core.MaxProductFields || names[product.Module+"\x00"+product.Name] {
 			return "invalid or duplicate product declaration"
 		}
@@ -2502,43 +2554,42 @@ func validateProductFacts(program core.Program) string {
 		if _, duplicate := products[product.ID]; duplicate {
 			return "duplicate product identity"
 		}
-		seenFields := make(map[string]bool, len(product.Fields))
+		labels := make(map[string]bool, len(product.Fields))
 		for _, field := range product.Fields {
-			if field.Name == "" || field.Type != "U64" || seenFields[field.Name] {
+			if field.Name == "" || field.Type != "U64" || labels[field.Name] {
 				return "invalid product field authority or label"
 			}
-			seenFields[field.Name] = true
+			labels[field.Name] = true
 		}
-		products[product.ID] = product
+		products[product.ID], fieldNames[product.ID] = product, labels
 	}
-	if detail := validateImportedProductFacts(program, products); detail != "" {
+	visible, detail := validateImportedProductFacts(program, products, work)
+	if detail != "" {
 		return detail
 	}
-	for _, function := range program.Functions {
-		visible := func(product core.ProductType) bool {
-			localModule := function.Module
-			if localModule == "" {
-				localModule = program.Module
-			}
-			if product.Module == localModule {
-				return true
-			}
-			for _, imported := range program.TypeImports {
-				if imported.From == function.Module && imported.Module == product.Module && imported.Name == product.Name && imported.TypeID == product.ID && product.Exported {
-					return true
-				}
-			}
-			return false
+	index.byID, index.fieldName, index.visible, index.imported, index.names = products, fieldNames, visible, visible, productNames
+	isVisible := func(function core.Function, product core.ProductType) bool {
+		localModule := function.Module
+		if localModule == "" {
+			localModule = program.Module
 		}
-		if product, ok := products[function.ReturnType]; ok && !visible(product) {
-			return "product result type is not explicitly visible in the defining unit"
+		return product.Module == localModule || product.Exported && visible[function.Module+"\x00"+product.ID]
+	}
+	for _, function := range program.Functions {
+		if product, ok := products[function.ReturnType]; ok {
+			if !work.Observe(1) {
+				return "origin.product_limit: product return validation exceeded its reservation"
+			}
+			if !isVisible(function, product) {
+				return "product result type is not explicitly visible in the defining unit"
+			}
 		}
 		if _, productParameter := products[function.Parameter.Type]; productParameter || productNames[function.Parameter.Type] {
 			return "product parameters are not admitted"
 		}
 		if function.ReturnType != "U64" {
 			if _, productReturn := products[function.ReturnType]; !productReturn {
-				if strings.Contains(function.ReturnType, ":record:") || productNames[function.ReturnType] {
+				if originProductRef(function.ReturnType) || productNames[function.ReturnType] {
 					return "unknown product return identity"
 				}
 			}
@@ -2549,76 +2600,122 @@ func validateProductFacts(program core.Program) string {
 			}
 			continue
 		}
-		types := make(map[string]core.TypeFact, len(function.Linear.Types))
-		for _, fact := range function.Linear.Types {
-			if _, duplicate := types[fact.ID]; duplicate {
-				return "duplicate product type fact identity"
-			}
-			types[fact.ID] = fact
-			if product, ok := products[fact.Shape.Constructor]; ok && !visible(product) {
-				return "product type fact is not explicitly visible in the defining unit"
-			}
-			if product, productFact := products[fact.Shape.Constructor]; productFact {
-				sealed := map[string]bool{product.ID: true}
-				derived, err := ability.DeriveSealed(fact.Shape, sealed)
-				if err != nil || !reflect.DeepEqual(fact.Abilities, derived.Granted) || !reflect.DeepEqual(fact.NegativeWitnesses, derived.NegativeWitnesses) {
-					return "forged product ability fact"
+		for factIndex, fact := range function.Linear.Types {
+			product, productFact := products[fact.Shape.Constructor]
+			if !productFact {
+				if originProductRef(fact.Shape.Constructor) || productNames[fact.Shape.Constructor] {
+					return "product type fact names an unknown identity"
 				}
-			} else if strings.Contains(fact.Shape.Constructor, ":record:") || productNames[fact.Shape.Constructor] {
-				return "product type fact names an unknown identity"
+				continue
 			}
-		}
-		places := make(map[string]core.Place, len(function.Linear.Places))
-		for _, place := range function.Linear.Places {
-			places[place.ID] = place
+			if !work.Observe(1) {
+				return "origin.product_limit: product ability validation exceeded its reservation"
+			}
+			if fact.ID != originProductTypeID(function.ID, factIndex) || !isVisible(function, product) || len(fact.Shape.Arguments) != 0 {
+				return "product type fact is not a visible, canonical nominal record"
+			}
+			derived, err := ability.DeriveSealed(fact.Shape, map[string]bool{product.ID: true})
+			if err != nil || !reflect.DeepEqual(fact.Abilities, derived.Granted) || !reflect.DeepEqual(fact.NegativeWitnesses, derived.NegativeWitnesses) {
+				return "forged product ability fact"
+			}
 		}
 		for _, operation := range function.Linear.Operations {
-			if product, ok := products[operation.ProductID]; ok && !visible(product) {
-				return "product operation type is not explicitly visible in the defining unit"
+			payload := operation.ProductID != "" || operation.ProductField != "" || len(operation.ProductFields) != 0
+			productOperation := operation.Kind == core.OpConstructProduct || operation.Kind == core.OpProjectProduct
+			if payload || productOperation {
+				if !work.Observe(1) || !work.Observe(len(operation.ProductFields)) {
+					return "origin.product_limit: product operation validation exceeded its reservation"
+				}
 			}
-			if operation.Kind != core.OpConstructProduct && operation.Kind != core.OpProjectProduct && (operation.ProductID != "" || operation.ProductField != "" || len(operation.ProductFields) != 0) {
+			if originProductRef(operation.TypeID) {
+				if !work.Observe(1) {
+					return "origin.product_limit: product type reference exceeded its reservation"
+				}
+				if _, known := products[operation.TypeID]; !known {
+					return "unknown product operation type reference"
+				}
+			}
+			if payload && !productOperation {
 				return "product operation facts appear on an unrelated operation"
 			}
-			if operation.Kind == core.OpConstructProduct || operation.Kind == core.OpProjectProduct {
-				if len(function.Linear.Blocks) != 0 || len(function.Linear.Edges) != 0 {
-					if operation.Kind != core.OpConstructProduct || !originPostLoopProductTail(function, operation.ID) {
-						return "product operations cannot occur in structured control flow"
-					}
-				}
+			if !payload && !productOperation {
+				continue
+			}
+			product, known := products[operation.ProductID]
+			if !known || !isVisible(function, product) {
+				return "product operation type is not explicitly visible in the defining unit"
+			}
+			if productOperation && (len(function.Linear.Blocks) != 0 || len(function.Linear.Edges) != 0) && (operation.Kind != core.OpConstructProduct || !originPostLoopProductTail(function, operation.ID)) {
+				return "product operations cannot occur in structured control flow"
 			}
 			switch operation.Kind {
 			case core.OpConstructProduct:
-				product, known := products[operation.ProductID]
-				target, targetKnown := places[operation.TargetID]
-				targetFact, targetFactKnown := types[target.TypeID]
-				if !known || !targetKnown || target.Mutable || !targetFactKnown || targetFact.Shape.Constructor != operation.ProductID || operation.TypeID != target.TypeID || len(operation.ProductFields) != len(product.Fields) {
+				target, targetKnown := originProductPlace(function, operation.TargetID)
+				targetFact, targetFactKnown := originProductTypeFact(function, target.TypeID)
+				if !targetKnown || target.Mutable || !targetFactKnown || targetFact.Shape.Constructor != operation.ProductID || operation.TypeID != target.TypeID || len(operation.ProductFields) != len(product.Fields) {
 					return "invalid product construction identity or arity"
 				}
-				for index, field := range product.Fields {
-					entry := operation.ProductFields[index]
-					source, sourceKnown := places[entry.PlaceID]
-					sourceFact, sourceFactKnown := types[source.TypeID]
-					if entry.Name != field.Name || !sourceKnown || !sourceFactKnown || sourceFact.Shape.Constructor != "U64" {
+				for fieldIndex, entry := range operation.ProductFields {
+					source, sourceKnown := originProductPlace(function, entry.PlaceID)
+					sourceFact, sourceFactKnown := originProductTypeFact(function, source.TypeID)
+					if fieldIndex >= len(product.Fields) || entry.Name != product.Fields[fieldIndex].Name || !sourceKnown || !sourceFactKnown || sourceFact.Shape.Constructor != "U64" || len(sourceFact.Shape.Arguments) != 0 {
 						return "invalid product construction field mapping"
 					}
 				}
 			case core.OpProjectProduct:
-				product, known := products[operation.ProductID]
-				source, sourceKnown := places[operation.SourceID]
-				sourceFact, sourceFactKnown := types[source.TypeID]
-				target, targetKnown := places[operation.TargetID]
-				targetFact, targetFactKnown := types[target.TypeID]
-				fieldKnown := false
-				for _, field := range product.Fields {
-					fieldKnown = fieldKnown || field.Name == operation.ProductField
-				}
-				if !known || !sourceKnown || !sourceFactKnown || sourceFact.Shape.Constructor != operation.ProductID || !targetKnown || !targetFactKnown || targetFact.Shape.Constructor != "U64" || operation.TypeID != target.TypeID || !fieldKnown {
+				source, sourceKnown := originProductPlace(function, operation.SourceID)
+				sourceFact, sourceFactKnown := originProductTypeFact(function, source.TypeID)
+				target, targetKnown := originProductPlace(function, operation.TargetID)
+				targetFact, targetFactKnown := originProductTypeFact(function, target.TypeID)
+				if !sourceKnown || !sourceFactKnown || sourceFact.Shape.Constructor != operation.ProductID || len(sourceFact.Shape.Arguments) != 0 || !targetKnown || !targetFactKnown || targetFact.Shape.Constructor != "U64" || len(targetFact.Shape.Arguments) != 0 || operation.TypeID != target.TypeID || !fieldNames[product.ID][operation.ProductField] {
 					return "invalid product projection identity or field"
 				}
+			default:
+				return "product payload kind is invalid"
 			}
 		}
 	}
 	return ""
+}
+
+func originProductRef(value string) bool {
+	return strings.HasPrefix(value, "s1:") && strings.Contains(value, ":record:")
+}
+
+func originProductTypeID(functionID string, index int) string {
+	return functionID + ":type:" + strconv.Itoa(index)
+}
+
+func originProductTypeFact(function core.Function, id string) (core.TypeFact, bool) {
+	if function.Linear == nil {
+		return core.TypeFact{}, false
+	}
+	prefix := function.ID + ":type:"
+	if !strings.HasPrefix(id, prefix) {
+		return core.TypeFact{}, false
+	}
+	index, err := strconv.Atoi(strings.TrimPrefix(id, prefix))
+	if err != nil || index < 0 || index >= len(function.Linear.Types) || originProductTypeID(function.ID, index) != id {
+		return core.TypeFact{}, false
+	}
+	fact := function.Linear.Types[index]
+	return fact, fact.ID == id
+}
+
+func originProductPlace(function core.Function, id string) (core.Place, bool) {
+	if function.Linear == nil {
+		return core.Place{}, false
+	}
+	prefix := function.ID + ":place:"
+	if !strings.HasPrefix(id, prefix) {
+		return core.Place{}, false
+	}
+	index, err := strconv.Atoi(strings.TrimPrefix(id, prefix))
+	if err != nil || index < 0 || index >= len(function.Linear.Places) || function.ID+":place:"+strconv.Itoa(index) != id {
+		return core.Place{}, false
+	}
+	place := function.Linear.Places[index]
+	return place, place.ID == id
 }
 
 // originPostLoopProductTail independently admits only a complete record
@@ -2779,24 +2876,35 @@ func originPostLoopProductTailPlace(function core.Function, placeID string) bool
 	return false
 }
 
-func validateImportedProductFacts(program core.Program, products map[string]core.ProductType) string {
+func validateImportedProductFacts(program core.Program, products map[string]core.ProductType, work *core.ProductWorkMeter) (map[string]bool, string) {
 	seen := map[string]bool{}
+	wantedUnits := make(map[string]bool, len(program.TypeImports))
+	for _, imported := range program.TypeImports {
+		wantedUnits[imported.From] = true
+	}
 	units := map[string]bool{"": true}
 	for _, function := range program.Functions {
-		units[function.Module] = true
+		if wantedUnits[function.Module] {
+			units[function.Module] = true
+		}
 	}
+	visible := make(map[string]bool, len(program.TypeImports))
 	previous := core.ModuleTypeImport{}
 	for index, imported := range program.TypeImports {
+		if !work.Observe(1) {
+			return nil, "origin.product_limit: product import index exceeded its reservation"
+		}
 		product, known := products[imported.TypeID]
 		nameKey := imported.From + "\x00" + imported.Name
 		ordered := index == 0 || previous.From < imported.From || previous.From == imported.From && (previous.Module < imported.Module || previous.Module == imported.Module && previous.Name < imported.Name)
 		if !units[imported.From] || imported.From == imported.Module || imported.Name == "" || imported.Module == "" || imported.TypeID == "" || !ordered || seen[nameKey] || !known || !product.Exported || product.Module != imported.Module || product.Name != imported.Name || product.ID != "s1:"+imported.Module+":record:"+imported.Name {
-			return "invalid, forged, duplicate, collided, or hidden product-type import"
+			return nil, "invalid, forged, duplicate, collided, or hidden product-type import"
 		}
 		seen[nameKey] = true
+		visible[imported.From+"\x00"+product.ID] = true
 		previous = imported
 	}
-	return ""
+	return visible, ""
 }
 
 // pointerBorrowConflictProblem independently replays the bounded straight-

@@ -111,13 +111,17 @@ func SetDisableFailsClosureJoinPeerForTest(disable bool) (restore func()) {
 	return func() { disableFailsClosureJoinPeerForTest = previous }
 }
 
-// SetPhase40ProductWorkLimitForTest sets the ceiling used by the real
-// validator traversal when the Phase40 work reservation is enforced.
+// SetPhase40ProductWorkLimitForTest installs a per-call product-work ceiling
+// for the real Validate traversal and returns a restore func.
 func SetPhase40ProductWorkLimitForTest(limit int) (restore func()) {
 	previous := phase40ProductWorkLimitForTest
 	phase40ProductWorkLimitForTest = limit
 	return func() { phase40ProductWorkLimitForTest = previous }
 }
+
+// Phase40ProductWorkObservedForTest reports visits charged by the real
+// Validate traversal, including its raw preflight pass.
+func Phase40ProductWorkObservedForTest(result Result) int { return result.productWorkObserved }
 
 // SetDisablePeerOriginContainmentForTest installs Task 1's D-09-19
 // origin-containment-disable seam and returns a restore func. Callers MUST

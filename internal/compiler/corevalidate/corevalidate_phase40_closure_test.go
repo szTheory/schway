@@ -63,3 +63,27 @@ func TestPhase40ProductWorkLimitStopsValidate(t *testing.T) {
 		t.Fatalf("core validator did not enforce its lowered owning-work reservation: valid=%v problems=%+v", result.Valid, result.Problems)
 	}
 }
+
+func TestPhase40ProductWorkIsChargedByValidationAndIndexing(t *testing.T) {
+	program := phase40CoreProduct(t)
+	baseline := corevalidate.Validate(program)
+	if !baseline.Valid {
+		t.Fatalf("baseline product program invalid: %+v", baseline.Problems)
+	}
+	observed := corevalidate.Phase40ProductWorkObservedForTest(baseline)
+	if observed <= 0 || observed > core.ProductWorkLimit(core.MaxProductRawCells) {
+		t.Fatalf("real product work observed=%d outside the documented bound", observed)
+	}
+	restoreExact := corevalidate.SetPhase40ProductWorkLimitForTest(observed)
+	exact := corevalidate.Validate(program)
+	restoreExact()
+	if !exact.Valid || corevalidate.Phase40ProductWorkObservedForTest(exact) != observed {
+		t.Fatalf("exact observed-work reservation refused: valid=%v observed=%d problems=%+v", exact.Valid, corevalidate.Phase40ProductWorkObservedForTest(exact), exact.Problems)
+	}
+	restoreShort := corevalidate.SetPhase40ProductWorkLimitForTest(observed - 1)
+	over := corevalidate.Validate(program)
+	restoreShort()
+	if over.Valid || len(over.Problems) == 0 || over.Problems[0].Code != "core.product_limit" || corevalidate.Phase40ProductWorkObservedForTest(over) != observed-1 {
+		t.Fatalf("one-visit-short real reservation did not stop at the reached gate: valid=%v observed=%d problems=%+v", over.Valid, corevalidate.Phase40ProductWorkObservedForTest(over), over.Problems)
+	}
+}

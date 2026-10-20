@@ -637,12 +637,21 @@ const (
 	programApplicationShell
 )
 
-func emitProgram(program core.Program, executionJSON bool) (string, error) {
-	return emitProgramWithShell(program, programExecutionShell, executionJSON)
+type cgenProductEmissionIndex struct {
+	byID     map[string]core.ProductType
+	fieldU64 map[string]map[string]bool
+	imports  map[string]bool
 }
 
-func emitProgramWithShell(program core.Program, shell programEntryShell, executionJSON bool) (string, error) {
-	if err := preflightProductFacts(program, nil); err != nil {
+func emitProgram(program core.Program, executionJSON bool, productWork ...*core.ProductWorkMeter) (string, error) {
+	return emitProgramWithShell(program, programExecutionShell, executionJSON, productWork...)
+}
+
+func emitProgramWithShell(program core.Program, shell programEntryShell, executionJSON bool, productWork ...*core.ProductWorkMeter) (string, error) {
+	var work *core.ProductWorkMeter
+	if len(productWork) > 0 {
+		work = productWork[0]
+	} else if err := preflightProductFacts(program, nil); err != nil {
 		return "", err
 	}
 	_ = executionJSON
@@ -661,6 +670,53 @@ func emitProgramWithShell(program core.Program, shell programEntryShell, executi
 	if program.Module == "phase24.error" {
 		return emitPhase24ErrorApplication(program, entry, shell)
 	}
+	byID := make(map[string]core.Function, len(program.Functions))
+	for _, function := range program.Functions {
+		byID[function.ID] = function
+	}
+	orderedFunctions := make([]core.Function, 0, len(order))
+	for _, id := range order {
+		function, ok := byID[id]
+		if !ok {
+			return "", fmt.Errorf("emitProgram: call-graph order names unknown function %q", id)
+		}
+		orderedFunctions = append(orderedFunctions, function)
+	}
+	globals := newCNames(linearFixedNames...)
+	functionNames := allocateFunctionNames(orderedFunctions)
+	for _, name := range functionNames {
+		globals.used[name] = struct{}{}
+	}
+	productCTypes := make(map[string]string, len(program.ProductTypes))
+	productCFields := make(map[string]map[string]string, len(program.ProductTypes))
+	productIndex := cgenProductEmissionIndex{
+		byID:     make(map[string]core.ProductType, len(program.ProductTypes)),
+		fieldU64: make(map[string]map[string]bool, len(program.ProductTypes)),
+		imports:  make(map[string]bool, len(program.TypeImports)),
+	}
+	for index, product := range program.ProductTypes {
+		if work != nil && (!work.Observe(1) || !work.Observe(len(product.Fields))) {
+			return "", fmt.Errorf("cgen.product_limit: product emitter index exceeds the charged-work bound")
+		}
+		productCTypes[product.ID] = globals.allocate("schway_"+cName(product.Name), "product", index)
+		productIndex.byID[product.ID] = product
+		fields := make(map[string]string, len(product.Fields))
+		fieldU64 := make(map[string]bool, len(product.Fields))
+		fieldNames := newCNames("value")
+		for fieldIndex, field := range product.Fields {
+			fields[field.Name] = fieldNames.allocate(cLocal("field_"+field.Name), "product_field", fieldIndex)
+			fieldU64[field.Name] = field.Type == "U64"
+		}
+		productCFields[product.ID] = fields
+		productIndex.fieldU64[product.ID] = fieldU64
+	}
+	for _, imported := range program.TypeImports {
+		if work != nil && !work.Observe(1) {
+			return "", fmt.Errorf("cgen.product_limit: product import index exceeds the charged-work bound")
+		}
+		key := imported.From + "\x00" + imported.Module + "\x00" + imported.Name + "\x00" + imported.TypeID
+		productIndex.imports[key] = true
+	}
 	for _, function := range program.Functions {
 		if function.Linear == nil {
 			continue
@@ -675,7 +731,7 @@ func emitProgramWithShell(program core.Program, shell programEntryShell, executi
 	if fixtureErr != nil {
 		return "", fixtureErr
 	}
-	fileBytesOwnerProgram, fileBytesErr := checkFileBytesOwnerProgram(program, entry, shell)
+	fileBytesOwnerProgram, fileBytesErr := checkFileBytesOwnerProgramIndexed(program, entry, shell, productIndex, work)
 	if fileBytesErr != nil {
 		return "", fileBytesErr
 	}
@@ -699,10 +755,6 @@ func emitProgramWithShell(program core.Program, shell programEntryShell, executi
 		return "", fmt.Errorf("application entry %q: only a linear U64-to-U64 or U64-to-Unit entry is supported", entry.ID)
 	}
 
-	byID := make(map[string]core.Function, len(program.Functions))
-	for _, function := range program.Functions {
-		byID[function.ID] = function
-	}
 	dynamicInvocationSupport := hasScalarValueCalls(program)
 	functions := make([]core.Function, 0, len(order))
 	pointerABIFacts := make(map[string]pointerABIFact)
@@ -804,31 +856,10 @@ func emitProgramWithShell(program core.Program, shell programEntryShell, executi
 	}
 	ensureInvocationChildTables(&paths, functions)
 
-	// Two-tier name allocation (D-11-08/T-11-06): ONE global cNames
-	// allocates every function's own C name (allocateFunctionNames: entry
-	// functions first in callgraph.Order's order, imported functions second
-	// in canonical (Module, Name) order) so allocation is deterministic. Each
-	// function's parameter and return C types are allocated independently.
-	globals := newCNames(linearFixedNames...)
-	functionNames := allocateFunctionNames(functions)
-	for _, name := range functionNames {
-		globals.used[name] = struct{}{}
-	}
 	parameterTypeNames := make([]string, len(functions))
 	returnTypeNames := make([]string, len(functions))
 	branchTypes := make(map[string]programBranchType)
 	branchTypeOrder := make([]string, 0)
-	productCTypes := make(map[string]string, len(program.ProductTypes))
-	productCFields := make(map[string]map[string]string, len(program.ProductTypes))
-	for index, product := range program.ProductTypes {
-		productCTypes[product.ID] = globals.allocate("schway_"+cName(product.Name), "product", index)
-		fields := make(map[string]string, len(product.Fields))
-		fieldNames := newCNames("value")
-		for fieldIndex, field := range product.Fields {
-			fields[field.Name] = fieldNames.allocate(cLocal("field_"+field.Name), "product_field", fieldIndex)
-		}
-		productCFields[product.ID] = fields
-	}
 	branchTypeFor := func(typeName, representationType string) (programBranchType, error) {
 		if branchType, ok := branchTypes[typeName]; ok {
 			return branchType, nil
@@ -977,6 +1008,18 @@ func emitProgramWithShell(program core.Program, shell programEntryShell, executi
 	if needsBuffer {
 		out.WriteString("typedef struct SCHWAY_BUFFER {\n  unsigned char bytes[4];\n  size_t length;\n} SCHWAY_BUFFER;\n\n")
 	}
+	if work != nil {
+		serializationVisits := len(program.ProductTypes)
+		for _, product := range program.ProductTypes {
+			if len(product.Fields) > core.MaxProductRawCells-serializationVisits {
+				return "", fmt.Errorf("cgen.product_limit: product serialization exceeds the charged-work bound")
+			}
+			serializationVisits += len(product.Fields)
+		}
+		if !work.Observe(serializationVisits) {
+			return "", fmt.Errorf("cgen.product_limit: product serialization exceeds the charged-work bound")
+		}
+	}
 	for _, product := range program.ProductTypes {
 		fmt.Fprintf(&out, "typedef struct %s {\n", productCTypes[product.ID])
 		for _, field := range product.Fields {
@@ -1029,17 +1072,17 @@ func emitProgramWithShell(program core.Program, shell programEntryShell, executi
 		} else if transferFileByteProgram && function.ID == entry.ID {
 			err = emitProgramTransferredOwnerCaller(&out, function, transferHelper, parameterTypeNames[index], returnTypeNames[index], functionNames[index], globalNames, lookup, childTableNames)
 		} else if fileBytesOwnerProgram && function.ID == entry.ID {
-			err = emitProgramFileBytesFunction(&out, program.DataTypes, function, parameterTypeNames[index], returnTypeNames[index], functionNames[index], globalNames, lookup, childTableNames, productCFields)
+			err = emitProgramFileBytesFunction(&out, program.DataTypes, function, parameterTypeNames[index], returnTypeNames[index], functionNames[index], globalNames, lookup, childTableNames, productCFields, work)
 		} else if fixtureOwnerProgram && function.ID == entry.ID {
 			err = emitProgramFixtureBytesFunction(&out, function, parameterTypeNames[index], returnTypeNames[index], functionNames[index], globalNames, lookup, childTableNames)
 		} else if isLocalFileByteFunction(function) {
 			err = emitProgramLocalFileByteFunction(&out, function, parameterTypeNames[index], returnTypeNames[index], functionNames[index], globalNames)
 		} else if dynamicInvocationSupport && isDynamicScalarFunctionBody(function, byID) {
-			err = emitProgramScalarFunction(&out, function, parameterTypeNames[index], returnTypeNames[index], functionNames[index], shell, lookup, childTableNames, true, productCTypes, productCFields)
+			err = emitProgramScalarFunction(&out, function, parameterTypeNames[index], returnTypeNames[index], functionNames[index], shell, lookup, childTableNames, true, productCTypes, productCFields, work)
 		} else if hasScalarOperations(function) && productCTypes[function.ReturnType] == "" {
-			err = emitProgramScalarFunction(&out, function, parameterTypeNames[index], returnTypeNames[index], functionNames[index], shell, lookup, childTableNames, dynamicInvocationSupport, productCTypes, productCFields)
+			err = emitProgramScalarFunction(&out, function, parameterTypeNames[index], returnTypeNames[index], functionNames[index], shell, lookup, childTableNames, dynamicInvocationSupport, productCTypes, productCFields, work)
 		} else {
-			err = emitProgramFunction(&out, function, parameterTypeNames[index], returnTypeNames[index], functionNames[index], globalNames, lookup, childTableNames, pointerABIFacts[function.ID], shell, productCTypes, productCFields)
+			err = emitProgramFunction(&out, function, parameterTypeNames[index], returnTypeNames[index], functionNames[index], globalNames, lookup, childTableNames, pointerABIFacts[function.ID], shell, productCTypes, productCFields, work)
 		}
 		if err != nil {
 			return "", err
@@ -2497,10 +2540,10 @@ func emitProgramByteConstants(out *strings.Builder, data []byte) {
 // OpCall, never written to stdout directly; the entry function's own
 // return value is written to stdout exactly once, by `main`, after it
 // returns).
-func emitProgramFunction(out *strings.Builder, function core.Function, parameterTypeName, returnTypeName, functionName string, globalNames []string, lookup *emitCallLookup, childTableNames map[string]string, pointerABI pointerABIFact, shell programEntryShell, productCTypes map[string]string, productCFields map[string]map[string]string) error {
+func emitProgramFunction(out *strings.Builder, function core.Function, parameterTypeName, returnTypeName, functionName string, globalNames []string, lookup *emitCallLookup, childTableNames map[string]string, pointerABI pointerABIFact, shell programEntryShell, productCTypes map[string]string, productCFields map[string]map[string]string, productWork *core.ProductWorkMeter) error {
 	if hasScalarOperations(function) {
 		if productCTypes[function.ReturnType] == "" {
-			return emitProgramScalarFunction(out, function, parameterTypeName, returnTypeName, functionName, shell, nil, nil, false, productCTypes, productCFields)
+			return emitProgramScalarFunction(out, function, parameterTypeName, returnTypeName, functionName, shell, nil, nil, false, productCTypes, productCFields, productWork)
 		}
 		// Branch-free owner-product bodies can contain scalar byte operations
 		// while remaining on the established straight-line product emitter.
@@ -2509,7 +2552,7 @@ func emitProgramFunction(out *strings.Builder, function core.Function, parameter
 			if !programScalarProductTail(function, productCTypes) {
 				return fmt.Errorf("function %q: unsupported scalar product tail", function.ID)
 			}
-			return emitProgramScalarFunction(out, function, parameterTypeName, returnTypeName, functionName, shell, nil, nil, false, productCTypes, productCFields)
+			return emitProgramScalarFunction(out, function, parameterTypeName, returnTypeName, functionName, shell, nil, nil, false, productCTypes, productCFields, productWork)
 		}
 	}
 	places := make(map[string]core.Place, len(function.Linear.Places))
@@ -2622,6 +2665,9 @@ func emitProgramFunction(out *strings.Builder, function core.Function, parameter
 				strconv.Quote(operation.SourceID), strconv.Quote(operation.TargetID), strconv.Quote(operation.TypeID))
 			declared[operation.TargetID] = true
 		case core.OpConstructProduct:
+			if productWork != nil && (!productWork.Observe(1) || !productWork.Observe(len(operation.ProductFields))) {
+				return fmt.Errorf("cgen.product_limit: product construction emission exceeds the charged-work bound")
+			}
 			target, exists := places[operation.TargetID]
 			productCType, knownProduct := productCTypes[operation.ProductID]
 			fields := productCFields[operation.ProductID]
@@ -2640,6 +2686,9 @@ func emitProgramFunction(out *strings.Builder, function core.Function, parameter
 			fmt.Fprintf(out, "  if (!schway_record_event(%s, %s, %s, NULL, %s, %s, schway_invocations[invocation_index], NULL)) abort();\n", strconv.Quote("value.product_constructed"), strconv.Quote(operation.ID+":event"), strconv.Quote(function.ID), strconv.Quote(operation.TargetID), strconv.Quote(operation.TypeID))
 			declared[operation.TargetID] = true
 		case core.OpProjectProduct:
+			if productWork != nil && !productWork.Observe(1) {
+				return fmt.Errorf("cgen.product_limit: product projection emission exceeds the charged-work bound")
+			}
 			target, exists := places[operation.TargetID]
 			fieldName, knownField := productCFields[operation.ProductID][operation.ProductField]
 			if !exists || !knownField || declared[operation.TargetID] {
@@ -2908,12 +2957,8 @@ func programScalarProductTail(function core.Function, productCTypes map[string]s
 	if construct.ProductID != function.ReturnType || types[construct.TypeID] != function.ReturnType || places[construct.TargetID].TypeID != construct.TypeID {
 		return false
 	}
-	for _, field := range construct.ProductFields {
-		place, ok := places[field.PlaceID]
-		if !ok || types[place.TypeID] != "U64" {
-			return false
-		}
-	}
+	// The owning product-admission peer already checked the complete ordered
+	// field-to-U64-place mapping. This shape selector only derives the CFG tail.
 	operationBlock := map[string]string{}
 	blocks := map[string]core.Block{}
 	for _, block := range linear.Blocks {
@@ -3066,7 +3111,7 @@ func cfgBlockReachable(adjacency map[string][]string, from, target string) bool 
 	return false
 }
 
-func emitProgramScalarFunction(out *strings.Builder, function core.Function, parameterTypeName, returnTypeName, functionName string, shell programEntryShell, lookup *emitCallLookup, childTableNames map[string]string, dynamicInvocationSupport bool, productCTypes map[string]string, productCFields map[string]map[string]string) error {
+func emitProgramScalarFunction(out *strings.Builder, function core.Function, parameterTypeName, returnTypeName, functionName string, shell programEntryShell, lookup *emitCallLookup, childTableNames map[string]string, dynamicInvocationSupport bool, productCTypes map[string]string, productCFields map[string]map[string]string, productWork *core.ProductWorkMeter) error {
 	places := make(map[string]core.Place, len(function.Linear.Places))
 	locals := make(map[string]string, len(function.Linear.Places))
 	for index, place := range function.Linear.Places {
@@ -3196,6 +3241,9 @@ func emitProgramScalarFunction(out *strings.Builder, function core.Function, par
 				out.WriteString("  }\n")
 				fmt.Fprintf(out, "  %s = (uint64_t)%s.data[%s];\n", locals[op.TargetID], locals[op.SourceID], locals[op.RightID])
 			case core.OpConstructProduct:
+				if productWork != nil && (!productWork.Observe(1) || !productWork.Observe(len(op.ProductFields))) {
+					return fmt.Errorf("cgen.product_limit: scalar product emission exceeds the charged-work bound")
+				}
 				productCType := productCTypes[op.ProductID]
 				fields := productCFields[op.ProductID]
 				if productCType == "" || op.TargetID == "" || places[op.TargetID].TypeID != op.TypeID || placesTypeName(function.Linear, op.TypeID) != op.ProductID {
@@ -3481,6 +3529,10 @@ func hasFileBytesOwnerFacts(function core.Function) bool {
 // checkFileBytesOwnerProgram reports whether the program is the Phase 31
 // file-bytes application. The conformance shell refuses it with a typed error.
 func checkFileBytesOwnerProgram(program core.Program, entry core.Function, shell programEntryShell) (bool, error) {
+	return checkFileBytesOwnerProgramIndexed(program, entry, shell, fileBytesProductIndexForTest(program), nil)
+}
+
+func checkFileBytesOwnerProgramIndexed(program core.Program, entry core.Function, shell programEntryShell, productIndex cgenProductEmissionIndex, productWork *core.ProductWorkMeter) (bool, error) {
 	found := false
 	for _, function := range program.Functions {
 		if !hasFileBytesOwnerFacts(function) {
@@ -3495,12 +3547,32 @@ func checkFileBytesOwnerProgram(program core.Program, entry core.Function, shell
 		if err := validateFileBytesOwnerFunction(function); err != nil {
 			return false, err
 		}
-		if err := validateFileBytesTrailingCallee(program, function); err != nil {
+		if err := validateFileBytesTrailingCallee(program, function, productIndex, productWork); err != nil {
 			return false, err
 		}
 		found = true
 	}
 	return found, nil
+}
+
+func fileBytesProductIndexForTest(program core.Program) cgenProductEmissionIndex {
+	index := cgenProductEmissionIndex{
+		byID:     make(map[string]core.ProductType, len(program.ProductTypes)),
+		fieldU64: make(map[string]map[string]bool, len(program.ProductTypes)),
+		imports:  make(map[string]bool, len(program.TypeImports)),
+	}
+	for _, product := range program.ProductTypes {
+		index.byID[product.ID] = product
+		fields := make(map[string]bool, len(product.Fields))
+		for _, field := range product.Fields {
+			fields[field.Name] = field.Type == "U64"
+		}
+		index.fieldU64[product.ID] = fields
+	}
+	for _, imported := range program.TypeImports {
+		index.imports[imported.From+"\x00"+imported.Module+"\x00"+imported.Name+"\x00"+imported.TypeID] = true
+	}
+	return index
 }
 
 // validateFileBytesOwnerFunction pins the file-bytes main at the serializer
@@ -3594,12 +3666,15 @@ var disableFileBytesProductRouteEmitterForTest bool
 // in the program and refuses a callee that is not a U64 -> U64 function
 // defined in the entry module. validateFileBytesOwnerFunction sees one
 // function only, so the callee facts need the program.
-func validateFileBytesTrailingCallee(program core.Program, function core.Function) error {
+func validateFileBytesTrailingCallee(program core.Program, function core.Function, productIndex cgenProductEmissionIndex, productWork *core.ProductWorkMeter) error {
 	operations := function.Linear.Operations
 	productRoute := len(operations) > 3 && operations[3].Kind == core.OpProjectProduct
 	call := operations[2]
 	callee, found := core.Function{}, false
 	for _, candidate := range program.Functions {
+		if productRoute && productWork != nil && !productWork.Observe(1) {
+			return fmt.Errorf("cgen.product_limit: file-bytes product callee lookup exceeded the charged-work bound")
+		}
 		if candidate.ID == call.CalleeID {
 			callee, found = candidate, true
 		}
@@ -3610,18 +3685,11 @@ func validateFileBytesTrailingCallee(program core.Program, function core.Functio
 	trailingIndex := 4
 	if productRoute {
 		projection := operations[3]
-		product, productFound := core.ProductType{}, false
-		for _, candidate := range program.ProductTypes {
-			if candidate.ID == callee.ReturnType {
-				product, productFound = candidate, true
-			}
+		if productWork != nil && !productWork.Observe(3) {
+			return fmt.Errorf("cgen.product_limit: file-bytes product route exceeded the charged-work bound")
 		}
-		imported := false
-		for _, fact := range program.TypeImports {
-			if fact.From == function.Module && fact.Module == product.Module && fact.Name == product.Name && fact.TypeID == product.ID {
-				imported = true
-			}
-		}
+		product, productFound := productIndex.byID[callee.ReturnType]
+		imported := productIndex.imports[function.Module+"\x00"+product.Module+"\x00"+product.Name+"\x00"+product.ID]
 		placeTypes := make(map[string]string, len(function.Linear.Places))
 		typeShapes := make(map[string]string, len(function.Linear.Types))
 		for _, fact := range function.Linear.Types {
@@ -3630,12 +3698,7 @@ func validateFileBytesTrailingCallee(program core.Program, function core.Functio
 		for _, place := range function.Linear.Places {
 			placeTypes[place.ID] = typeShapes[place.TypeID]
 		}
-		fieldFound := false
-		for _, field := range product.Fields {
-			if field.Name == projection.ProductField && field.Type == "U64" {
-				fieldFound = true
-			}
-		}
+		fieldFound := productIndex.fieldU64[product.ID][projection.ProductField]
 		if callee.ReturnType == "U64" || !productFound || !imported || placeTypes[call.TargetID] != product.ID || projection.ProductID != product.ID || projection.SourceID != call.TargetID || placeTypes[projection.TargetID] != "U64" || !fieldFound {
 			return fmt.Errorf("function %q: unsupported file-bytes owner C shape: call result is not an imported product with a declared U64 projection", function.ID)
 		}
@@ -3654,6 +3717,9 @@ func validateFileBytesTrailingCallee(program core.Program, function core.Functio
 	trailing := operations[trailingIndex]
 	entryPrefix := strings.TrimSuffix(function.ID, function.Name)
 	for _, candidate := range program.Functions {
+		if productRoute && productWork != nil && !productWork.Observe(1) {
+			return fmt.Errorf("cgen.product_limit: file-bytes product tail lookup exceeded the charged-work bound")
+		}
 		if candidate.ID != trailing.CalleeID {
 			continue
 		}
@@ -3665,7 +3731,7 @@ func validateFileBytesTrailingCallee(program core.Program, function core.Functio
 	return fmt.Errorf("function %q: unsupported file-bytes owner C shape: trailing callee %q is not defined in the program", function.ID, trailing.CalleeID)
 }
 
-func emitProgramFileBytesFunction(out *strings.Builder, dataTypes []core.DataType, function core.Function, parameterTypeName, returnTypeName, functionName string, globalNames []string, lookup *emitCallLookup, childTableNames map[string]string, productCFields map[string]map[string]string) error {
+func emitProgramFileBytesFunction(out *strings.Builder, dataTypes []core.DataType, function core.Function, parameterTypeName, returnTypeName, functionName string, globalNames []string, lookup *emitCallLookup, childTableNames map[string]string, productCFields map[string]map[string]string, productWork *core.ProductWorkMeter) error {
 	if err := validateFileBytesOwnerFunction(function); err != nil {
 		return err
 	}
@@ -3750,6 +3816,9 @@ func emitProgramFileBytesFunction(out *strings.Builder, dataTypes []core.DataTyp
 	fmt.Fprintf(out, "  %s %s = %s(%s, %s[invocation_index]); /* call: %s */\n", steps[0].typeName, valueName, steps[0].name, viewName, steps[0].table, call.ID)
 	result := valueName
 	if productRoute {
+		if productWork != nil && !productWork.Observe(1) {
+			return fmt.Errorf("cgen.product_limit: file-bytes product projection exceeds the charged-work bound")
+		}
 		projection := operations[3]
 		projectionPlace, ok := places[projection.TargetID]
 		fieldName, fieldOK := productCFields[projection.ProductID][projection.ProductField]
