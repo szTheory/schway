@@ -335,6 +335,102 @@ func TestPhase40ProductTypeImportIdentityAndMergedLimits(t *testing.T) {
 	}
 }
 
+func TestPhase40ProductVisibleTypeNamespace(t *testing.T) {
+	children := []string{
+		"record-before-data-match-body", "data-before-record-product-body", "imported-product-collides-with-local-data",
+		"same-name-in-distinct-modules-not-simultaneously-visible",
+		"reserved-Byte", "reserved-U64", "reserved-Bool", "reserved-PathToken", "reserved-Unit", "reserved-Buffer",
+		"reserved-ByteView", "reserved-FileByteOwner", "reserved-FixtureBytes", "reserved-FileBytes", "reserved-Box", "reserved-Pair",
+	}
+	seen := map[string]bool{}
+	run := func(name string, test func(*testing.T)) {
+		t.Run(name, test)
+		if seen[name] {
+			t.Errorf("duplicate visible-type namespace subject %q", name)
+		}
+		seen[name] = true
+	}
+	assertLocalCollision := func(t *testing.T, source string) {
+		t.Helper()
+		result := phase40CheckSources(t, source, nil)
+		if len(result.Diagnostics) != 1 {
+			t.Fatalf("record/data collision diagnostics=%+v, want exactly one refusal", result.Diagnostics)
+		}
+		problem := result.Diagnostics[0]
+		start := strings.Index(source, "record Count") + len("record ")
+		if problem.Code != "check.product_identity" || problem.Primary.Start != start || problem.Primary.End != start+len("Count") || problem.Unit != "app.main" {
+			t.Fatalf("record/data collision diagnostic=%+v, want stable check.product_identity at record name [%d:%d] in app.main", problem, start, start+len("Count"))
+		}
+		if !strings.Contains(problem.Message, "Count") || !strings.Contains(problem.Message, "data") || len(problem.Repairs) != 0 {
+			t.Fatalf("record/data diagnostic must identify the conflicting type without a semantic repair: %+v", problem)
+		}
+	}
+	for _, child := range children {
+		child := child
+		run(child, func(t *testing.T) {
+			switch child {
+			case "record-before-data-match-body":
+				assertLocalCollision(t, "module app.main\nexport {}\nrecord Count { value: U64 }\ndata Count =\n  | Off\n  | On\nfn toggle(value: Count) -> Count {\n  match value {\n    Off => On\n    On => Off\n  }\n}\n")
+			case "data-before-record-product-body":
+				assertLocalCollision(t, "module app.main\nexport {}\ndata Count =\n  | Off\n  | On\nrecord Count { value: U64 }\nfn make(input: U64) -> Count { let count = Count { value: input } count }\n")
+			case "imported-product-collides-with-local-data":
+				source := "module app.main\nimport lib.counts { type Count }\nexport {}\ndata Count =\n  | Off\n  | On\nfn main(input: U64) -> U64 { input }\n"
+				result := phase40CheckSources(t, source, map[string]string{
+					"lib/counts.schway": "module lib.counts\nexport { type Count }\nrecord Count { value: U64 }\n",
+				})
+				if len(result.Diagnostics) != 1 {
+					t.Fatalf("import/local-data collision diagnostics=%+v, want one refusal", result.Diagnostics)
+				}
+				problem := result.Diagnostics[0]
+				start := strings.Index(source, "type Count") + len("type ")
+				if problem.Code != "module.product_type_collision" || problem.Primary.Start != start || problem.Primary.End != start+len("Count") || problem.Unit != "" {
+					t.Fatalf("import/local-data diagnostic=%+v, want module.product_type_collision at import item [%d:%d] in the entry unit", problem, start, start+len("Count"))
+				}
+				if !strings.Contains(problem.Message, "Count") || len(problem.Repairs) != 0 {
+					t.Fatalf("import/local-data diagnostic lacks its visible type or adds a semantic repair: %+v", problem)
+				}
+			case "same-name-in-distinct-modules-not-simultaneously-visible":
+				source := "module app.main\nimport alpha { type Count }\nimport beta { fn helper }\nexport { fn main }\nfn main(input: U64) -> U64 { let item = Count { value: input } let value = item.value let answer = helper(value) answer }\n"
+				result := phase40CheckSources(t, source, map[string]string{
+					"alpha.schway": "module alpha\nexport { type Count }\nrecord Count { value: U64 }\n",
+					"beta.schway":  "module beta\nexport { fn helper }\nrecord Count { amount: U64 }\nfn helper(input: U64) -> U64 { input }\n",
+				})
+				if len(result.Diagnostics) != 0 || len(result.Program.ProductTypes) != 2 || len(result.Program.TypeImports) != 1 {
+					t.Fatalf("separate-unit same-name products: types=%+v imports=%+v diagnostics=%+v", result.Program.ProductTypes, result.Program.TypeImports, result.Diagnostics)
+				}
+				if result.Program.TypeImports[0].Module != "alpha" || result.Program.TypeImports[0].Name != "Count" {
+					t.Fatalf("entry visible type import=%+v, want only alpha.Count", result.Program.TypeImports)
+				}
+				if result.Program.ProductTypes[0].ID == result.Program.ProductTypes[1].ID {
+					t.Fatalf("same-spelled product declarations lost defining-module identity: %+v", result.Program.ProductTypes)
+				}
+			default:
+				name := strings.TrimPrefix(child, "reserved-")
+				source := "module phase40.reserved\nexport {}\nrecord " + name + " { value: U64 }\nfn main(input: U64) -> U64 { input }\n"
+				parsed := syntax.Parse([]byte(source))
+				if len(parsed.Diagnostics) != 0 {
+					t.Fatalf("reserved-name source parse: %+v", parsed.Diagnostics)
+				}
+				result := check.Program(parsed.Program)
+				if len(result.Diagnostics) != 1 {
+					t.Fatalf("reserved type name %q diagnostics=%+v, want one refusal", name, result.Diagnostics)
+				}
+				problem := result.Diagnostics[0]
+				start := strings.Index(source, "record "+name) + len("record ")
+				if problem.Code != "check.product_identity" || problem.Primary.Start != start || problem.Primary.End != start+len(name) {
+					t.Fatalf("reserved type name %q diagnostic=%+v, want stable product-identity refusal at declaration name [%d:%d]", name, problem, start, start+len(name))
+				}
+				if !strings.Contains(problem.Message, name) || !strings.Contains(problem.Message, "reserved") || len(problem.Repairs) != 0 {
+					t.Fatalf("reserved type name %q diagnostic lacks its reason or adds a semantic repair: %+v", name, problem)
+				}
+			}
+		})
+	}
+	if len(seen) != len(children) {
+		t.Fatalf("visible-type namespace subjects=%d seen=%d", len(children), len(seen))
+	}
+}
+
 func phase40CheckHasCode(diagnostics []diagnostic.Diagnostic, wanted string) bool {
 	for _, diagnostic := range diagnostics {
 		if diagnostic.Code == wanted {
