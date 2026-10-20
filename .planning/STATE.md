@@ -5,11 +5,11 @@ milestone_name: Composable Byte Scans and File Utilities
 current_phase: 41
 current_phase_name: Explicit file output and wc
 status: planning
-stopped_at: Phase 40 complete; ready to discuss Phase 41 explicit file output and wc
-last_updated: "2026-10-20T16:53:30.182Z"
+stopped_at: Phase 41 context gathered; auto-advance to planning
+last_updated: "2026-10-20T17:20:58.628Z"
 last_activity: 2026-10-20
 last_activity_desc: Phase 40 complete, transitioned to Phase 41
-state_head: ec9bfbb059d1897323fadf2833e1313c2e889534
+state_head: 04d5640d8efd5ce1f70fda969fcf7afb31960eee
 progress:
   total_phases: 4
   completed_phases: 2
@@ -1269,9 +1269,9 @@ still has. Grade requirements against the tree, not the wiring diagram.
 
 ## Session Continuity
 
-Last session: 2026-10-20T16:53:30.132Z
-Stopped at: Phase 40 complete; ready to discuss Phase 41 explicit file output and wc
-Resume file: None
+Last session: 2026-10-20T17:20:58.573Z
+Stopped at: Phase 41 context gathered; auto-advance to planning
+Resume file: .planning/phases/41-explicit-file-output-and-wc/41-CONTEXT.md
 Next action: `$gsd-discuss-phase 41` — Phase40 is complete (5/5 plans,37/37 truths,6 requirements); actual diagnostic UAT is approved. Phase39/40 verification passes. Phase41 owns the Unit/output failure table and wc; Phase42 owns final same-source hosted evidence. Review the remaining plan allocation and retain constructor literals as future polish. Preserve config/cache and historical receipts; no remote action is authorized.
 
 Routing resolution — 2026-10-10 (historical; superseded by the M006 line above): the Phase 27 routing notes below describe M005 and are complete.
