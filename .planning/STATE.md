@@ -4,17 +4,17 @@ milestone: M008
 milestone_name: Composable Byte Scans and File Utilities
 current_phase: 39
 current_phase_name: Scalar longest_line
-status: executing
-stopped_at: Completed 39-01-PLAN.md
-last_updated: "2026-10-20T00:22:15.207Z"
+status: verifying
+stopped_at: Completed 39-02-PLAN.md
+last_updated: "2026-10-20T00:37:05.615Z"
 last_activity: 2026-10-19
 last_activity_desc: Phase 39 execution started
-state_head: e90e27c948ba04d70f16ecc351fa89aa225c8876
+state_head: 5a2dfc23c6987ecb296177604ee9b066afff442f
 progress:
   total_phases: 4
   completed_phases: 0
   total_plans: 2
-  completed_plans: 1
+  completed_plans: 2
   percent: 0
 ---
 
@@ -126,7 +126,7 @@ plans.
 
 Phase: 39 (Scalar longest_line) — EXECUTING
 Plan: 2 of 2
-Status: Ready to execute
+Status: Phase complete — ready for verification
 Last activity: 2026-10-19 — Phase 39 execution started
 
 ## M008 activation — 2026-10-19
@@ -660,6 +660,7 @@ subset alone.
 | Phase 37.2 P05 | 205min | 3 tasks | 13 files |
 | Phase 37.2 P04 | 15min | 3 tasks | 6 files |
 | Phase 39 P01 | 10 min | 3 tasks | 11 files |
+| Phase 39 P02 | 14min | 3 tasks | 7 files |
 
 ## Accumulated Context
 
@@ -963,6 +964,8 @@ decision history; they no longer describe current status.
 - [Phase 37.1-close-gap-legacy-terminal-outcomes]: Compatibility amendments are limited to five exact source/core/old-C-bound path and route rows.
 - [Phase 39]: Keep longest_line counting in ordinary Schway source over the existing bounded unary file route.
 - [Phase 39]: Complete APP-15 in Plan 01; leave APP-16 to Plan 02 cap, error, and physical-cleanup evidence.
+- [Phase 39]: Keep longest_line byte counting in ordinary Schway source through the existing bounded FileBytes adapter.
+- [Phase 39]: Keep Phase34 and Phase36 fixture-ledger validators independent while admitting the exact hash-pinned Phase39 paths.
 
 ### Pending Todos
 
@@ -1246,8 +1249,8 @@ still has. Grade requirements against the tree, not the wiring diagram.
 
 ## Session Continuity
 
-Last session: 2026-10-20T00:22:15.181Z
-Stopped at: Completed 39-01-PLAN.md
+Last session: 2026-10-20T00:37:05.590Z
+Stopped at: Completed 39-02-PLAN.md
 Resume file: None
 Next action: `$gsd-new-milestone` with fresh requirements. M007 is archived; preserve its receipt-bound phase/audit paths, two metadata limitations, six carried acknowledgments, config/cache/private sibling and immutable failed histories. No further remote action is authorized.
 

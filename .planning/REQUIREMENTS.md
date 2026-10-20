@@ -20,12 +20,12 @@ Both utilities accept at most 65,536 bytes through their file binding. This cap 
 
 ## M008 Requirements
 
-All entries are pending implementation. IDs continue after M007 APP-14, MOD-07, DX-24 and EVD-17; REC is new. No requirement is complete at kickoff.
+APP-15 and APP-16 are complete; all remaining entries are pending implementation. IDs continue after M007 APP-14, MOD-07, DX-24 and EVD-17; REC is new.
 
 ### Scalar runnable utility
 
-- [ ] **APP-15 — Scalar longest line:** A developer can run ordinary-source `longest_line(ByteView) -> U64` from a bounded file-backed U64 entry using current unary calls on both public engines, with the byte result specified above. Independent literal answers and reached wrong-delimiter/final-suffix controls distinguish correct output from engine agreement.
-- [ ] **APP-16 — Scalar file boundary:** The scalar utility accepts the 65,536-byte boundary and refuses 65,537 bytes, missing and unreadable files with the existing exact `FileError` outcomes, empty stdout on acquisition failure, and exactly-once owner discharge. Empty, LF-only, CRLF, NUL and unterminated input cases are pinned independently.
+- [x] **APP-15 — Scalar longest line:** A developer can run ordinary-source `longest_line(ByteView) -> U64` from a bounded file-backed U64 entry using current unary calls on both public engines, with the byte result specified above. Independent literal answers and reached wrong-delimiter/final-suffix controls distinguish correct output from engine agreement.
+- [x] **APP-16 — Scalar file boundary:** The scalar utility accepts the 65,536-byte boundary and refuses 65,537 bytes, missing and unreadable files with the existing exact `FileError` outcomes, empty stdout on acquisition failure, and exactly-once owner discharge. Empty, LF-only, CRLF, NUL and unterminated input cases are pinned independently.
 
 ### Flat products and one shared scan
 
@@ -52,8 +52,8 @@ All entries are pending implementation. IDs continue after M007 APP-14, MOD-07, 
 
 | Requirement | Phase | Status |
 |-------------|----------------|--------|
-| APP-15 | Phase 39 | Pending |
-| APP-16 | Phase 39 | Pending |
+| APP-15 | Phase 39 | Complete |
+| APP-16 | Phase 39 | Complete |
 | REC-01 | Phase 40 | Pending |
 | REC-02 | Phase 40 | Pending |
 | MOD-08 | Phase 40 | Pending |
