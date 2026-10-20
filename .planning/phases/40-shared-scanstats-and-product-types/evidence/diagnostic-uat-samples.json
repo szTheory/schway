@@ -1,0 +1,30 @@
+[
+  {
+    "case": "missing-fields",
+    "source": "module sample.missing\nexport {}\nrecord Pair { first: U64\nsecond: U64 }\nfn main(input: U64) -> Pair { let pair = Pair { first: input } pair }\n",
+    "exit": 2,
+    "stdout": "",
+    "stderr": "result:d3bc6a94b8a8b7a947383a35 check invalid\ndiagnostic:6b80ef1f613b782d134f28c1 check.product_missing_fields [112:116] /tmp/schway40-diagnostic-samples-9re9uv7k/missing-fields/main.schway:5:42: constructor is missing declared fields: second\nfn main(input: U64) -> Pair { let pair = Pair { first: input } pair }\n                                         ^~~~\nmetrics elapsed_ns=0 peak_rss=unavailable output_bytes=437 recomputed_work=69\n"
+  },
+  {
+    "case": "unknown-projection",
+    "source": "module sample.projection\nexport {}\nrecord Count { value: U64 }\nfn main(input: U64) -> U64 { let count = Count { value: input } let result = count.typo result }\n",
+    "exit": 2,
+    "stdout": "",
+    "stderr": "result:630a799b59a410982b3b3606 check invalid\ndiagnostic:ec654bbbe300ad37d4ba5601 check.product_projection [146:150] /tmp/schway40-diagnostic-samples-9re9uv7k/unknown-projection/main.schway:4:84: record has no field with this name\nfn main(input: U64) -> U64 { let count = Count { value: input } let result = count.typo result }\n                                                                                   ^~~~\nmetrics elapsed_ns=0 peak_rss=unavailable output_bytes=494 recomputed_work=75\n"
+  },
+  {
+    "case": "unsupported-constructor",
+    "source": "module sample.constructor\nexport {}\nrecord Count { value: U64 }\nfn main(input: U64) -> Count { let count = Count { value: 7 } count }\n",
+    "exit": 2,
+    "stdout": "",
+    "stderr": "result:ca94034c8f34dd1c419a5eff check invalid\ndiagnostic:efc570340dd9b2d921012e2b surface.unsupported_product_form [122:123] /tmp/schway40-diagnostic-samples-9re9uv7k/unsupported-constructor/main.schway:4:59: Use a fully initialized local U64 record with named fields bound to U64 locals; product parameters, nested/resource f...\nfn main(input: U64) -> Count { let count = Count { value: 7 } count }\n                                                          ^\nmetrics elapsed_ns=0 peak_rss=unavailable output_bytes=538 recomputed_work=62\n"
+  },
+  {
+    "case": "hidden-type-import",
+    "source": "module sample.importing\nimport lib.count { type Count\nfn make_count }\nexport {}\nfn main(input: U64) -> U64 { let count = make_count(input) let result = count.value result }\n",
+    "exit": 2,
+    "stdout": "",
+    "stderr": "result:b500d88d486571a9978fc1b1 check invalid\ndiagnostic:133172abbef2a923f0dff8ed module.not_exported [43:53] /tmp/schway40-diagnostic-samples-9re9uv7k/hidden-type-import/main.schway:2:20: module lib.count does not export type \"Count\"\nimport lib.count { type Count\n                   ^~~~~~~~~~\nmetrics elapsed_ns=0 peak_rss=unavailable output_bytes=374 recomputed_work=138\n"
+  }
+]

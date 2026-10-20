@@ -5,11 +5,11 @@ milestone_name: Composable Byte Scans and File Utilities
 current_phase: 40
 current_phase_name: Shared ScanStats and product types
 status: verifying
-stopped_at: Completed 40-04-PLAN.md
-last_updated: "2026-10-20T05:05:58.404Z"
+stopped_at: Phase 40 implementation verified; one diagnostic clarity UAT item awaits user feedback
+last_updated: "2026-10-20T07:32:24.978Z"
 last_activity: 2026-10-19
 last_activity_desc: Phase 40 execution started
-state_head: ea5bd8ea231f2f5d13e1b3c2d8f1105b26921b37
+state_head: c9878973c77250d31ad8fb7a308caddf0a6b924b
 progress:
   total_phases: 4
   completed_phases: 1
@@ -1267,10 +1267,10 @@ still has. Grade requirements against the tree, not the wiring diagram.
 
 ## Session Continuity
 
-Last session: 2026-10-20T05:05:58.318Z
-Stopped at: Completed 40-04-PLAN.md
-Resume file: None
-Next action: `$gsd-execute-phase 39` to refresh its stale verification report before advancing M008. The resolver reports that Phase40 has four summaries but no verification report; afterward, resume Phase40 at its verification gate without replaying completed plans. Preserve M007 receipt-bound paths and the user's config/cache state; no remote action is authorized.
+Last session: 2026-10-20T07:32:24.940Z
+Stopped at: Phase 40 implementation verified; one diagnostic clarity UAT item awaits user feedback
+Resume file: .planning/phases/40-shared-scanstats-and-product-types/40-UAT.md
+Next action: `$gsd-verify-work 40` — one human diagnostic-wording UAT item remains in `.planning/phases/40-shared-scanstats-and-product-types/40-UAT.md`. Phase 40 implementation and all 32 plan truths are verified; final local regression passed 106 package/root pairs and 908 test/subtest names, security closes 17/17, and code re-review is clean. Phase 39 successor verification is fresh/passed. Do not replay completed plans or mark Phase 40 complete before the required UAT response. Phase 41 wc is next after that gate; Phase 42 owns final hosted receipts. Preserve user config/cache and historical evidence; no remote action is authorized.
 
 Routing resolution — 2026-10-10 (historical; superseded by the M006 line above): the Phase 27 routing notes below describe M005 and are complete.
 Routing resolution — 2026-10-03 (current): Phase 27 has eight of ten plans
