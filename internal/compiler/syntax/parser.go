@@ -1567,7 +1567,7 @@ func (p *parser) linearBody(allowTerminalMatch bool) ast.LinearBody {
 					break
 				}
 				if p.peek().Kind != TokenIdentifier || p.peekNonTrivia(1).Kind == TokenLBrace {
-					p.reportSurfaceRefusal("surface.unsupported_product_form", p.peek())
+					p.problem("surface.unsupported_product_form", p.peek(), "Use bound U64 locals. Example: record Count { value: U64 } let value = 7 let count = Count { value: value }")
 					p.skipProductConstructorRemainder()
 					break
 				}

@@ -10,7 +10,7 @@ import (
 )
 
 func TestPhase40ProductDiagnosticGuidance(t *testing.T) {
-	children := []string{"unknown-projection"}
+	children := []string{"unknown-projection", "unsupported-constructor", "bound-local-correction", "unbound-local-control"}
 	seen := map[string]bool{}
 	for _, child := range children {
 		child := child
@@ -31,6 +31,34 @@ fn main(input: U64) -> U64 {
   result
 }
 `
+			case "unsupported-constructor":
+				source = `module phase40.literal_diagnostic
+export {}
+record Count { value: U64 }
+fn main(input: U64) -> Count {
+  let count = Count { value: 7 }
+  count
+}
+`
+			case "bound-local-correction":
+				source = `module phase40.bound_correction
+export {}
+record Count { value: U64 }
+fn main(input: U64) -> Count {
+  let value = 7
+  let count = Count { value: value }
+  count
+}
+`
+			case "unbound-local-control":
+				source = `module phase40.unbound_control
+export {}
+record Count { value: U64 }
+fn main(input: U64) -> Count {
+  let count = Count { value: absent }
+  count
+}
+`
 			default:
 				t.Fatalf("unregistered diagnostic sample %q", child)
 			}
@@ -39,15 +67,36 @@ fn main(input: U64) -> U64 {
 				t.Fatal(err)
 			}
 			code, stdout, stderr := captureLangRun(t, []string{"check", path})
+			if child == "bound-local-correction" {
+				if code != exitcode.Success || stderr != "" || !strings.Contains(stdout, "check pass") {
+					t.Fatalf("bound-local correction = (%d,%q,%q), want a passing check", code, stdout, stderr)
+				}
+				return
+			}
 			if code != exitcode.Invalid || stdout != "" || stderr == "" {
 				t.Fatalf("CLI check = (%d,%q,%q), want invalid source on stderr", code, stdout, stderr)
 			}
-			for _, want := range []string{"check.product_projection", `record "Count"`, `field "typo"`, "select a declared field"} {
+			var wants []string
+			var markerLine, markerToken string
+			switch child {
+			case "unknown-projection":
+				wants = []string{"check.product_projection", `record "Count"`, `field "typo"`, "select a declared field"}
+				markerLine, markerToken = "  let result = count.typo", "typo"
+			case "unsupported-constructor":
+				wants = []string{"surface.unsupported_product_form", "bound U64 locals", "Example:", "record Count { value: U64 }", "let value = 7", "let count = Count { value: value }"}
+				markerLine, markerToken = "  let count = Count { value: 7 }", "7"
+			case "unbound-local-control":
+				wants = []string{"name.unknown", "constructor value must name an already-bound local"}
+				markerLine, markerToken = "  let count = Count { value: absent }", "absent"
+			}
+			for _, want := range wants {
 				if !strings.Contains(stderr, want) {
 					t.Errorf("real CLI diagnostic omitted %q:\n%s", want, stderr)
 				}
 			}
-			phase40AssertHumanMarker(t, stderr, "  let result = count.typo", "typo")
+			if child != "unbound-local-control" {
+				phase40AssertHumanMarker(t, stderr, markerLine, markerToken)
+			}
 		})
 	}
 	if len(seen) != len(children) {
