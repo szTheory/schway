@@ -1,0 +1,10 @@
+{
+  "command": "GOCACHE=/tmp/ai-lang-verification-gocache node /Users/dev/.codex/gsd-core/bin/gsd-tools.cjs run-with-timeout 60 -- go test -v -count=1 -timeout 55s -run '^TestPhase41FixtureLedgerAdmissions$' ./internal/compiler/session",
+  "exitCode": 1,
+  "output": "=== RUN   TestPhase41FixtureLedgerAdmissions\n    session_phase41_fixture_ledger_test.go:10: Phase41 source \"examples/longest_line/wc.schway\" is silently admitted as an unledgered prior source\n--- FAIL: TestPhase41FixtureLedgerAdmissions (0.01s)\nFAIL\nFAIL\tgithub.com/szTheory/schway/internal/compiler/session\t0.019s\nFAIL\n",
+  "targetTest": "TestPhase41FixtureLedgerAdmissions",
+  "targetFile": "internal/compiler/session/session_phase41_fixture_ledger_test.go",
+  "expected": "Current Phase34 census must not classify the new Phase41 wc source as an unledgered prior source; an exact additive Phase41 ledger row must own it.",
+  "actual": "The assertion failed because examples/longest_line/wc.schway appears in inputs.prior, so the current Phase34 census silently admits it without a Phase41 row.",
+  "semanticAssessment": "The named Go test ran and failed on the intended assertion, not compilation, discovery, or fixture setup. It exposed that the new wc source is folded into the prior-source allow-list, bypassing an explicit current ledger row."
+}
