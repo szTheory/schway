@@ -90,3 +90,24 @@ Protected config/cache verification matched `/tmp/schway40-protected.json`; pre-
 ## Residual malformed-fact correction — 2026-10-20
 
 Re-audit at8d94d594 closes the prior real-work omissions, retaining all existing guards and limits. T02/T15 remain linked to noncanonical/reordered product TypeFact IDs: each preflight helper returns false rather than rejecting that malformed table, so calls to an ID such as `x` are not counted before clone/index. Narrowly reject a product TypeFact whose canonical functionID:type:index ID disagrees with its table position (or boundedly count malformed references), independently in all five preflights. Add direct noncanonical, reordered and duplicate product fact-ID controls with core clone/other-index sentinels; retain canonical exact65536/+1 and actual work controls. Separate RED/fix commits, bounded affected checks and return for independent re-audit; no new scope or cap changes.
+
+## Residual malformed-fact correction evidence — 2026-10-20 (independent re-audit pending)
+
+| Commit | Purpose |
+| --- | --- |
+| `176de4a9` | Test-only RED controls for noncanonical, reordered, and duplicate product TypeFact IDs at all five raw boundaries. |
+| `45154f76` | Each preflight rejects a product TypeFact whose ID does not match its function ID and table position. |
+
+The RED selector failed at all five raw preflights for all three malformed cases. Each consumer accepted the table: the raw cell totals were `3` for noncanonical, `4` for reordered, and `36` for duplicate IDs, with 32 OpCall result references per fixture. After the fix, each case returns a raw preflight refusal with zero accepted cells; `corevalidate` reports clone not reached, and cgen/interp/originvalidate/pathoracle report zero owning index visits at their direct public boundaries.
+
+The identity check is local to each consumer and applies to product-valued TypeFacts before OpCall result references can be used. It checks the function-ID prefix, exact suffix length, and `:type:<table-position>` suffix without constructing an unbounded expected string. Raw-cell, metadata, field, and `4*C+16` work limits are unchanged.
+
+The bounded post-fix selector reran all `TestPhase40` controls in exactly five roots: `corevalidate` (11 top-level tests), `cgen` (14), `interp` (11), `originvalidate` (10), and `pathoracle` (10). An exact package-root and per-root top-level-name comparison passed with zero skipped or failed tests. This run retained the canonical `65536` exact / plus-one refusal controls and actual exact / one-short work reservations. JSON log: `/tmp/schway40-residual-consumers.jsonl`.
+
+```sh
+GOCACHE=/tmp/ai-lang-verification-gocache go test ./internal/compiler/corevalidate ./internal/compiler/cgen ./internal/compiler/interp ./internal/compiler/originvalidate ./internal/compiler/pathoracle -run '^TestPhase40MalformedProductTypeFactIDsStopBefore(Clone|Index)$' -count=1
+GOCACHE=/tmp/ai-lang-verification-gocache go test -json -v ./internal/compiler/corevalidate ./internal/compiler/cgen ./internal/compiler/interp ./internal/compiler/originvalidate ./internal/compiler/pathoracle -run '^TestPhase40' -count=1 > /tmp/schway40-residual-consumers.jsonl
+git diff --check
+```
+
+The RED run used the same five-root selector and failed before the source fix as required. Protected config and five research-cache hashes still match `/tmp/schway40-protected.json`; pre-existing config/state/lock/cache entries remain unstaged. No plan count or planning state changed. These implementation receipts return the residual to the parent for independent re-audit; `40-SECURITY.md` and validation status remain parent-owned.

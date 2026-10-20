@@ -267,3 +267,17 @@ Protected config and five research-cache hashes matched `/tmp/schway40-protected
 ### Re-audit correction self-check — PASSED
 
 Both closure documents and all three passing JSON logs exist. Commits `5eafc84e`, `efc9e4f0`, `23b3bb73`, and `bb2db481` are ancestors of the current branch head; protected config and research-cache hashes still match the recorded baseline.
+
+## Residual malformed-fact re-audit receipt — 2026-10-20 (parent review pending)
+
+The final narrow T40-02/T40-15 residual is addressed by two required separate commits: `176de4a9 test(40-04): reject malformed product fact IDs` and `45154f76 fix(40-04): reject malformed product type facts`. Five consumer-local raw preflights now reject product TypeFact IDs that are noncanonical, out of table order, or duplicated at a different table position. The test fixtures carry 32 OpCall result references and prove rejection before core clone or any other owning index begins.
+
+The test-first run failed at all five boundaries for noncanonical, reordered, and duplicate cases, measuring accepted raw-cell totals `3`, `4`, and `36`. The post-fix exact Phase40 selector passed with a separately asserted package-root inventory and per-root top-level test-name inventory: `corevalidate` 11, `cgen` 14, `interp` 11, `originvalidate` 10, and `pathoracle` 10; no failures or skips. The same selector retained canonical `65536` exact / plus-one raw cell controls and actual observed-work exact / one-short reservation controls. Full verbose JSON is retained at `/tmp/schway40-residual-consumers.jsonl`.
+
+```sh
+GOCACHE=/tmp/ai-lang-verification-gocache go test ./internal/compiler/corevalidate ./internal/compiler/cgen ./internal/compiler/interp ./internal/compiler/originvalidate ./internal/compiler/pathoracle -run '^TestPhase40MalformedProductTypeFactIDsStopBefore(Clone|Index)$' -count=1
+GOCACHE=/tmp/ai-lang-verification-gocache go test -json -v ./internal/compiler/corevalidate ./internal/compiler/cgen ./internal/compiler/interp ./internal/compiler/originvalidate ./internal/compiler/pathoracle -run '^TestPhase40' -count=1 > /tmp/schway40-residual-consumers.jsonl
+git diff --check
+```
+
+The config and five research-cache hashes match `/tmp/schway40-protected.json`; pre-existing user-dirty planning files remain unstaged. No plan/state advancement, security self-closure, validation promotion, or new plan/summary was made. This receipt is implementation evidence for the independent parent re-audit; the security disposition remains pending.
