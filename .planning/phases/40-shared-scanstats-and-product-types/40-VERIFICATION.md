@@ -1,7 +1,7 @@
 ---
 phase: 40-shared-scanstats-and-product-types
-verified: 2026-10-20T16:16:30Z
-status: human_needed
+verified: 2026-10-20T16:49:29Z
+status: passed
 score: 37/37 must-haves verified
 covered_files:
   - .planning/phases/40-shared-scanstats-and-product-types/40-01-PLAN.md
@@ -103,7 +103,7 @@ covered_files:
   - internal/compiler/syntax/parser_phase40_refusal_test.go
   - internal/compiler/syntax/token.go
   - testdata/phase40/new-fixture-ledger.json
-covered_digest: "v3:sha256:de8a8d05c5888f8aeaa41da99097cb646d093bfe80661e0e670527fe5ea99322"
+covered_digest: "v3:sha256:d300b21be30e5261ec05cedfbb2cf2d27c7a78bef4ba8455d93b164275d95c5d"
 behavior_unverified: 0
 overrides_applied: 0
 decision_coverage:
@@ -114,18 +114,14 @@ deferred:
   - truth: Phase 41's wc consumes the same ScanStats implementation as longest_line.
     addressed_in: "Phase 41: Explicit file output and wc"
     evidence: Roadmap Phase 41 success criterion 2 requires both utilities to import and consume the same scan module.
-human_verification:
-  - test: Recheck the fresh short unknown-projection and unsupported-constructor samples in the retained Glow 2.1.2 width-80 rendering; inspect the named Count/typo cause, source/caret alignment, and the displayed local-binding correction.
-    expected: The projection identifies Count and typo at the marker; the constructor explains bound U64 locals and shows a complete Count/value example; the bound-local correction checks while direct literal construction remains refused, with no implied automatic repair.
-    why_human: The recorded CLI tests prove codes, spans, marker columns, correction behavior, and refusal stability, but only a human can judge whether the guidance reads clearly for a developer. The prior reviewer understood the hidden import; missing-fields was not explicitly assessed, and neither receives inferred acceptance here.
 ---
 
 # Phase 40: Shared ScanStats and Product Types Verification Report
 
 **Phase Goal:** A developer can import one source scan returning complete immutable U64 metrics and run longest_line by projecting that result through the bounded file-owner route.
-**Verified:** 2026-10-20T16:16:30Z
-**Status:** human_needed
-**Re-verification:** No — initial-mode refresh; the prior report had no gaps, so its 32 truths are retained and five Plan 05 truths are added.
+**Verified:** 2026-10-20T16:49:29Z
+**Status:** passed
+**Refresh:** UAT acceptance closeout; source and test files are unchanged. The earlier 32 truths remain backed by their recorded evidence, and the five Plan 05 truths remain unchanged.
 
 ## Goal Achievement
 
@@ -161,7 +157,7 @@ The roadmap success criteria remain the contract. The previous report establishe
 | 26 | scan exports type/function, keeps loop state scalar and builds all four fields after the loop from bound values. | ✓ VERIFIED | Source tracer and direct source inspection; literal/snapshot tests. |
 | 27 | longest_line directly imports/calls scan, projects longest_line_bytes and discharges owner on both public engines. | ✓ VERIFIED | Direct source; helper only delegates; saved interpreter/native result and cleanup checks. |
 | 28 | Independent tuples, reached field mutants, optimization runs and physical cleanup prove distinct claims. | ✓ VERIFIED | 15 literal vectors; seven mutants reached in both engines; native/physical controls in current selector. |
-| 29 | Installed JSON surface is exact and diagnostics are locatable/stable. | ✓ VERIFIED | Manifest drift/exactness and diagnostic tests; readability remains pending. |
+| 29 | Installed JSON surface is exact and diagnostics are locatable/stable. | ✓ VERIFIED | Manifest drift/exactness and diagnostic tests; Test 2 now records assisted human acceptance, without an unassisted readability-study claim. |
 | 30 | Earlier bounds, U64 behavior and M007/Phase39 raw/archive/golden/receipt bytes are preserved. | ✓ VERIFIED | Historical snapshots and Phase34/36 successor controls; final source closure is three rows. |
 | 31 | Empty/six-whitespace/delimiter/suffix/LF-only and exact file-cap vectors have literal results; cap+1 is refused. | ✓ VERIFIED | Independent field vectors and file-boundary/mutation controls. |
 | 32 | CR/NUL/non-ASCII count as bytes; 8/14/31/33 are word bytes; equal maxima are stable. | ✓ VERIFIED | Literal per-field and metric-specific controls; no host-side counting path. |
@@ -169,9 +165,9 @@ The roadmap success criteria remain the contract. The previous report establishe
 | 34 | Direct `Count { value: 7 }` remains refused with the existing code/span and explains already-bound U64 locals using a complete example; binding `7` first checks while the direct literal remains refused. | ✓ VERIFIED | Parser refusal test and actual CLI cases pin `surface.unsupported_product_form`, span `[129:130]`, correction success, unbound-name control, and direct-literal refusal; named roots passed. |
 | 35 | Fresh short multiline CLI samples preserve source/caret alignment in installed Glow at width 80. | ✓ VERIFIED | Retained actual CLI/Glow transcript; `TestPhase40ProductDiagnosticReviewEvidence` reruns saved inputs through the CLI and checks projection and constructor marker columns against the saved Glow output. |
 | 36 | Diagnostic guidance adds no repair authority and does not widen product admission or change other refusal guidance, codes, spans, protocol escaping, or rendering limits. | ✓ VERIFIED | New checker/CLI tests assert empty repairs, stable codes/spans, and refusal/correction controls; protocol location/rendering roots also passed. Production diff is confined to diagnostic construction and the existing non-identifier refusal branch. |
-| 37 | G-40-1 implementation evidence is recorded while human diagnostic acceptance remains pending; this evidence does not mark Phase 40 complete or advance to Phase 41. | ✓ VERIFIED | `40-UAT.md` Test 2 remains pending, Plan 05 and its summary distinguish implementation resolution from acceptance, and the transition record does not advance the phase. |
+| 37 | The user accepted the G-40-1 diagnostic recheck after clarification; this report records acceptance without itself marking Phase 40 complete or advancing to Phase 41. | ✓ VERIFIED | `40-UAT.md` records Test 2 as passed from the human at `2026-10-20T16:46:50Z`, including the verbatim approval and assisted-clarification scope. The Test 1 issue remains historical and is reconciled to Plan 40-05; transition closeout does not itself complete the phase. |
 
-**Score:** 37/37 must-have truths verified (0 present, behavior-unverified). The overall status remains `human_needed` because the fresh DX-25 clarity recheck is pending; the automated evidence does not substitute for that judgment.
+**Score:** 37/37 must-have truths verified (0 present, behavior-unverified). The former human verification item is resolved by the actual assisted UAT acceptance recorded in Test 2; this does not claim an unassisted readability study or population result.
 
 ### Deferred Items
 
@@ -283,7 +279,7 @@ No conventional scripts/*/tests/probe-*.sh exists and no plan declares a runnabl
 | MOD-08 — explicit product identity | 40-02/04 | SATISFIED | Explicit imports, nominal identity/collision, import and digest controls; unclassified probe not credited. |
 | APP-17 — product inside owner route | 40-03/04 | SATISFIED | Actual bounded running route, last-read lifetime, exactly-once release. |
 | MOD-09 — shared source scan | 40-01/02/04 | SATISFIED FOR PHASE 40; WC DEFERRED | Scan and longest_line verified; Phase41 wc consumer is explicitly assigned by its roadmap criterion 2. |
-| DX-25 — discoverable boundary/diagnostics | 40-01/02/03/04/05 | NEEDS HUMAN | Current tests and actual CLI/Glow evidence establish named causes, spans, aligned markers, checked correction, and no semantic repair. Human diagnostic clarity acceptance remains pending in UAT Test 2. |
+| DX-25 — discoverable boundary/diagnostics | 40-01/02/03/04/05 | SATISFIED | Current tests and actual CLI/Glow evidence establish named causes, spans, aligned markers, checked correction, and no semantic repair. UAT Test 2 records actual assisted human acceptance after clarifying valid U64 typing versus the temporary identifier-only constructor grammar; no unassisted study is claimed. Missing-fields was not separately assessed. |
 
 All six planned IDs match REQUIREMENTS.md; no additional Phase40-mapped requirement is orphaned.
 
@@ -295,17 +291,13 @@ All six planned IDs match REQUIREMENTS.md; no additional Phase40-mapped requirem
 
 ## Human Verification Required
 
-### 1. Fresh developer-facing diagnostic clarity recheck (UAT Test 2)
-
-**Test:** Recheck the fresh short multiline unknown-projection and unsupported-constructor samples in the retained Glow 2.1.2 width-80 rendering. Inspect whether Count/typo is explicit, the marker points to the source token, and the constructor message clearly explains the bound-local correction. Confirm the displayed correction checks and the direct literal remains refused.
-**Expected:** The short samples make the actual field/form and supported correction clear, keep source and caret aligned, and do not imply automatic repair. Test 2 remains pending until this user check occurs. The earlier reviewer understood hidden import; missing-fields was not explicitly assessed, so neither receives inferred acceptance.
-**Why human:** Tests and saved evidence prove message identity, exact spans, marker columns, refusal behavior, and correction behavior, but only a human can judge whether the CLI guidance reads clearly to a developer. This is not a readability study or population claim.
+None. UAT Test 2 passed from the human at `2026-10-20T16:46:50Z` after the valid-U64 versus temporary constructor grammar distinction was clarified. This is assisted acceptance; it is not an unassisted readability study. The earlier reviewer understood hidden import; missing-fields was not separately assessed.
 
 ## Gaps Summary
 
-No implementation gap was found in the Phase40 scan, products, identity/imports, bounded owner route, independent refusals, or the G-40-1 code changes. The original 32 truths and their accepted evidence are retained, while the five new truths are supported by the current source hashes and focused receipt. The status is `human_needed` solely because UAT Test 2 awaits a human clarity recheck; the implementation work does not turn that pending item into acceptance. The later wc consumer remains assigned to Phase 41. MOD-08's unclassified item remains visibly unresolved because it has no testable predicate; no result was inferred.
+No current implementation gap or pending human verification item remains. The original 32 truths and their recorded evidence are retained, and the five Plan 05 truths remain supported by the source hashes, focused receipt, and actual CLI/Glow evidence. UAT Test 2 records the user's approval after an assisted explanation of the temporary constructor grammar restriction. The closeout record reports two focused CLI roots passing with 12 events and SDK UAT-only completion with no blockers; it does not claim the prior 17-root or historical 106-root receipts were rerun. Phase lifecycle advancement remains with the orchestrator. The later wc consumer remains assigned to Phase 41, and MOD-08's unclassified item remains visibly unresolved because it has no testable predicate; no result was inferred.
 
 ---
 
-_Verified: 2026-10-20T16:16:30Z_
+_Verified: 2026-10-20T16:49:29Z_
 _Verifier: the agent (gsd-verifier)_

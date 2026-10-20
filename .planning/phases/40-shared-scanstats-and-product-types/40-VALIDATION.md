@@ -355,3 +355,12 @@ No full-package, full-suite, race, host-matrix, broad native, sanitizer or
 capture-pressure lane was added. The earlier106-root/908-event receipt remains
 historical at its recorded source, not newly repeated. Objective coverage is
 validated; Test2 human wording acceptance remains pending, not inferred.
+
+## Human acceptance closeout — 2026-10-20
+
+Test2 now records the actual user's “okay cool so yeah lgtm then” after
+conversation clarified the valid U64 literal versus temporary constructor
+grammar restriction. SDK UAT-only completion passes; Test1 remains a
+resolved historical issue. Both focused CLI diagnostic roots passed again
+in this closeout turn. No source changed or broader test lane was repeated.
+This is scoped assisted acceptance, not a human-readability study.

@@ -1,6 +1,6 @@
 ---
 phase: 39-scalar-longest-line
-verified: 2026-10-20T16:12:29Z
+verified: 2026-10-20T16:49:16Z
 status: passed
 score: 9/9 must-haves verified
 covered_files:
@@ -14,6 +14,7 @@ covered_files:
   - .planning/phases/40-shared-scanstats-and-product-types/40-REVIEW.md
   - .planning/phases/40-shared-scanstats-and-product-types/40-SECURITY.md
   - .planning/phases/40-shared-scanstats-and-product-types/40-TRANSITION.md
+  - .planning/phases/40-shared-scanstats-and-product-types/40-UAT.md
   - .planning/phases/40-shared-scanstats-and-product-types/evidence/40-FINAL-LOCAL-ACCEPTANCE.json
   - .planning/phases/40-shared-scanstats-and-product-types/evidence/diagnostic-g40-1-final-checks.json
   - .planning/phases/40-shared-scanstats-and-product-types/evidence/diagnostic-g40-1-final-checks.jsonl
@@ -34,7 +35,7 @@ covered_files:
   - internal/compiler/session/session_phase40_fixture_ledger_test.go
   - testdata/phase39/new-fixture-ledger.json
   - testdata/phase40/new-fixture-ledger.json
-covered_digest: "v3:sha256:6618d2abea7518b97d30d38876a58e72adf788e262411372e74a6ee6b4704461"
+covered_digest: "v3:sha256:d81d7502adaed9986ce37505ecc0e23194b7d40079f59d75531132d6f3297ec9"
 behavior_unverified: 0
 overrides_applied: 0
 ---
@@ -42,9 +43,9 @@ overrides_applied: 0
 # Phase 39: Scalar longest_line — Verification Report
 
 **Phase Goal:** A developer can run longest_line PATH and obtain the exact maximum byte length between LF delimiters on both public engines without introducing product or new output semantics.
-**Verified:** 2026-10-20T16:12:29Z
+**Verified:** 2026-10-20T16:49:16Z
 **Status:** passed
-**Re-verification:** No — the prior report had no gaps; this refresh evaluates the accepted Phase 39 contract against its authorized current successor.
+**Re-verification:** No — the prior report had no gaps; this dated refresh records the current successor's human UAT closeout without rerunning Phase 39.
 
 ## Successor Amendment and Evidence Scope
 
@@ -55,6 +56,8 @@ Phase 40 Plan 40-04 explicitly authorized the later product and shared-scan chan
 The former Phase 39 verification had status passed and no gaps, but its file and source checks described the pre-successor implementation. Its exact bytes are preserved at .planning/phases/40-shared-scanstats-and-product-types/evidence/phase39-verification-before-successor-refresh.md with SHA-256 62d5363046f40c05acc095df0299e45c25edc959e1e74a5429d63125687b834a.
 
 This dated refresh checks the current authorized successor after Plan 40-05's diagnostic-only changes. The source-hashed `diagnostic-g40-1-final-checks.json` receipt records nine current Phase 39 package/root pairs alongside eight diagnostic and compatibility pairs. Its raw JSONL hash is `4692c12a238df4ef71bef0a233b12d07eda33ab7d468722ff5bcf91f6ee6f6a6`; all 17 pairs passed, with 160 passing test events and no failures or skips. The nine Phase 39 roots cover both public engines, public file outcomes and mutations, physical cleanup, independent answers, binding identity, and both frozen-ledger controls. This refresh did not rerun the earlier 106-root/908-event Phase 40 selection; that receipt remains historical at source head `9d73c4d9`. The Phase 39 acceptance record, raw ledger, and M007 evidence bytes remain unchanged.
+
+Phase 40's actual UAT Test 2 later passed at `2026-10-20T16:46:50Z` after the user clarified that `7` is a valid U64 but direct constructor operands remain under a temporary identifier-only grammar restriction. The linked UAT and transition amendment record assisted approval, not an unassisted readability study. This closes the successor's human checkpoint only; it adds no Phase 39 test result. The separate closeout's two focused CLI roots passed with 12 events, while neither the 17-root receipt above nor the historical 106-root receipt was rerun in that closeout.
 
 ## Goal Achievement
 
@@ -149,5 +152,5 @@ No Phase 39 goal or APP-15/APP-16 requirement is missing. The current public con
 
 ---
 
-_Verified: 2026-10-20T16:12:29Z_
+_Verified: 2026-10-20T16:49:16Z_
 _Verifier: the agent (gsd-verifier)_

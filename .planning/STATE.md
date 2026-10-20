@@ -2,20 +2,20 @@
 gsd_state_version: "1.0"
 milestone: M008
 milestone_name: Composable Byte Scans and File Utilities
-current_phase: 40
-current_phase_name: Shared ScanStats and product types
-status: verifying
-stopped_at: Completed 40-05-PLAN.md; awaiting user diagnostic UAT Test 2
-last_updated: "2026-10-20T15:57:17.513Z"
-last_activity: 2026-10-19
-last_activity_desc: Phase 40 execution started
-state_head: 0aebd6ab7a219206ae40769ead130637864cd782
+current_phase: 41
+current_phase_name: Explicit file output and wc
+status: planning
+stopped_at: Phase 40 complete; ready to discuss Phase 41 explicit file output and wc
+last_updated: "2026-10-20T16:53:30.182Z"
+last_activity: 2026-10-20
+last_activity_desc: Phase 40 complete, transitioned to Phase 41
+state_head: ec9bfbb059d1897323fadf2833e1313c2e889534
 progress:
   total_phases: 4
-  completed_phases: 1
+  completed_phases: 2
   total_plans: 7
   completed_plans: 7
-  percent: 25
+  percent: 50
 ---
 
 <!-- schway-current:start -->
@@ -51,12 +51,12 @@ control list is parsed. Do not run project suites locally.
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-10-19)
+See: .planning/PROJECT.md (updated 2026-10-20)
 
 **Core value:** Give AI agents and human reviewers the shortest reliable path
 from intent to sound, reproducible evidence without wasting iteration time or
 hiding runtime costs.
-**Current focus:** Phase 40 — Shared ScanStats and product types
+**Current focus:** Phase 41 — Explicit file output and wc
 
 M007 closes EVD-17 with retained39305431405/1 receipts at1058d299/D096. Earlier M006 receipts retain their historical scope; final closeout checks preserve the M007 binding.
 
@@ -124,10 +124,10 @@ plans.
 
 ## Current Position
 
-Phase: 40 (Shared ScanStats and product types) — VERIFYING
-Plan: 5 — implementation complete
-Status: G-40-1 human diagnostic UAT Test 2 pending; phase remains open
-Last activity: 2026-10-20 — Plan 40-05 evidence recorded; awaiting human recheck
+Phase: 41 — Explicit file output and wc
+Plan: Not started
+Status: Ready to plan
+Last activity: 2026-10-20 — Phase 40 complete, transitioned to Phase 41
 
 ## M008 activation — 2026-10-19
 
@@ -307,7 +307,7 @@ execution artifacts in `.planning/milestones/M002-phases/`.
 
 **Velocity:**
 
-- Total plans completed: 347
+- Total plans completed: 352
 - Average duration: 11 min
 - Total execution time: 105 min
 
@@ -341,6 +341,7 @@ execution artifacts in `.planning/milestones/M002-phases/`.
 | 37.2 | 5 | - | - |
 | 38 | 3 | - | - |
 | 39 | 2 | - | - |
+| 40 | 5 | - | - |
 
 The archived aggregate preserves the cumulative project total. The detailed
 rows above are the M004 subset; do not recompute the project total from that
@@ -1268,10 +1269,10 @@ still has. Grade requirements against the tree, not the wiring diagram.
 
 ## Session Continuity
 
-Last session: 2026-10-20T15:57:17.320Z
-Stopped at: Completed 40-05-PLAN.md; awaiting user diagnostic UAT Test 2
-Resume file: .planning/phases/40-shared-scanstats-and-product-types/40-UAT.md
-Next action: `$gsd-verify-work 40` — one human diagnostic-wording UAT item remains in `.planning/phases/40-shared-scanstats-and-product-types/40-UAT.md`. Phase 40 implementation and all 32 plan truths are verified; final local regression passed 106 package/root pairs and 908 test/subtest names, security closes 17/17, and code re-review is clean. Phase 39 successor verification is fresh/passed. Do not replay completed plans or mark Phase 40 complete before the required UAT response. Phase 41 wc is next after that gate; Phase 42 owns final hosted receipts. Preserve user config/cache and historical evidence; no remote action is authorized.
+Last session: 2026-10-20T16:53:30.132Z
+Stopped at: Phase 40 complete; ready to discuss Phase 41 explicit file output and wc
+Resume file: None
+Next action: `$gsd-discuss-phase 41` — Phase40 is complete (5/5 plans,37/37 truths,6 requirements); actual diagnostic UAT is approved. Phase39/40 verification passes. Phase41 owns the Unit/output failure table and wc; Phase42 owns final same-source hosted evidence. Review the remaining plan allocation and retain constructor literals as future polish. Preserve config/cache and historical receipts; no remote action is authorized.
 
 Routing resolution — 2026-10-10 (historical; superseded by the M006 line above): the Phase 27 routing notes below describe M005 and are complete.
 Routing resolution — 2026-10-03 (current): Phase 27 has eight of ten plans
@@ -1798,7 +1799,7 @@ Actual user yes resolves the sole claim-scope judgment in38-UAT.md. Canonical ve
 
 Fresh completion documentation evidence: the exact16registry/reconciliation/groundedness/summary-coverage roots passed144run/pass names/2135events in3348ms,0fail/skip/stderr, at unchangedcode1058d299/D096 and planningHEAD7757a5fd. Raw825347bytes/SHA256bbcba6175f09389b40b67622f91ea5a59777b7d9ca963728f7d0a286c799a174. This newly executed finite check follows the actual human resolution and completion-document writes. Final source/retained-byte gate is repeated against the actual last committedHEAD; no anticipated finalSHA is recorded here.
 
-## Operator Next Steps
+## Historical Operator Next Steps — Phase39 completion
 
 - Phase39 is complete. Next: $gsd-discuss-phase 40 for Shared ScanStats and
   product types. Preserve M007 paths and approved scope; do not replay Phase39.
@@ -1829,3 +1830,16 @@ boundary; persistent workflow preferences remain unchanged, ephemeral chainfalse
 Final closeout: report-groundedness roots pass2/2 after report creation; canonical
 Phase39 status remains passed. Strict state validation has only expected S004
 for unplanned Phase40 (no directory yet); no scaffold or pointer workaround.
+
+## Current Phase40 closeout handoff — 2026-10-20
+
+Phase40 is complete. Next command: `$gsd-discuss-phase 41` for explicit file
+output and wc. Both current phase gates pass; UAT Test2 records the actual
+“okay cool so yeah lgtm then” after the constructor staging explanation.
+The original Test1 failure remains resolved history. Direct literal
+construction is future polish; do not treat the binding ceremony as a
+permanent language goal. No Phase41 context/plan/source was created here.
+The fifth Phase40 plan has a named actual UAT witness; review remaining
+allocation before Unit widening. Phase42 retains final hosted evidence
+ownership. Current three-capability/seed details and scanner-warning
+dispositions are in40-CLOSEOUT.md. Preserve frozen evidence and user bytes.

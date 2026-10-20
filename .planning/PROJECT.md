@@ -185,8 +185,9 @@ programs consume, with independent safety and exact-result evidence.
 **Target features:**
 - ✓ Scalar longest_line on the existing unary file/U64 route — Phase39; APP-15/16
   validated with independent literal/mutation, file-boundary and physical cleanup evidence.
-- Flat immutable U64 products, explicit type identity and scan-result projection
-  through the file-owner route; running longest_line consumes the shared scan.
+- ✓ Flat immutable U64 products, explicit type identity and scan-result projection
+  through the file-owner route; running longest_line consumes the shared scan — Phase40;
+  REC-01/02, MOD-08/09, APP-17 and DX-25 validated.
 - File-backed Unit entries and explicit output for full wc using that same scan.
 - Final-source evidence after audit/source stability, using existing tools.
 
@@ -1284,3 +1285,23 @@ and type identity, specialized owner-route result projection, then Unit file out
 remain the next separate obligations. Calls stay unary. No new requirement promoted.
 
 *Last updated: 2026-10-19 after Phase39.*
+
+## Phase40 validated decisions — 2026-10-20
+
+One ordinary-source scan returns four immutable U64 metrics across explicit
+module type identity. The actual longest_line consumes that result through
+the independently checked file-owner route; Unit output remains Phase41.
+All five plans and six requirements close with37/37 canonical truths and
+actual assisted diagnostic approval. Keep full names/context in concise
+diagnostics and use short source examples when external Markdown renderers
+wrap caret rows independently. The first agent copy assessment did not
+replace actual reviewer feedback; G-40-1 drove a scoped fix and recheck.
+
+A polished constructor should accept a checked U64 literal directly. The
+current bound-local requirement is implementation debt, not an intrinsic
+record/type safety law; no new expression syntax or implementation is added
+by this decision. The next priority remains wc/output composition, then
+final-source utility evidence. Review the remaining plan allocation before
+widening, preserving independent safety and negative controls.
+
+*Last updated: 2026-10-20 after Phase40.*

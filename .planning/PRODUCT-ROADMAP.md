@@ -1,5 +1,23 @@
 # Schway — Living Product Roadmap
 
+## Phase40 completion — 2026-10-20
+
+Phase40 is complete:5/5 plans,37/37 canonical truths,6 requirements and
+actual user approval of the assisted diagnostic recheck. The original
+reported issue stays historical and resolved. Two focused CLI roots passed
+again during closeout; the17-root/160-event and106-root/908-event receipts
+below retain their separate recorded scopes. No final hosted or latency
+distribution claim follows.
+
+Next is Phase41 wc with explicit Unit output, followed by Phase42 final
+same-source utility evidence; a named-tool bounded checker remains
+conditional. Direct U64 literal construction is future polish rather than
+a permanent binding ceremony; it has not been implemented or added to
+Phase40 scope. The next planner must review the remaining plan allocation
+after the real UAT gap required a fifth Phase40 plan. See
+[closeout](phases/40-shared-scanstats-and-product-types/40-CLOSEOUT.md) for
+the capability table, seed dispositions and retained metadata warnings.
+
 ## Diagnostic feedback follow-up — 2026-10-20
 
 Actual Phase40 UAT feedback led to narrowly scoped named-field and

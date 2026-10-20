@@ -152,3 +152,33 @@ a comparison or change of canonical source/contract forms. A concrete request
 to admit direct literal construction would change that disposition through
 normal requirements ownership. Dashbit's local appraisal supports preserving
 source review and scoped feedback; it supplies no reason to expand this fix.
+
+## Human acceptance and closeout handoff — 2026-10-20
+
+The user approved the diagnostic recheck with “okay cool so yeah lgtm then”
+after the literal-constructor restriction was explained. The approval closes
+Test2; the original issue remains recorded and mechanically reconciled to
+Plan40-05. SDK UAT-only completion now passes with no blockers. The two
+focused CLI roots passed again during this closeout turn; the prior17-root
+receipt is retained at its source/hash scope, not claimed rerun in full.
+Canonical verification and phase completion are the remaining lifecycle
+operations, not missing source implementation.
+
+The bound-local constructor rule is temporary compiler debt. A polished
+language should admit a directly checked U64 literal such as Count { value: 7 };
+this does not approve arbitrary constructor expressions or widen Phase40.
+The language/checker owner should revisit it with a named authoring consumer
+and exact typing/order/refusal controls. The current three capabilities and
+all seven columns in the table above remain current: Phase41 wc/output
+contract, Phase42 same-source final evidence, then a conditional named-tool
+key=value checker. A concrete consumer blocked by constructor ergonomics
+would change the polish item's priority.
+
+Seed review retains z1g dormant at QueryCommandFile/ordinary search without
+a measured navigation gap; trz dormant at bounded capture/replay because the
+reported compiler message and Glow behavior are explained; z1s dormant at
+syntax.Format/checked source because the reviewer accepted the temporary
+staging explanation and no comparative source-form experiment is needed.
+The local Dashbit appraisal supports using this actual feedback without
+adding a general experiment/framework. No backend, dependency or scheduler
+is promoted, and no unassisted readability or latency study is inferred.

@@ -28,7 +28,7 @@ The milestone grows a runnable scalar `longest_line` into two file utilities usi
 ## Phases
 
 - [x] **Phase 39: Scalar longest_line** — Deliver exact byte-defined output through the current unary file/U64 route. (completed 2026-10-19)
-- [ ] **Phase 40: Shared ScanStats and product types** — Return and project flat U64 products across explicit local-module type boundaries; refactor the running utility.
+- [x] **Phase 40: Shared ScanStats and product types** — Return and project flat U64 products across explicit local-module type boundaries; refactor the running utility. (completed 2026-10-20)
 - [ ] **Phase 41: Explicit file output and wc** — Admit bounded file-backed Unit output and run full byte-defined wc from the shared scan.
 - [ ] **Phase 42: Final-source evidence** — Bind accepted evidence after the implementation, metadata and audit stabilize.
 
@@ -80,7 +80,7 @@ Plans:
 3. Missing/duplicate/unknown/wrongly typed fields, forged projections/type identities, hidden or mismatched imports, authority-bearing or nested fields and product loop carries are refused by the relevant independent peers; ordinary product returns never conceal a view or owner. (REC-02, MOD-08, APP-17)
 4. Users receive locatable actionable product/type-import diagnostics and a truthful installed surface manifest; independent swapped-field/wrong-count and manifest-drift controls detect misleading results or capability claims. (REC-01, MOD-09, DX-25)
 
-**Plans:** TBD; target allocation 4, subject to planning review.
+**Plans:** 5/5 complete, including the actual diagnostic UAT gap closure.
 **Wave 1**
 - [x] 40-01-PLAN.md
 
@@ -92,6 +92,9 @@ Plans:
 
 **Wave 4** *(blocked on Wave 3 completion)*
 - [x] 40-04-PLAN.md
+
+**Wave 5 — reported diagnostic UAT gap**
+- [x] 40-05-PLAN.md — Named fields, constructor guidance and short CLI/Glow examples.
 
 **Owner / next action:** Language/checker owner chooses canonical product syntax and core representation; module owner derives explicit imported identity; execution/lifetime peers implement the narrow route with the running utility as acceptance witness. These are responsibilities for one implementer, not new teams.
 
@@ -149,10 +152,10 @@ Plans:
 | Phase | Requirements | Plan allocation | Status | Completed |
 |-------|--------------|-----------------|--------|-----------|
 | 39. Scalar longest_line | 2 | 2 plans / 2 waves | Complete    | 2026-10-19 |
-| 40. Shared ScanStats and product types | 6 | 4, provisional | In Progress | — |
+| 40. Shared ScanStats and product types | 6 | 5/5 complete | Complete    | 2026-10-20 |
 | 41. Explicit file output and wc | 5 | 4, provisional | Not started | — |
 | 42. Final-source evidence | 1 | 2, provisional | Not started | — |
-| Total | 14 | 12 review ceiling | Active — planning Phase 39 | — |
+| Total | 14 | 7 executed; remaining allocation under review | Active — next Phase 41 | — |
 
 ## Scope control and smaller cuts
 
@@ -197,3 +200,19 @@ Transition read the living product/maturity documents, seed trigger metadata and
 | z1s | `syntax.Format` and checked-source review, forthcoming product syntax | Retain dormant; choosing product syntax alone is not a contested-form experiment. Require a real consumer/reviewer dispute with independent obligations. |
 
 No M008 runtime checks, hosted execution or performance measurements are claimed by this proposal. The historical M007 success is 39305431405/1 at freeze 1058d299/D096; it proves its own source/program scope only.
+
+## Phase40 completion and remaining allocation — 2026-10-20
+
+Phase40 closes5/5 plans,37/37 verified truths and6 requirements after the
+actual user diagnostic recheck. The fifth plan addressed the named G-40-1
+reviewer witness; it added no new language feature. Keeping the provisional
+Phase41/42 allocations unchanged would project13 plans against the original
+12-plan review ceiling. Before Phase41 semantic widening, its planner must
+review the remaining Unit/output/evidence obligations and allocation; the
+ceiling triggers that review, not removal of independent controls or a
+silent reduction of the two-consumer contract.
+
+Direct literal record construction is future polish: the already-bound-local
+restriction stages implementation and is not an enduring type/safety rule.
+Revisit with the language/checker owner and a concrete authoring consumer.
+No new phase, arbitrary constructor expressions or authority is admitted.

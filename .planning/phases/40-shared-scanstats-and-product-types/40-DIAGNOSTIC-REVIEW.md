@@ -24,3 +24,11 @@ correct: installed Glow wrapped the long source and marker independently.
 Fresh short multiline samples preserve alignment at width80. See40-UAT.md,
 Plan40-05, and its source-hashed final receipt. Hidden import was understood;
 missing-fields was not explicitly assessed. Test2 human acceptance is pending.
+
+## Human acceptance amendment — 2026-10-20
+
+The reviewer accepted the clarified staging limitation and approved with
+“okay cool so yeah lgtm then”. 40-UAT.md records the actual response and
+assisted review; its SDK completion predicate passes. This supersedes the
+pending-human status in the earlier dated amendment. Literal construction
+is future polish, not an inherent U64 rule or an implemented capability.
