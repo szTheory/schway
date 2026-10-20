@@ -73,6 +73,8 @@ APP-15 and APP-16 are complete; all remaining entries are pending implementation
 
 The target plan envelope is 2 / 4 / 4 / 2 across Phases 39–42. Twelve plans is a review ceiling, not an estimate validated by implementation, a commitment to fixed plan sizes, or a safety waiver. Before each semantic widening, phase planning must account for every independent admission/lifetime/execution obligation within the remaining envelope. Exceeding twelve triggers explicit scope review before that widening; independent controls stay intact.
 
+**Allocation review — 2026-10-20, Phase41 discussion:** Actual Phase39=2 and Phase40=5, with the fifth plan justified by actual G-40-1 diagnostic feedback. Retain the full approved outcome and provisional Phase41=4 / Phase42=2, projecting13 after explicit review. The remaining runnable/admission/failure/cleanup/discovery/guide obligations and conditions for combining or adding plans are recorded in `phases/41-explicit-file-output-and-wc/41-CONTEXT.md` D-12. No requirement or independent control is dropped; further growth requires another named-obligation review.
+
 The honest smaller cut is scalar `longest_line` on the current file/U64 route plus its applicable guide and final evidence, under revised approved requirements. If Phase 40 is already accepted and complete, a revised cut may retain its shared scan and running `longest_line`, explicitly deferring Unit output and `wc`. Neither cut may claim the full M008 two-consumer outcome. Revise this accepted scope and obtain scope approval; do not silently omit requirements, controls or the second consumer.
 
 ## Deferred boundaries

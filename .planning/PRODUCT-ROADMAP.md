@@ -1,5 +1,26 @@
 # Schway — Living Product Roadmap
 
+## Phase41 discussion and allocation review — 2026-10-20
+
+The selected next slice remains `wc PATH` sharing `lib.scan` with
+`longest_line`, through a finite Unit file route with generated owner
+discharge before explicit output. The discussion resolved the intended
+cap/transport/flush/SIGPIPE policy and identified the current engine mismatch;
+these are selected contracts, not implemented or newly tested capability.
+[41-CONTEXT.md](phases/41-explicit-file-output-and-wc/41-CONTEXT.md) captures
+the exact table, independent controls, seed dispositions and the full
+program/blocker/slice/guarantee/evidence/owner/priority table.
+
+Allocation review retains the approved two-consumer outcome: actual2+5 plus
+provisional4+2 projects13 plans. The extra Phase40 plan addressed real G-40-1
+feedback; the remaining allocation names runnable and safety obligations.
+Controls stay intact; planning may combine complete work. Next is Phase41
+research/planning, then Phase42 final same-source evidence; the named-tool
+checker remains conditional. All three seeds remain dormant. Existing
+Phase39/40 and hosted receipts retain their source scopes; no behavior suite
+or remote action ran during discussion. Earlier dated pending-acceptance
+paragraphs below are historical and superseded by Phase40's completion.
+
 ## Phase40 completion — 2026-10-20
 
 Phase40 is complete:5/5 plans,37/37 canonical truths,6 requirements and
