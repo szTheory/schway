@@ -1,6 +1,7 @@
 package session_test
 
 import (
+	"bytes"
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
@@ -9,8 +10,10 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/szTheory/schway/internal/compiler/cgen"
+	"github.com/szTheory/schway/internal/compiler/core"
 	"github.com/szTheory/schway/internal/compiler/corevalidate"
 	"github.com/szTheory/schway/internal/compiler/interp"
 	"github.com/szTheory/schway/internal/compiler/modload"
@@ -18,6 +21,7 @@ import (
 	"github.com/szTheory/schway/internal/compiler/originvalidate"
 	"github.com/szTheory/schway/internal/compiler/pathoracle"
 	"github.com/szTheory/schway/internal/compiler/session"
+	"github.com/szTheory/schway/internal/compiler/testsupport"
 )
 
 const phase40LocalProductTracerSource = `module phase40.local_product
@@ -359,6 +363,8 @@ import lib.counts {
   type Pair
   fn make_pair
 }
+
+
 export { fn main }
 fn main(input: U64) -> U64 {
   let pair = make_pair(input)
@@ -456,4 +462,218 @@ fn main(input: U64) -> U64 {
 	if len(seen) != len(children) {
 		t.Fatalf("import digest subjects=%d seen=%d", len(children), len(seen))
 	}
+}
+
+const phase40ProductOwnerEntry = `module phase40.product_owner_entry
+
+import lib.scan {
+  type ScanStats
+  fn scan
+}
+
+export {
+  fn main
+}
+
+foreign C {
+  fn schway_file_bytes_acquire(path: PathToken) -> FileBytes {
+    unwind: forbidden
+    nonlocal_exit: forbidden
+    mode: "acquire"
+    abi: schway_file_bytes_acquire_fn
+    allocator: "libc_malloc"
+    release: "schway_file_bytes_release"
+    fails: FileError
+  }
+
+  fn schway_file_bytes_view(owner: FileBytes) -> ByteView {
+    unwind: forbidden
+    nonlocal_exit: forbidden
+    mode: "borrow"
+    abi: schway_file_bytes_view_fn
+  }
+
+  fn schway_file_bytes_release(owner: FileBytes) -> Unit {
+    unwind: forbidden
+    nonlocal_exit: forbidden
+    mode: "consume"
+    abi: schway_file_bytes_release_fn
+    allocator: "libc_malloc"
+  }
+}
+
+data FileError =
+  | FileTooLarge
+  | FileUnavailable
+  | AllocFailed
+
+fn main(path: PathToken) -> U64 {
+  let owner = try schway_file_bytes_acquire(path)
+  let view = schway_file_bytes_view(owner)
+  let stats = scan(view)
+  let answer = stats.bytes
+  answer
+}
+`
+
+const phase40ProductOwnerLibrary = `module lib.scan
+
+export {
+  type ScanStats
+  fn scan
+}
+
+record ScanStats {
+  bytes: U64
+}
+
+fn scan(view: ByteView) -> ScanStats {
+  let bytes = byte_len(view)
+  let stats = ScanStats { bytes: bytes }
+  stats
+}
+`
+
+type phase40ProductOwnerFixture struct {
+	checked  session.CheckResult
+	entry    string
+	manifest string
+	input    string
+}
+
+func phase40ProductOwnerClosure(t *testing.T) phase40ProductOwnerFixture {
+	t.Helper()
+	root := t.TempDir()
+	entry := filepath.Join(root, "main.schway")
+	library := filepath.Join(root, "lib", "scan.schway")
+	if err := os.MkdirAll(filepath.Dir(library), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	for path, content := range map[string][]byte{
+		entry:   []byte(phase40ProductOwnerEntry),
+		library: []byte(phase40ProductOwnerLibrary),
+	} {
+		if err := os.WriteFile(path, content, 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, name := range []string{"adapter.c", "adapter.h", "file_bytes.bindings.json"} {
+		original := testsupport.ProjectPath("examples", "longest_line", name)
+		data, err := os.ReadFile(original)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(root, name), data, 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	input := filepath.Join(root, "input.bin")
+	if err := os.WriteFile(input, []byte("x\nlast"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	checked, err := session.CheckFile(entry)
+	if err != nil {
+		t.Fatalf("load product file-owner source closure: %v", err)
+	}
+	if len(checked.Diagnostics) != 0 {
+		t.Fatalf("product-through-owner source should be admitted; diagnostics: %+v", checked.Diagnostics)
+	}
+	return phase40ProductOwnerFixture{checked: checked, entry: entry, manifest: filepath.Join(root, "file_bytes.bindings.json"), input: input}
+}
+
+func TestPhase40ProductOwnerTracer(t *testing.T) {
+	want := []string{"checker", "raw-core", "origin", "path", "interpreter-public", "native-public", "last-read-before-release"}
+	seen := make(map[string]bool, len(want))
+	checkedCount := 0
+	run := func(name string, test func(*testing.T)) {
+		t.Run(name, test)
+		if seen[name] {
+			t.Errorf("duplicate product-owner tracer subject %q", name)
+			return
+		}
+		seen[name] = true
+		checkedCount++
+	}
+	run("checker", func(t *testing.T) {
+		_ = phase40ProductOwnerClosure(t)
+	})
+	run("raw-core", func(t *testing.T) {
+		fixture := phase40ProductOwnerClosure(t)
+		result := corevalidate.Validate(fixture.checked.Program)
+		if !result.Valid {
+			t.Fatalf("raw-core peer refused checked product-owner route: %+v", result.Problems)
+		}
+	})
+	run("origin", func(t *testing.T) {
+		fixture := phase40ProductOwnerClosure(t)
+		if problems := originvalidate.ValidatePublished(fixture.checked.Program); len(problems) != 0 {
+			t.Fatalf("origin peer refused checked product-owner route: %+v", problems)
+		}
+	})
+	run("path", func(t *testing.T) {
+		fixture := phase40ProductOwnerClosure(t)
+		if err := pathoracle.ValidateFileBytesOwnerPaths(fixture.checked.Program); err != nil {
+			t.Fatalf("path peer refused checked product-owner route: %v", err)
+		}
+	})
+	run("interpreter-public", func(t *testing.T) {
+		fixture := phase40ProductOwnerClosure(t)
+		result, err := interp.RunFileApplication(fixture.checked.Program, "main", fixture.input)
+		if err != nil || result.Execution.Outcome.Kind != "returned" || result.Execution.Outcome.Value != "6" || string(result.Output) != "6\n" {
+			t.Fatalf("interpreter product-owner result = (outcome=%+v output=%q err=%v), want returned 6 and 6 LF", result.Execution.Outcome, result.Output, err)
+		}
+	})
+	run("native-public", func(t *testing.T) {
+		fixture := phase40ProductOwnerClosure(t)
+		artifact := filepath.Join(t.TempDir(), "phase40-product-owner")
+		ctx, cancel := context.WithTimeout(context.Background(), 90*time.Second)
+		defer cancel()
+		_, diagnostics, err := session.BuildApplicationFile(ctx, fixture.entry, artifact, native.DefaultRunner(), fixture.manifest)
+		if err != nil || len(diagnostics) != 0 {
+			t.Fatalf("build product-owner C17 application: diagnostics=%+v err=%v", diagnostics, err)
+		}
+		var stdout, stderr bytes.Buffer
+		outcome, err := native.RunApplication(ctx, artifact, fixture.input, &stdout, &stderr)
+		if err != nil || outcome.Kind != native.RunExited || outcome.ExitCode != 0 || stdout.String() != "6\n" || stderr.Len() != 0 {
+			t.Fatalf("native product-owner result = (outcome=%+v stdout=%q stderr=%q err=%v), want exit 0, 6 LF, empty stderr", outcome, stdout.String(), stderr.String(), err)
+		}
+	})
+	run("last-read-before-release", func(t *testing.T) {
+		fixture := phase40ProductOwnerClosure(t)
+		function, ok := findPhase40Function(fixture.checked.Program, "main")
+		if !ok || function.Linear == nil || len(function.Linear.Operations) != 6 {
+			t.Fatalf("product-owner main operations = %+v, want acquire/view/call/project/release/return", function.Linear)
+		}
+		operations := function.Linear.Operations
+		if operations[2].Kind != core.OpCall || operations[3].Kind != core.OpProjectProduct || operations[4].Kind != core.OpRelease || operations[5].Kind != core.OpReturn || operations[3].SourceID != operations[2].TargetID {
+			t.Fatalf("product-owner operation order = %+v, want call/project/release/return", operations)
+		}
+		lastViewRead := -1
+		viewID := operations[1].TargetID
+		for index, operation := range operations {
+			if operation.SourceID == viewID || operation.RightID == viewID {
+				lastViewRead = index
+			}
+		}
+		if lastViewRead != 2 || operations[4].Kind != core.OpRelease || lastViewRead >= 4 {
+			t.Fatalf("last ByteView read index = %d, release index = 4, want call index 2 before release", lastViewRead)
+		}
+	})
+	if checkedCount != len(want) {
+		t.Fatalf("product-owner tracer subject count = %d, want %d", checkedCount, len(want))
+	}
+	for _, name := range want {
+		if !seen[name] {
+			t.Errorf("missing product-owner tracer subject %q", name)
+		}
+	}
+}
+
+func findPhase40Function(program core.Program, name string) (core.Function, bool) {
+	for _, function := range program.Functions {
+		if function.Name == name && function.Module == "" {
+			return function, true
+		}
+	}
+	return core.Function{}, false
 }
