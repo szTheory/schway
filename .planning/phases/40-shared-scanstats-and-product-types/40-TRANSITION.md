@@ -129,3 +129,26 @@ above.
 Fresh current-source acceptance at9d73c4d9 passed106package/root pairs and908test/subtest names across13packages, no failures/skips, with currentPhase39regressions included. The final local receipt preserves the exact selector and raw hashes. Independent security audit closes17/17declared threats; code review's schema/namespace findings were fixed and re-review is clean. Earlier passing selectors did not prove all safety claims: the preserved audit/closure trail records the missing guards, malformed-before-clone accounting and actual traversal work, then their reached controls and repairs. The resulting limits remain4*C+16<=262160. This is local evidence only.
 
 The immediate next runnable gain isPhase41 `wc` with an explicit Unit/output/failure table; Phase42 follows with final same-source hosted receipts for both utilities. The named-tool checker remains conditional. Phase39 historical scalar receipts retain their bytes; its mutable verification report needs a dated current-successor refresh becausePhase40 intentionally replaced the running source closure. This does not replayPhase39plans or reattribute products toPhase39. Seed dispositions remain scoped and dormant; no new navigation, unexplained failure, or actual human-form experiment trigger was observed during the closure.
+
+## Diagnostic UAT follow-up — 2026-10-20
+
+The actual reviewer identified unnamed-field guidance, ambiguous literal
+constructor guidance and a Glow-wrapped source-marker mismatch. Plan40-05
+now names fields/records, shows a checked local-binding example and retains
+short multiline CLI/Glow80 evidence. Independent review also closed Unicode
+escaped-width budgeting. Fresh bounded evidence is17 exact roots/160 passing
+events/0 failures or skips; the earlier106-root/908-event receipt remains
+historical at its pinned source. Test2 diagnostic wording recheck is pending;
+Phase40 is not complete and Phase41 has not started.
+
+The seven-field three-capability table above remains current: Phase41 wc
+Unit/output contract, Phase42 final same-source utility receipts, then a
+conditional named-tool key=value checker. No checker admission or source
+guarantee was widened by this correction. Seed trigger review retains z1g
+dormant (no measured query/navigation gap) and trz dormant (this compile-time
+wording issue is explained without runtime capture). z1s remains dormant:
+the user requested clear explanation of the existing constructor rule, not
+a comparison or change of canonical source/contract forms. A concrete request
+to admit direct literal construction would change that disposition through
+normal requirements ownership. Dashbit's local appraisal supports preserving
+source review and scoped feedback; it supplies no reason to expand this fix.

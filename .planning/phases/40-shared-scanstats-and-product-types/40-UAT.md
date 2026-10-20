@@ -1,5 +1,5 @@
 ---
-status: diagnosed
+status: testing
 phase: 40-shared-scanstats-and-product-types
 source: [40-VERIFICATION.md]
 started: 2026-10-20T07:32:24.842757+00:00
@@ -50,7 +50,9 @@ blocked: 0
 ```yaml
 - gap_id: G-40-1
   truth: Product diagnostics identify the actual offending field/form and a concise supported correction, with an unambiguous source marker in the review samples.
-  status: failed
+  status: resolved
+  resolved_by: 40-05-PLAN.md
+  resolved_at: 2026-10-20
   reason: See the verbatim user report in Test 1; unknown field is unnamed, the wrapped caret looks misplaced, and constructor guidance leaves literal type versus syntax restriction unclear.
   severity: major
   test: 1
@@ -142,5 +144,11 @@ understood and missing-fields was not assessed.
 
 This follow-up supersedes the earlier agent wording assessment only for the
 projection-name and literal-constructor ambiguities reported in Test 1. It does
-not mark Test 1 passed, close G-40-1, infer a human readability result, or
-advance Phase 40.
+not mark Test 1 passed, infer a human readability result, or advance Phase 40.
+
+Reconciliation after execution: G-40-1's implementation is resolved by
+40-05-PLAN.md and its matching SUMMARY. Test 1 remains the historical issue;
+Test 2 remains pending for the actual human recheck. Independent review also
+found and closed a Unicode escaped-width edge case in b101196b. The final
+bounded receipt records 17 package/root pairs and 160 passing events, with no
+failures or skips: [diagnostic-g40-1-final-checks.json](evidence/diagnostic-g40-1-final-checks.json).

@@ -101,3 +101,18 @@ Together these cover unchanged legacy no-product schema output, unused-product s
 _Reviewed: 2026-10-20T06:57:30Z_
 _Reviewer: the agent (gsd-code-reviewer)_
 _Depth: standard_
+
+## Diagnostic gap delta review — 2026-10-20
+
+Independent typed review inspected only bb32fd41..c8e75dfe: three production
+files, their three regression files and retained CLI/Glow evidence. It found
+one warning, CR-03: suggestion context counted UTF-8 bytes rather than the
+ASCII columns produced by the existing presenter. Four one-rune CJK names
+could exceed the promised48-column context bound. A checker regression
+failed on that exact case before the fix. Commit b101196b adds escaped-width
+accounting and checker/actual-CLI Unicode controls; independent re-review
+confirmed the prefix/separators/ellipsis accounting and no remaining finding.
+No earlier64-file review is claimed rerun. Canonical status remains clean;
+CR-03 is fixed in REVIEW-DISPOSITION.md. Reviewer ran no tests. Parent's
+final source-hashed receipt records17 exact roots/160 passing events with
+no failures/skips. Human wording Test2 remains pending.

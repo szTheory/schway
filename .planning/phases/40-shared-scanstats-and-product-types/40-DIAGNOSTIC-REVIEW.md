@@ -12,3 +12,15 @@ This is an agent technical/product-copy assessment of DX-25 and D-08..D-10, unde
 The assessment checked the current production messages in check/check.go and surface/refusals.go, together with source-span/unit/privacy and installed-surface tests. These messages satisfy the phase's locatability, specific-cause and supported-form guidance requirements. It does not establish how a measured sample of human developers perceives the wording. The agreed CONTEXT explicitly makes no human-readability claim, VALIDATION anticipates no subjective/manual acceptance for objective criteria, and the readability experiment seed remains dormant.
 
 No new subjective human gate is introduced by this assessment. If future developer feedback names a concrete ambiguity, capture that observation and improve the specific message through the normal workflow; no broad readability result is inferred.
+
+## Actual user feedback amendment — 2026-10-20
+
+The actual reviewer found the generic projection and constructor wording
+ambiguous. That observation supersedes the favorable assessment above for
+those two cases. Unknown fields now name both the field and resolved record,
+with bounded declared-field context. The constructor hint states the local
+binding rule and gives a checked Count/value example. Raw spans were already
+correct: installed Glow wrapped the long source and marker independently.
+Fresh short multiline samples preserve alignment at width80. See40-UAT.md,
+Plan40-05, and its source-hashed final receipt. Hidden import was understood;
+missing-fields was not explicitly assessed. Test2 human acceptance is pending.

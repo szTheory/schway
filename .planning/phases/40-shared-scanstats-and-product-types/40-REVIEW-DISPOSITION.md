@@ -11,8 +11,12 @@ findings:
     severity: critical
     disposition: fixed
     title: "BLOCKER — Record names can shadow sum-type names"
+  - id: CR-03
+    severity: warning
+    disposition: fixed
+    title: "Unicode field suggestion width must count ASCII escaping"
 open: 0
-total: 2
+total: 3
 ---
 
 # Phase 40: Code Review Disposition
@@ -21,6 +25,7 @@ total: 2
 |---|---|---|---|
 | CR-01 | critical | fixed | 40-REVIEW-FIX.md; independently re-reviewed clean |
 | CR-02 | critical | fixed | 40-REVIEW-FIX.md; independently re-reviewed clean |
+| CR-03 | warning | fixed | b101196b; Unicode checker/actual CLI controls, independently re-reviewed clean |
 
 Neither finding is deferred or accepted. Fix and independent re-review precede final phase verification.
 

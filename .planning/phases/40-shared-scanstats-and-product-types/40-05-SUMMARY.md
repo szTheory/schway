@@ -180,3 +180,14 @@ The G-40-1 implementation gap has concrete checker, parser, CLI, and rendering e
 ---
 *Phase: 40-shared-scanstats-and-product-types*
 *Completed: 2026-10-20*
+
+## Post-execution review amendment — 2026-10-20
+
+Independent review found CR-03: Unicode suggestions were budgeted as UTF-8
+bytes although human output escapes them to ASCII. Parent b101196b fixed the
+existing48-column obligation and added checker/actual-CLI Unicode controls.
+The original measured task window/commit count above stays unchanged.
+Final parent evidence is17 exact roots/160 passing events/0 failures or
+skips, pinned by `evidence/diagnostic-g40-1-final-checks.json`. Independent
+re-review is clean; security delta adds T-40-17/18 (19/19 overall). G-40-1
+implementation is reconciled to this plan; human Test2 remains pending.

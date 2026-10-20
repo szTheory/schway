@@ -77,3 +77,26 @@ Approval: verified2026-10-20.
 ## Security Audit — final checker delta, 2026-10-20
 
 Independent source inspection at `46dfd418` (docs `9d73c4d9`) confirms17/17closed after the schema and type-namespace fixes. Retaining products selectsSchema1; type collisions are refused before imports/contracts. T-40-03/04/05/06 are strengthened and all other declared defenses are unchanged. No accepted risks/unregistered flags; MOD-08 remains predicate-free/unresolved. Auditor did not rerun tests. Parent final current-source regression independently passed106package/root pairs and908test/subtest names across13packages, with zero failures/skips; raw receipt `evidence/40-FINAL-LOCAL-ACCEPTANCE.json`.
+
+## Diagnostic UAT delta audit — 2026-10-20
+
+Independent typed audit inspected bb32fd41..c8e75dfe for Plan40-05 only.
+T-40-17 (named diagnostic data) and T-40-18 (refusal/review evidence) are
+closed; the existing T-40-SC no-install obligation remains closed. The prior
+17 closures remain historical; these two new IDs give 19/19 closed overall,
+with threats_open:0 and no accepted risk or unregistered flag. The audit
+inspected code/evidence and ran no test suite. Known names remain data under
+the existing escaped/cropped presenter, codes/spans/repair authority and
+parser recovery remain unchanged, and the bound-7 correction checks.
+Original raw sample JSON SHA256 remains
+fd23871fe2666dff2fd11955ae436b2e7393fd9f3c66c4f7c4e718860e8edf24.
+
+Subsequent code review found a display-budget edge case for Unicode names.
+Commit b101196b counts the presenter's escaped ASCII widths; independent
+re-review confirmed that prefix, separators and omission marker fit the
+48-column bound. This narrows the existing bounded-context mitigation.
+Parent's final current-source receipt pins source SHA256s and records 17
+exact package/root pairs,160 passing events,0 failures/skips in
+`evidence/diagnostic-g40-1-final-checks.json`. This is bounded local evidence,
+not a replay of the earlier17 security controls or the full908-event receipt.
+Human diagnostic clarity Test2 remains pending; phase completion is not claimed.

@@ -330,3 +330,28 @@ The independent audit found that the passing selectors do not prove interpreter/
 ## Validation Audit — final closure, 2026-10-20
 
 The security coverage correction above is now resolved by actual independent guards, all-kind/malformed-ID pre-clone controls and observed work reservations, independently re-audited17/17closed. Code review found and fixed schema and type-namespace defects; independent re-review is clean. Parent executed every currently named Phase40 test plus current Phase39 and exact inherited schema/inventory controls:106package/root pairs,908passing names,13packages,0failures/skips. Exact selector, raw JSONL and hashes are in `evidence/40-FINAL-LOCAL-ACCEPTANCE.json`. All six objective requirements have automated evidence; nyquist compliance is restored. The anonymous MOD-08 probe stays flagged unresolved with no credit. No full-suite/race/hosted/readability/latency-distribution claim follows.
+
+## Diagnostic UAT gap validation — 2026-10-20
+
+Actual user feedback G-40-1 justifies Plan40-05's three bounded tasks; the
+earlier eleven-task/four-wave baseline above is historical. Named-field,
+constructor-local and retained CLI/Glow controls map40-05-01/02/03 to
+DX-25/REC-02 and T-40-17/18/SC. The direct literal remains refused, the
+bound-local correction checks, offending spans/codes/repair authority remain
+unchanged, and short source markers align in retained Glow2.1.2 at width80.
+Review additionally drove a red/green Unicode escaped-width control.
+
+The parent final run selected eight diagnostic/compatibility roots and nine
+current Phase39 roots:17 exact package/root pairs across6 packages,160
+passing test/subtest events,0 failures/skips. `evidence/diagnostic-g40-1-final-checks.json`
+pins source hashes, exact commands and raw JSONL hash. The first receipt
+harness failed after executing tests because it counted a package PASS as a
+nameless root; the corrected harness reran the bounded selection and required
+exact nonempty root identities. A child-only CLI selector also intentionally
+failed its complete-inventory assertion; the plan now selects the whole
+bounded root. Neither harness result is substituted for the final receipt.
+
+No full-package, full-suite, race, host-matrix, broad native, sanitizer or
+capture-pressure lane was added. The earlier106-root/908-event receipt remains
+historical at its recorded source, not newly repeated. Objective coverage is
+validated; Test2 human wording acceptance remains pending, not inferred.

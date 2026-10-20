@@ -1,5 +1,20 @@
 # Schway Language Maturity — Current Evidence
 
+## Diagnostic feedback follow-up — 2026-10-20
+
+Actual Phase40 UAT feedback led to narrowly scoped named-field and
+constructor-local guidance, with short multiline CLI/Glow80 examples. Fresh
+bounded verification passed17 package/root pairs and160 test/subtest events
+with no failures/skips; source hashes and exact scope are in
+[the diagnostic delta receipt](phases/40-shared-scanstats-and-product-types/evidence/diagnostic-g40-1-final-checks.json).
+Independent delta review is clean after a Unicode display-bound correction;
+security now accounts for19/19 closed threats. The106-root/908-event receipt
+below is historical at its recorded source. Human wording recheck remains
+pending, so Phase40 remains open. No language admission or next-capability
+priority changed: Phase41 wc, Phase42 final same-source receipts, then a
+conditional named-tool checker. Seed dispositions remain dormant as scoped
+in40-TRANSITION.md.
+
 ## Verification update — 2026-10-20
 
 Phase40 final local acceptance passed 106 package/root pairs and 908 test/subtest names across 13 packages, with no failures/skips, after independent security closure (17/17) and clean code re-review. The actual scanner exposed the missing scalar-loop/product-tail composition; adversarial review also required consumer-local admission, malformed-before-clone accounting and real traversal reservations. These are now implemented and tested, with scope and intermediate failures preserved in [40-QUALITY-FIX](phases/40-shared-scanstats-and-product-types/40-QUALITY-FIX.md) and the [final local receipt](phases/40-shared-scanstats-and-product-types/evidence/40-FINAL-LOCAL-ACCEPTANCE.json). The canonical result belongs to the Phase 40 verification report; final dual-host evidence remains Phase 42. Immediate next capability is Phase 41 `wc`; near-term is Phase 42 same-source evidence for both utilities; subsequent parser/tool work remains conditional on a named consumer.
