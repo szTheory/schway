@@ -340,7 +340,8 @@ func TestPhase40ProductVisibleTypeNamespace(t *testing.T) {
 		"record-before-data-match-body", "data-before-record-product-body", "imported-product-collides-with-local-data",
 		"same-name-in-distinct-modules-not-simultaneously-visible",
 		"reserved-Byte", "reserved-U64", "reserved-Bool", "reserved-PathToken", "reserved-Unit", "reserved-Buffer",
-		"reserved-ByteView", "reserved-FileByteOwner", "reserved-FixtureBytes", "reserved-FileBytes", "reserved-Box", "reserved-Pair",
+		"reserved-ByteView", "reserved-FileByteOwner", "reserved-FixtureBytes", "reserved-FileBytes",
+		"structural-Box-name-remains-available", "structural-Pair-name-remains-available",
 	}
 	seen := map[string]bool{}
 	run := func(name string, test func(*testing.T)) {
@@ -407,6 +408,14 @@ func TestPhase40ProductVisibleTypeNamespace(t *testing.T) {
 				}
 				if result.Program.ProductTypes[0].ID == result.Program.ProductTypes[1].ID {
 					t.Fatalf("same-spelled product declarations lost defining-module identity: %+v", result.Program.ProductTypes)
+				}
+			case "structural-Box-name-remains-available", "structural-Pair-name-remains-available":
+				name := strings.TrimPrefix(child, "structural-")
+				name = strings.TrimSuffix(name, "-name-remains-available")
+				source := "module phase40.structural_names\nexport {}\nrecord " + name + " { value: U64 }\nfn main(input: U64) -> U64 { input }\n"
+				result := phase40CheckSources(t, source, nil)
+				if len(result.Diagnostics) != 0 || len(result.Program.ProductTypes) != 1 || result.Program.ProductTypes[0].Name != name {
+					t.Fatalf("structural helper spelling %q was incorrectly reserved as a record name: types=%+v diagnostics=%+v", name, result.Program.ProductTypes, result.Diagnostics)
 				}
 			default:
 				name := strings.TrimPrefix(child, "reserved-")
