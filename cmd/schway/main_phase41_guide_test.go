@@ -43,7 +43,7 @@ type phase41WCCommandSpec struct {
 	Command string
 }
 
-var phase41WCFenceRE = regexp.MustCompile("^```sh doc-test=([a-z-]+)((?: [a-z0-9_]+=[a-z0-9_]+)*)$")
+var phase41WCFenceRE = regexp.MustCompile("^```sh doc-test=([a-z-]+)((?: [a-z0-9_-]+=[a-z0-9_-]+)*)$")
 
 func phase41WCGuidanceRead(t testing.TB) (string, phase41WCGuidance) {
 	t.Helper()
@@ -196,6 +196,7 @@ func phase41WCGuidanceStructureError(content string) error {
 			return fmt.Errorf("guide omits an independent exact tuple row: %s", row)
 		}
 	}
+	normalized := strings.Join(strings.Fields(content), " ")
 	for _, phrase := range []string{
 		"one shared `lib.scan` module",
 		"ASCII bytes 9–13 and 32",
@@ -205,12 +206,20 @@ func phase41WCGuidanceStructureError(content string) error {
 		"conservative bound of at most 18 bytes",
 		"65,536-byte application-output cap",
 		"compiler-generated release happens before output",
+		"U64 values retain the legacy implicit decimal-plus-LF output",
+		"`Unit` values have no implicit output or LF",
+		"already accepted stdout bytes are not rolled back",
+		"the application does not replay the effect",
+		"its final flush and reports a flush failure",
 		"no transactional stdout guarantee",
 		"does not promise cleanup on arbitrary abort-like defects",
+		"A direct generated native child with SIGPIPE ignored observes EPIPE, exits 3",
 		"raw child signal is distinct from the capture wrapper's 125",
 		"Go 1.24 public CLI resets an inherited ignored SIGPIPE",
+		"both default and ignored public-CLI cases therefore terminate by signal 13 (status 141) without an application diagnostic",
+		"not the final macOS/Linux host matrix",
 	} {
-		if !strings.Contains(content, phrase) {
+		if !strings.Contains(normalized, phrase) {
 			return fmt.Errorf("guide omits required boundary statement %q", phrase)
 		}
 	}
@@ -347,7 +356,8 @@ func TestPhase41WCCleanCheckoutGuide(t *testing.T) {
 		if !run(name, func(t *testing.T) {
 			block := blocks["build|"+app]
 			got := phase37GuideCommand(t, copyDir, block.Commands[0])
-			if got.Exit != 0 || got.Stdout != "" || got.Stderr != "" {
+			wantStdout := "built .schway/longest-line/" + app + "\n"
+			if got.Exit != 0 || got.Stdout != wantStdout || got.Stderr != "" {
 				t.Fatalf("native build %s tuple=(%d,%q,%q)", app, got.Exit, got.Stdout, got.Stderr)
 			}
 			artifact := filepath.Join(copyDir, ".schway", "longest-line", app)

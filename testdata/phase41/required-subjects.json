@@ -104,6 +104,63 @@
         "testdata/phase41/required-subjects.json"
       ]
     },
+    "41-04-03": {
+      "packages": [
+        {
+          "package": "./cmd/schway",
+          "import_path": "github.com/szTheory/schway/cmd/schway",
+          "roots": [
+            {
+              "name": "TestPhase41WCCleanCheckoutGuide",
+              "completed": [
+                "TestPhase41WCCleanCheckoutGuide",
+                "TestPhase41WCCleanCheckoutGuide/setup-cli",
+                "TestPhase41WCCleanCheckoutGuide/setup-fixtures",
+                "TestPhase41WCCleanCheckoutGuide/build-wc",
+                "TestPhase41WCCleanCheckoutGuide/build-longest_line",
+                "TestPhase41WCCleanCheckoutGuide/wc-interpreter",
+                "TestPhase41WCCleanCheckoutGuide/wc-interpreter/input",
+                "TestPhase41WCCleanCheckoutGuide/wc-interpreter/empty",
+                "TestPhase41WCCleanCheckoutGuide/wc-interpreter/missing-file",
+                "TestPhase41WCCleanCheckoutGuide/wc-interpreter/over-cap",
+                "TestPhase41WCCleanCheckoutGuide/wc-native",
+                "TestPhase41WCCleanCheckoutGuide/wc-native/input",
+                "TestPhase41WCCleanCheckoutGuide/wc-native/empty",
+                "TestPhase41WCCleanCheckoutGuide/wc-native/missing-file",
+                "TestPhase41WCCleanCheckoutGuide/wc-native/over-cap",
+                "TestPhase41WCCleanCheckoutGuide/longest_line-interpreter",
+                "TestPhase41WCCleanCheckoutGuide/longest_line-interpreter/input",
+                "TestPhase41WCCleanCheckoutGuide/longest_line-interpreter/empty",
+                "TestPhase41WCCleanCheckoutGuide/longest_line-interpreter/missing-file",
+                "TestPhase41WCCleanCheckoutGuide/longest_line-interpreter/over-cap",
+                "TestPhase41WCCleanCheckoutGuide/longest_line-native",
+                "TestPhase41WCCleanCheckoutGuide/longest_line-native/input",
+                "TestPhase41WCCleanCheckoutGuide/longest_line-native/empty",
+                "TestPhase41WCCleanCheckoutGuide/longest_line-native/missing-file",
+                "TestPhase41WCCleanCheckoutGuide/longest_line-native/over-cap",
+                "TestPhase41WCCleanCheckoutGuide/accepted-correction",
+                "TestPhase41WCCleanCheckoutGuide/refused-product",
+                "TestPhase41WCCleanCheckoutGuide/missing-command-control",
+                "TestPhase41WCCleanCheckoutGuide/wrong-output-control",
+                "TestPhase41WCCleanCheckoutGuide/tracked-artifact-control",
+                "TestPhase41WCCleanCheckoutGuide/ignored-artifacts",
+                "TestPhase41WCCleanCheckoutGuide/tracked-source-hashes"
+              ]
+            },
+            {
+              "name": "TestPhase37GuideCleanCheckout",
+              "completed": ["TestPhase37GuideCleanCheckout"]
+            }
+          ]
+        }
+      ],
+      "source_files": [
+        "examples/longest_line/README.md",
+        "cmd/schway/main_phase41_guide_test.go",
+        "scripts/verify-phase41.sh",
+        "testdata/phase41/required-subjects.json"
+      ]
+    },
     "41-01-01": {
       "packages": [
         {
