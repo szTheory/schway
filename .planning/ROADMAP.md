@@ -124,7 +124,7 @@ Plans:
 - [x] 41-01-PLAN.md
 
 **Wave 2** *(blocked on Wave 1 completion)*
-- [ ] 41-02-PLAN.md
+- [x] 41-02-PLAN.md
 
 **Wave 3** *(blocked on Wave 2 completion)*
 - [ ] 41-03-PLAN.md

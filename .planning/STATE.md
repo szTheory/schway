@@ -5,16 +5,16 @@ milestone_name: Composable Byte Scans and File Utilities
 current_phase: 41
 current_phase_name: Explicit file output and wc
 status: executing
-stopped_at: Completed 41-01-PLAN.md
-last_updated: "2026-10-20T18:55:14.993Z"
+stopped_at: Completed 41-02-PLAN.md
+last_updated: "2026-10-20T19:49:08.605Z"
 last_activity: 2026-10-20
 last_activity_desc: Phase 41 execution started
-state_head: 46218d41e80953b5b040592394c4b8c2265a1a22
+state_head: 85881848698ecc13507a678ea82276a6c541e37a
 progress:
   total_phases: 4
   completed_phases: 2
   total_plans: 11
-  completed_plans: 8
+  completed_plans: 9
   percent: 50
 ---
 
@@ -125,7 +125,7 @@ plans.
 ## Current Position
 
 Phase: 41 (Explicit file output and wc) — EXECUTING
-Plan: 2 of 4
+Plan: 3 of 4
 Status: Ready to execute
 Last activity: 2026-10-20 — Phase 41 execution started
 
@@ -669,6 +669,7 @@ subset alone.
 | Phase 40 P04 | 55m | 3 tasks | 37 files |
 | Phase 40 P5 | 11min | 3 tasks | 10 files |
 | Phase 41 P01 | 40m | 3 tasks | 24 files |
+| Phase 41 P41-02 | 46 min | 3 tasks | 26 files |
 
 ## Accumulated Context
 
@@ -991,6 +992,9 @@ decision history; they no longer describe current status.
 - [Phase 41]: Require independent bounded helper-effect/provenance checks and generated owner release before writes.
 - [Phase 41]: Admit wc as one additive current source while preserving historical ledgers and receipts.
 - [Phase 41]: Give detected transport failure flushing accepted output precedence over output-cap diagnosis.
+- [Phase 41]: Each Unit route consumer independently validates raw ownership, projection, and closure effects.
+- [Phase 41]: Closure function, block, edge, and reached-operation cells are charged within consumer-local preflight budgets.
+- [Phase 41]: Pre-release checked defects remain terminal; evidence does not claim native unwinding or output-failure cleanup.
 
 ### Pending Todos
 
@@ -1274,8 +1278,8 @@ still has. Grade requirements against the tree, not the wiring diagram.
 
 ## Session Continuity
 
-Last session: 2026-10-20T18:55:14.674Z
-Stopped at: Completed 41-01-PLAN.md
+Last session: 2026-10-20T19:49:08.338Z
+Stopped at: Completed 41-02-PLAN.md
 Resume file: None
 Next action: `$gsd-discuss-phase 41` — Phase40 is complete (5/5 plans,37/37 truths,6 requirements); actual diagnostic UAT is approved. Phase39/40 verification passes. Phase41 owns the Unit/output failure table and wc; Phase42 owns final same-source hosted evidence. Review the remaining plan allocation and retain constructor literals as future polish. Preserve config/cache and historical receipts; no remote action is authorized.
 
