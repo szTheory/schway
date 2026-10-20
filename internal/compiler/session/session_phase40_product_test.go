@@ -669,6 +669,275 @@ func TestPhase40ProductOwnerTracer(t *testing.T) {
 	}
 }
 
+type phase40ScanVector struct {
+	name  string
+	input []byte
+	want  [4]string
+}
+
+type phase40ScanNativeBuild struct {
+	artifact string
+	entry    string
+	manifest string
+}
+
+var phase40ScanFields = []string{"lines", "words", "bytes", "longest_line_bytes"}
+
+func phase40ScanSource(t *testing.T) []byte {
+	t.Helper()
+	data, err := os.ReadFile(testsupport.ProjectPath("examples", "longest_line", "lib", "scan.schway"))
+	if err != nil {
+		t.Fatalf("read actual shared scanner: %v", err)
+	}
+	return data
+}
+
+func phase40ScanProbeSource(field string) []byte {
+	return []byte(`module phase40.scan_metric_probe
+import lib.scan {
+  type ScanStats
+  fn scan
+}
+export {}
+fn project(bytes: ByteView) -> U64 {
+  let stats = scan(bytes)
+  let answer = stats.` + field + `
+  answer
+}
+`)
+}
+
+func phase40CheckScanProjection(t *testing.T, scanner []byte, field string) session.CheckResult {
+	t.Helper()
+	root := t.TempDir()
+	if err := os.MkdirAll(filepath.Join(root, "lib"), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(root, "lib", "scan.schway"), scanner, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	probe := filepath.Join(root, "probe.schway")
+	if err := os.WriteFile(probe, phase40ScanProbeSource(field), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	checked, err := session.CheckFile(probe)
+	if err != nil || len(checked.Diagnostics) != 0 {
+		t.Fatalf("check actual scan %s projection: err=%v diagnostics=%+v", field, err, checked.Diagnostics)
+	}
+	return checked
+}
+
+func phase40BuildNativeScanProjection(t *testing.T, scanner []byte, field string) phase40ScanNativeBuild {
+	t.Helper()
+	root := t.TempDir()
+	for _, relative := range []string{"adapter.c", "adapter.h", "file_bytes.bindings.json", "longest_line.schway", "lib/longest_line.schway"} {
+		data, err := os.ReadFile(testsupport.ProjectPath("examples", "longest_line", filepath.FromSlash(relative)))
+		if err != nil {
+			t.Fatalf("read actual native source %s: %v", relative, err)
+		}
+		path := filepath.Join(root, filepath.FromSlash(relative))
+		if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
+			t.Fatal(err)
+		}
+		if relative == "longest_line.schway" {
+			original := string(data)
+			anchor := "stats.longest_line_bytes"
+			if strings.Count(original, anchor) != 1 {
+				t.Fatalf("actual longest_line projection anchor count = %d, want one", strings.Count(original, anchor))
+			}
+			data = []byte(strings.Replace(original, anchor, "stats."+field, 1))
+		}
+		if err := os.WriteFile(path, data, 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	scanPath := filepath.Join(root, "lib", "scan.schway")
+	if err := os.WriteFile(scanPath, scanner, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	entry := filepath.Join(root, "longest_line.schway")
+	manifest := filepath.Join(root, "file_bytes.bindings.json")
+	artifact := filepath.Join(t.TempDir(), "phase40_shared_scan_"+field)
+	ctx, cancel := context.WithTimeout(context.Background(), 90*time.Second)
+	defer cancel()
+	_, diagnostics, err := session.BuildApplicationFile(ctx, entry, artifact, native.DefaultRunner(), manifest)
+	if err != nil || len(diagnostics) != 0 {
+		t.Fatalf("build actual shared scan projection %s: diagnostics=%+v err=%v", field, diagnostics, err)
+	}
+	return phase40ScanNativeBuild{artifact: artifact, entry: entry, manifest: manifest}
+}
+
+func phase40RunNativeScanProjection(t *testing.T, artifact string, input []byte) string {
+	t.Helper()
+	path := filepath.Join(t.TempDir(), "phase40-shared-scan-input.bin")
+	if err := os.WriteFile(path, input, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	var stdout, stderr bytes.Buffer
+	outcome, err := native.RunApplication(ctx, artifact, path, &stdout, &stderr)
+	if err != nil || outcome.Kind != native.RunExited || outcome.ExitCode != 0 || stderr.Len() != 0 || strings.Count(stdout.String(), "\n") != 1 {
+		t.Fatalf("native shared scan input=%q outcome=%+v stdout=%q stderr=%q err=%v", input, outcome, stdout.String(), stderr.String(), err)
+	}
+	return strings.TrimSuffix(stdout.String(), "\n")
+}
+
+func phase40RunInterpreterScanProjection(t *testing.T, checked session.CheckResult, input []byte) string {
+	t.Helper()
+	run, err := interp.RunByteViewForTest(checked.Program, "project", input)
+	if err != nil || run.Outcome.Kind != "returned" {
+		t.Fatalf("interpreter shared scan input=%q outcome=%+v err=%v", input, run.Outcome, err)
+	}
+	return run.Outcome.Value
+}
+
+func phase40ScanMutation(t *testing.T, source, anchor, replacement string) []byte {
+	t.Helper()
+	if count := strings.Count(source, anchor); count != 1 {
+		t.Fatalf("shared scan mutation anchor occurs %d times, want exactly once: %q", count, anchor)
+	}
+	return []byte(strings.Replace(source, anchor, replacement, 1))
+}
+
+func TestPhase40ProductLiteralFields(t *testing.T) {
+	source := phase40ScanSource(t)
+	vectors := []phase40ScanVector{
+		{name: "empty", input: []byte{}, want: [4]string{"0", "0", "0", "0"}},
+		{name: "lf-only", input: []byte("\n"), want: [4]string{"1", "0", "1", "0"}},
+		{name: "two-lf", input: []byte("\n\n"), want: [4]string{"2", "0", "2", "0"}},
+		{name: "one-byte-lf", input: []byte("a\n"), want: [4]string{"1", "1", "2", "1"}},
+		{name: "crlf", input: []byte("\r\n"), want: [4]string{"1", "0", "2", "1"}},
+		{name: "nul-byte", input: []byte{'a', 0, 'b', 'c'}, want: [4]string{"0", "1", "4", "4"}},
+		{name: "unterminated-suffix", input: []byte("x\nlast"), want: [4]string{"1", "2", "6", "4"}},
+		{name: "high-bytes", input: []byte{0xc3, 0xa9}, want: [4]string{"0", "1", "2", "2"}},
+		{name: "middle-shorter", input: []byte("ab\nc"), want: [4]string{"1", "2", "4", "2"}},
+		{name: "two-equal-lines", input: []byte("ab\ncd\n"), want: [4]string{"2", "2", "6", "2"}},
+		{name: "all-six-ascii-whitespace", input: []byte{'a', 9, 'b', 11, 'c', 12, 'd', 13, 32, 'e', 10, 'f'}, want: [4]string{"1", "6", "12", "10"}},
+		{name: "max-file-size", input: bytes.Repeat([]byte{'x'}, 65536), want: [4]string{"0", "1", "65536", "65536"}},
+		{name: "whitespace-only", input: []byte{9, 10, 11, 12, 13, 32}, want: [4]string{"1", "0", "6", "4"}},
+		{name: "adjacent-whitespace", input: []byte{'a', 32, 9, 32, 'b'}, want: [4]string{"0", "2", "5", "5"}},
+		{name: "whitespace-boundary-neighbors", input: []byte{8, 9, 14, 32, 31, 33}, want: [4]string{"0", "3", "6", "6"}},
+	}
+	if len(vectors) != 15 {
+		t.Fatalf("literal shared-scan vectors=%d, want 15", len(vectors))
+	}
+	if len(phase40ScanFields) != 4 {
+		t.Fatalf("shared-scan field inventory=%d, want 4", len(phase40ScanFields))
+	}
+	subjects := 0
+	for fieldIndex, field := range phase40ScanFields {
+		checked := phase40CheckScanProjection(t, source, field)
+		nativeBuild := phase40BuildNativeScanProjection(t, source, field)
+		for _, vector := range vectors {
+			vector := vector
+			for _, engine := range []string{"interpreter", "native"} {
+				engine := engine
+				t.Run(vector.name+"/"+field+"/"+engine, func(t *testing.T) {
+					want := vector.want[fieldIndex]
+					var got string
+					if engine == "interpreter" {
+						got = phase40RunInterpreterScanProjection(t, checked, vector.input)
+					} else {
+						got = phase40RunNativeScanProjection(t, nativeBuild.artifact, vector.input)
+					}
+					if got != want {
+						t.Fatalf("%s shared scan %s = %q, want independent literal %q", engine, field, got, want)
+					}
+					subjects++
+				})
+			}
+		}
+	}
+	if subjects != 120 {
+		t.Fatalf("shared scan field-result subjects=%d, want 120", subjects)
+	}
+	t.Logf("checked %d literal field results from the actual single-pass source", subjects)
+}
+
+func TestPhase40ScanMetricMutationControls(t *testing.T) {
+	source := string(phase40ScanSource(t))
+	mutations := []struct {
+		name  string
+		field string
+		input []byte
+		want  string
+		apply func(*testing.T, string) []byte
+	}{
+		{name: "swapped-field-labels-longest-line-bytes", field: "longest_line_bytes", input: []byte("x\nlast"), want: "4", apply: func(t *testing.T, source string) []byte {
+			return phase40ScanMutation(t, source, "    bytes: length\n    longest_line_bytes: maximum", "    bytes: maximum\n    longest_line_bytes: length")
+		}},
+		{name: "wrong-lf-delimiter-longest-line-bytes", field: "longest_line_bytes", input: []byte("x\nlast"), want: "4", apply: func(t *testing.T, source string) []byte {
+			return phase40ScanMutation(t, source, "if current_byte == 10 {", "if current_byte == 13 {")
+		}},
+		{name: "dropped-final-suffix-longest-line-bytes", field: "longest_line_bytes", input: []byte("x\nlast"), want: "4", apply: func(t *testing.T, source string) []byte {
+			return phase40ScanMutation(t, source, "  let retained_after_loop = maximum\n  if maximum < current {", "  let retained_after_loop = maximum\n  if current < maximum {")
+		}},
+		{name: "wrong-whitespace-words", field: "words", input: []byte{'a', 13, 'b'}, want: "2", apply: func(t *testing.T, source string) []byte {
+			return phase40ScanMutation(t, source, "if current_byte < 14 {", "if current_byte < 13 {")
+		}},
+		{name: "dropped-word-start-words", field: "words", input: []byte{8}, want: "1", apply: func(t *testing.T, source string) []byte {
+			return phase40ScanMutation(t, source, "if in_word < 1 {\n          words = words + 1\n        } else {\n          words = retained_words_below_nine", "if in_word < 1 {\n          words = retained_words_below_nine\n        } else {\n          words = retained_words_below_nine")
+		}},
+		{name: "wrong-bytes-field-bytes", field: "bytes", input: []byte("x\nlast"), want: "6", apply: func(t *testing.T, source string) []byte {
+			return phase40ScanMutation(t, source, "    bytes: length", "    bytes: maximum")
+		}},
+		{name: "wrong-line-count-lines", field: "lines", input: []byte("x\nlast"), want: "1", apply: func(t *testing.T, source string) []byte {
+			return phase40ScanMutation(t, source, "    lines: lines", "    lines: words")
+		}},
+	}
+	if len(mutations) != 7 {
+		t.Fatalf("metric-specific mutation controls=%d, want 7", len(mutations))
+	}
+	faithful := []byte(source)
+	faithfulSubjects := 0
+	for _, engine := range []string{"interpreter", "native"} {
+		t.Run("faithful/"+engine, func(t *testing.T) {
+			for fieldIndex, field := range phase40ScanFields {
+				want := []string{"1", "2", "6", "4"}[fieldIndex]
+				if engine == "interpreter" {
+					checked := phase40CheckScanProjection(t, faithful, field)
+					if got := phase40RunInterpreterScanProjection(t, checked, []byte("x\nlast")); got != want {
+						t.Fatalf("faithful interpreter %s=%q, want %q", field, got, want)
+					}
+				} else {
+					build := phase40BuildNativeScanProjection(t, faithful, field)
+					if got := phase40RunNativeScanProjection(t, build.artifact, []byte("x\nlast")); got != want {
+						t.Fatalf("faithful native %s=%q, want %q", field, got, want)
+					}
+				}
+			}
+			faithfulSubjects++
+		})
+	}
+	mutantSubjects := 0
+	for _, mutation := range mutations {
+		mutation := mutation
+		for _, engine := range []string{"interpreter", "native"} {
+			engine := engine
+			t.Run(mutation.name+"/"+engine, func(t *testing.T) {
+				mutant := mutation.apply(t, source)
+				var got string
+				if engine == "interpreter" {
+					checked := phase40CheckScanProjection(t, mutant, mutation.field)
+					got = phase40RunInterpreterScanProjection(t, checked, mutation.input)
+				} else {
+					build := phase40BuildNativeScanProjection(t, mutant, mutation.field)
+					got = phase40RunNativeScanProjection(t, build.artifact, mutation.input)
+				}
+				if got == mutation.want {
+					t.Fatalf("%s %s mutant was not reached through the %s projection", mutation.name, mutation.field, engine)
+				}
+				mutantSubjects++
+				t.Logf("reached %s on the %s projection: independent=%s mutant=%s", mutation.name, mutation.field, mutation.want, got)
+			})
+		}
+	}
+	if faithfulSubjects != 2 || mutantSubjects != 14 {
+		t.Fatalf("metric mutation subjects: faithful=%d mutants=%d, want faithful=2 and reached mutants=14", faithfulSubjects, mutantSubjects)
+	}
+}
+
 func findPhase40Function(program core.Program, name string) (core.Function, bool) {
 	for _, function := range program.Functions {
 		if function.Name == name && function.Module == "" {

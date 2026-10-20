@@ -67,6 +67,7 @@ func phase39LongestLineTrackedSnapshot(t *testing.T) map[string][]byte {
 		filepath.Join(root, "longest_line.schway"),
 		filepath.Join(root, "file_bytes.bindings.json"),
 		filepath.Join(root, "lib", "longest_line.schway"),
+		filepath.Join(root, "lib", "scan.schway"),
 		testsupport.ProjectPath("internal", "compiler", "native", "testdata", "phase31_observer.c"),
 	}
 	snapshot := make(map[string][]byte, len(paths))
@@ -91,14 +92,28 @@ func phase39LongestLineAssertSnapshot(t *testing.T, snapshot map[string][]byte) 
 }
 
 func phase39LongestLineCopy(t *testing.T, mutate func(string) string) (root, artifact string) {
+	return phase39LongestLineCopyWithProjection(t, mutate, "longest_line_bytes", nil)
+}
+
+func phase39LongestLineCopyWithProjection(t *testing.T, mutate func(string) string, projection string, flags []string) (root, artifact string) {
 	t.Helper()
 	phase29RequireClang(t)
+	if projection != "lines" && projection != "words" && projection != "bytes" && projection != "longest_line_bytes" {
+		t.Fatalf("unsupported shared-scan projection %q", projection)
+	}
 	sourceRoot := testsupport.ProjectPath("examples", "longest_line")
 	root = t.TempDir()
-	for _, relative := range []string{"adapter.c", "adapter.h", "longest_line.schway", "file_bytes.bindings.json", "lib/longest_line.schway"} {
+	for _, relative := range []string{"adapter.c", "adapter.h", "longest_line.schway", "file_bytes.bindings.json", "lib/longest_line.schway", "lib/scan.schway"} {
 		data, err := os.ReadFile(filepath.Join(sourceRoot, filepath.FromSlash(relative)))
 		if err != nil {
 			t.Fatal(err)
+		}
+		if relative == "longest_line.schway" && projection != "longest_line_bytes" {
+			const anchor = "stats.longest_line_bytes"
+			if strings.Count(string(data), anchor) != 1 {
+				t.Fatalf("shared-scan entry projection anchor occurs %d times, want one", strings.Count(string(data), anchor))
+			}
+			data = []byte(strings.Replace(string(data), anchor, "stats."+projection, 1))
 		}
 		destination := filepath.Join(root, filepath.FromSlash(relative))
 		if err := os.MkdirAll(filepath.Dir(destination), 0o700); err != nil {
@@ -127,6 +142,7 @@ func phase39LongestLineCopy(t *testing.T, mutate func(string) string) (root, art
 	observed = phase39LongestLineReplaceOnce(t, observed, "int phase31_observer_open(const char *path, int flags) {\n  ensure();", "int phase31_observer_open(const char *path, int flags) {\n  ensure();\n  opens++;")
 	observed = phase39LongestLineReplaceOnce(t, observed, "  read_calls++;\n  if (first", "  read_calls++;\n  if ((unsigned long)count > max_request) max_request = (unsigned long)count;\n  if (first")
 	observed = phase39LongestLineReplaceOnce(t, observed, "int phase31_observer_close(int descriptor) {\n  int status = close(descriptor);", "int phase31_observer_close(int descriptor) {\n  int status;\n  closes++;\n  status = close(descriptor);")
+	observed = phase39LongestLineReplaceOnce(t, observed, "  opens++;\n  if (path != NULL)", "  opens++;\n  if (is(\"open-eacces\")) { errno = EACCES; return -1; }\n  if (path != NULL)")
 	observerPath := filepath.Join(root, "phase31_observer.c")
 	if err := os.WriteFile(observerPath, []byte(observed), 0o600); err != nil {
 		t.Fatal(err)
@@ -165,6 +181,10 @@ func phase39LongestLineCopy(t *testing.T, mutate func(string) string) (root, art
 	entry := filepath.Join(root, "longest_line.schway")
 	ctx, cancel := context.WithTimeout(context.Background(), 90*time.Second)
 	defer cancel()
+	if len(flags) > 0 {
+		restoreFlags := native.SetApplicationFlagsForTest(flags)
+		defer restoreFlags()
+	}
 	_, diagnostics, err := session.BuildApplicationFile(ctx, entry, artifact, native.DefaultRunner(), manifestPath)
 	if err != nil || len(diagnostics) != 0 {
 		t.Fatalf("build copied Phase39 application: diagnostics=%+v err=%v", diagnostics, err)

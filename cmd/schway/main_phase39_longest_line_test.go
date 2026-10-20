@@ -25,7 +25,7 @@ func phase39WriteBytes(t *testing.T, dir, name string, contents []byte) string {
 	return path
 }
 
-func phase39CopySourceClosure(t *testing.T, mutateLibrary func(string) string) (string, string) {
+func phase39CopySourceClosure(t *testing.T, mutateScan func(string) string) (string, string) {
 	t.Helper()
 	source, _ := phase39RunFixture()
 	root := t.TempDir()
@@ -33,21 +33,28 @@ func phase39CopySourceClosure(t *testing.T, mutateLibrary func(string) string) (
 	if err != nil {
 		t.Fatal(err)
 	}
-	libraryPath := filepath.Join(filepath.Dir(source), "lib", "longest_line.schway")
-	libraryBytes, err := os.ReadFile(libraryPath)
+	legacyLibraryPath := filepath.Join(filepath.Dir(source), "lib", "longest_line.schway")
+	legacyLibraryBytes, err := os.ReadFile(legacyLibraryPath)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if mutateLibrary != nil {
-		libraryBytes = []byte(mutateLibrary(string(libraryBytes)))
+	scanPath := filepath.Join(filepath.Dir(source), "lib", "scan.schway")
+	scanBytes, err := os.ReadFile(scanPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if mutateScan != nil {
+		scanBytes = []byte(mutateScan(string(scanBytes)))
 	}
 	entry := filepath.Join(root, "longest_line.schway")
-	library := filepath.Join(root, "lib", "longest_line.schway")
-	if err := os.MkdirAll(filepath.Dir(library), 0o700); err != nil {
+	legacyLibrary := filepath.Join(root, "lib", "longest_line.schway")
+	scan := filepath.Join(root, "lib", "scan.schway")
+	if err := os.MkdirAll(filepath.Dir(scan), 0o700); err != nil {
 		t.Fatal(err)
 	}
 	phase39WriteBytes(t, root, "longest_line.schway", entryBytes)
-	phase39WriteBytes(t, filepath.Dir(library), "longest_line.schway", libraryBytes)
+	phase39WriteBytes(t, filepath.Dir(legacyLibrary), "longest_line.schway", legacyLibraryBytes)
+	phase39WriteBytes(t, filepath.Dir(scan), "scan.schway", scanBytes)
 	for _, name := range []string{"adapter.c", "adapter.h", "file_bytes.bindings.json"} {
 		canonical := testsupport.ProjectPath("examples", "longest_line", name)
 		contents, err := os.ReadFile(canonical)
@@ -74,6 +81,7 @@ func phase39TrackedSnapshot(t *testing.T) map[string][]byte {
 	paths := []string{
 		source,
 		filepath.Join(root, "lib", "longest_line.schway"),
+		filepath.Join(root, "lib", "scan.schway"),
 		filepath.Join(root, "adapter.c"),
 		filepath.Join(root, "adapter.h"),
 		filepath.Join(root, "file_bytes.bindings.json"),
@@ -212,8 +220,8 @@ func TestPhase39LongestLinePublicMutationControls(t *testing.T) {
 		t.Fatalf("faithful public subjects = %d, want 2", faithfulSubjects)
 	}
 
-	delimiterAnchor := "byte_at(bytes, index) == 10"
-	finalSuffixAnchor := "  let retained_after_loop = maximum\n  if maximum < current {\n    maximum = current\n  } else {\n    maximum = retained_after_loop\n  }\n  maximum"
+	delimiterAnchor := "if current_byte == 10 {"
+	finalSuffixAnchor := "  let retained_after_loop = maximum\n  if maximum < current {\n    maximum = current\n  } else {\n    maximum = retained_after_loop\n  }"
 	mutations := []struct {
 		name  string
 		apply func(string) string
@@ -221,13 +229,13 @@ func TestPhase39LongestLinePublicMutationControls(t *testing.T) {
 		{
 			name: "wrong-delimiter",
 			apply: func(source string) string {
-				return phase39ReplaceUnique(t, source, delimiterAnchor, "byte_at(bytes, index) == 13")
+				return phase39ReplaceUnique(t, source, delimiterAnchor, "if current_byte == 13 {")
 			},
 		},
 		{
 			name: "drop-final-suffix",
 			apply: func(source string) string {
-				return phase39ReplaceUnique(t, source, finalSuffixAnchor, "  maximum")
+				return phase39ReplaceUnique(t, source, finalSuffixAnchor, "  let retained_after_loop = maximum\n  if current < maximum {\n    maximum = current\n  } else {\n    maximum = retained_after_loop\n  }")
 			},
 		},
 	}

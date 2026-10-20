@@ -13,36 +13,41 @@ import (
 	"github.com/szTheory/schway/internal/compiler/testsupport"
 )
 
-func phase39CheckedClosure(t *testing.T, mutateLibrary func(string) string) (session.CheckResult, string) {
+func phase39CheckedClosure(t *testing.T, mutateScan func(string) string) (session.CheckResult, string) {
 	t.Helper()
-	source := testsupport.ProjectPath("examples", "longest_line", "longest_line.schway")
 	libraryPath := testsupport.ProjectPath("examples", "longest_line", "lib", "longest_line.schway")
-	entryBytes, err := os.ReadFile(source)
-	if err != nil {
-		t.Fatal(err)
-	}
+	scanPath := testsupport.ProjectPath("examples", "longest_line", "lib", "scan.schway")
 	libraryBytes, err := os.ReadFile(libraryPath)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if mutateLibrary != nil {
-		libraryBytes = []byte(mutateLibrary(string(libraryBytes)))
+	scanBytes, err := os.ReadFile(scanPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if mutateScan != nil {
+		scanBytes = []byte(mutateScan(string(scanBytes)))
 	}
 	root := t.TempDir()
-	entry := filepath.Join(root, "longest_line.schway")
-	localLibrary := filepath.Join(root, "lib", "longest_line.schway")
-	if err := os.MkdirAll(filepath.Dir(localLibrary), 0o700); err != nil {
+	entry := filepath.Join(root, "longest_line_probe.schway")
+	localScan := filepath.Join(root, "lib", "scan.schway")
+	if err := os.MkdirAll(filepath.Dir(localScan), 0o700); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(entry, entryBytes, 0o600); err != nil {
+	const oldModule = "module lib.longest_line"
+	if strings.Count(string(libraryBytes), oldModule) != 1 {
+		t.Fatalf("delegating helper module header count = %d, want 1", strings.Count(string(libraryBytes), oldModule))
+	}
+	probe := strings.Replace(string(libraryBytes), oldModule, "module phase39.longest_line_probe", 1)
+	if err := os.WriteFile(entry, []byte(probe), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(localLibrary, libraryBytes, 0o600); err != nil {
+	if err := os.WriteFile(localScan, scanBytes, 0o600); err != nil {
 		t.Fatal(err)
 	}
 	checked, err := session.CheckFile(entry)
 	if err != nil || len(checked.Diagnostics) != 0 {
-		t.Fatalf("check longest-line source closure: err=%v diagnostics=%+v", err, checked.Diagnostics)
+		t.Fatalf("check longest-line helper closure: err=%v diagnostics=%+v", err, checked.Diagnostics)
 	}
 	return checked, entry
 }
@@ -168,17 +173,17 @@ func TestPhase39LongestLineAnswersAndDefects(t *testing.T) {
 	if err != nil || faithful.Outcome.Kind != "returned" || faithful.Outcome.Value != "4" {
 		t.Fatalf("faithful helper source = (%+v, err=%v), want 4", faithful.Outcome, err)
 	}
-	delimiterAnchor := "byte_at(bytes, index) == 10"
-	finalSuffixAnchor := "  let retained_after_loop = maximum\n  if maximum < current {\n    maximum = current\n  } else {\n    maximum = retained_after_loop\n  }\n  maximum"
+	delimiterAnchor := "if current_byte == 10 {"
+	finalSuffixAnchor := "  let retained_after_loop = maximum\n  if maximum < current {\n    maximum = current\n  } else {\n    maximum = retained_after_loop\n  }"
 	mutations := []struct {
 		name  string
 		apply func(string) string
 	}{
 		{name: "wrong-delimiter", apply: func(source string) string {
-			return phase39SessionReplaceUnique(t, source, delimiterAnchor, "byte_at(bytes, index) == 13")
+			return phase39SessionReplaceUnique(t, source, delimiterAnchor, "if current_byte == 13 {")
 		}},
 		{name: "drop-final-suffix", apply: func(source string) string {
-			return phase39SessionReplaceUnique(t, source, finalSuffixAnchor, "  maximum")
+			return phase39SessionReplaceUnique(t, source, finalSuffixAnchor, "  let retained_after_loop = maximum\n  if current < maximum {\n    maximum = current\n  } else {\n    maximum = retained_after_loop\n  }")
 		}},
 	}
 	mutantSubjects := 0

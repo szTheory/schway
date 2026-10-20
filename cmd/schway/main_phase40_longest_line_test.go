@@ -19,7 +19,6 @@ func TestPhase40SharedScanPublicTracer(t *testing.T) {
 		"interpreter-with-clang-unavailable",
 		"native-private-one-shot",
 	}
-
 	t.Run("source-one-pass", func(t *testing.T) {
 		seen["source-one-pass"] = true
 		scanPath := testsupport.ProjectPath("examples", "longest_line", "lib", "scan.schway")
@@ -190,4 +189,110 @@ fn read_longest_line_bytes(bytes: ByteView) -> U64 {
 			t.Errorf("required tracer child %q did not execute", child)
 		}
 	}
+}
+
+func TestPhase40LongestLineSharedScanPublicMatrix(t *testing.T) {
+	type vector struct {
+		name  string
+		input []byte
+		want  string
+	}
+	maxSize := make([]byte, 65536)
+	for index := range maxSize {
+		maxSize[index] = 'x'
+	}
+	vectors := []vector{
+		{name: "empty", input: []byte{}, want: "0\n"},
+		{name: "lf-only", input: []byte("\n"), want: "0\n"},
+		{name: "two-lf", input: []byte("\n\n"), want: "0\n"},
+		{name: "one-byte-lf", input: []byte("a\n"), want: "1\n"},
+		{name: "crlf", input: []byte("\r\n"), want: "1\n"},
+		{name: "nul-byte", input: []byte{'a', 0, 'b', 'c'}, want: "4\n"},
+		{name: "unterminated-suffix", input: []byte("x\nlast"), want: "4\n"},
+		{name: "high-bytes", input: []byte{0xc3, 0xa9}, want: "2\n"},
+		{name: "middle-shorter", input: []byte("ab\nc"), want: "2\n"},
+		{name: "two-equal-lines", input: []byte("ab\ncd\n"), want: "2\n"},
+		{name: "whitespace-only", input: []byte{9, 10, 11, 12, 13, 32}, want: "4\n"},
+		{name: "max-file-size", input: maxSize, want: "65536\n"},
+	}
+	if len(vectors) != 12 {
+		t.Fatalf("shared-scan public vector inventory=%d, want 12", len(vectors))
+	}
+	source, manifest := phase39RunFixture()
+	inputRoot := t.TempDir()
+	subjects := 0
+	for _, vector := range vectors {
+		vector := vector
+		path := phase39WriteBytes(t, inputRoot, vector.name+".bin", vector.input)
+		for _, engine := range []string{"interpreter", "native"} {
+			engine := engine
+			t.Run(vector.name+"/"+engine, func(t *testing.T) {
+				phase39AssertPublicAnswer(t, engine, source, manifest, path, vector.want)
+				subjects++
+			})
+		}
+	}
+	if subjects != 24 {
+		t.Fatalf("shared-scan public matrix subjects=%d, want 24", subjects)
+	}
+	t.Logf("checked %d shared-source public subjects", subjects)
+}
+
+func TestPhase40LongestLineMutationControls(t *testing.T) {
+	snapshot := phase39TrackedSnapshot(t)
+	t.Cleanup(func() { phase39AssertSnapshot(t, snapshot) })
+	path := phase39WriteBytes(t, t.TempDir(), "phase40-shared-scan-input.bin", []byte("x\nlast"))
+	source, manifest := phase39RunFixture()
+	faithfulSubjects := 0
+	for _, engine := range []string{"interpreter", "native"} {
+		engine := engine
+		t.Run("faithful/"+engine, func(t *testing.T) {
+			phase39AssertPublicAnswer(t, engine, source, manifest, path, "4\n")
+			faithfulSubjects++
+		})
+	}
+	mutations := []struct {
+		name  string
+		apply func(*testing.T, string) string
+	}{
+		{name: "swapped-field-label-mutant", apply: func(t *testing.T, source string) string {
+			return phase39ReplaceUnique(t, source, "    bytes: length\n    longest_line_bytes: maximum", "    bytes: maximum\n    longest_line_bytes: length")
+		}},
+		{name: "wrong-lf-delimiter-mutant", apply: func(t *testing.T, source string) string {
+			return phase39ReplaceUnique(t, source, "if current_byte == 10 {", "if current_byte == 13 {")
+		}},
+		{name: "dropped-final-suffix-mutant", apply: func(t *testing.T, source string) string {
+			return phase39ReplaceUnique(t, source, "  let retained_after_loop = maximum\n  if maximum < current {", "  let retained_after_loop = maximum\n  if current < maximum {")
+		}},
+	}
+	if len(mutations) != 3 {
+		t.Fatalf("public longest-line mutation inventory=%d, want 3", len(mutations))
+	}
+	mutantSubjects := 0
+	for _, mutation := range mutations {
+		mutation := mutation
+		mutantSource, mutantManifest := phase39CopySourceClosure(t, func(source string) string { return mutation.apply(t, source) })
+		for _, engine := range []string{"interpreter", "native"} {
+			engine := engine
+			t.Run(mutation.name+"/"+engine, func(t *testing.T) {
+				manifestArg := ""
+				if engine == "native" {
+					manifestArg = mutantManifest
+				}
+				code, stdout, stderr := captureLangRun(t, phase37RunArgs(engine, mutantSource, manifestArg, path))
+				if code != 0 || stderr != "" || !strings.HasSuffix(stdout, "\n") || strings.Count(stdout, "\n") != 1 {
+					t.Fatalf("%s failed to execute cleanly: (%d,%q,%q)", mutation.name, code, stdout, stderr)
+				}
+				if stdout == "4\n" {
+					t.Fatalf("%s returned the independent longest-line answer", mutation.name)
+				}
+				mutantSubjects++
+				t.Logf("reached %s on %s: independent=4 mutant=%q", mutation.name, engine, stdout)
+			})
+		}
+	}
+	if faithfulSubjects != 2 || mutantSubjects != 6 {
+		t.Fatalf("public mutation subjects faithful=%d mutants=%d, want 2 and 6", faithfulSubjects, mutantSubjects)
+	}
+	t.Logf("checked %d faithful and reached mutant subjects", faithfulSubjects+mutantSubjects)
 }

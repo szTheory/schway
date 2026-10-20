@@ -2502,10 +2502,15 @@ func emitProgramFunction(out *strings.Builder, function core.Function, parameter
 		if productCTypes[function.ReturnType] == "" {
 			return emitProgramScalarFunction(out, function, parameterTypeName, returnTypeName, functionName, shell, nil, nil, false, productCTypes, productCFields)
 		}
-		if !programScalarProductTail(function, productCTypes) {
-			return fmt.Errorf("function %q: unsupported scalar product tail", function.ID)
+		// Branch-free owner-product bodies can contain scalar byte operations
+		// while remaining on the established straight-line product emitter.
+		// Only product-returning CFGs enter the new post-loop-tail route.
+		if function.Linear != nil && len(function.Linear.Blocks) > 0 {
+			if !programScalarProductTail(function, productCTypes) {
+				return fmt.Errorf("function %q: unsupported scalar product tail", function.ID)
+			}
+			return emitProgramScalarFunction(out, function, parameterTypeName, returnTypeName, functionName, shell, nil, nil, false, productCTypes, productCFields)
 		}
-		return emitProgramScalarFunction(out, function, parameterTypeName, returnTypeName, functionName, shell, nil, nil, false, productCTypes, productCFields)
 	}
 	places := make(map[string]core.Place, len(function.Linear.Places))
 	for _, place := range function.Linear.Places {

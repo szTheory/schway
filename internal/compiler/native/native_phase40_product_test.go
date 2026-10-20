@@ -183,7 +183,11 @@ func TestPhase40ProductNativeLowering(t *testing.T) {
 	if _, err := exec.LookPath("clang"); err != nil {
 		t.Fatalf("required native optimization lanes unavailable: clang: %v", err)
 	}
-	for _, lane := range phase29Lanes() {
+	lanes := phase29Lanes()
+	if len(lanes) != 3 || lanes[0].name != "O0" || lanes[1].name != "O3" || lanes[2].name != "O3-LTO" {
+		t.Fatalf("native optimization lane inventory=%+v, want O0, O3, O3-LTO", lanes)
+	}
+	for _, lane := range lanes {
 		lane := lane
 		t.Run(lane.name, func(t *testing.T) {
 			for fieldIndex, field := range []string{"first", "second", "third", "fourth"} {
@@ -202,6 +206,27 @@ func TestPhase40ProductNativeLowering(t *testing.T) {
 				})
 			}
 			t.Logf("executed pure four-field projections and imported product-owner route under %s", lane.name)
+		})
+		t.Run(lane.name+"/shared-scan", func(t *testing.T) {
+			input, _ := phase39LongestLineInput(t, []byte("x\nlast"))
+			fields := []struct{ name, want string }{
+				{name: "lines", want: "1\n"},
+				{name: "words", want: "2\n"},
+				{name: "bytes", want: "6\n"},
+				{name: "longest_line_bytes", want: "4\n"},
+			}
+			if len(fields) != 4 {
+				t.Fatalf("shared source native projections=%d, want all four fields", len(fields))
+			}
+			for _, field := range fields {
+				field := field
+				t.Run(field.name, func(t *testing.T) {
+					_, artifact := phase39LongestLineCopyWithProjection(t, nil, field.name, lane.flags)
+					run := phase39LongestLineExecute(t, artifact, input, "none")
+					phase39LongestLineAssertSuccess(t, run, field.want)
+				})
+			}
+			t.Logf("executed all shared scanner field projections under %s", lane.name)
 		})
 	}
 }
@@ -393,4 +418,89 @@ func TestPhase40ProductOwnerSanitizer(t *testing.T) {
 		}
 		t.Logf("reached injected product-slot memory control: outcome=%+v report=AddressSanitizer: stack-buffer-overflow", outcome)
 	})
+}
+
+func TestPhase40SharedScanPhysicalCleanup(t *testing.T) {
+	if _, err := exec.LookPath("clang"); err != nil {
+		t.Fatalf("required shared-scan physical native lane unavailable: clang: %v", err)
+	}
+	snapshot := phase39LongestLineTrackedSnapshot(t)
+	t.Cleanup(func() { phase39LongestLineAssertSnapshot(t, snapshot) })
+	_, faithful := phase39LongestLineCopyWithProjection(t, nil, "longest_line_bytes", nil)
+	small := phase40ProductInput(t, "shared-small", []byte("x\nlast"), true)
+	capPath := phase40ProductInput(t, "shared-cap", bytes.Repeat([]byte{'x'}, 65536), true)
+	over := phase40ProductInput(t, "shared-cap-plus-one", bytes.Repeat([]byte{'x'}, 65537), true)
+	missing := phase40ProductInput(t, "shared-missing", nil, false)
+	children := []string{
+		"success-one-release", "cap-65536", "cap-plus-one-65537", "missing-file", "unreadable-file",
+		"read-eio", "malloc-null", "early-release-core-refusal", "physical-missing-free-mutant-reached", "short-read-mutant-reached",
+	}
+	seen := map[string]bool{}
+	for _, child := range children {
+		child := child
+		t.Run(child, func(t *testing.T) {
+			if seen[child] {
+				t.Fatalf("duplicate shared-scan physical subject %q", child)
+			}
+			seen[child] = true
+			switch child {
+			case "success-one-release":
+				run := phase39LongestLineExecute(t, faithful, small.path, "none")
+				phase39LongestLineAssertSuccess(t, run, "4\n")
+				phase39LongestLineAssertPhysical(t, run.Receipt, phase39LongestLineReceipt{Allocations: 1, Frees: 1, BytesRead: 6, Opens: 1, Closes: 1, ReadCalls: 2, MaxRequest: 65537})
+				closeFailure := phase39LongestLineExecute(t, faithful, small.path, "close-fail")
+				phase39LongestLineAssertTyped(t, closeFailure, "FileUnavailable", small.private)
+				phase39LongestLineAssertPhysical(t, closeFailure.Receipt, phase39LongestLineReceipt{Allocations: 1, Frees: 1, BytesRead: 6, Opens: 1, Closes: 1, ReadCalls: 2, MaxRequest: 65537})
+			case "cap-65536":
+				run := phase39LongestLineExecute(t, faithful, capPath.path, "none")
+				phase39LongestLineAssertSuccess(t, run, "65536\n")
+				phase39LongestLineAssertPhysical(t, run.Receipt, phase39LongestLineReceipt{Allocations: 1, Frees: 1, BytesRead: 65536, Opens: 1, Closes: 1, ReadCalls: 2, MaxRequest: 65537})
+			case "cap-plus-one-65537":
+				run := phase39LongestLineExecute(t, faithful, over.path, "none")
+				phase39LongestLineAssertTyped(t, run, "FileTooLarge", over.private)
+				phase39LongestLineAssertPhysical(t, run.Receipt, phase39LongestLineReceipt{Allocations: 1, Frees: 1, BytesRead: 65537, Opens: 1, Closes: 1, ReadCalls: 1, MaxRequest: 65537})
+			case "missing-file":
+				run := phase39LongestLineExecute(t, faithful, missing.path, "none")
+				phase39LongestLineAssertTyped(t, run, "FileUnavailable", missing.private)
+				phase39LongestLineAssertPhysical(t, run.Receipt, phase39LongestLineReceipt{Opens: 1})
+			case "unreadable-file":
+				run := phase39LongestLineExecute(t, faithful, small.path, "open-eacces")
+				phase39LongestLineAssertTyped(t, run, "FileUnavailable", small.private)
+				phase39LongestLineAssertPhysical(t, run.Receipt, phase39LongestLineReceipt{Opens: 1})
+			case "read-eio":
+				run := phase39LongestLineExecute(t, faithful, small.path, "read-eio")
+				phase39LongestLineAssertTyped(t, run, "FileUnavailable", small.private)
+				phase39LongestLineAssertPhysical(t, run.Receipt, phase39LongestLineReceipt{Allocations: 1, Frees: 1, Opens: 1, Closes: 1, ReadCalls: 1, MaxRequest: 65537})
+			case "malloc-null":
+				run := phase39LongestLineExecute(t, faithful, small.path, "malloc-null")
+				phase39LongestLineAssertTyped(t, run, "AllocFailed", small.private)
+				phase39LongestLineAssertPhysical(t, run.Receipt, phase39LongestLineReceipt{Opens: 1, Closes: 1})
+			case "early-release-core-refusal":
+				fixture := phase40productfixture.NewPhase40ProductOwnerFixture(t)
+				program := phase40productfixture.MutatePhase40ProductOwnerProgram(t, fixture.Program, "early-release")
+				result := corevalidate.Validate(program)
+				if result.Valid || len(result.Problems) == 0 || result.Problems[0].Code != "core.operation_order" {
+					t.Fatalf("raw-core early-release refusal=%+v, want core.operation_order", result)
+				}
+			case "physical-missing-free-mutant-reached":
+				_, mutant := phase39LongestLineCopyWithProjection(t, func(adapter string) string {
+					return phase39LongestLineReplaceOnce(t, adapter, "if (data != NULL) SCHWAY_FILE_BYTES_FREE(data);", "if (data != NULL) (void)data;")
+				}, "longest_line_bytes", nil)
+				run := phase39LongestLineExecute(t, mutant, over.path, "none")
+				phase39LongestLineAssertTyped(t, run, "FileTooLarge", over.private)
+				phase39LongestLineAssertPhysical(t, run.Receipt, phase39LongestLineReceipt{Allocations: 1, BytesRead: 65537, Opens: 1, Closes: 1, ReadCalls: 1, MaxRequest: 65537})
+			case "short-read-mutant-reached":
+				_, mutant := phase39LongestLineCopyWithProjection(t, func(adapter string) string {
+					return phase39LongestLineReplaceOnce(t, adapter, "(size_t)SCHWAY_FILE_BYTES_LIMIT + 1u - received);", "(size_t)SCHWAY_FILE_BYTES_LIMIT - received);")
+				}, "longest_line_bytes", nil)
+				run := phase39LongestLineExecute(t, mutant, over.path, "none")
+				phase39LongestLineAssertSuccess(t, run, "65536\n")
+				phase39LongestLineAssertPhysical(t, run.Receipt, phase39LongestLineReceipt{Allocations: 1, Frees: 1, BytesRead: 65536, Opens: 1, Closes: 1, ReadCalls: 2, MaxRequest: 65536})
+			}
+		})
+	}
+	if len(seen) != len(children) {
+		t.Fatalf("shared-scan physical subjects=%d, want %d", len(seen), len(children))
+	}
+	t.Logf("observed all %d shared-source physical cleanup subjects", len(seen))
 }
