@@ -1,8 +1,8 @@
 ---
 phase: "41"
 slug: "explicit-file-output-and-wc"
-status: draft
-threats_open: 1
+status: verified
+threats_open: 0
 asvs_level: 1
 block_on: high
 created: "2026-10-20"
@@ -13,9 +13,11 @@ created: "2026-10-20"
 Independent read-only audit at `2095cd09`: 17 unique declared threats,
 including one collapsed T-41-SC row repeated in the four plans. The auditor
 found 14 mitigations present and three open items. The accepted-risk record
-below now resolves the supply-chain record gap; T-41-11 and T-41-15 await fixes
-and re-audit. One high threat blocks advancement. T-41-11 is missing negative
-evidence, not an observed runtime leak.
+below resolves the supply-chain record gap. After repair63e9941f, the same
+independent auditor rechecked T-41-11/T-41-15 and all five affected package
+receipts:17/17 closed,16 mitigated and1 documented accepted risk. No blocking
+or non-blocking threat remains open. T-41-11 was missing negative evidence,
+not an observed runtime leak.
 
 ## Trust Boundaries
 
@@ -43,11 +45,11 @@ Paths beginning with compiler package names are relative to `internal/compiler/`
 | T-41-08 | Repudiation | medium | mitigate | session/session_phase41_unit_test.go:383 reaches the pre-release defect and explicitly retains the no-unwinder exception | closed |
 | T-41-09 | Tampering | high | mitigate | cmd/schway/main_phase41_wc_test.go:285,386 independent literal byte answers and three admitted mutants on both engines | closed |
 | T-41-10 | Tampering | high | mitigate | cgen/cgen_phase41_output_test.go:127,209 actual C short/write/flush faults; separate CLI writer controls at cmd/schway/main_phase41_wc_test.go:224 | closed |
-| T-41-11 | Denial of service | high | mitigate | Production release precedes writes at cgen/cgen_program.go:4008; positive physical ACFO controls exist, but Unit successful-acquisition corrupted-release/order observer controls are missing | open |
+| T-41-11 | Denial of service | high | mitigate | native/native_phase41_unit_test.go:225 mutates the actual paired release call; line315 shared physical predicate; lines467–508 compile/run faithful and corrupted success/cap paths, retaining logical output/status while detecting ACO/ACOF versus ACFO | closed |
 | T-41-12 | Repudiation | medium | mitigate | native/native_phase41_unit_test.go:432,477 raw/direct/public/wrapper distinctions; strict source/inventory/raw-log validation and synthetic controls | closed |
 | T-41-13 | Tampering | medium | mitigate | session/session_phase41_identity_test.go:61,324 one physical scan mutation changes both consumers' identities and interpreter/native outputs | closed |
 | T-41-14 | Elevation of privilege | medium | mitigate | surfacemanifest/manifest.go:200; independent drift controls and installed executable witnesses | closed |
-| T-41-15 | Repudiation | medium | mitigate | Diagnostic corrections are present; README:36-38 and guide test:219 conflate native SIGPIPE with the Go CLI's normal exit141 | open — below high threshold |
+| T-41-15 | Repudiation | medium | mitigate | README:33–40 distinguishes native SIGPIPE from Go CLI normal exit141; cmd/schway/main_phase41_guide_test.go:216–220 requires that distinction and lines460–466 reject the former conflation; diagnostic corrections remain checked | closed |
 | T-41-16 | Tampering | medium | mitigate | cmd/schway/main_phase41_guide_test.go:270,435,459,487 tracked copy, missing/wrong/artifact controls and unchanged source hashes | closed |
 | T-41-SC | Tampering | high | accept | Existing standard-library/toolchain boundary only; unchanged go.mod/go.sum phase diff, no installation task or new dependency | closed — accepted record below |
 
@@ -63,9 +65,15 @@ Paths beginning with compiler package names are relative to `internal/compiler/`
 | --- | --- | --- | --- | --- |
 | 2026-10-20 | 17 | 14 | 3 | Independent gsd-security-auditor, read-only source audit at2095cd09; T11 evidence-control gap, T15 wording gap, SC missing acceptance record |
 | 2026-10-20 | 17 | 15 | 2 | Orchestrator records pre-existing SC disposition; one high and one medium remain pending repair/re-audit |
+| 2026-10-20 | 17 | 17 | 0 | Independent gsd-security-auditor re-audit after63e9941f: both actual release mutants, guide negative control and SC record verified;89 affected subject executions independently checked from current raw receipts |
 
-Local validation before these fixes: 12 task groups,23 package receipts,628
-subject executions. No new runtime test was run by the security auditor.
+Local validation before these fixes:12 task groups,23 package receipts,628
+subject executions, historical at those source hashes. Current affected
+groups have55 and34 subjects; all five receipts were independently checked
+against current hashes, raw-log digests and terminal events. See
+`41-SECURITY-REPAIR.md` for exact commands, receipts and retained failed attempt.
+The final all-twelve-group refresh remains a separate closeout step. No new
+runtime test was run by the security auditor.
 Source inspection, current local receipts and final Phase42 host evidence
 remain separate. Preserve three unverified concurrency backstops and two
 descriptor-less prohibition flags; no wired proof, arbitrary-interruption
@@ -75,8 +83,16 @@ guarantee or readability study is claimed.
 
 - [x] All17 threats have authored dispositions.
 - [x] Existing accepted supply-chain boundary is recorded.
-- [ ] Unit physical observer negative controls independently verified.
-- [ ] Guide signal wording corrected and independently verified.
-- [ ] `threats_open: 0` and `status: verified` confirmed after re-audit.
+- [x] Unit physical observer negative controls independently verified.
+- [x] Guide signal wording corrected and independently verified.
+- [x] `threats_open: 0` and `status: verified` confirmed after re-audit.
 
-**Approval:** pending repairs and independent re-audit.
+**Approval:** verified2026-10-20 by independent gsd-security-auditor, ASVS L1.
+
+## Security Audit 2026-10-20
+
+| Metric | Count |
+|---|---|
+| Threats found | 17 |
+| Closed | 17 |
+| Open | 0 |
