@@ -144,6 +144,7 @@
                 "TestPhase41WCCleanCheckoutGuide/wrong-output-control",
                 "TestPhase41WCCleanCheckoutGuide/tracked-artifact-control",
                 "TestPhase41WCCleanCheckoutGuide/signal-status-conflation-control",
+                "TestPhase41WCCleanCheckoutGuide/scanner-result-drift-control",
                 "TestPhase41WCCleanCheckoutGuide/ignored-artifacts",
                 "TestPhase41WCCleanCheckoutGuide/tracked-source-hashes"
               ]

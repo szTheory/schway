@@ -153,6 +153,9 @@ func phase41WCExpectedCommands() []phase41WCCommandSpec {
 }
 
 func phase41WCGuidanceStructureError(content string) error {
+	if err := phase41WCScannerResultSourceFactsError(); err != nil {
+		return err
+	}
 	guide, err := phase41WCParseGuidance(content)
 	if err != nil {
 		return err
@@ -199,6 +202,10 @@ func phase41WCGuidanceStructureError(content string) error {
 	normalized := strings.Join(strings.Fields(content), " ")
 	for _, phrase := range []string{
 		"one shared `lib.scan` module",
+		"returns the flat `ScanStats` product with fields `lines`, `words`, `bytes`, and `longest_line_bytes`",
+		"The `wc` entry imports the defining `ScanStats` type",
+		"`longest_line` selects `longest_line_bytes`",
+		"actual `ScanStats.bytes` projection",
 		"ASCII bytes 9–13 and 32",
 		"only LF bytes count lines",
 		"raw bytes, including NUL and non-ASCII values",
@@ -227,6 +234,40 @@ func phase41WCGuidanceStructureError(content string) error {
 	for _, command := range []string{"git check-ignore", "--manifest examples/longest_line/file_bytes.bindings.json"} {
 		if !strings.Contains(content, command) {
 			return fmt.Errorf("guide omits required command or flag %q", command)
+		}
+	}
+	return nil
+}
+
+func phase41WCScannerResultSourceFactsError() error {
+	scanner, err := os.ReadFile(testsupport.ProjectPath("examples", "longest_line", "lib", "scan.schway"))
+	if err != nil {
+		return fmt.Errorf("read tracked scanner declaration: %w", err)
+	}
+	wc, err := os.ReadFile(testsupport.ProjectPath("examples", "longest_line", "wc.schway"))
+	if err != nil {
+		return fmt.Errorf("read tracked wc entry: %w", err)
+	}
+	longest, err := os.ReadFile(testsupport.ProjectPath("examples", "longest_line", "longest_line.schway"))
+	if err != nil {
+		return fmt.Errorf("read tracked longest_line entry: %w", err)
+	}
+	// These are fixed independent expectations. Keep them literal so an
+	// implementation or passing test log cannot teach the guide validator its
+	// expected names.
+	expected := []struct {
+		name   string
+		source []byte
+		fact   string
+	}{
+		{"scanner ScanStats declaration and fields", scanner, "record ScanStats {\n  lines: U64\n  words: U64\n  bytes: U64\n  longest_line_bytes: U64\n}"},
+		{"wc ScanStats import", wc, "import lib.scan {\n  type ScanStats\n  fn scan\n}"},
+		{"wc bytes projection", wc, "let bytes = stats.bytes"},
+		{"longest_line projection", longest, "let result = stats.longest_line_bytes"},
+	}
+	for _, item := range expected {
+		if !strings.Contains(string(item.source), item.fact) {
+			return fmt.Errorf("tracked example source no longer matches fixed %s expectation", item.name)
 		}
 	}
 	return nil
@@ -468,6 +509,24 @@ func TestPhase41WCCleanCheckoutGuide(t *testing.T) {
 	}) {
 		t.Fatal("signal wording control failed")
 	}
+	if !run("scanner-result-drift-control", func(t *testing.T) {
+		for _, scenario := range []struct {
+			name  string
+			old   string
+			wrong string
+		}{
+			{name: "type", old: "`ScanStats` product", wrong: "`Stats` product"},
+			{name: "longest-field", old: "`longest_line_bytes`", wrong: "`longest`"},
+			{name: "repair-projection", old: "actual `ScanStats.bytes` projection", wrong: "actual `Stats.bytes` projection"},
+		} {
+			mutated := strings.Replace(content, scenario.old, scenario.wrong, 1)
+			if mutated == content || phase41WCGuidanceStructureError(mutated) == nil {
+				t.Fatalf("stale scanner %s description passed the independent guide/source facts", scenario.name)
+			}
+		}
+	}) {
+		t.Fatal("scanner result drift control failed")
+	}
 	if !run("ignored-artifacts", func(t *testing.T) {
 		for _, rel := range []string{
 			"schway",
@@ -509,7 +568,7 @@ func TestPhase41WCCleanCheckoutGuide(t *testing.T) {
 		"setup-cli", "setup-fixtures", "build-wc", "build-longest_line",
 		"wc-interpreter", "wc-native", "longest_line-interpreter", "longest_line-native",
 		"accepted-correction", "refused-product", "missing-command-control",
-		"wrong-output-control", "tracked-artifact-control", "signal-status-conflation-control", "ignored-artifacts", "tracked-source-hashes",
+		"wrong-output-control", "tracked-artifact-control", "signal-status-conflation-control", "scanner-result-drift-control", "ignored-artifacts", "tracked-source-hashes",
 	}
 	if len(seen) != len(wantChildren) {
 		t.Fatalf("clean guide subjects=%d, want exact inventory %v (seen=%v)", len(seen), wantChildren, seen)

@@ -3,9 +3,10 @@
 This example is a local, reproducible demonstration of Schway's bounded file
 application route. The two entry files are siblings and import one shared
 `lib.scan` module. The scanner reads raw bytes once and returns the flat
-`Stats` product with `bytes`, `words`, `lines`, and `longest` fields. The
-`wc` entry imports the defining `Stats` type and projects the required U64
-fields into local bindings; `longest_line` selects `longest`. The finite
+`ScanStats` product with fields `lines`, `words`, `bytes`, and
+`longest_line_bytes`. The `wc` entry imports the defining `ScanStats` type and
+projects the required U64 fields into local bindings; `longest_line` selects
+`longest_line_bytes`. The finite
 application route supports helper loops inside the shared scanner. Entry
 loops and branches, extra scalar or foreign calls, output while a file owner is
 live, views after release, and nested or authority-bearing products remain
@@ -120,7 +121,7 @@ intentionally not created. The over-cap fixture contains 65,537 zero bytes.
 
 ## Check and repair a refused projection
 
-The tracked `wc` source uses the accepted `stats.bytes` projection:
+The tracked `wc` source uses the accepted `ScanStats.bytes` projection:
 
 ```sh doc-test=check example=accepted
 ./schway check examples/longest_line/wc.schway
@@ -128,7 +129,7 @@ The tracked `wc` source uses the accepted `stats.bytes` projection:
 
 The next setup command creates a neighboring form with an unknown field. Its
 diagnostic points at `missing`, and the correction below changes only that
-field to the actual `Stats.bytes` projection:
+field to the actual `ScanStats.bytes` projection:
 
 ```sh doc-test=check example=refused
 ./schway check .schway/longest-line/wc-refused.schway
