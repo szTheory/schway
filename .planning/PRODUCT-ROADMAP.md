@@ -11,7 +11,8 @@ M007 is shipped. The current source supports bounded byte/file programs,
 local function modules, unary scalar helpers, checked scalar loops and U64
 bitwise operations. Ordinary-source Adler-32 and CRC-32 are runnable. The
 successful M007 hosted run 39305431405/1 at 1058d299/D096 is historical evidence
-for that source; no M008 behavior or timing has been measured.
+for that source. Phase39 now has bounded local behavior evidence; no M008
+whole-loop timing distributions or final two-host receipt are claimed.
 
 **Active milestone: M008 — Composable Byte Scans and File Utilities.** First run
 scalar `longest_line` on the existing file/U64 route, then introduce a flat
@@ -29,9 +30,12 @@ an independent synthesis and a roadmapper produced the
 [four-phase proposal](research/M008/ROADMAP-PROPOSAL.md). The user approved
 M008 as scoped with “yes”. [REQUIREMENTS.md](REQUIREMENTS.md) and
 [ROADMAP.md](ROADMAP.md) now own the 14 active requirements and Phases 39–42.
-The broader horizons remain conditional. Phase 39 now has two independently
-checked plans in two waves; execution is immediate. No new runtime evidence
-was produced by activation or planning.
+The broader horizons remain conditional. Both Phase39 plans are executed: scalar
+longest_line runs on both public engines, with independent answers and physical
+cleanup controls. Fresh local acceptance passed139 test/subtest names plus two
+older baseline roots,0failure/skip; independent review is clean. Final canonical
+phase verification is pending. [39-TRANSITION](phases/39-scalar-longest-line/39-TRANSITION.md)
+records evidence limits, authoring friction, ranked next slices and seed dispositions.
 
 The previous M007 forecast that this pair forces arity-N is superseded for
 these consumers: a unary scan suffices. Product values earn their cost through
@@ -43,13 +47,15 @@ Keep the old research and receipts unchanged.
 
 | User-visible program | Current blocker | Smallest complete slice | Checker / guarantee changes | Evidence / debt | Owner / next action | Observation changing priority |
 |---|---|---|---|---|---|---|
-| `longest_line PATH` and `wc PATH` | Approved contracts need implementation; products/type imports and file-backed Unit output are refused today | Phase 39 scalar longest_line first; Phase 40 shared scan product plus running projection; Phase 41 full byte-defined wc; final evidence in 42 | Complete flat U64 values and explicit type identity, independent construct/project checks, no borrowed escape, bounded owner/result/output composition | Active APP-15..20, REC-01/02, MOD-08/09, DX-25..27, EVD-18; current Phase 31/36/37 tests; B1/D-13-02b stay deferred | Phase 39 language/library owner; scope and independent controls detailed in proposal | Existing byte operations cannot express the first program, a reproduced defect blocks it, or complete wider semantics exceed the twelve-plan review ceiling |
+| `longest_line PATH` and `wc PATH` | Approved contracts need implementation; products/type imports and file-backed Unit output are refused today | Scalar longest_line implemented with bounded local evidence; Phase 40 shared scan product plus running projection; Phase 41 full byte-defined wc; final evidence in 42 | Complete flat U64 values and explicit type identity, independent construct/project checks, no borrowed escape, bounded owner/result/output composition | Active APP-15..20, REC-01/02, MOD-08/09, DX-25..27, EVD-18; current Phase 31/36/37 tests; B1/D-13-02b stay deferred | Phase 40 language/checker owner: discuss flat U64 product/type identity and specialized file route; preserve Phase39 evidence | A concrete required operation refuses, a reproduced defect blocks composition, or complete wider semantics exceed the twelve-plan review ceiling |
 | Named-tool bounded key=value checker | No actual consuming tool/schema or duplicate/unknown/missing-key policy selected | One finite schema with size bounds, exact success and line-error outcomes; no generic parser framework | Only required byte/view/control/error-value laws, independently validated; cleanup on all exits | Existing bounded-parser landing and proposed scalar products; independent malformed/truncated/oversize/wrong-answer controls still needed | Future consumer/schema owner names a real tool before promotion | Direct JSON demand bypasses the intermediate format, or a smaller existing format serves the consumer |
 | Named-schema bounded JSON validator | No named JSON consumer, accepted subset or byte/depth/error contract | One consuming tool and bounded validator with independently authored valid/invalid cases | Required scalar/product/parser-state and cleanup guarantees; no general JSON completeness claim | Future JSON landing; parser/ownership frontier; M008 counts would not establish parsing safety | Future tool/parser owner selects the consumer and limits | Concrete JSON demand and demonstrated prerequisites; a real byte-stream/network need can take an independent branch |
 
 These are ranked capability families, not three committed milestones. The
-next three runnable gains within the first family are scalar longest_line,
-longest_line consuming the shared product, then wc consuming that same scan.
+scalar longest_line gain is now runnable. Next within the family: longest_line
+consuming the shared product (40), then wc consuming that same scan (41).
+The next three concrete capability rows and their reprioritization triggers are
+maintained in the current phase transition; parser horizons remain conditional.
 
 ## Delivery and signal rules — 2026-10-19
 

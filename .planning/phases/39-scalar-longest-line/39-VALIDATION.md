@@ -1,17 +1,20 @@
 ---
 phase: "39"
 slug: "scalar-longest-line"
-status: draft
-nyquist_compliant: false
-wave_0_complete: false
+status: validated
+nyquist_compliant: true
+wave_0_complete: true
 created: "2026-10-19"
 ---
 
 # Phase 39 — Validation Strategy
 
-Planning contract, not execution evidence. APP-15/16 and D-01..05 are approved;
-the test roots below are planned files to be created by their owning tasks.
-No project suite, program, benchmark or host receipt was run during planning.
+Execution audit — 2026-10-19. Both plans are complete. Fresh bounded acceptance
+passed 139 test/subtest executions across three packages, plus two Phase36
+baseline roots, with zero failures/skips. Raw current logs: `/tmp/schway39-final-acceptance.jsonl`
+and `/tmp/schway39-regression.jsonl`; stderr files are empty. Planning statements
+below retain their original design rationale; the per-task map now records actual execution.
+No full/race suite, hosted two-host receipt or latency distribution is claimed.
 
 ## Test Infrastructure
 
@@ -50,14 +53,14 @@ the generic ByteView-to-U64 helper selection and existing scalar loop close
 the design prerequisite. Tracer execution remains future acceptance, and no
 runtime evidence was fabricated to close the research question.
 
-| Task ID | Plan | Wave | Requirement | Threat Ref | Secure behavior | Type | Planned verification | File exists | Status |
+| Task ID | Plan | Wave | Requirement | Threat Ref | Secure behavior | Type | Automated verification | File exists | Status |
 |---|---|---|---|---|---|---|---|---|---|
-| 39-01-01 | 01 | 1 | APP-15 | T-39-01 | Source-owned LF scan and existing owner route | integration | TestPhase39LongestLinePublicFileRunTracer; interpreter-with-clang-unavailable and native-private-one-shot must execute | No; created by task | Pending |
-| 39-01-02 | 01 | 1 | APP-15, APP-16 | T-39-01, T-39-02 | Independent literal answers and unchanged binding bytes | integration/mutation | TestPhase39LongestLinePublicFileMatrix, TestPhase39LongestLinePublicMutationControls, TestPhase39LongestLineAnswersAndDefects, TestPhase39LongestLineBindingIdentity; rerun tracer with local manifest | No; created by task | Pending |
-| 39-01-03 | 01 | 1 | APP-15 | T-39-03 | Exact live source admission; frozen goldens retained | census | TestPhase28EntryExitClassManifest, TestPhase28EntryExitClassManifestIsNotInert, TestPhase30PreChangeGolden, TestPhase30PreChangeGoldenIsNotInert, TestLanguageMaturityCountsAreCurrent | Yes; existing roots | Pending |
-| 39-02-01 | 02 | 2 | APP-16 | T-39-04 | Cap/cap-plus-one, real unreadable regular file, exact path-free outcomes | integration | TestPhase39FileRunOutcomes; both engines and all fixed rows must execute | No; created by task | Pending |
-| 39-02-02 | 02 | 2 | APP-16 | T-39-05 | Physical free and close independently observed on success and faults | native observer | TestPhase39LongestLinePhysicalCleanup; six named physical/fault/mutation subjects | No; created by task | Pending |
-| 39-02-03 | 02 | 2 | APP-15, APP-16 | T-39-06 | Exact addition-ledger admission cannot hide old-source changes | census/mutation | TestPhase39FixtureLedgerAdmissions, TestPhase39FixtureLedgerControls; both historical consumers and fixed controls execute | No; created by task | Pending |
+| 39-01-01 | 01 | 1 | APP-15 | T-39-01 | Source-owned LF scan and existing owner route | integration | TestPhase39LongestLinePublicFileRunTracer; interpreter-with-clang-unavailable and native-private-one-shot must execute | Yes | PASS |
+| 39-01-02 | 01 | 1 | APP-15, APP-16 | T-39-01, T-39-02 | Independent literal answers and unchanged binding bytes | integration/mutation | TestPhase39LongestLinePublicFileMatrix, TestPhase39LongestLinePublicMutationControls, TestPhase39LongestLineAnswersAndDefects, TestPhase39LongestLineBindingIdentity; rerun tracer with local manifest | Yes | PASS |
+| 39-01-03 | 01 | 1 | APP-15 | T-39-03 | Exact live source admission; frozen goldens retained | census | TestPhase28EntryExitClassManifest, TestPhase28EntryExitClassManifestIsNotInert, TestPhase30PreChangeGolden, TestPhase30PreChangeGoldenIsNotInert, TestLanguageMaturityCountsAreCurrent | Yes | PASS |
+| 39-02-01 | 02 | 2 | APP-16 | T-39-04 | Cap/cap-plus-one, real unreadable regular file, exact path-free outcomes | integration | TestPhase39FileRunOutcomes; both engines and all fixed rows must execute | Yes | PASS |
+| 39-02-02 | 02 | 2 | APP-16 | T-39-05 | Physical free and close independently observed on success and faults | native observer | TestPhase39LongestLinePhysicalCleanup; six named physical/fault/mutation subjects | Yes | PASS |
+| 39-02-03 | 02 | 2 | APP-15, APP-16 | T-39-06 | Exact addition-ledger admission cannot hide old-source changes | census/mutation | TestPhase39FixtureLedgerAdmissions, TestPhase39FixtureLedgerControls; both historical consumers and fixed controls execute | Yes | PASS |
 
 Each task's PLAN contains the exact executable selector plus its immediate
 fails_when. The shell guards require zero test status, every named root PASS,
@@ -202,11 +205,32 @@ latency that the current single-invocation contract does not establish.
 
 ## Validation Sign-Off
 
-- [ ] Final plan tasks each have automated verify and observable fails_when.
-- [ ] APP-15/16 and D-01..05 are assigned without a dropped scope item.
-- [ ] Focused roots execute nonzero subjects; reached controls reject faults.
-- [ ] Physical cleanup is observed independently of model event logs.
-- [ ] Future summaries cite actual passing coverage references.
-- [ ] Actual execution evidence supports nyquist_compliant before completion.
+- [x] Final plan tasks each have automated verify and observable fails_when.
+- [x] APP-15/16 and D-01..05 are assigned without a dropped scope item.
+- [x] Focused roots execute nonzero subjects; reached controls reject faults.
+- [x] Physical cleanup is observed independently of model event logs.
+- [x] Future summaries cite actual passing coverage references.
+- [x] Actual execution evidence supports nyquist_compliant before completion.
 
-**Approval:** Scope approved; validation execution pending.
+**Approval:** Automated validation audited 2026-10-19; no gaps or manual-only requirement.
+
+## Execution audit
+
+APP-15 is covered by the public tracer, ten literal vectors per engine, reached
+wrong-delimiter/final-suffix source controls, helper checks and exact binding identity.
+APP-16 is covered by exact public file outcomes, six physical observer subjects,
+and two independent ledger consumers with fourteen controls each. All six tasks
+have executed automated coverage. Objective checks require no human UAT.
+Phase36 no-call byte baselines and the Phase28/30/34 gates passed at the current source.
+M008 has no earlier phase: the generic current-milestone regression discovery is
+empty; these concrete older preservation checks supplement it. Retained M007
+phase/receipt/golden paths are unchanged against activation HEAD73bf15e1.
+Concurrency, abrupt exit and cross-host claims remain outside this acceptance.
+
+## Validation Audit 2026-10-20
+
+| Metric | Count |
+|---|---|
+| Gaps found | 0 |
+| Resolved | 0 |
+| Escalated | 0 |

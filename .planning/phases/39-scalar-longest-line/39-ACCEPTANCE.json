@@ -1,0 +1,47 @@
+{
+  "phase": "39",
+  "source_head": "85c3af5e3b02c747d24573ca8061747a6b67f9d5",
+  "host": "macOS arm64 local development",
+  "scope": "bounded focused tests only; no full/race/hosted or performance claim",
+  "lanes": [
+    {
+      "lane": "final-acceptance",
+      "path": ".planning/phases/39-scalar-longest-line/evidence/final-acceptance.jsonl",
+      "sha256": "d0692bf76ce784bc7a9fff5adfaddbe876407ffd0ac956c789586198b8317259",
+      "counts": {
+        "run": 139,
+        "pass": 139,
+        "fail": 0,
+        "skip": 0
+      },
+      "roots": 18,
+      "stderr_bytes": 0
+    },
+    {
+      "lane": "regression",
+      "path": ".planning/phases/39-scalar-longest-line/evidence/regression.jsonl",
+      "sha256": "c4867051ad4ab5ceaa0688ccad2acb0f20fa8c956de7add5356186c81e1b9d7e",
+      "counts": {
+        "run": 2,
+        "pass": 2,
+        "fail": 0,
+        "skip": 0
+      },
+      "roots": 2,
+      "stderr_bytes": 0
+    },
+    {
+      "lane": "doc-gates",
+      "path": ".planning/phases/39-scalar-longest-line/evidence/doc-gates.jsonl",
+      "sha256": "9c2a2d15365c1bba4c63065c870680d9616a8d648797651fd2e6490edb9ddc61",
+      "counts": {
+        "run": 73,
+        "pass": 73,
+        "fail": 0,
+        "skip": 0
+      },
+      "roots": 2,
+      "stderr_bytes": 0
+    }
+  ]
+}

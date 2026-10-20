@@ -1,17 +1,19 @@
 # Schway Language Maturity — Current Evidence
 
-**Current source review:** 2026-10-19 at `914fbe14527e57beaa536d1f651d9fa90f3b0dea`.
+**Current source review:** 2026-10-19 at `85c3af5e3b02c747d24573ca8061747a6b67f9d5`.
 This snapshot supersedes earlier present-tense frontier and next-action claims
-below. M008 is approved and active, not implemented. No project tests or performance
-measurements were run for this roadmap review. Test names below are inspected
-evidence anchors; hosted M007 results remain historical at their recorded freeze.
+below. M008 is active: scalar longest_line is implemented; product/type-import
+and file-backed Unit output remain future. Fresh Phase39 bounded local tests
+are recorded below; other test names remain inspected evidence anchors unless
+specified. Hosted M007 results remain historical at their recorded freeze.
+Performance distributions and human readability remain unmeasured.
 
 ## Current demonstrated frontier and next gaps — 2026-10-19
 
 | Capability | Current source boundary | Evidence anchor / limit |
 |---|---|---|
 | Scalar computation | U64/Bool scalar loops, checked addition/remainder, comparisons, bitwise and literal shifts; unary local/imported helpers | `examples/sum_to_n.schway`, `examples/fizzbuzz.schway`, `examples/crc32/lib/crc32.schway`; `TestPhase36ScalarCallLoweringAndTypePairs`. Nonliteral shifts, recursion and authority-bearing loop carries stay refused |
-| Byte source libraries | Read-only ByteView length/index in scalar loops; ordinary-source Adler-32 and CRC-32; local function imports | `TestPhase36NativeFileByteViewLoopHelpers`, `TestPhase37CRC32Consumers`, `TestPhase37CRC32SingleCopyAndIdentity`. No package/standard namespace or separate compilation claim |
+| Byte source libraries | Read-only ByteView length/index in scalar loops; ordinary-source Adler-32, CRC-32 and longest_line; local function imports | `TestPhase36NativeFileByteViewLoopHelpers`, `TestPhase37CRC32Consumers`, `TestPhase37CRC32SingleCopyAndIdentity`. No package/standard namespace or separate compilation claim |
 | Bounded file applications | Public interpreter/native file routes admit the narrow PathToken-to-U64 acquire/view/unary-helper/release/result composition | `TestPhase37InterpreterFileApplication`, `TestPhase31FileErrorStderrTable`, `TestPhase37CRC32PhysicalCleanup`; sample binding cap 65,536 bytes. Composition remains specialized |
 | Output | Scalar Unit programs can perform bounded literal/U64/LF writes; the file entry route still serializes a U64 return | `TestPhase27WriteAdmission`, `TestPhase27OutputExactLimit`; `interp.RunFileApplication`. File-backed Unit output is not admitted by the existence of write primitives |
 | Products and type imports | Ordinary product construction/projection and imported product identities are absent/refused; foreign ABI RecordLayout is a different facility | `core.DataType`, `check.go` type-import refusal, `modload/merge.go`. Active REC-01/02, MOD-08/09 and APP-17 would introduce a narrow flat-U64 form |
@@ -31,7 +33,24 @@ must separately derive owner/output composition. Reject resource/view/pointer
 fields, hidden origins, partial products and product loop carries in the first
 slice. Existing file/byte/lifetime guarantees do not prove these future facts.
 
-### Phase 39 Plan 01 focused implementation note — 2026-10-19
+### Phase 39 execution frontier — 2026-10-19
+
+The scalar longest_line utility now runs on both public engines without semantic
+widening. Fresh bounded acceptance passed139 test/subtest names in18roots across
+CLI/session/native; two further Phase36 baseline roots passed; no failure/skip/stderr.
+The ten literal raw-byte vectors per engine, wrong-delimiter/final-suffix mutants,
+cap/cap+1/error/privacy tuples and six physical cleanup subjects establish APP-15/16.
+Independent standard review is clean across14files, L1 security closes7threats,
+and validation covers6tasks without manual-only criteria. Raw logs and the three
+ranked next capabilities are in [39-TRANSITION](phases/39-scalar-longest-line/39-TRANSITION.md).
+Canonical phase completion is a separate final gate. No full/race or two-host claim.
+The first runtime authoring signal exposed a no-op assignment rejected by Clang;
+retained scalar copies resolved it within existing syntax. Two added sources needed
+four inventory consumers maintained; future consolidation requires a named repeated
+cost without losing independent validation. Products/type imports and Unit file
+entries remain refused; arity-N is still unnecessary for the approved consumers.
+
+### Historical Phase 39 Plan 01 checkpoint — 2026-10-19
 
 **Source inspection:** `examples/longest_line/lib/longest_line.schway` now owns
 the LF-delimited raw-byte maximum scan, and the entry composes it through the

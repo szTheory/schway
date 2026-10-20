@@ -1,0 +1,12 @@
+{"Time":"2026-10-19T20:38:38.956503-04:00","Action":"start","Package":"github.com/szTheory/schway/internal/compiler/session"}
+{"Time":"2026-10-19T20:38:38.962158-04:00","Action":"run","Package":"github.com/szTheory/schway/internal/compiler/session","Test":"TestPhase36NoCallGeneratedCByteBaseline"}
+{"Time":"2026-10-19T20:38:38.962188-04:00","Action":"output","Package":"github.com/szTheory/schway/internal/compiler/session","Test":"TestPhase36NoCallGeneratedCByteBaseline","Output":"=== RUN   TestPhase36NoCallGeneratedCByteBaseline\n"}
+{"Time":"2026-10-19T20:38:40.210562-04:00","Action":"output","Package":"github.com/szTheory/schway/internal/compiler/session","Test":"TestPhase36NoCallGeneratedCByteBaseline","Output":"--- PASS: TestPhase36NoCallGeneratedCByteBaseline (1.25s)\n"}
+{"Time":"2026-10-19T20:38:40.210604-04:00","Action":"pass","Package":"github.com/szTheory/schway/internal/compiler/session","Test":"TestPhase36NoCallGeneratedCByteBaseline","Elapsed":1.25}
+{"Time":"2026-10-19T20:38:40.210654-04:00","Action":"run","Package":"github.com/szTheory/schway/internal/compiler/session","Test":"TestPhase36NoCallGeneratedCByteBaselineControls"}
+{"Time":"2026-10-19T20:38:40.210657-04:00","Action":"output","Package":"github.com/szTheory/schway/internal/compiler/session","Test":"TestPhase36NoCallGeneratedCByteBaselineControls","Output":"=== RUN   TestPhase36NoCallGeneratedCByteBaselineControls\n"}
+{"Time":"2026-10-19T20:38:41.333615-04:00","Action":"output","Package":"github.com/szTheory/schway/internal/compiler/session","Test":"TestPhase36NoCallGeneratedCByteBaselineControls","Output":"--- PASS: TestPhase36NoCallGeneratedCByteBaselineControls (1.12s)\n"}
+{"Time":"2026-10-19T20:38:41.333654-04:00","Action":"pass","Package":"github.com/szTheory/schway/internal/compiler/session","Test":"TestPhase36NoCallGeneratedCByteBaselineControls","Elapsed":1.12}
+{"Time":"2026-10-19T20:38:41.333687-04:00","Action":"output","Package":"github.com/szTheory/schway/internal/compiler/session","Output":"PASS\n"}
+{"Time":"2026-10-19T20:38:41.336695-04:00","Action":"output","Package":"github.com/szTheory/schway/internal/compiler/session","Output":"ok  \tgithub.com/szTheory/schway/internal/compiler/session\t2.380s\n"}
+{"Time":"2026-10-19T20:38:41.336713-04:00","Action":"pass","Package":"github.com/szTheory/schway/internal/compiler/session","Elapsed":2.38}

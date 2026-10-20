@@ -70,10 +70,16 @@ coverage:
     requirement: APP-16
     verification:
       - kind: unit
-        ref: internal/compiler/session/session_phase34_prechange_test.go#TestPhase39FixtureLedgerAdmissions,TestPhase39FixtureLedgerControls
+        ref: internal/compiler/session/session_phase34_prechange_test.go#TestPhase39FixtureLedgerAdmissions
         status: pass
       - kind: unit
-        ref: internal/compiler/session/session_phase39_fixture_ledger_test.go#TestPhase39FixtureLedgerAdmissions,TestPhase39FixtureLedgerControls
+        ref: internal/compiler/session/session_phase34_prechange_test.go#TestPhase39FixtureLedgerControls
+        status: pass
+      - kind: unit
+        ref: internal/compiler/session/session_phase39_fixture_ledger_test.go#TestPhase39FixtureLedgerAdmissions
+        status: pass
+      - kind: unit
+        ref: internal/compiler/session/session_phase39_fixture_ledger_test.go#TestPhase39FixtureLedgerControls
         status: pass
     human_judgment: false
 
