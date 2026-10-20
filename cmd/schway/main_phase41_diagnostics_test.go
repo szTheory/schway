@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/szTheory/schway/internal/compiler/exitcode"
+	"github.com/szTheory/schway/internal/compiler/testsupport"
 )
 
 type phase41UnitDiagnosticSpec struct {
@@ -207,7 +208,7 @@ func phase41UnitDiagnosticCases() []phase41UnitDiagnosticSpec {
 			libraryEdit: "pre-release-write", spanFile: "main.schway",
 			spanText: "scan", markerLine: "  let stats = scan(view)",
 			markerToken:    "scan",
-			correctionNote: "remove the write from the reachable `scan` body",
+			correctionNote: "remove the output-producing helper path from the reachable `scan` body",
 		},
 		{
 			name: "hidden-helper-effect", code: "check.file_bytes_owner_effect_closure",
@@ -215,7 +216,7 @@ func phase41UnitDiagnosticCases() []phase41UnitDiagnosticSpec {
 			libraryEdit: "helper-effect", spanFile: "main.schway",
 			spanText: "scan", markerLine: "  let stats = scan(view)",
 			markerToken:    "scan",
-			correctionNote: "keep the reachable `announce` helper free of writes",
+			correctionNote: "remove the output-producing helper path from the reachable `scan` body",
 		},
 		{
 			name: "entry-loop", code: "check.file_bytes_owner_shape_unsupported",
@@ -256,6 +257,8 @@ func TestPhase41UnitFileDiagnosticGuidance(t *testing.T) {
 			}
 			seen[spec.name] = true
 			entry, library := phase41UnitDiagnosticSources(spec)
+			phase40AssertShortASCII(t, "main.schway", entry)
+			phase40AssertShortASCII(t, "lib/scan.schway", library)
 			root := t.TempDir()
 			mainPath, _ := phase41WriteDiagnosticFixture(t, root, entry, library)
 			code, stdout, stderr := captureLangRun(t, []string{"check", mainPath})
@@ -359,7 +362,7 @@ func phase41WriteDiagnosticFixture(t *testing.T, root, entry, library string) (s
 }
 
 func TestPhase41UnitDiagnosticExamples(t *testing.T) {
-	path := "testdata/phase41/diagnostic-examples.md"
+	path := testsupport.ProjectPath("testdata", "phase41", "diagnostic-examples.md")
 	content, err := os.ReadFile(path)
 	if err != nil {
 		t.Fatalf("tracked diagnostic examples are required: %v", err)
@@ -396,6 +399,20 @@ func TestPhase41UnitDiagnosticExamples(t *testing.T) {
 	}
 	if len(seen) != len(cases) {
 		t.Fatalf("tracked Unit diagnostic examples=%d, want exact inventory", len(seen))
+	}
+	inSourceBlock := false
+	for lineNumber, line := range strings.Split(document, "\n") {
+		switch strings.TrimSpace(line) {
+		case "```schway":
+			inSourceBlock = true
+			continue
+		case "```":
+			inSourceBlock = false
+			continue
+		}
+		if inSourceBlock && len(line) > 60 {
+			t.Fatalf("tracked source line %d exceeds the retained 60-column review width: %q", lineNumber+1, line)
+		}
 	}
 }
 

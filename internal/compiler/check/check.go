@@ -5748,13 +5748,21 @@ func checkFileBytesUnitEntry(functionID string, function ast.FuncDecl, symbols m
 	for index := 3; index < len(body.Bindings); index++ {
 		binding := body.Bindings[index]
 		if binding.RHS.Kind != "project_product" || binding.RHS.Source != callBinding.Name || !fieldNames[binding.RHS.ProjectionField] || projected[binding.RHS.ProjectionField] {
-			return refuse("check.file_bytes_owner_product_projection", "each declared U64 product field must be projected once from the consumer result", binding.RHS.Span)
+			span := binding.RHS.Span
+			if binding.RHS.Kind == "project_product" && binding.RHS.ProjectionFieldSpan.End > binding.RHS.ProjectionFieldSpan.Start {
+				span = binding.RHS.ProjectionFieldSpan
+			}
+			return refuse("check.file_bytes_owner_product_projection", "each declared U64 product field must be projected once from the consumer result", span)
 		}
 		projected[binding.RHS.ProjectionField] = true
 	}
 	for _, statement := range body.Statements {
 		if statement.Kind != "write_text" && statement.Kind != "write_u64" && statement.Kind != "write_newline" {
-			return refuse("check.file_bytes_owner_shape_unsupported", "the Unit file route suffix accepts only existing explicit write operations", statement.Span)
+			message := "the Unit file route suffix accepts only existing explicit write operations"
+			if statement.Kind == "if" || statement.Kind == "while" {
+				message = fmt.Sprintf("the Unit file route does not admit entry-level %s control flow", statement.Kind)
+			}
+			return refuse("check.file_bytes_owner_shape_unsupported", message, statement.Span)
 		}
 	}
 	unitWorkLimit := ScalarAnalysisWorkLimit

@@ -1718,6 +1718,18 @@ func (p *parser) linearBodyMode(allowTerminalMatch, allowUnitWrites bool) ast.Li
 		}
 		return body
 	}
+	if allowUnitWrites && p.atAny(TokenIf, TokenWhile) {
+		// Retain entry control flow as a locatable statement so the Unit owner
+		// checker can refuse the specific form. Treating it as a linear result
+		// used to emit syntax.expected_rbrace at the condition instead.
+		body.Statements = append(body.Statements, p.scalarStatements(false)...)
+		if len(body.Statements) > 0 {
+			body.Span.End = body.Statements[len(body.Statements)-1].Span.End
+		}
+		if p.peek().Kind == TokenRBrace {
+			return body
+		}
+	}
 	if allowUnitWrites && p.peek().Kind == TokenRBrace {
 		return body
 	}

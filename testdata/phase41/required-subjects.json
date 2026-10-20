@@ -45,6 +45,65 @@
         "testdata/phase41/required-subjects.json"
       ]
     },
+    "41-04-02": {
+      "packages": [
+        {
+          "package": "./cmd/schway",
+          "import_path": "github.com/szTheory/schway/cmd/schway",
+          "roots": [
+            {
+              "name": "TestPhase41UnitFileDiagnosticGuidance",
+              "completed": [
+                "TestPhase41UnitFileDiagnosticGuidance",
+                "TestPhase41UnitFileDiagnosticGuidance/missing-imported-type",
+                "TestPhase41UnitFileDiagnosticGuidance/incorrect-imported-type",
+                "TestPhase41UnitFileDiagnosticGuidance/unknown-projection",
+                "TestPhase41UnitFileDiagnosticGuidance/non-u64-projection",
+                "TestPhase41UnitFileDiagnosticGuidance/pre-release-write",
+                "TestPhase41UnitFileDiagnosticGuidance/hidden-helper-effect",
+                "TestPhase41UnitFileDiagnosticGuidance/entry-loop",
+                "TestPhase41UnitFileDiagnosticGuidance/entry-branch",
+                "TestPhase41UnitFileDiagnosticGuidance/extra-call"
+              ]
+            },
+            {
+              "name": "TestPhase41UnitDiagnosticExamples",
+              "completed": [
+                "TestPhase41UnitDiagnosticExamples",
+                "TestPhase41UnitDiagnosticExamples/missing-imported-type",
+                "TestPhase41UnitDiagnosticExamples/incorrect-imported-type",
+                "TestPhase41UnitDiagnosticExamples/unknown-projection",
+                "TestPhase41UnitDiagnosticExamples/non-u64-projection",
+                "TestPhase41UnitDiagnosticExamples/pre-release-write",
+                "TestPhase41UnitDiagnosticExamples/hidden-helper-effect",
+                "TestPhase41UnitDiagnosticExamples/entry-loop",
+                "TestPhase41UnitDiagnosticExamples/entry-branch",
+                "TestPhase41UnitDiagnosticExamples/extra-call"
+              ]
+            },
+            {
+              "name": "TestPhase40ProductDiagnosticGuidance",
+              "completed": [
+                "TestPhase40ProductDiagnosticGuidance",
+                "TestPhase40ProductDiagnosticGuidance/unknown-projection",
+                "TestPhase40ProductDiagnosticGuidance/unicode-field-context",
+                "TestPhase40ProductDiagnosticGuidance/unsupported-constructor",
+                "TestPhase40ProductDiagnosticGuidance/bound-local-correction",
+                "TestPhase40ProductDiagnosticGuidance/unbound-local-control"
+              ]
+            }
+          ]
+        }
+      ],
+      "source_files": [
+        "internal/compiler/check/check.go",
+        "internal/compiler/syntax/parser.go",
+        "cmd/schway/main_phase41_diagnostics_test.go",
+        "testdata/phase41/diagnostic-examples.md",
+        "scripts/verify-phase41.sh",
+        "testdata/phase41/required-subjects.json"
+      ]
+    },
     "41-01-01": {
       "packages": [
         {
