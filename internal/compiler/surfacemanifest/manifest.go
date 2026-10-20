@@ -237,7 +237,7 @@ func Current() Manifest {
 			limit("product.merged_source_cells", "merged product AST bound", "one loaded multi-module program", "cells", syntax.MaxMergedProductSourceCells, "Aggregates record headers, fields, constructor entries and projection selectors across the entry and imported source files.", moduleRoutes...),
 			limit("product.raw_cells", "independent peer bound", "one raw core program", "cells", core.MaxProductRawCells, "Counts product declarations, references and operation fields before clone, indexing, replay or serialization.", checkedRoutes...),
 			limit("product.metadata_bytes", "independent peer bound", "one raw core program", "bytes", core.MaxProductMetadataBytes, "Caps UTF-8 bytes in product identities, names and label references before clone or hashing.", checkedRoutes...),
-			limit("product.charged_work", "independent peer bound", "one independent product peer", "cell visits", core.ProductWorkLimit(core.MaxProductRawCells), "Each peer charges at most four indexed product-cell passes plus 16 fixed visits: 4*C+16, capped at 262,160.", checkedRoutes...),
+			limit("product.charged_work", "independent peer bound", "one independent product peer", "cell visits", core.ProductWorkLimit(core.MaxProductRawCells), "Each peer meters its own raw product cells, bounded index construction, semantic references, and product operands under min(4*C+16,262160), where C is that peer's raw product-cell count.", checkedRoutes...),
 			limit("scalar.analysis_work", "deterministic scalar analysis", "one scalar CFG function", "work units", check.ScalarAnalysisWorkLimit, "Maximum fixed-point work before scalar analysis refuses to converge.", scalarRoutes...),
 		},
 		Refusals: refusalEntries,
