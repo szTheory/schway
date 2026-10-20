@@ -1,9 +1,9 @@
 ---
-status: testing
+status: diagnosed
 phase: 40-shared-scanstats-and-product-types
 source: [40-VERIFICATION.md]
 started: 2026-10-20T07:32:24.842757+00:00
-updated: 2026-10-20T07:32:24.842757+00:00
+updated: 2026-10-20
 ---
 
 ## Current Test
@@ -14,26 +14,54 @@ expected: |
   Read the four actual CLI samples below. Each should identify the offending
   form/location and make the supported next step understandable, without
   implying an automatic semantic repair.
-awaiting: user response
+awaiting: targeted fixes and a fresh human recheck
 
 ## Tests
 
 ### 1. Developer-facing diagnostic clarity
 expected: The four messages identify the problem and supported next step clearly enough for a developer reviewing generated source.
-result: [pending]
+result: issue
+severity: major
+reported: |
+  for the unknown projection one "record has no field with this name" wiath what name?  also looks like the arrow is pointing up at the equals sign? i'm reading this with 'glow' cli command idk if that's munging things screenshot of what i see: [Image #1]  ... ... for unsupported-constructor ...  no i dont understand the issue is it that 7 is not a U64 or something? might help to show an example of how it should look correctly, or the Count struct/record or whatever to easy cross ref? [Image #2]  i'm not trying to make u totally rework this or make it overly verbose just saying no it's not immediately obvious to me what the issue is ... for hidden-type-import yeah i think that makes sense
+observations: Hidden-type-import was understandable. Missing-fields was not explicitly assessed. Projection naming/location and literal-constructor guidance need correction; no overall pass is inferred.
 
 ## Summary
 
 total: 1
 passed: 0
-issues: 0
-pending: 1
+issues: 1
+pending: 0
 skipped: 0
 blocked: 0
 
 ## Gaps
 
-None reported. The verifier requires human feedback on wording even though the objective DX-25 criteria and all 32 plan truths are verified. This is not a human-readability study claim.
+```yaml
+- gap_id: G-40-1
+  truth: Product diagnostics identify the actual offending field/form and a concise supported correction, with an unambiguous source marker in the review samples.
+  status: failed
+  reason: See the verbatim user report in Test 1; unknown field is unnamed, the wrapped caret looks misplaced, and constructor guidance leaves literal type versus syntax restriction unclear.
+  severity: major
+  test: 1
+  root_cause: Checker discards available field and record names; constructor parser uses a generic hint cropped to 120 columns; glow width 80 independently wraps the long source and marker despite correct compiler spans.
+  artifacts:
+    - path: internal/compiler/check/check.go
+      issue: Unknown projection/constructor field messages omit known names.
+    - path: internal/compiler/check/scalar.go
+      issue: Adjacent unknown constructor field message has the same omission.
+    - path: internal/compiler/syntax/parser.go
+      issue: Non-identifier field value receives generic product guidance instead of the bound-local restriction and a valid example.
+    - path: .planning/phases/40-shared-scanstats-and-product-types/40-UAT.md
+      issue: Original one-line source exceeds glow width 80 and makes the correctly anchored caret look misplaced.
+  missing:
+    - Concise named-field/record guidance with bounded valid-field context.
+    - Specific literal-constructor guidance and a checked bound-local correction, preserving the refusal code and span.
+    - Fresh short multiline CLI samples and width-80 rendering evidence, preserving original raw samples.
+  debug_session: .planning/debug/phase40-product-diagnostics.md
+```
+
+The original samples below are retained as the historical inputs to this feedback. A targeted fix must be demonstrated with actual CLI output and a checked correction; human acceptance is still pending.
 
 ## Actual CLI samples
 
