@@ -96,14 +96,6 @@ func phase40ProductSurfaceIssues(manifest Manifest) []string {
 			issues = append(issues, fmt.Sprintf("limit %s = %+v, want %d", id, got, want))
 		}
 	}
-	for id, phrase := range map[string]string{
-		"product_owner_route": "not admitted",
-	} {
-		entry, found := phase40ProductSurfaceEntry(manifest.Restrictions, id)
-		if !found || !phase40HasSurfaceText(entry.Constraints, phrase) {
-			issues = append(issues, "restriction "+id+" does not state its current refusal")
-		}
-	}
 	unit, ok := phase40ProductSurfaceType(manifest.Types, "unit")
 	if !ok || phase40HasSurfaceText(unit.Contexts, "record") || phase40HasSurfaceText(unit.Constraints, "product result") {
 		issues = append(issues, "Unit overstates a record result or entry context")
@@ -132,7 +124,7 @@ func contains(values []string, expected string) bool {
 func TestPhase40LocalProductSurface(t *testing.T) {
 	children := []string{
 		"complete-construction", "let-projection", "bound-local-return", "arbitrary-field-order", "current-budgets",
-		"product-parameters-refused", "nested-authority-refused", "explicit-type-imports", "owner-product-not-yet-admitted",
+		"product-parameters-refused", "nested-authority-refused", "explicit-type-imports", "owner-product-route",
 		"Unit-entry-absent", "stale-manifest-control", "overstated-form-control",
 	}
 	seen := map[string]bool{}
@@ -145,7 +137,7 @@ func TestPhase40LocalProductSurface(t *testing.T) {
 			seen[child] = true
 			manifest := Current()
 			switch child {
-			case "complete-construction", "let-projection", "bound-local-return", "arbitrary-field-order", "current-budgets", "product-parameters-refused", "nested-authority-refused", "explicit-type-imports", "owner-product-not-yet-admitted", "Unit-entry-absent":
+			case "complete-construction", "let-projection", "bound-local-return", "arbitrary-field-order", "current-budgets", "product-parameters-refused", "nested-authority-refused", "explicit-type-imports", "owner-product-route", "Unit-entry-absent":
 				if issues := phase40ProductSurfaceIssues(manifest); len(issues) != 0 {
 					t.Fatalf("current product surface is inaccurate: %s", strings.Join(issues, "; "))
 				}
@@ -237,5 +229,80 @@ func TestPhase40TypeImportSurface(t *testing.T) {
 	}
 	if len(seen) != len(children) {
 		t.Fatalf("type-import surface subjects=%d seen=%d", len(children), len(seen))
+	}
+}
+
+func phase40ProductOwnerSurfaceIssues(manifest Manifest) []string {
+	var issues []string
+	route, found := phase40ProductSurfaceEntry(manifest.Restrictions, "product_owner_route")
+	if !found {
+		return []string{"product_owner_route is absent"}
+	}
+	for _, text := range []string{"PathToken", "ByteView", "U64", "imported", "projection", "release"} {
+		if !strings.Contains(route.Syntax, text) && !phase40HasSurfaceText(route.Constraints, text) {
+			issues = append(issues, "owner route omits "+text)
+		}
+	}
+	if !contains(route.Contexts, "specialized file-owner route") {
+		issues = append(issues, "owner route context is absent")
+	}
+	if !phase40HasSurfaceText(route.Constraints, "one named U64 projection") || !phase40HasSurfaceText(route.Constraints, "release after the final ByteView read") || !phase40HasSurfaceText(route.Constraints, "current U64 stdout behavior") {
+		issues = append(issues, "owner route does not describe projection, release order and U64 output")
+	}
+	for _, prohibited := range []string{"Unit entry is admitted", "product parameters are admitted", "general owner/scalar interleaving is admitted"} {
+		if phase40HasSurfaceText(route.Constraints, prohibited) || phase40HasSurfaceText(route.Contexts, prohibited) {
+			issues = append(issues, "owner route overstates "+prohibited)
+		}
+	}
+	unit, unitFound := phase40ProductSurfaceType(manifest.Types, "unit")
+	if !unitFound || phase40HasSurfaceText(unit.Contexts, "file-owner product entry") || phase40HasSurfaceText(unit.Constraints, "product result") {
+		issues = append(issues, "Unit entry remains outside the owner route")
+	}
+	return issues
+}
+
+func TestPhase40OwnerRouteSurface(t *testing.T) {
+	children := []string{
+		"valid-route", "ordinary-U64-file-entry", "imported-type-and-function", "projection-before-release", "current-U64-stdout",
+		"Unit-entry-refused", "product-parameter-refused", "interleaving-refused", "stale-route-copy-control", "overstated-route-control",
+	}
+	seen := map[string]bool{}
+	for _, child := range children {
+		child := child
+		t.Run(child, func(t *testing.T) {
+			if seen[child] {
+				t.Fatalf("duplicate owner-route surface subject %q", child)
+			}
+			seen[child] = true
+			manifest := Current()
+			if child == "stale-route-copy-control" {
+				for index := range manifest.Restrictions {
+					if manifest.Restrictions[index].ID == "product_owner_route" {
+						manifest.Restrictions[index].Syntax = "PathToken -> U64 main calls scan and releases"
+					}
+				}
+				if issues := phase40ProductOwnerSurfaceIssues(manifest); len(issues) == 0 {
+					t.Fatal("stale route copy did not invalidate the owner surface")
+				}
+				return
+			}
+			if child == "overstated-route-control" {
+				for index := range manifest.Restrictions {
+					if manifest.Restrictions[index].ID == "product_owner_route" {
+						manifest.Restrictions[index].Constraints = append(manifest.Restrictions[index].Constraints, "Unit entry is admitted.")
+					}
+				}
+				if issues := phase40ProductOwnerSurfaceIssues(manifest); len(issues) == 0 {
+					t.Fatal("overstated Unit entry did not invalidate the owner surface")
+				}
+				return
+			}
+			if issues := phase40ProductOwnerSurfaceIssues(manifest); len(issues) != 0 {
+				t.Fatalf("owner-route surface is inaccurate for %s: %s", child, strings.Join(issues, "; "))
+			}
+		})
+	}
+	if len(seen) != len(children) {
+		t.Fatalf("owner-route surface subjects=%d seen=%d", len(children), len(seen))
 	}
 }
