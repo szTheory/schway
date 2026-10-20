@@ -8,6 +8,13 @@ are recorded below; other test names remain inspected evidence anchors unless
 specified. Hosted M007 results remain historical at their recorded freeze.
 Performance distributions and human readability remain unmeasured.
 
+Phase 40's [context](phases/40-shared-scanstats-and-product-types/40-CONTEXT.md)
+now chooses a nominal `record` surface, complete explicitly labeled U64 local
+snapshots and let-bound field projection, with existing explicit type items.
+This is a future source contract only: products/type imports and the owner-route
+widening remain unimplemented. Source inspection and primary-source comparisons
+produced these choices; no Phase 40 runtime check or readability study occurred.
+
 ## Current demonstrated frontier and next gaps — 2026-10-19
 
 | Capability | Current source boundary | Evidence anchor / limit |

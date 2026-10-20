@@ -42,6 +42,15 @@ one returned multi-field scan result; Unit entries separately earn theirs
 through exact multi-field output. Neither feature is already implemented.
 Keep the old research and receipts unchanged.
 
+Phase 40 discussion selected nominal `record` declarations, explicit complete
+named construction in any field order, U64 local-value snapshots and named
+projection through `let` bindings. Existing explicit type import/export items
+carry the defining-module identity. Bounded independent diagnostics preserve
+the current recovery gate. These are chosen future contracts, not implemented
+capabilities. The [Phase 40 context](phases/40-shared-scanstats-and-product-types/40-CONTEXT.md)
+records the delegated specialist/adversarial synthesis, aggregate-budget
+research obligations, ranked next slices and dormant seed dispositions.
+
 ## Current three recommendations
 
 | User-visible program | Current blocker | Smallest complete slice | Checker / guarantee changes | Evidence / debt | Owner / next action | Observation changing priority |
