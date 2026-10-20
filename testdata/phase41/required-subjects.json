@@ -185,6 +185,75 @@
         "scripts/verify-phase41.sh",
         "testdata/phase41/required-subjects.json"
       ]
+    },
+    "41-01-03": {
+      "packages": [
+        {
+          "package": "./internal/compiler/session",
+          "import_path": "github.com/szTheory/schway/internal/compiler/session",
+          "roots": [
+            {
+              "name": "TestPhase41FixtureLedgerAdmissions",
+              "completed": ["TestPhase41FixtureLedgerAdmissions"]
+            },
+            {
+              "name": "TestPhase41FixtureLedgerControls",
+              "completed": [
+                "TestPhase41FixtureLedgerControls",
+                "TestPhase41FixtureLedgerControls/phase34",
+                "TestPhase41FixtureLedgerControls/phase34/clean",
+                "TestPhase41FixtureLedgerControls/phase34/missing-row",
+                "TestPhase41FixtureLedgerControls/phase34/extra-row",
+                "TestPhase41FixtureLedgerControls/phase34/duplicate-row",
+                "TestPhase41FixtureLedgerControls/phase34/unsorted-row",
+                "TestPhase41FixtureLedgerControls/phase34/unsafe-path",
+                "TestPhase41FixtureLedgerControls/phase34/malformed-hash",
+                "TestPhase41FixtureLedgerControls/phase34/wrong-source-hash",
+                "TestPhase41FixtureLedgerControls/phase34/wrong-predecessor",
+                "TestPhase41FixtureLedgerControls/phase34/blank-reason",
+                "TestPhase41FixtureLedgerControls/phase34/frozen-exemption",
+                "TestPhase41FixtureLedgerControls/phase34/missing-tracked-source",
+                "TestPhase41FixtureLedgerControls/phase34/extra-tracked-source",
+                "TestPhase41FixtureLedgerControls/phase36",
+                "TestPhase41FixtureLedgerControls/phase36/clean",
+                "TestPhase41FixtureLedgerControls/phase36/missing-row",
+                "TestPhase41FixtureLedgerControls/phase36/extra-row",
+                "TestPhase41FixtureLedgerControls/phase36/duplicate-row",
+                "TestPhase41FixtureLedgerControls/phase36/unsorted-row",
+                "TestPhase41FixtureLedgerControls/phase36/unsafe-path",
+                "TestPhase41FixtureLedgerControls/phase36/malformed-hash",
+                "TestPhase41FixtureLedgerControls/phase36/wrong-source-hash",
+                "TestPhase41FixtureLedgerControls/phase36/wrong-predecessor",
+                "TestPhase41FixtureLedgerControls/phase36/blank-reason",
+                "TestPhase41FixtureLedgerControls/phase36/frozen-exemption",
+                "TestPhase41FixtureLedgerControls/phase36/missing-tracked-source",
+                "TestPhase41FixtureLedgerControls/phase36/extra-tracked-source"
+              ]
+            },
+            {
+              "name": "TestPhase40SharedScanSourceIdentity",
+              "completed": [
+                "TestPhase40SharedScanSourceIdentity",
+                "TestPhase40SharedScanSourceIdentity/entry-imports-and-projects-product-directly",
+                "TestPhase40SharedScanSourceIdentity/compatibility-helper-only-delegates",
+                "TestPhase40SharedScanSourceIdentity/single-scalar-loop-then-complete-product",
+                "TestPhase40SharedScanSourceIdentity/wc-direct-unit-entry"
+              ]
+            }
+          ]
+        }
+      ],
+      "source_files": [
+        "examples/longest_line/wc.schway",
+        "testdata/phase41/new-fixture-ledger.json",
+        "internal/compiler/session/session_phase41_fixture_ledger_test.go",
+        "internal/compiler/session/session_phase34_prechange_test.go",
+        "internal/compiler/session/session_phase36_prechange_test.go",
+        "internal/compiler/session/session_phase40_fixture_ledger_test.go",
+        "internal/compiler/session/session_phase40_product_test.go",
+        "scripts/verify-phase41.sh",
+        "testdata/phase41/required-subjects.json"
+      ]
     }
   }
 }

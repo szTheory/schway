@@ -129,6 +129,20 @@ type phase36Phase40LedgerRow struct {
 	PhaseOwner       string  `json:"phase_owner"`
 }
 
+type phase36Phase41FixtureLedger struct {
+	Schema  string                     `json:"schema"`
+	Entries []phase36Phase41FixtureRow `json:"entries"`
+}
+
+type phase36Phase41FixtureRow struct {
+	Path             string  `json:"path"`
+	PredecessorState string  `json:"predecessor_state"`
+	PredecessorSHA   *string `json:"predecessor_sha256"`
+	SourceSHA        string  `json:"source_sha256"`
+	Reason           string  `json:"reason"`
+	PhaseOwner       string  `json:"phase_owner"`
+}
+
 var phase40ExpectedSourceHashes = map[string]string{
 	"examples/longest_line/lib/longest_line.schway": "sha256:524eaf01d8bc2f4e7e0c48c530d5768b727b8d9af4e2f325d97bf3c39e12f0f4",
 	"examples/longest_line/lib/scan.schway":         "sha256:b5efd71d8c5bd7aca4be70c1257cedd7afe192089c030cc5763fd5334040ea4b",
@@ -140,6 +154,10 @@ var phase40ExpectedSourcePaths = []string{
 	"examples/longest_line/lib/scan.schway",
 	"examples/longest_line/longest_line.schway",
 }
+
+var phase41ExpectedSourcePaths = []string{"examples/longest_line/wc.schway"}
+
+const phase41ExpectedSourceSHA = "sha256:ff6210b05ceaaaef22ee68546327428c5b6c1a75a033576682151e2c85c86722"
 
 // Phase40's new `record` keyword changes the parser's closed declaration
 // expectation on exactly these frozen invalid-input fixtures. Their source
@@ -459,6 +477,18 @@ func phase36TrackedSources(t *testing.T) []string {
 }
 
 func phase36InventoryProblems(corpus phase36PreChangeCorpus, ledger phase36FixtureLedger, phase37 phase36Phase37FixtureLedger, phase39 phase36Phase39FixtureLedger, tracked []string) []string {
+	raw, err := os.ReadFile(testsupport.ProjectPath("testdata", "phase41", "new-fixture-ledger.json"))
+	if err != nil {
+		return []string{"read Phase41 successor ledger: " + err.Error()}
+	}
+	var phase41 phase36Phase41FixtureLedger
+	if err := json.Unmarshal(raw, &phase41); err != nil {
+		return []string{"decode Phase41 successor ledger: " + err.Error()}
+	}
+	return phase36InventoryProblemsWithPhase41(corpus, ledger, phase37, phase39, tracked, phase41)
+}
+
+func phase36InventoryProblemsWithPhase41(corpus phase36PreChangeCorpus, ledger phase36FixtureLedger, phase37 phase36Phase37FixtureLedger, phase39 phase36Phase39FixtureLedger, tracked []string, phase41 phase36Phase41FixtureLedger) []string {
 	var problems []string
 	if ledger.Schema != phase36LedgerSchema {
 		problems = append(problems, fmt.Sprintf("fixture ledger schema is %q, want %q", ledger.Schema, phase36LedgerSchema))
@@ -629,10 +659,13 @@ func phase36InventoryProblems(corpus phase36PreChangeCorpus, ledger phase36Fixtu
 		if err := json.Unmarshal(phase40Raw, &phase40); err != nil {
 			problems = append(problems, "decode Phase40 source successor ledger: "+err.Error())
 		} else {
-			problems = append(problems, phase36Phase40SuccessorProblems(phase40, priorAllowed, tracked)...)
+			problems = append(problems, phase36Phase40SuccessorProblems(phase40, priorAllowed, tracked, phase41)...)
 		}
 	}
 	for _, path := range phase40ExpectedSourcePaths {
+		allowed[path] = true
+	}
+	for _, path := range phase41ExpectedSourcePaths {
 		allowed[path] = true
 	}
 	if !sort.StringsAreSorted(tracked) || phase36HasDuplicates(tracked) {
@@ -658,7 +691,7 @@ func phase36InventoryProblems(corpus phase36PreChangeCorpus, ledger phase36Fixtu
 // phase36Phase40SuccessorProblems is Phase36's independent derivation of the
 // Phase40 source successor admission. It intentionally consumes only the
 // inert JSON row shape and re-derives its own closed path/hash/history policy.
-func phase36Phase40SuccessorProblems(ledger phase36Phase40FixtureLedger, priorAllowed map[string]bool, tracked []string) []string {
+func phase36Phase40SuccessorProblems(ledger phase36Phase40FixtureLedger, priorAllowed map[string]bool, tracked []string, phase41 phase36Phase41FixtureLedger) []string {
 	type predecessor struct{ state, hash string }
 	wantPredecessors := map[string]predecessor{
 		"examples/longest_line/lib/longest_line.schway": {"replaced", "sha256:c33a513118059536de381cba200600ff496e4c47c855f67aeab46024e017ebb0"},
@@ -734,6 +767,14 @@ func phase36Phase40SuccessorProblems(ledger phase36Phase40FixtureLedger, priorAl
 	for _, path := range phase40ExpectedSourcePaths {
 		allowedTracked[path] = true
 	}
+	phase41Prior := make(map[string]bool, len(allowedTracked))
+	for path := range allowedTracked {
+		phase41Prior[path] = true
+	}
+	findings = append(findings, phase36Phase41SuccessorProblems(phase41, phase41Prior, tracked)...)
+	for _, path := range phase41ExpectedSourcePaths {
+		allowedTracked[path] = true
+	}
 	if !sort.StringsAreSorted(tracked) || phase36HasDuplicates(tracked) {
 		findings = append(findings, "Phase40 tracked source list must be sorted and unique")
 	}
@@ -749,14 +790,84 @@ func phase36Phase40SuccessorProblems(ledger phase36Phase40FixtureLedger, priorAl
 			findings = append(findings, path+": frozen or ledgered source is missing from tracked inventory")
 		}
 	}
+	for _, path := range phase41ExpectedSourcePaths {
+		if !trackedSet[path] {
+			findings = append(findings, path+": Phase41 ledgered source is missing from tracked inventory")
+		}
+	}
+	return findings
+}
+
+func phase36Phase41SuccessorProblems(ledger phase36Phase41FixtureLedger, prior map[string]bool, tracked []string) []string {
+	var findings []string
+	if ledger.Schema != "phase41.new-fixture-ledger/1" {
+		findings = append(findings, "Phase41 successor ledger schema is not recognized")
+	}
+	paths := make([]string, 0, len(ledger.Entries))
+	seen := make(map[string]bool, len(ledger.Entries))
+	for _, row := range ledger.Entries {
+		paths = append(paths, row.Path)
+		cleanPath := filepath.Clean(filepath.FromSlash(row.Path))
+		if prior[row.Path] {
+			findings = append(findings, row.Path+": old frozen source cannot be exempted by Phase41")
+		}
+		if row.Path == "" || filepath.IsAbs(cleanPath) || cleanPath == ".." || strings.HasPrefix(cleanPath, ".."+string(filepath.Separator)) || filepath.ToSlash(cleanPath) != row.Path || !phase36ContainsString(phase41ExpectedSourcePaths, row.Path) {
+			findings = append(findings, row.Path+": unsafe Phase41 successor path")
+			continue
+		}
+		if seen[row.Path] {
+			findings = append(findings, row.Path+": duplicate Phase41 successor row")
+		}
+		seen[row.Path] = true
+		if row.PredecessorState != "new" {
+			findings = append(findings, row.Path+": Phase41 predecessor state must be new")
+		}
+		if row.PredecessorSHA != nil {
+			findings = append(findings, row.Path+": new Phase41 path must explicitly have no predecessor hash")
+		}
+		digest := strings.TrimPrefix(row.SourceSHA, "sha256:")
+		if len(digest) != 64 || strings.ToLower(digest) != digest || strings.Trim(digest, "0123456789abcdef") != "" {
+			findings = append(findings, row.Path+": Phase41 source hash is malformed")
+		} else if row.SourceSHA != phase41ExpectedSourceSHA {
+			findings = append(findings, row.Path+": Phase41 source hash does not match the pinned source")
+		}
+		if strings.TrimSpace(row.Reason) == "" {
+			findings = append(findings, row.Path+": Phase41 source row needs a nonblank reason")
+		}
+		if row.PhaseOwner != "41-01" {
+			findings = append(findings, row.Path+": Phase41 source row has an unexpected owner")
+		}
+		content, err := os.ReadFile(testsupport.ProjectPath(filepath.FromSlash(row.Path)))
+		if err != nil {
+			findings = append(findings, row.Path+": current Phase41 source cannot be read")
+		} else if phase36Digest(content) != row.SourceSHA {
+			findings = append(findings, row.Path+": Phase41 ledger hash does not match current source")
+		}
+	}
+	if !sort.StringsAreSorted(paths) || phase36HasDuplicates(paths) {
+		findings = append(findings, "Phase41 source paths must be sorted and unique")
+	}
+	if !phase36EqualStrings(paths, phase41ExpectedSourcePaths) {
+		findings = append(findings, "Phase41 ledger must contain exactly the wc source path")
+	}
+	trackedSet := make(map[string]bool, len(tracked))
+	for _, path := range tracked {
+		trackedSet[path] = true
+	}
+	for _, path := range phase41ExpectedSourcePaths {
+		if !trackedSet[path] {
+			findings = append(findings, path+": Phase41 ledgered source is missing from tracked inventory")
+		}
+	}
 	return findings
 }
 
 func TestPhase40FixtureLedgerAdmissions(t *testing.T) {
 	ledger := phase36LoadPhase40FixtureLedger(t)
+	phase41 := phase36LoadPhase41FixtureLedger(t)
 	prior, tracked := phase36Phase40Inputs(t)
 	snapshot := phase36Phase40HistoricalSnapshot(t)
-	if findings := phase36Phase40SuccessorProblems(ledger, prior, tracked); len(findings) != 0 {
+	if findings := phase36Phase40SuccessorProblems(ledger, prior, tracked, phase41); len(findings) != 0 {
 		t.Fatalf("independent Phase36 successor consumer rejected exact Phase40 ledger: %s", strings.Join(findings, "; "))
 	}
 	phase36Phase40AssertHistoricalSnapshot(t, snapshot)
@@ -764,9 +875,10 @@ func TestPhase40FixtureLedgerAdmissions(t *testing.T) {
 
 func TestPhase40FixtureLedgerControls(t *testing.T) {
 	ledger := phase36LoadPhase40FixtureLedger(t)
+	phase41 := phase36LoadPhase41FixtureLedger(t)
 	prior, tracked := phase36Phase40Inputs(t)
 	snapshot := phase36Phase40HistoricalSnapshot(t)
-	if findings := phase36Phase40SuccessorProblems(ledger, prior, tracked); len(findings) != 0 {
+	if findings := phase36Phase40SuccessorProblems(ledger, prior, tracked, phase41); len(findings) != 0 {
 		t.Fatalf("Phase36 faithful baseline must pass before controls: %v", findings)
 	}
 	controls := []struct {
@@ -819,17 +931,17 @@ func TestPhase40FixtureLedgerControls(t *testing.T) {
 	for _, control := range controls {
 		control := control
 		t.Run("phase36/"+control.name, func(t *testing.T) {
-			if clean := phase36Phase40SuccessorProblems(ledger, prior, tracked); len(clean) != 0 {
+			if clean := phase36Phase40SuccessorProblems(ledger, prior, tracked, phase41); len(clean) != 0 {
 				t.Fatalf("Phase36 baseline before %s: %v", control.name, clean)
 			}
 			mutant := phase36ClonePhase40Ledger(ledger)
 			mutatedTracked := append([]string(nil), tracked...)
 			control.mutate(&mutant, &mutatedTracked, prior)
-			findings := phase36Phase40SuccessorProblems(mutant, prior, mutatedTracked)
+			findings := phase36Phase40SuccessorProblems(mutant, prior, mutatedTracked, phase41)
 			if !strings.Contains(strings.Join(findings, "; "), control.want) {
 				t.Fatalf("Phase36 control %s did not reach %q: %v", control.name, control.want, findings)
 			}
-			if clean := phase36Phase40SuccessorProblems(ledger, prior, tracked); len(clean) != 0 {
+			if clean := phase36Phase40SuccessorProblems(ledger, prior, tracked, phase41); len(clean) != 0 {
 				t.Fatalf("Phase36 baseline after %s: %v", control.name, clean)
 			}
 			phase36Phase40AssertHistoricalSnapshot(t, snapshot)
@@ -882,6 +994,7 @@ func phase36Phase40HistoricalSnapshot(t *testing.T) map[string][]byte {
 		testsupport.ProjectPath("testdata", "phase36", "new-fixture-ledger.json"),
 		testsupport.ProjectPath("testdata", "phase37", "new-fixture-ledger.json"),
 		testsupport.ProjectPath("testdata", "phase39", "new-fixture-ledger.json"),
+		testsupport.ProjectPath("testdata", "phase40", "new-fixture-ledger.json"),
 	}
 	snapshot := make(map[string][]byte, len(paths))
 	for _, path := range paths {
@@ -1161,6 +1274,45 @@ func phase36LoadPhase40FixtureLedger(t *testing.T) phase36Phase40FixtureLedger {
 		t.Fatalf("decode Phase40 source successor ledger: %v", err)
 	}
 	return ledger
+}
+
+func phase36LoadPhase41FixtureLedger(t *testing.T) phase36Phase41FixtureLedger {
+	t.Helper()
+	raw, err := os.ReadFile(testsupport.ProjectPath("testdata", "phase41", "new-fixture-ledger.json"))
+	if err != nil {
+		t.Fatalf("read Phase41 source successor ledger: %v", err)
+	}
+	var ledger phase36Phase41FixtureLedger
+	if err := json.Unmarshal(raw, &ledger); err != nil {
+		t.Fatalf("decode Phase41 source successor ledger: %v", err)
+	}
+	return ledger
+}
+
+// Phase41InventoryProblemsForTest lets the external session tests exercise
+// this independently-authored current-source census with an in-memory
+// mutation of the successor ledger.
+func Phase41InventoryProblemsForTest(t *testing.T, raw []byte, tracked []string) []string {
+	t.Helper()
+	var phase41 phase36Phase41FixtureLedger
+	if err := json.Unmarshal(raw, &phase41); err != nil {
+		return []string{"decode Phase41 successor ledger: " + err.Error()}
+	}
+	return phase36InventoryProblemsWithPhase41(
+		phase36LoadPreChangeCorpus(t),
+		phase36LoadFixtureLedger(t),
+		phase36LoadPhase37FixtureLedger(t),
+		phase36LoadPhase39FixtureLedger(t),
+		tracked,
+		phase41,
+	)
+}
+
+// Phase41TrackedSourcesForTest returns the internal census's current tracked
+// source set to its external Phase41 control table.
+func Phase41TrackedSourcesForTest(t *testing.T) []string {
+	t.Helper()
+	return phase36TrackedSources(t)
 }
 
 func phase36AdmissionResult(diagnostics []diagnostic.Diagnostic, err error) phase36Admission {

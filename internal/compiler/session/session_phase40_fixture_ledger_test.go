@@ -31,7 +31,7 @@ type phase40SuccessorRow struct {
 func TestPhase40FixtureLedgerAdmissions(t *testing.T) {
 	snapshot := phase34Phase40HistoricalSnapshot(t)
 	inputs := phase34Phase40Inputs(t)
-	if problems := phase34Phase40AdmissionProblems(inputs.ledger, inputs.frozen, inputs.additions, inputs.prior); len(problems) != 0 {
+	if problems := phase34Phase40AdmissionProblems(inputs.ledger, inputs.frozen, inputs.additions, inputs.prior, inputs.phase41); len(problems) != 0 {
 		t.Fatalf("independent Phase34 successor consumer rejected the exact Phase40 ledger: %s", strings.Join(problems, "; "))
 	}
 	phase34Phase40AssertHistoricalSnapshot(t, snapshot)
@@ -40,7 +40,7 @@ func TestPhase40FixtureLedgerAdmissions(t *testing.T) {
 func TestPhase40FixtureLedgerControls(t *testing.T) {
 	snapshot := phase34Phase40HistoricalSnapshot(t)
 	inputs := phase34Phase40Inputs(t)
-	if clean := phase34Phase40AdmissionProblems(inputs.ledger, inputs.frozen, inputs.additions, inputs.prior); len(clean) != 0 {
+	if clean := phase34Phase40AdmissionProblems(inputs.ledger, inputs.frozen, inputs.additions, inputs.prior, inputs.phase41); len(clean) != 0 {
 		t.Fatalf("Phase34 baseline must pass before controls: %v", clean)
 	}
 	controls := []struct {
@@ -80,17 +80,17 @@ func TestPhase40FixtureLedgerControls(t *testing.T) {
 	for _, control := range controls {
 		control := control
 		t.Run("phase34/"+control.name, func(t *testing.T) {
-			if clean := phase34Phase40AdmissionProblems(inputs.ledger, inputs.frozen, inputs.additions, inputs.prior); len(clean) != 0 {
+			if clean := phase34Phase40AdmissionProblems(inputs.ledger, inputs.frozen, inputs.additions, inputs.prior, inputs.phase41); len(clean) != 0 {
 				t.Fatalf("Phase34 baseline before %s: %v", control.name, clean)
 			}
 			mutant := phase34CloneSuccessorLedger(inputs.ledger)
 			tracked := append([]string(nil), inputs.additions...)
 			control.mutate(&mutant, &tracked, inputs.frozen)
-			problems := phase34Phase40AdmissionProblems(mutant, inputs.frozen, tracked, inputs.prior)
+			problems := phase34Phase40AdmissionProblems(mutant, inputs.frozen, tracked, inputs.prior, inputs.phase41)
 			if !strings.Contains(strings.Join(problems, "; "), control.want) {
 				t.Fatalf("Phase34 control %s did not reach %q: %v", control.name, control.want, problems)
 			}
-			if clean := phase34Phase40AdmissionProblems(inputs.ledger, inputs.frozen, inputs.additions, inputs.prior); len(clean) != 0 {
+			if clean := phase34Phase40AdmissionProblems(inputs.ledger, inputs.frozen, inputs.additions, inputs.prior, inputs.phase41); len(clean) != 0 {
 				t.Fatalf("Phase34 baseline after %s: %v", control.name, clean)
 			}
 			phase34Phase40AssertHistoricalSnapshot(t, snapshot)
@@ -100,6 +100,7 @@ func TestPhase40FixtureLedgerControls(t *testing.T) {
 
 type phase34Phase40AdmissionInput struct {
 	ledger    phase40SuccessorLedger
+	phase41   phase34Phase41FixtureLedger
 	frozen    []string
 	additions []string
 	prior     []string
@@ -123,13 +124,14 @@ func phase34Phase40Inputs(t *testing.T) phase34Phase40AdmissionInput {
 		}
 	}
 	ledger := phase34ReadSuccessorLedger(t)
+	phase41 := phase34LoadPhase41FixtureLedger(t)
 	prior := make([]string, 0, len(additions)-len(phase34Phase40Paths))
 	for _, path := range additions {
-		if !phase34Contains(phase34Phase40Paths, path) {
+		if !phase34Contains(phase34Phase40Paths, path) && !phase34Contains(phase34Phase41Paths, path) {
 			prior = append(prior, path)
 		}
 	}
-	return phase34Phase40AdmissionInput{ledger: ledger, frozen: frozen, additions: additions, prior: prior}
+	return phase34Phase40AdmissionInput{ledger: ledger, phase41: phase41, frozen: frozen, additions: additions, prior: prior}
 }
 
 func phase34ReadSuccessorLedger(t *testing.T) phase40SuccessorLedger {
@@ -173,7 +175,7 @@ func phase34ValidPhase40Hash(value string) bool {
 	return strings.Trim(value[len("sha256:"):], "0123456789abcdef") == ""
 }
 
-func phase34Phase40AdmissionProblems(ledger phase40SuccessorLedger, frozen, tracked, prior []string) []string {
+func phase34Phase40AdmissionProblems(ledger phase40SuccessorLedger, frozen, tracked, prior []string, phase41 phase34Phase41FixtureLedger) []string {
 	type pinned struct{ state, predecessor, successor string }
 	want := map[string]pinned{
 		"examples/longest_line/lib/longest_line.schway": {"replaced", "sha256:c33a513118059536de381cba200600ff496e4c47c855f67aeab46024e017ebb0", "sha256:524eaf01d8bc2f4e7e0c48c530d5768b727b8d9af4e2f325d97bf3c39e12f0f4"},
@@ -238,6 +240,8 @@ func phase34Phase40AdmissionProblems(ledger phase40SuccessorLedger, frozen, trac
 	allowed := make([]string, 0, len(prior)+len(phase34Phase40Paths))
 	allowed = append(allowed, prior...)
 	allowed = append(allowed, phase34Phase40Paths...)
+	problems = append(problems, phase34Phase41SuccessorProblems(phase41, frozen, allowed, tracked)...)
+	allowed = append(allowed, phase34Phase41Paths...)
 	for _, path := range tracked {
 		if !phase34Contains(allowed, path) {
 			problems = append(problems, path+": tracked source is neither frozen nor explicitly ledgered")
@@ -259,6 +263,7 @@ func phase34Phase40HistoricalSnapshot(t *testing.T) map[string][]byte {
 		testsupport.ProjectPath("testdata", "phase36", "new-fixture-ledger.json"),
 		testsupport.ProjectPath("testdata", "phase37", "new-fixture-ledger.json"),
 		testsupport.ProjectPath("testdata", "phase39", "new-fixture-ledger.json"),
+		testsupport.ProjectPath("testdata", "phase40", "new-fixture-ledger.json"),
 	}
 	snapshot := make(map[string][]byte, len(paths))
 	for _, path := range paths {

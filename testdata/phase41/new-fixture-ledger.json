@@ -1,0 +1,13 @@
+{
+  "schema": "phase41.new-fixture-ledger/1",
+  "entries": [
+    {
+      "path": "examples/longest_line/wc.schway",
+      "predecessor_state": "new",
+      "predecessor_sha256": null,
+      "source_sha256": "sha256:ff6210b05ceaaaef22ee68546327428c5b6c1a75a033576682151e2c85c86722",
+      "reason": "Phase41 adds the public wc sibling that reuses lib.scan and writes its three U64 metrics explicitly.",
+      "phase_owner": "41-01"
+    }
+  ]
+}

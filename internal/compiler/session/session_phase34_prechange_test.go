@@ -217,6 +217,20 @@ type phase34Phase39FixtureLedger struct {
 	Entries []phase34NewFixtureRow `json:"entries"`
 }
 
+type phase34Phase41FixtureLedger struct {
+	Schema  string                     `json:"schema"`
+	Entries []phase34Phase41FixtureRow `json:"entries"`
+}
+
+type phase34Phase41FixtureRow struct {
+	Path             string  `json:"path"`
+	PredecessorState string  `json:"predecessor_state"`
+	PredecessorSHA   *string `json:"predecessor_sha256"`
+	SourceSHA        string  `json:"source_sha256"`
+	Reason           string  `json:"reason"`
+	PhaseOwner       string  `json:"phase_owner"`
+}
+
 var phase34Phase39ExpectedLedger = map[string]string{
 	"examples/longest_line/lib/longest_line.schway": "sha256:c33a513118059536de381cba200600ff496e4c47c855f67aeab46024e017ebb0",
 	"examples/longest_line/longest_line.schway":     "sha256:a21dbbb86de1449f64945ec1a669e5a5e19a62e9bc4ce4ebbce62e4634e9c856",
@@ -226,6 +240,10 @@ var phase34Phase39ExpectedLedgerPaths = []string{
 	"examples/longest_line/lib/longest_line.schway",
 	"examples/longest_line/longest_line.schway",
 }
+
+var phase34Phase41Paths = []string{"examples/longest_line/wc.schway"}
+
+const phase34Phase41ExpectedSourceSHA = "sha256:ff6210b05ceaaaef22ee68546327428c5b6c1a75a033576682151e2c85c86722"
 
 func phase34LoadNewFixtureLedger(t *testing.T) phase34NewFixtureLedger {
 	t.Helper()
@@ -266,7 +284,32 @@ func phase34LoadPhase39FixtureLedger(t *testing.T) phase34Phase39FixtureLedger {
 	return ledger
 }
 
+func phase34LoadPhase41FixtureLedger(t *testing.T) phase34Phase41FixtureLedger {
+	t.Helper()
+	raw, err := os.ReadFile(testsupport.ProjectPath("testdata", "phase41", "new-fixture-ledger.json"))
+	if err != nil {
+		t.Fatalf("read Phase41 fixture ledger: %v", err)
+	}
+	var ledger phase34Phase41FixtureLedger
+	if err := json.Unmarshal(raw, &ledger); err != nil {
+		t.Fatalf("decode Phase41 fixture ledger: %v", err)
+	}
+	return ledger
+}
+
 func phase34AdditionProblems(frozen []string, ledger phase34NewFixtureLedger, phase37 phase34Phase37FixtureLedger, phase39 phase34Phase39FixtureLedger, additions []string) []string {
+	phase41Raw, err := os.ReadFile(testsupport.ProjectPath("testdata", "phase41", "new-fixture-ledger.json"))
+	if err != nil {
+		return []string{"read Phase41 source successor ledger: " + err.Error()}
+	}
+	var phase41 phase34Phase41FixtureLedger
+	if err := json.Unmarshal(phase41Raw, &phase41); err != nil {
+		return []string{"decode Phase41 source successor ledger: " + err.Error()}
+	}
+	return phase34AdditionProblemsWithPhase41(frozen, ledger, phase37, phase39, additions, phase41)
+}
+
+func phase34AdditionProblemsWithPhase41(frozen []string, ledger phase34NewFixtureLedger, phase37 phase34Phase37FixtureLedger, phase39 phase34Phase39FixtureLedger, additions []string, phase41 phase34Phase41FixtureLedger) []string {
 	want := []string{
 		"examples/helper_calls/crc_step.schway",
 		"examples/helper_calls/importer.schway",
@@ -403,9 +446,10 @@ func phase34AdditionProblems(frozen []string, ledger phase34NewFixtureLedger, ph
 		if err := json.Unmarshal(phase40Raw, &phase40); err != nil {
 			problems = append(problems, "decode Phase40 source successor ledger: "+err.Error())
 		} else {
-			problems = append(problems, phase34Phase40AdmissionProblems(phase40, frozen, additions, allowed)...)
+			problems = append(problems, phase34Phase40AdmissionProblems(phase40, frozen, additions, allowed, phase41)...)
 		}
 		allowed = append(allowed, phase34Phase40Paths...)
+		allowed = append(allowed, phase34Phase41Paths...)
 	}
 	for _, path := range additions {
 		if !phase34Contains(allowed, path) {
@@ -418,6 +462,75 @@ func phase34AdditionProblems(frozen []string, ledger phase34NewFixtureLedger, ph
 		}
 	}
 	return problems
+}
+
+func phase34Phase41SuccessorProblems(ledger phase34Phase41FixtureLedger, frozen, prior, tracked []string) []string {
+	var problems []string
+	if ledger.Schema != "phase41.new-fixture-ledger/1" {
+		problems = append(problems, "Phase41 successor ledger schema changed")
+	}
+	paths := make([]string, 0, len(ledger.Entries))
+	seen := make(map[string]bool, len(ledger.Entries))
+	for _, row := range ledger.Entries {
+		paths = append(paths, row.Path)
+		clean := filepath.Clean(filepath.FromSlash(row.Path))
+		if phase34Contains(frozen, row.Path) {
+			problems = append(problems, row.Path+": old frozen source cannot be exempted by Phase41")
+		}
+		if phase34Contains(prior, row.Path) {
+			problems = append(problems, row.Path+": previously admitted source cannot be restated by Phase41")
+		}
+		if row.Path == "" || filepath.IsAbs(clean) || clean == ".." || strings.HasPrefix(clean, ".."+string(filepath.Separator)) || filepath.ToSlash(clean) != row.Path || !phase34Contains(phase34Phase41Paths, row.Path) {
+			problems = append(problems, row.Path+": unsafe Phase41 successor path")
+			continue
+		}
+		if seen[row.Path] {
+			problems = append(problems, row.Path+": duplicate Phase41 successor path")
+		}
+		seen[row.Path] = true
+		if row.PredecessorState != "new" {
+			problems = append(problems, row.Path+": Phase41 predecessor state must be new")
+		}
+		if row.PredecessorSHA != nil {
+			problems = append(problems, row.Path+": new Phase41 source must have a null predecessor hash")
+		}
+		if !phase34ValidPhase41Hash(row.SourceSHA) {
+			problems = append(problems, row.Path+": Phase41 source hash is malformed")
+		} else if row.SourceSHA != phase34Phase41ExpectedSourceSHA {
+			problems = append(problems, row.Path+": Phase41 source hash differs from its pinned addition")
+		}
+		if strings.TrimSpace(row.Reason) == "" {
+			problems = append(problems, row.Path+": Phase41 ledger requires a nonblank reason")
+		}
+		if row.PhaseOwner != "41-01" {
+			problems = append(problems, row.Path+": Phase41 ledger owner differs from 41-01")
+		}
+		source, err := os.ReadFile(testsupport.ProjectPath(filepath.FromSlash(row.Path)))
+		if err != nil {
+			problems = append(problems, row.Path+": Phase41 current source is missing")
+		} else if fmt.Sprintf("sha256:%x", sha256.Sum256(source)) != row.SourceSHA {
+			problems = append(problems, row.Path+": Phase41 source hash differs from the working tree")
+		}
+	}
+	if !sort.StringsAreSorted(paths) || phase34DuplicateStrings(paths) {
+		problems = append(problems, "Phase41 successor paths must be sorted and unique")
+	}
+	if !equalStrings(paths, phase34Phase41Paths) {
+		problems = append(problems, "Phase41 ledger must contain exactly the wc source path")
+	}
+	for _, path := range phase34Phase41Paths {
+		if !phase34Contains(tracked, path) {
+			problems = append(problems, path+": Phase41 ledgered source is missing from tracked inventory")
+		}
+	}
+	return problems
+}
+
+func phase34ValidPhase41Hash(value string) bool {
+	if len(value) != len("sha256:")+64 || !strings.HasPrefix(value, "sha256:") {
+		return false
+	}
+	return strings.Trim(value[len("sha256:"):], "0123456789abcdef") == ""
 }
 
 func phase34DuplicateStrings(paths []string) bool {

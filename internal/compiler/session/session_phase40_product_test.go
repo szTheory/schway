@@ -965,6 +965,7 @@ func TestPhase40SharedScanSourceIdentity(t *testing.T) {
 		"examples/longest_line/lib/longest_line.schway",
 		"examples/longest_line/lib/scan.schway",
 		"examples/longest_line/longest_line.schway",
+		"examples/longest_line/wc.schway",
 	}
 	if len(tracked) != len(want) {
 		t.Fatalf("tracked longest_line source closure = %v, want exactly %v", tracked, want)
@@ -987,6 +988,7 @@ func TestPhase40SharedScanSourceIdentity(t *testing.T) {
 	entry := read("examples", "longest_line", "longest_line.schway")
 	helper := read("examples", "longest_line", "lib", "longest_line.schway")
 	scan := read("examples", "longest_line", "lib", "scan.schway")
+	wc := read("examples", "longest_line", "wc.schway")
 
 	t.Run("entry-imports-and-projects-product-directly", func(t *testing.T) {
 		for _, fragment := range []string{
@@ -1053,6 +1055,30 @@ func TestPhase40SharedScanSourceIdentity(t *testing.T) {
 				continue
 			}
 			previous += at + len(field)
+		}
+	})
+	t.Run("wc-direct-unit-entry", func(t *testing.T) {
+		for _, fragment := range []string{
+			"import lib.scan {\n  type ScanStats\n  fn scan\n}",
+			"fn main(path: PathToken) -> Unit {",
+			"let stats = scan(view)",
+			"let lines = stats.lines",
+			"let words = stats.words",
+			"let bytes = stats.bytes",
+			"write_u64(lines)",
+			"write_u64(words)",
+			"write_u64(bytes)",
+			"write_newline()",
+		} {
+			if !strings.Contains(wc, fragment) {
+				t.Errorf("wc entry omits explicit shared-scan/output fragment %q", fragment)
+			}
+		}
+		if strings.Contains(wc, "schway_file_bytes_release(owner)") {
+			t.Fatal("wc source manually releases the adapter-owned file handle")
+		}
+		if strings.Count(wc, "write_text(\" \"") != 2 {
+			t.Fatal("wc source must emit exactly two explicit single-space separators")
 		}
 	})
 }
