@@ -246,3 +246,24 @@ The protected project config and all five research-cache files still match the p
 ### Closure self-check — PASSED
 
 Both closure documents and all four raw JSON logs exist. All 14 listed RED/fix evidence commits are ancestors of `84bdf4b9`.
+
+## Re-audit correction evidence — 2026-10-20 (additive; parent review pending)
+
+The linked T40-02/T40-07/T40-15 corrections are committed within Plan40-04. This appendix does not add a plan, change plan counts, self-close `40-SECURITY.md`, or promote validation.
+
+| Commit | Purpose |
+| --- | --- |
+| `5eafc84e` | Classified RED controls for exact/+1 OpCall result raw cells, import fanout, and the actual cgen sizing loop. |
+| `efc9e4f0` | Per-peer product-result fact resolution, charged import-unit visits, and cgen serialization-count carry-forward. |
+| `23b3bb73` | Logged actual raw-cell, fanout, reservation, and sizing observations from owning tests. |
+| `bb2db481` | Asserted many-unused-product work against the fixture's actual `4*C+16` limit. |
+
+Before the fix, each exact raw-call fixture was undercounted at `65535`. Twenty-four additional one-field imported declarations measured `144` instead of `168` local visits in cgen, interp, originvalidate, and pathoracle; the full C entry delta was `264` instead of `288`. The actual duplicate cgen sizing loop ran 42 times. After the fix, all five raw boundaries measured `65536` exact cells. Core's clone witness is true at exact and false at plus one; cgen/interp/origin/path observed `65539` exact-path visits and zero for plus-one pre-index refusal. Each local import meter now records a `168` delta for 24 imports, and cgen's full entry records `288`. Exact/one-short owning reservations observed cgen `323/322`, interp `244/243`, origin `183/182`, and path `188/187`, with the one-short call refused. Cgen's 42-product case measured 340 visits and zero sizing-header visits; its 85-cell fixture has the unchanged `4*C+16=356` bound. No limit or manifest claim changed.
+
+Fresh JSON runs asserted package-root and per-root name inventories separately: 51 Phase40 tests across cgen (13), corevalidate (10), interp (10), originvalidate (9), and pathoracle (9), plus eight selected session scanner/schema tests. All selected roots passed with no skips. Raw logs are `/tmp/schway40-reaudit-measurements.jsonl`, `/tmp/schway40-reaudit-consumers.jsonl`, and `/tmp/schway40-reaudit-session.jsonl`; exact commands and the RED excerpts are in the additive re-audit section of `40-QUALITY-FIX.md`.
+
+Protected config and five research-cache hashes matched `/tmp/schway40-protected.json`. Pre-existing protected/user-dirty files remained unstaged; no state, roadmap, or requirement updates were made. The implementation evidence is returned for independent parent re-audit, with the final security disposition pending.
+
+### Re-audit correction self-check — PASSED
+
+Both closure documents and all three passing JSON logs exist. Commits `5eafc84e`, `efc9e4f0`, `23b3bb73`, and `bb2db481` are ancestors of the current branch head; protected config and research-cache hashes still match the recorded baseline.

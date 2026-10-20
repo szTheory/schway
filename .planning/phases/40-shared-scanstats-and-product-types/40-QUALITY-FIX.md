@@ -47,3 +47,42 @@ Protected config and all five pre-existing research-cache hashes matched `/tmp/s
 Source `84bdf4b9` closes independent admission and the explicit compiler-resource obligation, but three linked threats remain open. Restore product call-result raw-cell counting through each function's TypeFact ID → Shape.Constructor, rather than testing the ordinary `functionID:type:N` ID spelling for `:record:`. Add direct owning preflight controls at all five peers, including exact/+1 call-result cells and clone/index sentinels. Retain the all-kind malformed metadata fix.
 
 Eliminate or correctly reserve the preliminary TypeImports → wantedUnits passes in interpreter/C admission and origin/path. Eliminate C's uncharged serialization-sizing header pass by carrying already measured counts/index facts or merging passes. Keep actual 4*C+16<=262160, with many unused one-field declarations and import fan-out controls through real owning code; no standalone arithmetic substitute or weakened manifest claim. Preserve guards, semantics, historical bytes and prior reached controls. Record separate RED/fix commits and repeat only affected bounded selectors; return for re-audit without self-closing threats.
+
+## Re-audit correction implementation evidence — 2026-10-20 (independent review pending)
+
+The three linked remaining controls are implemented and returned for independent re-audit. No security verdict, validation promotion, plan count, or phase state was changed.
+
+| Finding | RED commit | Fix commit | Measurement commit |
+| --- | --- | --- | --- |
+| T40-02: product-valued OpCall result cell missing from five raw preflights | `5eafc84e` | `efc9e4f0` | `23b3bb73` |
+| T40-07: unmetered TypeImports-to-wantedUnits scans in four consumers | `5eafc84e` | `efc9e4f0` | `23b3bb73` |
+| T40-15: cgen serialization sizing header pass | `5eafc84e` | `efc9e4f0` | `23b3bb73`, `bb2db481` |
+
+The RED run reported `65535` raw cells for each intended exact-`65536` call-result fixture; four import-meter controls reported `144` instead of `168` visits for 24-entry fanout, and cgen reported `42` sizing visits. Cgen's full-entry fanout delta was `264` instead of `288`. Owning-code assertion excerpts before `efc9e4f0`:
+
+```text
+exact product-call result raw boundary = (65535, ""), want (65536, empty)
+local admission import fanout observed 144 visits, want 168
+cgen import fanout observed 264 whole-entry visits, want 288
+cgen performed 42 uncharged serialization sizing visits for unused products
+```
+
+Each raw peer now independently resolves an OpCall result's canonical `functionID:type:index` into its function's TypeFacts and checks the fact's product constructor. The call result contributes its raw reference cell and metadata before clone or indexing. Exact controls report `65536` cells at all five peers; core reaches clone at exact and refuses plus one before clone, while cgen/interp/origin/path record `65539` exact-path visits and zero for plus-one refusal.
+
+Each consumer now charges the actual preliminary import-unit pass through its owning meter. With 24 added one-field imported declarations, cgen/interp local admission and origin/path validation each observe a `168`-visit delta. The full cgen entry observes `288`; exact reservations pass and one-short reservations refuse (cgen `323/322`, interp `244/243`, origin `183/182`, path `188/187`).
+
+Cgen carries serialization visit totals during its already metered product-index loop, then reserves that total for the later output pass. The duplicate sizing traversal is gone. The 42-product control reports `raw_cells=85`, `observed_work=340`, `4*C+16=356`, and `sizing_header_visits=0`. The `262160` global cap and manifest claim remain unchanged.
+
+Post-fix JSON logs preserve separate package roots and exact top-level inventories: 51 selected Phase40 peer tests (cgen 13, corevalidate 10, interp 10, originvalidate 9, pathoracle 9) and eight selected session scanner/schema tests, no skips. Logs: `/tmp/schway40-reaudit-measurements.jsonl`, `/tmp/schway40-reaudit-consumers.jsonl`, `/tmp/schway40-reaudit-session.jsonl`.
+
+Commands used with `GOCACHE=/tmp/ai-lang-verification-gocache`:
+
+```sh
+go test ./internal/compiler/corevalidate ./internal/compiler/cgen ./internal/compiler/interp ./internal/compiler/originvalidate ./internal/compiler/pathoracle -run 'TestPhase40(ProductCallResultReferenceCountsRawCell|CgenImportFanoutChargesEveryOwningPass|CgenManyUnusedProductsDoNotNeedAnUnchargedSizingPass|InterpreterImportFanoutChargesEveryOwningPass|OriginImportFanoutChargesEveryOwningPass|PathImportFanoutChargesEveryOwningPass)' -count=1
+go test -json -v ./internal/compiler/corevalidate ./internal/compiler/cgen ./internal/compiler/interp ./internal/compiler/originvalidate ./internal/compiler/pathoracle -run 'TestPhase40(ProductCallResultReferenceCountsRawCell|CgenImportFanoutChargesEveryOwningPass|CgenManyUnusedProductsDoNotNeedAnUnchargedSizingPass|InterpreterImportFanoutChargesEveryOwningPass|OriginImportFanoutChargesEveryOwningPass|PathImportFanoutChargesEveryOwningPass)' -count=1 > /tmp/schway40-reaudit-measurements.jsonl
+go test -json ./internal/compiler/corevalidate ./internal/compiler/cgen ./internal/compiler/interp ./internal/compiler/originvalidate ./internal/compiler/pathoracle -run '^TestPhase40' -count=1 > /tmp/schway40-reaudit-consumers.jsonl
+go test -json ./internal/compiler/session -run '^(TestPhase40LocalProductTracer|TestPhase40ImportedProductTracer|TestPhase40ProductImportDigestControls|TestPhase40ProductOwnerTracer|TestPhase40ProductLiteralFields|TestPhase40ScanMetricMutationControls|TestPhase40SharedScanSourceIdentity|TestPhase40ProductSchemaCompatibility)$' -count=1 > /tmp/schway40-reaudit-session.jsonl
+git diff --check
+```
+
+Protected config/cache verification matched `/tmp/schway40-protected.json`; pre-existing config/state/lock/cache entries remain unstaged. This records implementation evidence only; T40-02/T40-07/T40-15 remain pending independent security re-audit by the parent.
