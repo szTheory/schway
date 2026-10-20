@@ -180,6 +180,69 @@ func TestPhase22BindingsClosedJSON(t *testing.T) {
 	}
 }
 
+func TestPhase40BindingsAllowOnlyActiveCompilerASanIgnorelist(t *testing.T) {
+	project := t.TempDir()
+	resourceDir := filepath.Join(t.TempDir(), "lib", "clang", "21")
+	includeRoot := filepath.Join(t.TempDir(), "include")
+	activeIgnorelist := filepath.Join(resourceDir, "share", "asan_ignorelist.txt")
+	projectSpoof := filepath.Join(project, "asan_ignorelist.txt")
+	sibling := filepath.Join(resourceDir, "share", "asan_ignorelist.txt.sibling")
+	otherCompiler := filepath.Join(t.TempDir(), "lib", "clang", "99", "share", "asan_ignorelist.txt")
+	for _, name := range []string{activeIgnorelist, projectSpoof, sibling, otherCompiler, filepath.Join(includeRoot, "stdint.h")} {
+		writeBindingTestFile(t, filepath.Dir(name), filepath.Base(name), "/* test input */\n")
+	}
+
+	runner := Runner{Timeout: 2 * time.Second}
+	runner.command = func(ctx context.Context, _ string, args ...string) *exec.Cmd {
+		output := "#include <...> search starts here:\n" + includeRoot + "\nEnd of search list.\n"
+		if len(args) > 0 && args[len(args)-1] == "-print-resource-dir" {
+			output = resourceDir
+		}
+		return exec.CommandContext(ctx, "/usr/bin/printf", "%s", output)
+	}
+	roots, err := runner.systemIncludeRoots(context.Background(), "clang-test-double", project)
+	if err != nil {
+		t.Fatal(err)
+	}
+	resolvedIgnorelist, err := filepath.EvalSymlinks(activeIgnorelist)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !containsExactPath(roots, resolvedIgnorelist) {
+		t.Fatalf("active compiler resource ignorelist is absent from exact dependency roots: roots=%q want=%q", roots, resolvedIgnorelist)
+	}
+
+	bindings := ResolvedBindings{Manifest: BindingManifest{}}
+	positive := "lang-deps: " + activeIgnorelist + "\n"
+	if _, err := bindings.checkDependencies(project, "bindings-probe-0.c", positive, roots); err != nil {
+		t.Fatalf("active compiler's exact ignorelist was rejected: %v", err)
+	}
+	for _, tc := range []struct {
+		name string
+		path string
+	}{
+		{name: "project file", path: projectSpoof},
+		{name: "resource sibling", path: sibling},
+		{name: "same basename from another compiler", path: otherCompiler},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			output := "lang-deps: " + tc.path + "\n"
+			if _, err := bindings.checkDependencies(project, "bindings-probe-0.c", output, roots); err == nil {
+				t.Fatalf("unregistered ignorelist-like dependency was accepted: %q", tc.path)
+			}
+		})
+	}
+}
+
+func containsExactPath(paths []string, want string) bool {
+	for _, path := range paths {
+		if path == want {
+			return true
+		}
+	}
+	return false
+}
+
 func TestPhase22BindingsIgnoreAmbientIncludePath(t *testing.T) {
 	root, manifest := phase22BindingsFixture(t)
 	ambient := t.TempDir()
