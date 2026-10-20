@@ -1,0 +1,10 @@
+{
+  "command": "GOCACHE=/tmp/ai-lang-verification-gocache go test -json -count=1 -run '^TestPhase41WCCleanCheckoutGuide$' ./cmd/schway",
+  "exitCode": 1,
+  "output": "main_phase41_guide_test.go:252: tracked wc guide is required: open /Users/dev/projects/schway/examples/longest_line/README.md: no such file or directory\n--- FAIL: TestPhase41WCCleanCheckoutGuide",
+  "targetTest": "TestPhase41WCCleanCheckoutGuide",
+  "targetFile": "cmd/schway/main_phase41_guide_test.go",
+  "expected": "The tracked clean-checkout guide commands execute both applications on both engines and match independent output and error tuples.",
+  "actual": "The target test failed because the planned tracked wc guide was absent.",
+  "semanticAssessment": "The named target test ran and failed on the missing planned guide artifact before its implementation; this was not a build, setup, fixture, or collection failure."
+}
