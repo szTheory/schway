@@ -183,7 +183,8 @@ earning only the scalar product/module and explicit-output capabilities those
 programs consume, with independent safety and exact-result evidence.
 
 **Target features:**
-- First scalar longest_line on the existing unary file/U64 route.
+- ✓ Scalar longest_line on the existing unary file/U64 route — Phase39; APP-15/16
+  validated with independent literal/mutation, file-boundary and physical cleanup evidence.
 - Flat immutable U64 products, explicit type identity and scan-result projection
   through the file-owner route; running longest_line consumes the shared scan.
 - File-backed Unit entries and explicit output for full wc using that same scan.
@@ -192,7 +193,8 @@ programs consume, with independent safety and exact-result evidence.
 The user approved the complete 14-requirement/four-phase proposal with “yes”.
 The target twelve-plan envelope remains a scope-review ceiling, not a safety
 waiver. See [requirements](REQUIREMENTS.md), [roadmap](ROADMAP.md) and
-[approved context](research/M008/APPROVED-CONTEXT.md). Phase 39 planning follows.
+[approved context](research/M008/APPROVED-CONTEXT.md). Phase39 is complete;
+Phase40 discussion/planning follows.
 Calls remain unary; each feature phase ends runnable; M007 paths stay retained.
 
 ## M008 Kickoff Decisions — 2026-10-19
@@ -1263,3 +1265,22 @@ status. The other seven remain passed. Reports, fingerprints and source are
 unchanged; receipt/closure/documentation gates pass. This records the retired
 administrative path, rather than a new behavior or verification override.
 See [archival presence check](milestones/vM007-CLOSEOUT/ARCHIVAL-PRESENCE.json).
+
+
+## Phase 39 validated decisions — 2026-10-19
+
+The first M008 consumer fits existing unary ByteView/scalar semantics: one imported
+LF-delimited maximum scan runs on both public engines, with no compiler or host
+algorithm extension. APP-15/16 are validated by independent fixed answers, reached
+source mutants, exact file outcomes and observed free/close/read controls.
+Canonical goal verification passes10/10; independent14-file standard review is clean.
+Raw evidence is retained under phases/39-scalar-longest-line/evidence. Local bounded
+macOS results do not extend M007 receipts or replace Phase42's final two-host binding.
+
+Explicit retained scalar copies resolve the observed Clang no-op-assignment warning
+within current syntax. Inventory maintenance is a concrete cost to inspect at Phase40,
+not automatic authorization for a general consolidation. Shared ScanStats products
+and type identity, specialized owner-route result projection, then Unit file output
+remain the next separate obligations. Calls stay unary. No new requirement promoted.
+
+*Last updated: 2026-10-19 after Phase39.*

@@ -33,8 +33,7 @@ M008 as scoped with “yes”. [REQUIREMENTS.md](REQUIREMENTS.md) and
 The broader horizons remain conditional. Both Phase39 plans are executed: scalar
 longest_line runs on both public engines, with independent answers and physical
 cleanup controls. Fresh local acceptance passed139 test/subtest names plus two
-older baseline roots,0failure/skip; independent review is clean. Final canonical
-phase verification is pending. [39-TRANSITION](phases/39-scalar-longest-line/39-TRANSITION.md)
+older baseline roots,0failure/skip; independent review is clean. Canonical goal verification passed10/10 and Phase39 is complete. [39-TRANSITION](phases/39-scalar-longest-line/39-TRANSITION.md)
 records evidence limits, authoring friction, ranked next slices and seed dispositions.
 
 The previous M007 forecast that this pair forces arity-N is superseded for

@@ -27,7 +27,7 @@ The milestone grows a runnable scalar `longest_line` into two file utilities usi
 
 ## Phases
 
-- [ ] **Phase 39: Scalar longest_line** — Deliver exact byte-defined output through the current unary file/U64 route.
+- [x] **Phase 39: Scalar longest_line** — Deliver exact byte-defined output through the current unary file/U64 route. (completed 2026-10-19)
 - [ ] **Phase 40: Shared ScanStats and product types** — Return and project flat U64 products across explicit local-module type boundaries; refactor the running utility.
 - [ ] **Phase 41: Explicit file output and wc** — Admit bounded file-backed Unit output and run full byte-defined wc from the shared scan.
 - [ ] **Phase 42: Final-source evidence** — Bind accepted evidence after the implementation, metadata and audit stabilize.
@@ -50,7 +50,7 @@ Unchecked entries are accepted future work; no phase criterion or plan is comple
 2. A 65,536-byte file runs; 65,537-byte, missing and unreadable files produce the existing exact file-error stdout/stderr/exit outcomes, with no acquisition-failure stdout and exactly-once acquired-owner discharge. (APP-16)
 3. Independently authored expected answers and reached wrong-delimiter/final-suffix controls catch plausible wrong implementations on the interpreter/native routes. (APP-15)
 
-**Plans:** 2/2 plans executed.
+**Plans:** 2/2 plans complete.
 
 Plans:
 **Wave 1**
@@ -137,7 +137,7 @@ Plans:
 
 | Phase | Requirements | Plan allocation | Status | Completed |
 |-------|--------------|-----------------|--------|-----------|
-| 39. Scalar longest_line | 2 | 2 plans / 2 waves | In Progress | — |
+| 39. Scalar longest_line | 2 | 2 plans / 2 waves | Complete    | 2026-10-19 |
 | 40. Shared ScanStats and product types | 6 | 4, provisional | Not started | — |
 | 41. Explicit file output and wc | 5 | 4, provisional | Not started | — |
 | 42. Final-source evidence | 1 | 2, provisional | Not started | — |

@@ -43,7 +43,7 @@ cap/cap+1/error/privacy tuples and six physical cleanup subjects establish APP-1
 Independent standard review is clean across14files, L1 security closes7threats,
 and validation covers6tasks without manual-only criteria. Raw logs and the three
 ranked next capabilities are in [39-TRANSITION](phases/39-scalar-longest-line/39-TRANSITION.md).
-Canonical phase completion is a separate final gate. No full/race or two-host claim.
+Canonical goal verification passed10/10; Phase39 is complete. No full/race or two-host claim.
 The first runtime authoring signal exposed a no-op assignment rejected by Clang;
 retained scalar copies resolved it within existing syntax. Two added sources needed
 four inventory consumers maintained; future consolidation requires a named repeated
