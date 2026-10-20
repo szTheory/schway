@@ -109,10 +109,15 @@ func Program(program ast.Program) Result {
 		))
 		return result
 	}
+	typeNamespace := buildVisibleTypeNamespace(program)
 	resolvedImports, importDiagnostics := resolveImports(program)
-	resolvedTypeImports, typeImportDiagnostics := resolveTypeImports(program)
+	resolvedTypeImports, typeImportDiagnostics := resolveTypeImports(program, typeNamespace)
 	if len(importDiagnostics) > 0 || len(typeImportDiagnostics) > 0 {
 		result.Diagnostics = append(result.Diagnostics, orderModuleImportDiagnostics(program, importDiagnostics, typeImportDiagnostics)...)
+		return result
+	}
+	if namespaceDiagnostics := validateProductTypeNamespace(program, typeNamespace); len(namespaceDiagnostics) > 0 {
+		result.Diagnostics = append(result.Diagnostics, namespaceDiagnostics...)
 		return result
 	}
 	result.Program.Imports = resolvedImports
@@ -2657,10 +2662,82 @@ func resolveImports(program ast.Program) ([]core.ModuleImport, []diagnostic.Diag
 	return unique, nil
 }
 
-// resolveTypeImports derives the explicit product-type visibility facts from
-// parsed module declarations. It intentionally does not consult function
-// imports or infer visibility from same-named declarations.
-func resolveTypeImports(program ast.Program) ([]core.ModuleTypeImport, []diagnostic.Diagnostic) {
+type visibleTypeDeclaration struct {
+	kind string
+}
+
+// buildVisibleTypeNamespace indexes source type declarations per unit before
+// import or function-contract resolution. Data declarations exist only in the
+// entry unit in this phase; merged records carry their defining unit.
+func buildVisibleTypeNamespace(program ast.Program) map[string]map[string]visibleTypeDeclaration {
+	namespace := map[string]map[string]visibleTypeDeclaration{}
+	add := func(unit, name, kind string) {
+		if namespace[unit] == nil {
+			namespace[unit] = map[string]visibleTypeDeclaration{}
+		}
+		if _, exists := namespace[unit][name]; !exists {
+			namespace[unit][name] = visibleTypeDeclaration{kind: kind}
+		}
+	}
+	for _, declaration := range program.Data {
+		add("", declaration.Name, "data type")
+	}
+	for _, declaration := range program.Records {
+		unit := declaration.Module
+		if unit == "" || unit == program.Module {
+			unit = ""
+		}
+		add(unit, declaration.Name, "record")
+	}
+	return namespace
+}
+
+// validateProductTypeNamespace refuses record declarations that would make
+// bare source type names ambiguous or shadow a predeclared/foreign type.
+func validateProductTypeNamespace(program ast.Program, namespace map[string]map[string]visibleTypeDeclaration) []diagnostic.Diagnostic {
+	var diagnostics []diagnostic.Diagnostic
+	for _, declaration := range program.Records {
+		module := declaration.Module
+		if module == "" {
+			module = program.Module
+		}
+		unit := declaration.Module
+		if unit == "" || unit == program.Module {
+			unit = ""
+		}
+		if isReservedProductTypeName(declaration.Name) {
+			diagnostics = append(diagnostics, stampUnit(diagnostic.Error(
+				"check.product_identity", declaration.NameSpan,
+				fmt.Sprintf("record name %q conflicts with a reserved built-in or foreign type name", declaration.Name),
+			), module))
+			continue
+		}
+		if existing, found := namespace[unit][declaration.Name]; found && existing.kind == "data type" {
+			diagnostics = append(diagnostics, stampUnit(diagnostic.Error(
+				"check.product_identity", declaration.NameSpan,
+				fmt.Sprintf("record %q conflicts with the data type declared in this module", declaration.Name),
+			), module))
+		}
+	}
+	return diagnostics
+}
+
+// isReservedProductTypeName covers source and foreign type names with an
+// existing scalar, resource, path-token, or byte-view meaning. Structural
+// ability helpers such as Box and Pair are not reserved source declarations.
+func isReservedProductTypeName(name string) bool {
+	switch name {
+	case "Byte", "U64", "Bool", "PathToken", "Unit", "Buffer", "ByteView", "FileByteOwner", "FixtureBytes", "FileBytes":
+		return true
+	default:
+		return false
+	}
+}
+
+// resolveTypeImports derives explicit product-type visibility from parsed
+// module declarations. It uses the same per-unit namespace as local product
+// admission and does not infer visibility from function imports.
+func resolveTypeImports(program ast.Program, namespace map[string]map[string]visibleTypeDeclaration) ([]core.ModuleTypeImport, []diagnostic.Diagnostic) {
 	if len(program.Units) == 0 {
 		return nil, nil
 	}
@@ -2669,11 +2746,9 @@ func resolveTypeImports(program ast.Program) ([]core.ModuleTypeImport, []diagnos
 		unitByName[unit.Name] = unit
 	}
 	declared := map[string]bool{}
-	localSpan := map[string]diagnostic.Span{}
 	for _, record := range program.Records {
 		module := record.Module
 		declared[module+"\x00"+record.Name] = true
-		localSpan[module+"\x00"+record.Name] = record.NameSpan
 	}
 	var imports []core.ModuleTypeImport
 	var diagnostics []diagnostic.Diagnostic
@@ -2694,8 +2769,7 @@ func resolveTypeImports(program ast.Program) ([]core.ModuleTypeImport, []diagnos
 						fmt.Sprintf("module %s was not loaded, so type %q cannot be resolved", declaration.Module, item.Name))
 					continue
 				}
-				if span, local := localSpan[unit.Name+"\x00"+item.Name]; local {
-					_ = span
+				if _, local := namespace[unit.Name][item.Name]; local {
 					refuse(unit.Name, "module.product_type_collision", item.Span,
 						fmt.Sprintf("type %q imported from module %s collides with a type declared in this module", item.Name, declaration.Module))
 					continue
