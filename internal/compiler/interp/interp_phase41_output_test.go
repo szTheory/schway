@@ -163,3 +163,79 @@ func TestPhase41UnitFileApplicationOutputCap(t *testing.T) {
 		})
 	}
 }
+
+func TestPhase41UnitFileSinkTransportControls(t *testing.T) {
+	children := []string{"zero-writes", "exact-cap", "rejected-crossing-chunk", "retained-prefix", "no-effect-replay"}
+	seen := make(map[string]bool, len(children))
+	run := func(name, suffix string, input []byte, limit int, want string, exceeded bool) interp.ApplicationResult {
+		t.Helper()
+		path, root := phase41InterpreterFixture(t, suffix, nil)
+		result := phase41RunInterpreter(t, path, root, input, limit)
+		if string(result.Output) != want || result.OutputLimitExceeded != exceeded {
+			t.Fatalf("%s sink output=%q exceeded=%t outcome=%+v, want %q/%t", name, result.Output, result.OutputLimitExceeded, result.Execution.Outcome, want, exceeded)
+		}
+		if exceeded && result.Execution.Outcome.Kind != execution.OutcomeDefect {
+			t.Fatalf("%s sink outcome=%+v, want output-limit defect", name, result.Execution.Outcome)
+		}
+		if !exceeded && result.Execution.Outcome.Kind != execution.OutcomeReturned {
+			t.Fatalf("%s sink outcome=%+v, want returned", name, result.Execution.Outcome)
+		}
+		if len(result.Execution.LiveResources) != 0 {
+			t.Fatalf("%s sink left resources live: %v", name, result.Execution.LiveResources)
+		}
+		return result
+	}
+	for _, name := range children {
+		name := name
+		t.Run(name, func(t *testing.T) {
+			if seen[name] {
+				t.Fatalf("duplicate sink subject %q", name)
+			}
+			seen[name] = true
+			switch name {
+			case "zero-writes":
+				run(name, "}", []byte("ignored"), 0, "", false)
+			case "exact-cap":
+				run(name, "  write_text(\"abcd\")\n}", []byte("ignored"), 4, "abcd", false)
+			case "rejected-crossing-chunk":
+				run(name, "  write_text(\"ab\")\n  write_text(\"cde\")\n}", []byte("ignored"), 4, "ab", true)
+			case "retained-prefix":
+				run(name, "  write_text(\"ab\")\n  write_text(\"cd\")\n  write_text(\"ef\")\n}", []byte("ignored"), 4, "abcd", true)
+			case "no-effect-replay":
+				path, root := phase41InterpreterFixture(t, "  write_text(\"ab\")\n  write_text(\"cde\")\n}", nil)
+				checked := phase41CheckedProgram(t, path)
+				scanID := ""
+				for _, function := range checked.Program.Functions {
+					if function.Name == "scan" {
+						scanID = function.ID
+					}
+				}
+				if scanID == "" {
+					t.Fatal("checked program omitted the shared scan function")
+				}
+				inputPath := filepath.Join(root, "input.bin")
+				if err := os.WriteFile(inputPath, []byte("a b\n"), 0o600); err != nil {
+					t.Fatal(err)
+				}
+				restore := interp.SetApplicationOutputLimitForTest(4)
+				result, err := interp.RunFileApplicationWithEvidenceForTest(checked.Program, "main", inputPath)
+				restore()
+				if err != nil {
+					t.Fatalf("RunFileApplication on retained-prefix case: %v", err)
+				}
+				calls := 0
+				for _, event := range result.Execution.Events {
+					if event.Kind == "function.called" && event.CalleeFunctionID == scanID {
+						calls++
+					}
+				}
+				if string(result.Output) != "ab" || !result.OutputLimitExceeded || result.Execution.Outcome.Kind != execution.OutcomeDefect || calls != 1 || len(result.Execution.LiveResources) != 0 {
+					t.Fatalf("no-replay result output=%q exceeded=%t outcome=%+v scan_calls=%d live=%v, want one scan call, prefix ab, defect, discharged owner", result.Output, result.OutputLimitExceeded, result.Execution.Outcome, calls, result.Execution.LiveResources)
+				}
+			}
+		})
+	}
+	if len(seen) != len(children) {
+		t.Fatalf("sink subjects=%d, want %d", len(seen), len(children))
+	}
+}

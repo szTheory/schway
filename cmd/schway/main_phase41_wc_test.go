@@ -179,46 +179,98 @@ func TestPhase41UnitFilePublicOutcomes(t *testing.T) {
 	input := phase39WriteBytes(t, inputDir, "public input.bin", []byte("a b\n"))
 	missing := inputDir + "/missing.bin"
 	tooLarge := phase39WriteBytes(t, inputDir, "too large.bin", bytesOf(65537, 'x'))
+	children := []string{
+		"interpreter-success", "native-success", "interpreter-missing", "native-missing",
+		"interpreter-too-large", "native-too-large", "short-nil-error", "failed-write",
+		"zero-accepted-prefix", "cap-healthy-prefix", "cap-prefix-transport-fails", "no-effect-replay",
+	}
+	seen := make(map[string]bool, len(children))
+	run := func(name string, check func(*testing.T)) {
+		t.Helper()
+		t.Run(name, func(t *testing.T) {
+			if seen[name] {
+				t.Fatalf("duplicate public outcome subject %q", name)
+			}
+			seen[name] = true
+			check(t)
+		})
+	}
 	for _, engine := range []string{"interpreter", "native"} {
+		engine := engine
 		manifestPath := ""
 		if engine == "native" {
 			manifestPath = manifest
 		}
-		code, stdout, stderr := captureLangRun(t, phase37RunArgs(engine, wc, manifestPath, input))
-		if code != 0 || stdout != "1 2 4\n" || stderr != "" {
-			t.Fatalf("%s Unit success = (%d,%q,%q), want (0,%q,empty)", engine, code, stdout, stderr, "1 2 4\n")
-		}
+		run(engine+"-success", func(t *testing.T) {
+			code, stdout, stderr := captureLangRun(t, phase37RunArgs(engine, wc, manifestPath, input))
+			if code != 0 || stdout != "1 2 4\n" || stderr != "" {
+				t.Fatalf("%s Unit success = (%d,%q,%q), want (0,%q,empty)", engine, code, stdout, stderr, "1 2 4\n")
+			}
+		})
 		for _, outcome := range []struct{ name, path, stderr string }{
 			{name: "missing", path: missing, stderr: "FileError.FileUnavailable\n"},
 			{name: "too-large", path: tooLarge, stderr: "FileError.FileTooLarge\n"},
 		} {
-			code, stdout, stderr := captureLangRun(t, phase37RunArgs(engine, wc, manifestPath, outcome.path))
-			if code != exitcode.AppInputRefused || stdout != "" || stderr != outcome.stderr {
-				t.Fatalf("%s %s tuple = (%d,%q,%q), want (65,empty,%q)", engine, outcome.name, code, stdout, stderr, outcome.stderr)
-			}
+			outcome := outcome
+			run(engine+"-"+outcome.name, func(t *testing.T) {
+				code, stdout, stderr := captureLangRun(t, phase37RunArgs(engine, wc, manifestPath, outcome.path))
+				if code != exitcode.AppInputRefused || stdout != "" || stderr != outcome.stderr {
+					t.Fatalf("%s %s tuple = (%d,%q,%q), want (65,empty,%q)", engine, outcome.name, code, stdout, stderr, outcome.stderr)
+				}
+			})
 		}
 	}
-	short := &phase41ScriptedWriter{short: true}
-	status, diagnostic := writeUnitFileApplicationOutcome(short, []byte("prefix"), true)
-	if status != exitOperational || diagnostic != "schway: unable to write application output" || short.calls != 1 || string(short.accepted) != "prefi" {
-		t.Fatalf("short write outcome=(%d,%q) calls=%d accepted=%q, want transport status 3 after one write", status, diagnostic, short.calls, short.accepted)
-	}
-	shortClassification := &phase41ScriptedWriter{short: true}
-	if err := writeUnitFileApplicationOutput(shortClassification, []byte("prefix")); !errors.Is(err, io.ErrShortWrite) || shortClassification.calls != 1 {
-		t.Fatalf("short nil-error classification err=%v calls=%d, want io.ErrShortWrite after one call", err, shortClassification.calls)
-	}
-	failed := &phase41ScriptedWriter{err: errors.New("injected transport failure")}
-	status, diagnostic = writeUnitFileApplicationOutcome(failed, []byte("prefix"), true)
-	if status != exitOperational || diagnostic != "schway: unable to write application output" || failed.calls != 1 || string(failed.accepted) != "pre" {
-		t.Fatalf("failed write outcome=(%d,%q) calls=%d accepted=%q, want transport status 3 after one write", status, diagnostic, failed.calls, failed.accepted)
-	}
-	capWriter := &phase41ScriptedWriter{}
-	status, diagnostic = writeUnitFileApplicationOutcome(capWriter, []byte("prefix"), true)
-	if status != exitcode.AppInputRefused || diagnostic != "schway: application output limit exceeded" || capWriter.calls != 1 {
-		t.Fatalf("healthy cap outcome=(%d,%q) calls=%d, want cap status 65 after prefix flush", status, diagnostic, capWriter.calls)
-	}
-	if strings.Contains(diagnostic, inputDir) {
-		t.Fatal("cap diagnostic must be path-free")
+	run("short-nil-error", func(t *testing.T) {
+		short := &phase41ScriptedWriter{short: true}
+		status, diagnostic := writeUnitFileApplicationOutcome(short, []byte("prefix"), true)
+		if status != exitOperational || diagnostic != "schway: unable to write application output" || short.calls != 1 || string(short.accepted) != "prefi" {
+			t.Fatalf("short write outcome=(%d,%q) calls=%d accepted=%q, want transport status 3 after one write", status, diagnostic, short.calls, short.accepted)
+		}
+		shortClassification := &phase41ScriptedWriter{short: true}
+		if err := writeUnitFileApplicationOutput(shortClassification, []byte("prefix")); !errors.Is(err, io.ErrShortWrite) || shortClassification.calls != 1 {
+			t.Fatalf("short nil-error classification err=%v calls=%d, want io.ErrShortWrite after one call", err, shortClassification.calls)
+		}
+	})
+	run("failed-write", func(t *testing.T) {
+		failed := &phase41ScriptedWriter{err: errors.New("injected transport failure")}
+		status, diagnostic := writeUnitFileApplicationOutcome(failed, []byte("prefix"), true)
+		if status != exitOperational || diagnostic != "schway: unable to write application output" || failed.calls != 1 || string(failed.accepted) != "pre" {
+			t.Fatalf("failed write outcome=(%d,%q) calls=%d accepted=%q, want transport status 3 after one write", status, diagnostic, failed.calls, failed.accepted)
+		}
+	})
+	run("zero-accepted-prefix", func(t *testing.T) {
+		failed := &phase41ScriptedWriter{err: errors.New("injected transport failure")}
+		status, diagnostic := writeUnitFileApplicationOutcome(failed, []byte("x"), true)
+		if status != exitOperational || diagnostic != "schway: unable to write application output" || failed.calls != 1 || len(failed.accepted) != 0 {
+			t.Fatalf("zero-prefix outcome=(%d,%q) calls=%d accepted=%q", status, diagnostic, failed.calls, failed.accepted)
+		}
+	})
+	run("cap-healthy-prefix", func(t *testing.T) {
+		capWriter := &phase41ScriptedWriter{}
+		status, diagnostic := writeUnitFileApplicationOutcome(capWriter, []byte("prefix"), true)
+		if status != exitcode.AppInputRefused || diagnostic != "schway: application output limit exceeded" || capWriter.calls != 1 || string(capWriter.accepted) != "prefix" {
+			t.Fatalf("healthy cap outcome=(%d,%q) calls=%d accepted=%q", status, diagnostic, capWriter.calls, capWriter.accepted)
+		}
+		if strings.Contains(diagnostic, inputDir) {
+			t.Fatal("cap diagnostic must be path-free")
+		}
+	})
+	run("cap-prefix-transport-fails", func(t *testing.T) {
+		failed := &phase41ScriptedWriter{err: errors.New("injected transport failure")}
+		status, diagnostic := writeUnitFileApplicationOutcome(failed, []byte("prefix"), true)
+		if status != exitOperational || diagnostic != "schway: unable to write application output" || failed.calls != 1 || string(failed.accepted) != "pre" {
+			t.Fatalf("cap-prefix transport failure=(%d,%q) calls=%d accepted=%q, want transport status 3", status, diagnostic, failed.calls, failed.accepted)
+		}
+	})
+	run("no-effect-replay", func(t *testing.T) {
+		failed := &phase41ScriptedWriter{err: errors.New("injected transport failure")}
+		status, diagnostic := writeUnitFileApplicationOutcome(failed, []byte("prefix"), false)
+		if status != exitOperational || diagnostic != "schway: unable to write application output" || failed.calls != 1 || string(failed.accepted) != "pre" {
+			t.Fatalf("no-replay outcome=(%d,%q) calls=%d accepted=%q", status, diagnostic, failed.calls, failed.accepted)
+		}
+	})
+	if len(seen) != len(children) {
+		t.Fatalf("public output subjects=%d, want %d", len(seen), len(children))
 	}
 }
 

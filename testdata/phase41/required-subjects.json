@@ -823,6 +823,151 @@
         "scripts/verify-phase41.sh",
         "testdata/phase41/required-subjects.json"
       ]
+    },
+    "41-03-02": {
+      "packages": [
+        {
+          "package": "./internal/compiler/interp",
+          "import_path": "github.com/szTheory/schway/internal/compiler/interp",
+          "roots": [
+            {
+              "name": "TestPhase41UnitFileSinkTransportControls",
+              "completed": [
+                "TestPhase41UnitFileSinkTransportControls",
+                "TestPhase41UnitFileSinkTransportControls/zero-writes",
+                "TestPhase41UnitFileSinkTransportControls/exact-cap",
+                "TestPhase41UnitFileSinkTransportControls/rejected-crossing-chunk",
+                "TestPhase41UnitFileSinkTransportControls/retained-prefix",
+                "TestPhase41UnitFileSinkTransportControls/no-effect-replay"
+              ]
+            }
+          ]
+        },
+        {
+          "package": "./internal/compiler/cgen",
+          "import_path": "github.com/szTheory/schway/internal/compiler/cgen",
+          "roots": [
+            {
+              "name": "TestPhase41GeneratedCWriteAndFlushFailures",
+              "completed": [
+                "TestPhase41GeneratedCWriteAndFlushFailures",
+                "TestPhase41GeneratedCWriteAndFlushFailures/short-fwrite",
+                "TestPhase41GeneratedCWriteAndFlushFailures/failed-fwrite",
+                "TestPhase41GeneratedCWriteAndFlushFailures/failed-final-fflush",
+                "TestPhase41GeneratedCWriteAndFlushFailures/cap-healthy-prefix",
+                "TestPhase41GeneratedCWriteAndFlushFailures/cap-prefix-flush-fails",
+                "TestPhase41GeneratedCWriteAndFlushFailures/exact-cap"
+              ]
+            }
+          ]
+        },
+        {
+          "package": "./internal/compiler/native",
+          "import_path": "github.com/szTheory/schway/internal/compiler/native",
+          "roots": [
+            {
+              "name": "TestPhase41UnitFilePhysicalCleanup",
+              "completed": [
+                "TestPhase41UnitFilePhysicalCleanup",
+                "TestPhase41UnitFilePhysicalCleanup/success",
+                "TestPhase41UnitFilePhysicalCleanup/cap",
+                "TestPhase41UnitFilePhysicalCleanup/short-write",
+                "TestPhase41UnitFilePhysicalCleanup/flush-failure",
+                "TestPhase41UnitFilePhysicalCleanup/default-sigpipe",
+                "TestPhase41UnitFilePhysicalCleanup/ignored-sigpipe",
+                "TestPhase41UnitFilePhysicalCleanup/file-unavailable",
+                "TestPhase41UnitFilePhysicalCleanup/file-too-large",
+                "TestPhase41UnitFilePhysicalCleanup/alloc-failed"
+              ]
+            },
+            {
+              "name": "TestPhase41UnitFileBrokenPipeOutcomes",
+              "completed": [
+                "TestPhase41UnitFileBrokenPipeOutcomes",
+                "TestPhase41UnitFileBrokenPipeOutcomes/default-direct",
+                "TestPhase41UnitFileBrokenPipeOutcomes/default-public",
+                "TestPhase41UnitFileBrokenPipeOutcomes/ignored-direct",
+                "TestPhase41UnitFileBrokenPipeOutcomes/ignored-public",
+                "TestPhase41UnitFileBrokenPipeOutcomes/evidence-raw-signal-wrapper125"
+              ]
+            },
+            {
+              "name": "TestPhase40SharedScanPhysicalCleanup",
+              "completed": [
+                "TestPhase40SharedScanPhysicalCleanup",
+                "TestPhase40SharedScanPhysicalCleanup/success-one-release",
+                "TestPhase40SharedScanPhysicalCleanup/cap-65536",
+                "TestPhase40SharedScanPhysicalCleanup/cap-plus-one-65537",
+                "TestPhase40SharedScanPhysicalCleanup/missing-file",
+                "TestPhase40SharedScanPhysicalCleanup/unreadable-file",
+                "TestPhase40SharedScanPhysicalCleanup/read-eio",
+                "TestPhase40SharedScanPhysicalCleanup/malloc-null",
+                "TestPhase40SharedScanPhysicalCleanup/early-release-core-refusal",
+                "TestPhase40SharedScanPhysicalCleanup/physical-missing-free-mutant-reached",
+                "TestPhase40SharedScanPhysicalCleanup/short-read-mutant-reached"
+              ]
+            }
+          ]
+        },
+        {
+          "package": "./cmd/schway",
+          "import_path": "github.com/szTheory/schway/cmd/schway",
+          "roots": [
+            {
+              "name": "TestPhase41UnitFilePublicOutcomes",
+              "completed": [
+                "TestPhase41UnitFilePublicOutcomes",
+                "TestPhase41UnitFilePublicOutcomes/interpreter-success",
+                "TestPhase41UnitFilePublicOutcomes/native-success",
+                "TestPhase41UnitFilePublicOutcomes/interpreter-missing",
+                "TestPhase41UnitFilePublicOutcomes/native-missing",
+                "TestPhase41UnitFilePublicOutcomes/interpreter-too-large",
+                "TestPhase41UnitFilePublicOutcomes/native-too-large",
+                "TestPhase41UnitFilePublicOutcomes/short-nil-error",
+                "TestPhase41UnitFilePublicOutcomes/failed-write",
+                "TestPhase41UnitFilePublicOutcomes/zero-accepted-prefix",
+                "TestPhase41UnitFilePublicOutcomes/cap-healthy-prefix",
+                "TestPhase41UnitFilePublicOutcomes/cap-prefix-transport-fails",
+                "TestPhase41UnitFilePublicOutcomes/no-effect-replay"
+              ]
+            }
+          ]
+        }
+      ],
+      "source_files": [
+        "cmd/schway/main.go",
+        "cmd/schway/main_phase37_file_run_test.go",
+        "cmd/schway/main_phase39_longest_line_test.go",
+        "cmd/schway/main_phase41_wc_test.go",
+        "examples/longest_line/wc.schway",
+        "examples/longest_line/longest_line.schway",
+        "examples/longest_line/lib/longest_line.schway",
+        "examples/longest_line/lib/scan.schway",
+        "examples/longest_line/adapter.c",
+        "examples/longest_line/adapter.h",
+        "examples/longest_line/file_bytes.bindings.json",
+        "internal/compiler/cgen/cgen.go",
+        "internal/compiler/cgen/cgen_program.go",
+        "internal/compiler/cgen/export_test.go",
+        "internal/compiler/cgen/cgen_phase40_product_test.go",
+        "internal/compiler/cgen/cgen_phase41_unit_internal_test.go",
+        "internal/compiler/cgen/cgen_phase41_output_test.go",
+        "internal/compiler/interp/interp.go",
+        "internal/compiler/interp/product_admission.go",
+        "internal/compiler/interp/export_test.go",
+        "internal/compiler/interp/interp_phase40_owner_controls_internal_test.go",
+        "internal/compiler/interp/interp_phase41_unit_internal_test.go",
+        "internal/compiler/interp/interp_phase41_output_test.go",
+        "internal/compiler/native/native_app.go",
+        "internal/compiler/native/native_phase39_longest_line_test.go",
+        "internal/compiler/native/native_phase40_product_test.go",
+        "internal/compiler/native/native_phase41_unit_test.go",
+        "internal/compiler/native/testdata/phase31_observer.c",
+        "internal/compiler/session/session.go",
+        "internal/compiler/session/session_file_application.go",
+        "scripts/verify-phase41.sh",
+        "testdata/phase41/required-subjects.json"
+      ]
     }
   }
 }

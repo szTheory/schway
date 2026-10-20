@@ -43,5 +43,12 @@ func SetPhase40ProductWorkLimitForTest(limit int) (restore func()) {
 	return func() { phase40ProductWorkLimitForTest = previous }
 }
 
+// RunFileApplicationWithEvidenceForTest retains function-call events for the
+// bounded no-effect-replay control while leaving the public production route
+// evidence-disabled.
+func RunFileApplicationWithEvidenceForTest(program core.Program, functionName, path string) (ApplicationResult, error) {
+	return runFileApplicationWithReader(program, functionName, path, ReadFileBytes, true)
+}
+
 // Phase40ProductWorkObservedForTest returns visits from the most recent Run.
 func Phase40ProductWorkObservedForTest() int { return phase40ProductWorkObservedForTest }

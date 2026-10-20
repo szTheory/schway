@@ -44,6 +44,11 @@ case "$task" in
 		timeout_seconds=180
 		go_timeout=165s
 		;;
+	41-03-02)
+		package_count=4
+		timeout_seconds=180
+		go_timeout=165s
+		;;
 	*) fail "unknown or not-yet-enabled task id: $task" ;;
 esac
 
@@ -130,6 +135,34 @@ while [ "$package_index" -le "$package_count" ]; do
 			package=./cmd/schway
 			import_path=github.com/szTheory/schway/cmd/schway
 			roots='TestPhase41WCIndependentByteAnswers TestPhase41WCReachedMutationControls'
+			;;
+		41-03-02:1)
+			package=./internal/compiler/interp
+			import_path=github.com/szTheory/schway/internal/compiler/interp
+			roots='TestPhase41UnitFileSinkTransportControls'
+			timeout_seconds=60
+			go_timeout=55s
+			;;
+		41-03-02:2)
+			package=./internal/compiler/cgen
+			import_path=github.com/szTheory/schway/internal/compiler/cgen
+			roots='TestPhase41GeneratedCWriteAndFlushFailures'
+			timeout_seconds=180
+			go_timeout=165s
+			;;
+		41-03-02:3)
+			package=./internal/compiler/native
+			import_path=github.com/szTheory/schway/internal/compiler/native
+			roots='TestPhase41UnitFilePhysicalCleanup TestPhase41UnitFileBrokenPipeOutcomes TestPhase40SharedScanPhysicalCleanup'
+			timeout_seconds=180
+			go_timeout=165s
+			;;
+		41-03-02:4)
+			package=./cmd/schway
+			import_path=github.com/szTheory/schway/cmd/schway
+			roots='TestPhase41UnitFilePublicOutcomes'
+			timeout_seconds=60
+			go_timeout=55s
 			;;
 		*) fail "fixed task/package mapping is incomplete for $task package $package_index" ;;
 	esac
