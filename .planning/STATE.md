@@ -5,16 +5,16 @@ milestone_name: Composable Byte Scans and File Utilities
 current_phase: 40
 current_phase_name: Shared ScanStats and product types
 status: executing
-stopped_at: Completed 40-01-PLAN.md
-last_updated: "2026-10-20T02:49:22.836Z"
+stopped_at: Completed 40-02-PLAN.md
+last_updated: "2026-10-20T03:18:00.205Z"
 last_activity: 2026-10-19
 last_activity_desc: Phase 40 execution started
-state_head: 4dd723b806bb9fc56c953a4b6d5ad3c6d15e4001
+state_head: b309b1f1267f70e08ede10ecce663bc282fae412
 progress:
   total_phases: 4
   completed_phases: 1
   total_plans: 6
-  completed_plans: 3
+  completed_plans: 4
   percent: 25
 ---
 
@@ -125,7 +125,7 @@ plans.
 ## Current Position
 
 Phase: 40 (Shared ScanStats and product types) — EXECUTING
-Plan: 2 of 4
+Plan: 3 of 4
 Status: Ready to execute
 Last activity: 2026-10-19 — Phase 40 execution started
 
@@ -663,6 +663,7 @@ subset alone.
 | Phase 39 P01 | 10 min | 3 tasks | 11 files |
 | Phase 39 P02 | 14min | 3 tasks | 7 files |
 | Phase 40 P01 | 51m | 3 tasks | 36 files |
+| Phase 40 P02 | 24m | 2 tasks | 23 files |
 
 ## Accumulated Context
 
@@ -971,6 +972,9 @@ decision history; they no longer describe current status.
 - [Phase 40]: Local products use additive optional lang.core/1 facts so legacy /0 and /1 JSON remains stable.
 - [Phase 40]: Products are immutable nominal U64 slot values; C17 structs are internal and carry no external ABI promise.
 - [Phase 40]: Product imports, parameters, and owner routes remain refused until their assigned plans.
+- [Phase 40]: Type imports remain separate from function imports, use defining-module nominal identity, and cannot be re-exported.
+- [Phase 40]: A product result requires an explicit import of its defining type; function-only and same-name cross-module imports fail with distinct diagnostics.
+- [Phase 40]: Merged product sources use an aggregate 65,536-cell budget in addition to the per-module 16,384-cell cap.
 
 ### Pending Todos
 
@@ -1254,8 +1258,8 @@ still has. Grade requirements against the tree, not the wiring diagram.
 
 ## Session Continuity
 
-Last session: 2026-10-20T02:49:22.788Z
-Stopped at: Completed 40-01-PLAN.md
+Last session: 2026-10-20T03:18:00.153Z
+Stopped at: Completed 40-02-PLAN.md
 Resume file: None
 Next action: `$gsd-new-milestone` with fresh requirements. M007 is archived; preserve its receipt-bound phase/audit paths, two metadata limitations, six carried acknowledgments, config/cache/private sibling and immutable failed histories. No further remote action is authorized.
 
