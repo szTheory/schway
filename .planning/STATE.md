@@ -4,12 +4,12 @@ milestone: M008
 milestone_name: Composable Byte Scans and File Utilities
 current_phase: 41
 current_phase_name: Explicit file output and wc
-status: executing
-stopped_at: Completed 41-04-PLAN.md; Phase 41 goal verification remains with parent
-last_updated: "2026-10-20T21:19:50.873Z"
+status: paused
+stopped_at: Phase 41 implementation and independent verification recorded; 5 human reviews pending; user requested pause
+last_updated: "2026-10-20T22:54:17.482Z"
 last_activity: 2026-10-20
 last_activity_desc: Phase 41 execution started
-state_head: ad8ed29cee67b9b4a208477c31803cea29b62200
+state_head: a3ccdff46bd3123504d3035f41fa3e6d8b910ba7
 progress:
   total_phases: 4
   completed_phases: 2
@@ -126,7 +126,7 @@ plans.
 
 Phase: 41 (Explicit file output and wc) — EXECUTING
 Plan: 4 of 4
-Status: Ready to execute
+Status: Paused
 Last activity: 2026-10-20 — Phase 41 execution started
 
 ## M008 activation — 2026-10-19
@@ -1286,10 +1286,10 @@ still has. Grade requirements against the tree, not the wiring diagram.
 
 ## Session Continuity
 
-Last session: 2026-10-20T21:19:50.570Z
-Stopped at: Completed 41-04-PLAN.md; Phase 41 goal verification remains with parent
-Resume file: None
-Next action: `$gsd-discuss-phase 41` — Phase40 is complete (5/5 plans,37/37 truths,6 requirements); actual diagnostic UAT is approved. Phase39/40 verification passes. Phase41 owns the Unit/output failure table and wc; Phase42 owns final same-source hosted evidence. Review the remaining plan allocation and retain constructor literals as future polish. Preserve config/cache and historical receipts; no remote action is authorized.
+Last session: 2026-10-20T22:52:23.944Z
+Stopped at: Phase 41 implementation and independent verification recorded; 5 human reviews pending; user requested pause
+Resume file: .planning/phases/41-explicit-file-output-and-wc/.continue-here.md
+Next action: Resume with $gsd-resume-work, then $gsd-verify-work 41 for the five pending claim/scope reviews. All four plans and twelve implementation tasks are committed; canonical verification is human_needed. Do not replay Phase 41 plans, infer review acceptance from D-07 approval, or start Phase 42 before the phase gate passes.
 
 Routing resolution — 2026-10-10 (historical; superseded by the M006 line above): the Phase 27 routing notes below describe M005 and are complete.
 Routing resolution — 2026-10-03 (current): Phase 27 has eight of ten plans

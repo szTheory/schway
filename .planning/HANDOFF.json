@@ -1,0 +1,232 @@
+{
+  "version": "1.0",
+  "timestamp": "2026-10-20T22:53:47.005Z",
+  "phase": "41",
+  "phase_name": "Explicit file output and wc",
+  "phase_dir": ".planning/phases/41-explicit-file-output-and-wc",
+  "plan": 4,
+  "task": 12,
+  "total_tasks": 12,
+  "status": "paused",
+  "verification_status": "human_needed",
+  "source_head_before_pause": "a3ccdff46bd3123504d3035f41fa3e6d8b910ba7",
+  "branch": "phase26-validation",
+  "last_plan_task": 3,
+  "completed_tasks": [
+    {
+      "id": "41-01-01",
+      "name": "Run sibling wc end-to-end with safe Unit admission",
+      "status": "done",
+      "commit": "f2f2d272"
+    },
+    {
+      "id": "41-01-02",
+      "name": "Pin Unit serialization, cap, transport precedence and legacy bytes",
+      "status": "done",
+      "commit": "97d41b8c"
+    },
+    {
+      "id": "41-01-03",
+      "name": "Admit the one new tracked source through every current census",
+      "status": "done",
+      "commit": "46218d41"
+    },
+    {
+      "id": "41-02-01",
+      "name": "Run a renamed generic product route and expose the defect limit",
+      "status": "done",
+      "commit": "bf8cf260"
+    },
+    {
+      "id": "41-02-02",
+      "name": "Attack checker, raw-core and origin facts independently",
+      "status": "done",
+      "commit": "c5cb5af5"
+    },
+    {
+      "id": "41-02-03",
+      "name": "Attack path, interpreter and emitter consumption independently",
+      "status": "done",
+      "commit": "85881848"
+    },
+    {
+      "id": "41-03-01",
+      "name": "Run the complete public byte profile and kill three independent mutants",
+      "status": "done",
+      "commit": "cf26eb75"
+    },
+    {
+      "id": "41-03-02",
+      "name": "Observe C/Go failures, physical discharge and actual broken pipes",
+      "status": "done",
+      "commit": "ae4f6a39"
+    },
+    {
+      "id": "41-03-03",
+      "name": "Prove the shared-source join and retain truthful bounded receipts",
+      "status": "done",
+      "commit": "43a34011"
+    },
+    {
+      "id": "41-04-01",
+      "name": "Discover and run the exact Unit route through installed CLI",
+      "status": "done",
+      "commit": "eff540cd"
+    },
+    {
+      "id": "41-04-02",
+      "name": "Diagnose refused neighbors with short accepted corrections",
+      "status": "done",
+      "commit": "cb070ea5"
+    },
+    {
+      "id": "41-04-03",
+      "name": "Execute both utility guides from a clean tracked checkout",
+      "status": "done",
+      "commit": "ad8ed29c"
+    }
+  ],
+  "remaining_tasks": [
+    {
+      "id": "review-1",
+      "name": "APP-18 finite-route shared-state/interruption claim boundary",
+      "status": "pending_human_review"
+    },
+    {
+      "id": "review-2",
+      "name": "DX-26 installed surface/diagnostic claim boundary",
+      "status": "pending_human_review"
+    },
+    {
+      "id": "review-3",
+      "name": "DX-27 guide output/timing/cleanup/host claim boundary",
+      "status": "pending_human_review"
+    },
+    {
+      "id": "review-4",
+      "name": "Byte-defined wc compatibility disclaimer prohibition",
+      "status": "pending_human_review"
+    },
+    {
+      "id": "review-5",
+      "name": "Inherited pre-release abort-like cleanup exception disclaimer prohibition",
+      "status": "pending_human_review"
+    },
+    {
+      "id": "closeout",
+      "name": "After genuine review resolution, refresh verification through owning GSD workflow and complete Phase 41 only on passed",
+      "status": "not_started"
+    }
+  ],
+  "blockers": [
+    {
+      "description": "Five explicit human claim/scope reviews remain in 41-UAT.md; canonical verifier reports human_needed, no failed implementation truth.",
+      "type": "human_action",
+      "workaround": "Use $gsd-verify-work 41; do not infer UAT approval from the earlier D-07 yes."
+    }
+  ],
+  "async_jobs": [],
+  "background_processes": [],
+  "human_actions_pending": [
+    {
+      "action": "APP-18 finite-route shared-state/interruption claim boundary",
+      "context": "See exact test and expected result in 41-UAT.md / 41-VERIFICATION.md.",
+      "blocking": true
+    },
+    {
+      "action": "DX-26 installed surface/diagnostic claim boundary",
+      "context": "See exact test and expected result in 41-UAT.md / 41-VERIFICATION.md.",
+      "blocking": true
+    },
+    {
+      "action": "DX-27 guide output/timing/cleanup/host claim boundary",
+      "context": "See exact test and expected result in 41-UAT.md / 41-VERIFICATION.md.",
+      "blocking": true
+    },
+    {
+      "action": "Byte-defined wc compatibility disclaimer prohibition",
+      "context": "See exact test and expected result in 41-UAT.md / 41-VERIFICATION.md.",
+      "blocking": true
+    },
+    {
+      "action": "Inherited pre-release abort-like cleanup exception disclaimer prohibition",
+      "context": "See exact test and expected result in 41-UAT.md / 41-VERIFICATION.md.",
+      "blocking": true
+    }
+  ],
+  "decisions": [
+    {
+      "decision": "Preserve byte-defined wc: LF lines, words outside bytes9-13/32, raw bytes; exact three decimal fields plus LF.",
+      "rationale": "Approved M008 two-consumer contract, no POSIX/locale/Unicode claim.",
+      "phase": "41"
+    },
+    {
+      "decision": "One shared source ScanStats scan; finite Unit file route releases the owner before explicit writes; keep legacy U64 route.",
+      "rationale": "Runnable second consumer and bounded independent guarantees, no new dependency/runtime/backend.",
+      "phase": "41"
+    },
+    {
+      "decision": "D-07 user-approved amendment preserves observed Go1.24 launcher behavior rather than changing production signal policy.",
+      "rationale": "Actual Go startup replaces inherited ignored SIGPIPE: public CLI normal exit141 differs from direct native raw SIGPIPE and direct ignored EPIPE/3.",
+      "phase": "41"
+    },
+    {
+      "decision": "Phase 41 remains pending; three backstops and two descriptorless prohibition flags need explicit disposition.",
+      "rationale": "Canonical independent verdict human_needed; user D-07 yes is not five UAT passes.",
+      "phase": "41"
+    },
+    {
+      "decision": "Stop at the requested pause; Phase42 final-source hosted/full/race work has not started.",
+      "rationale": "Current local evidence does not authorize remote actions or establish final host acceptance.",
+      "phase": "41"
+    }
+  ],
+  "uncommitted_files": [
+    " M .planning/STATE.md",
+    " M .planning/config.json",
+    " M .planning/state.json",
+    "?? .planning/HANDOFF.json",
+    "?? .planning/milestone.lock",
+    "?? .planning/phases/41-explicit-file-output-and-wc/.continue-here.md",
+    "?? .planning/research/.cache/"
+  ],
+  "next_action": "Run $gsd-resume-work; read this handoff and 41-UAT.md, query current verification status, then use $gsd-verify-work 41 for the five actual pending reviews. Do not replay completed plans or advance42.",
+  "context_notes": "All four plans/12 tasks implemented and committed. Final reviewed-source local evidence:12 groups,23 receipts,632 passing test/subtest executions,10 packages,67 source/input hashes. Independent verifier reconciled actual receipts/current blobs/raw-log digests. No tests rerun during pause. Security17/17closed; clean incremental3-file review after original48-file audit; WR-01fixed. Canonical score9/12 deduplicatedtruthgroups, all4roadmapcriteria verified,3backstops unverified plus2prohibitionflags. No implementation failure found. Structured SDK STATE is now paused; legacy phase-line EXECUTING text is not phase completion.",
+  "evidence": {
+    "aggregate": ".planning/phases/41-explicit-file-output-and-wc/evidence/41-closeout-local-controls.json",
+    "verification": ".planning/phases/41-explicit-file-output-and-wc/41-VERIFICATION.md",
+    "uat": ".planning/phases/41-explicit-file-output-and-wc/41-UAT.md",
+    "transition": ".planning/phases/41-explicit-file-output-and-wc/41-TRANSITION.md",
+    "limits": "Local Darwin arm64 Go1.24.0 only. No full/race, hosted/two-host, arbitrary-interruption, universal cleanup, timing or readability evidence."
+  },
+  "protected_file_sha256": {
+    ".planning/config.json": "148ccc4c56db8516788c264216ae277d9860d43e00b92de299d8ccff2fd59521",
+    ".planning/research/.cache/aa3d313f66a53cb09a11dec5f641b81a13af1b8073dd571527f98aacb51b42cc.json": "ce159794ca77b6d9c61b5b859c6f56f428e05e8d80a38e01450a6835d4ba260a",
+    ".planning/research/.cache/fa1db0d0c916af17eaa0b618076b1b4b9867c3c8ede14d10c2d26ae75c66be2b.json": "c2c91fb9bfe98e25f32a9be7bea09d2b3ee781b8af5c31c5e3b79a20ec8a9d8c",
+    ".planning/research/.cache/5df62d71aad1362a0cf8fa0041f191bb2ea647234bc151311c16c0d39986531f.json": "e4159a6f35c9a6efc063af5466d44624fa38f068dda64c581ea864e188fb5e5f",
+    ".planning/research/.cache/a21dffd76302aa494319d0e44b68408e67fc3735f87ccaf47db8ad54a95aaf23.json": "9730875497b07fbc6df2515d86cf33d7aa65197f209ac7f318fb1d7c538a8df7",
+    ".planning/research/.cache/3ca4f7481dee2df1954d36de372cc85152234eef85309628ae7a3e428dbb40fc.json": "f5a5abbbf73667df2f6b0e21e74e5d11124598b2e15d08b5206cdba9f12890f0"
+  },
+  "dirty_snapshot_note": "Measured immediately before pause commit, including handoff paths. Existing config/cache edits and SDK state.json/milestone.lock are not part of this commit.",
+  "constraints": [
+    {
+      "name": "Fixed receipt inventories and current hashes",
+      "severity": "advisory",
+      "actual_failure": "A missing12-child outcome inventory caused a real final-group refusal; later cleanup/name controls changed totals from628to632.",
+      "mitigation": "Use current final aggregate/actual validator, not old628 credit or observed-log-generated expected inventories."
+    },
+    {
+      "name": "Go startup signal boundary",
+      "severity": "advisory",
+      "actual_failure": "The original inherited-ignore public expectation failed because Go1.24 resets the ignored SIGPIPE disposition.",
+      "mitigation": "Retain the explicitly approved D-07 amendment and distinguish rawchild, normal141, EPIPE3, wrapper125; do not restore the old expectation or alter production signal policy."
+    },
+    {
+      "name": "Guide fact drift",
+      "severity": "advisory",
+      "actual_failure": "Security/code review found signal-status conflation and stale Stats/longest result names.",
+      "mitigation": "Current guide uses ScanStats/longest_line_bytes and direct-native vs public-CLI wording; preserve reached drift controls."
+    }
+  ],
+  "uncommitted_files_elided": 0
+}
