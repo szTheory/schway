@@ -274,6 +274,8 @@ func (p *parser) parseProgram() ast.Program {
 			addImport(declaration)
 		case TokenData:
 			program.Data = append(program.Data, p.dataDecl())
+		case TokenRecord:
+			program.Records = append(program.Records, p.recordDecl())
 		case TokenFn:
 			program.Funcs = append(program.Funcs, p.funcDecl())
 		case TokenForeign:
@@ -281,11 +283,11 @@ func (p *parser) parseProgram() ast.Program {
 		default:
 			unexpected := p.peek()
 			p.advance()
-			skipped, discarded := p.recoverRegion(TokenData, TokenFn, TokenForeign, TokenImport, TokenEOF)
+			skipped, discarded := p.recoverRegion(TokenData, TokenRecord, TokenFn, TokenForeign, TokenImport, TokenEOF)
 			if discarded {
-				p.problem("syntax.expected_declaration", unexpected, "expected `data` or `fn` declaration", diagnostic.Cause{Kind: "skipped_region", Span: &skipped})
+				p.problem("syntax.expected_declaration", unexpected, "expected `data`, `record` or `fn` declaration", diagnostic.Cause{Kind: "skipped_region", Span: &skipped})
 			} else {
-				p.problem("syntax.expected_declaration", unexpected, "expected `data` or `fn` declaration")
+				p.problem("syntax.expected_declaration", unexpected, "expected `data`, `record` or `fn` declaration")
 			}
 		}
 	}
@@ -553,6 +555,37 @@ func (p *parser) dataDecl() ast.DataDecl {
 	return decl
 }
 
+func (p *parser) recordDecl() ast.RecordDecl {
+	start := p.expect(TokenRecord, "syntax.expected_record")
+	name := p.identifier("syntax.expected_type_name")
+	decl := ast.RecordDecl{Name: name.Text, NameSpan: name.Span}
+	p.expect(TokenLBrace, "syntax.expected_lbrace")
+	for !p.atAny(TokenRBrace, TokenEOF, TokenData, TokenRecord, TokenFn, TokenForeign, TokenImport) {
+		before := p.position
+		fieldName := p.identifier("syntax.expected_field_name")
+		p.expect(TokenColon, "syntax.expected_colon")
+		typeStart := p.position
+		typ := p.typeRef()
+		typeToken := fieldName
+		for index := p.position - 1; index >= typeStart; index-- {
+			if !p.tokens[index].Trivia() {
+				typeToken = p.tokens[index]
+				break
+			}
+		}
+		decl.Fields = append(decl.Fields, ast.RecordField{Name: fieldName.Text, Type: typ, NameSpan: fieldName.Span, TypeSpan: typeToken.Span, Span: diagnostic.Span{Start: fieldName.Span.Start, End: typeToken.Span.End}})
+		if p.position == before {
+			p.advance()
+		}
+	}
+	end := p.expect(TokenRBrace, "syntax.expected_rbrace")
+	decl.Span = spanFrom(start, end)
+	if len(decl.Fields) == 0 {
+		p.problem("check.product_empty", name, "record must declare at least one field")
+	}
+	return decl
+}
+
 func (p *parser) funcDecl() ast.FuncDecl {
 	start := p.expect(TokenFn, "syntax.expected_fn")
 	name := p.identifier("syntax.expected_function_name")
@@ -570,7 +603,7 @@ func (p *parser) funcDecl() ast.FuncDecl {
 	if p.peek().Kind == TokenMatch {
 		match := p.matchExpr()
 		body.MatchExpr = match
-	} else if p.scalarBodyStart(parameterType, returnType) {
+	} else if p.scalarBodyStart(parameterType, returnType) && !p.productBodyStart() {
 		linear := p.scalarLinearBody(returnType.Constructor == "Unit")
 		body.Linear = &linear
 	} else {
@@ -585,6 +618,18 @@ func (p *parser) funcDecl() ast.FuncDecl {
 		ReturnType:   returnType,
 		Body:         body,
 		Span:         spanFrom(start, end),
+	}
+}
+
+func (p *parser) productBodyStart() bool {
+	for offset := 0; ; offset++ {
+		kind := p.peekNonTrivia(offset).Kind
+		if kind == TokenEOF || kind == TokenRBrace {
+			return false
+		}
+		if kind == TokenDot || (kind == TokenIdentifier && p.peekNonTrivia(offset+1).Kind == TokenLBrace) {
+			return true
+		}
 	}
 }
 
@@ -1316,6 +1361,27 @@ func (p *parser) linearBody(allowTerminalMatch bool) ast.LinearBody {
 			body.Span.End = number.Span.End
 			continue
 		}
+		if p.peek().Kind == TokenIdentifier && p.peekNonTrivia(1).Kind == TokenLBrace {
+			product := p.identifier("syntax.expected_product_name")
+			p.expect(TokenLBrace, "syntax.expected_lbrace")
+			rhs := ast.RHS{Kind: "construct_product", ProductName: product.Text, ProductNameSpan: product.Span, Span: product.Span}
+			for !p.atAny(TokenRBrace, TokenEOF, TokenData, TokenRecord, TokenFn, TokenForeign, TokenImport) {
+				before := p.position
+				field := p.identifier("syntax.expected_field_name")
+				p.expect(TokenColon, "syntax.expected_colon")
+				value := p.identifier("syntax.expected_field_value")
+				rhs.ProductFields = append(rhs.ProductFields, ast.ProductFieldValue{Name: field.Text, Value: value.Text, NameSpan: field.Span, ValueSpan: value.Span})
+				rhs.Span.End = value.Span.End
+				if p.position == before {
+					p.advance()
+				}
+			}
+			end := p.expect(TokenRBrace, "syntax.expected_rbrace")
+			rhs.Span.End = end.Span.End
+			body.Bindings = append(body.Bindings, ast.Binding{Name: name.Text, RHS: rhs, Span: diagnostic.Span{Start: bindingStart.Span.Start, End: end.Span.End}})
+			body.Span.End = end.Span.End
+			continue
+		}
 		kind := "read"
 		if p.accept(TokenTake) {
 			kind = "take"
@@ -1326,6 +1392,12 @@ func (p *parser) linearBody(allowTerminalMatch bool) ast.LinearBody {
 			}
 		}
 		source := p.identifier("syntax.expected_binding_source")
+		if p.accept(TokenDot) {
+			field := p.identifier("syntax.expected_field_name")
+			body.Bindings = append(body.Bindings, ast.Binding{Name: name.Text, RHS: ast.RHS{Kind: "project_product", Source: source.Text, Span: source.Span, ProjectionField: field.Text, ProjectionFieldSpan: field.Span}, Span: diagnostic.Span{Start: bindingStart.Span.Start, End: field.Span.End}})
+			body.Span.End = field.Span.End
+			continue
+		}
 		if p.peek().Kind == TokenLParen {
 			// D-07-01/D-07-40: a bare call's callee identity (Lang function,
 			// foreign symbol, or unresolved) is a check-time fact, not a

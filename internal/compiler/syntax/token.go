@@ -14,6 +14,7 @@ const (
 	TokenImport     Kind = "import"
 	TokenType       Kind = "type"
 	TokenData       Kind = "data"
+	TokenRecord     Kind = "record"
 	TokenFn         Kind = "fn"
 	TokenMatch      Kind = "match"
 	TokenLet        Kind = "let"

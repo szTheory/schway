@@ -1702,12 +1702,15 @@ func noteTerminalDetails(f *frame, operation core.LinearOperation, reason string
 // named parallel-map anti-pattern) -- this single struct is the one
 // widened representation every frame.values entry uses.
 type value struct {
-	tag     string
-	payload string
-	u64     uint64
-	isU64   bool
-	boolean bool
-	isBool  bool
+	tag           string
+	payload       string
+	u64           uint64
+	isU64         bool
+	boolean       bool
+	isBool        bool
+	productID     string
+	productValues []uint64
+	isProduct     bool
 	// bytes is the read-only payload of a ByteView value (Phase 29); isBytes
 	// distinguishes an empty view from a non-view value.
 	bytes             []byte
@@ -2392,7 +2395,7 @@ func runFrameStack(program core.Program, base frame) (result Execution, runErr e
 			// for the unconditional cleanup operation. A failed acquisition has
 			// no initialized value at this place and remains a no-op release.
 			sourceValue = top.values[operation.SourceID]
-		} else if operation.Kind != core.OpConst && operation.Kind != core.OpWriteNewline && operation.Kind != core.OpWriteText && !(operation.Kind == core.OpReturn && top.function.ReturnType == "Unit") && !modeledFailureContinuation {
+		} else if operation.Kind != core.OpConst && operation.Kind != core.OpConstructProduct && operation.Kind != core.OpWriteNewline && operation.Kind != core.OpWriteText && !(operation.Kind == core.OpReturn && top.function.ReturnType == "Unit") && !modeledFailureContinuation {
 			var initialized bool
 			sourceValue, initialized = top.values[operation.SourceID]
 			if !initialized {
@@ -2566,6 +2569,58 @@ func runFrameStack(program core.Program, base frame) (result Execution, runErr e
 		case core.OpCopy:
 			top.values[operation.TargetID] = sourceValue
 			events = appendFrameEvent(top, events, func() Event { return ownedEvent(top, operation, "value.copied") })
+			top.idx++
+		case core.OpConstructProduct:
+			var declaration core.ProductType
+			found := false
+			for _, candidate := range program.ProductTypes {
+				if candidate.ID == operation.ProductID {
+					declaration, found = candidate, true
+					break
+				}
+			}
+			if !found || len(operation.ProductFields) != len(declaration.Fields) {
+				return Execution{}, fmt.Errorf("operation %q has invalid product declaration or field count", operation.ID)
+			}
+			values := make([]uint64, len(declaration.Fields))
+			for index, field := range declaration.Fields {
+				entry := operation.ProductFields[index]
+				operand, initialized := top.values[entry.PlaceID]
+				if entry.Name != field.Name || !initialized || !operand.isU64 {
+					return Execution{}, fmt.Errorf("operation %q has invalid product field %q", operation.ID, entry.Name)
+				}
+				values[index] = operand.u64
+			}
+			top.values[operation.TargetID] = value{productID: declaration.ID, productValues: values, isProduct: true}
+			events = appendFrameEvent(top, events, func() Event { return ownedEvent(top, operation, "value.product_constructed") })
+			top.idx++
+		case core.OpProjectProduct:
+			if !sourceValue.isProduct || sourceValue.productID != operation.ProductID {
+				return Execution{}, fmt.Errorf("operation %q projection source has the wrong product identity", operation.ID)
+			}
+			var declaration core.ProductType
+			found := false
+			for _, candidate := range program.ProductTypes {
+				if candidate.ID == operation.ProductID {
+					declaration, found = candidate, true
+					break
+				}
+			}
+			if !found || len(sourceValue.productValues) != len(declaration.Fields) {
+				return Execution{}, fmt.Errorf("operation %q projection has no matching product layout", operation.ID)
+			}
+			fieldIndex := -1
+			for index, field := range declaration.Fields {
+				if field.Name == operation.ProductField {
+					fieldIndex = index
+					break
+				}
+			}
+			if fieldIndex < 0 {
+				return Execution{}, fmt.Errorf("operation %q names unknown product field", operation.ID)
+			}
+			top.values[operation.TargetID] = value{u64: sourceValue.productValues[fieldIndex], isU64: true}
+			events = appendFrameEvent(top, events, func() Event { return ownedEvent(top, operation, "value.product_projected") })
 			top.idx++
 		case core.OpMove:
 			delete(top.values, operation.SourceID)

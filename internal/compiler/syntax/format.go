@@ -164,6 +164,9 @@ func (f *formatter) token(token Token, next Token) {
 	case TokenData:
 		f.blankBeforeTopLevel()
 		f.write("data ")
+	case TokenRecord:
+		f.blankBeforeTopLevel()
+		f.write("record ")
 	case TokenFn:
 		if f.context() == "export" || f.context() == "import" {
 			f.ensureLine()

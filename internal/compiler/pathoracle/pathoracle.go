@@ -208,7 +208,17 @@ func validateScalarCallContracts(program core.Program) error {
 					targetType == "U64" && callee.ReturnType == "U64" && operation.ErrTargetID != "" && operation.OkEdgeID != "" && operation.ErrEdgeID != ""
 				if touchesScalar && !ownerViewCall && !pathProbe {
 					resultType := types[operation.TypeID]
-					valid := known && pathScalarType(callee.Parameter.Type) && pathScalarType(callee.ReturnType) && pathScalarCalleeValueOnly(callee) &&
+					productReturn := false
+					for _, product := range program.ProductTypes {
+						if product.ID == callee.ReturnType {
+							productReturn = true
+							break
+						}
+					}
+					productCall := known && productReturn && callee.Parameter.Type == "U64" && sourceType == "U64" && targetType == callee.ReturnType && resultType == callee.ReturnType &&
+						operation.SourceID != "" && operation.TargetID != "" && operation.SourceID != operation.TargetID && operation.TargetID != caller.Parameter.ID && !written[operation.TargetID] &&
+						pathProductCallFieldsClean(operation)
+					valid := productCall || known && pathScalarType(callee.Parameter.Type) && pathScalarType(callee.ReturnType) && pathScalarCalleeValueOnly(callee) &&
 						sourceType == callee.Parameter.Type && targetType == callee.ReturnType && resultType == callee.ReturnType &&
 						operation.SourceID != "" && operation.TargetID != "" && operation.SourceID != operation.TargetID && operation.TargetID != caller.Parameter.ID &&
 						!written[operation.TargetID] && pathScalarCallFieldsClean(operation)
@@ -232,10 +242,14 @@ func pathScalarType(constructor string) bool {
 }
 
 func pathScalarCallFieldsClean(operation core.LinearOperation) bool {
-	return operation.LoanID == "" && operation.Foreign == nil && operation.OkEdgeID == "" && operation.ErrEdgeID == "" && operation.ErrTargetID == "" &&
+	return operation.LoanID == "" && operation.Foreign == nil && operation.OkEdgeID == "" && operation.ErrEdgeID == "" && operation.ErrTargetID == "" && operation.ProductID == "" && operation.ProductField == "" && len(operation.ProductFields) == 0 &&
 		operation.ReleasesOperationID == "" && operation.Allocator == "" && operation.Reason == "" && operation.PayloadType == "" && operation.PayloadTargetID == "" &&
 		operation.ConstU64 == "" && operation.TextSource == "" && len(operation.TextBytes) == 0 && operation.TextLength == 0 && operation.RightID == "" &&
 		operation.StoreTargetID == "" && operation.TrueEdgeID == "" && operation.FalseEdgeID == ""
+}
+
+func pathProductCallFieldsClean(operation core.LinearOperation) bool {
+	return operation.Kind == core.OpCall && operation.CalleeID != "" && operation.LoanID == "" && operation.Foreign == nil && operation.OkEdgeID == "" && operation.ErrEdgeID == "" && operation.ErrTargetID == "" && operation.ReleasesOperationID == "" && operation.Allocator == "" && operation.Reason == "" && operation.PayloadType == "" && operation.PayloadTargetID == "" && operation.ProductID == "" && operation.ProductField == "" && len(operation.ProductFields) == 0 && operation.ConstU64 == "" && operation.TextSource == "" && len(operation.TextBytes) == 0 && operation.TextLength == 0 && operation.RightID == "" && operation.StoreTargetID == "" && operation.TrueEdgeID == "" && operation.FalseEdgeID == ""
 }
 
 func pathScalarCalleeValueOnly(callee core.Function) bool {

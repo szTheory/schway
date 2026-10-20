@@ -269,6 +269,10 @@ func schema2ExecutionDocumentSize(entry core.Function, nodes []invocationPreflig
 				event.ID, event.Kind, event.TargetPlace = operation.ID+":event", "value.payload_destructured", operation.PayloadTargetID
 			case core.OpConstructPayload:
 				event.ID, event.Kind = operation.ID+":event", "value.payload_constructed"
+			case core.OpConstructProduct:
+				event.ID, event.Kind = operation.ID+":event", "value.product_constructed"
+			case core.OpProjectProduct:
+				event.ID, event.Kind = operation.ID+":event", "value.product_projected"
 			case core.OpDefect:
 				event.ID, event.Kind, event.Output = operation.ID+":event:defected", "function.defected", operation.Reason
 			case core.OpForeignCall, core.OpRelease:
@@ -811,6 +815,17 @@ func emitProgramWithShell(program core.Program, shell programEntryShell, executi
 	returnTypeNames := make([]string, len(functions))
 	branchTypes := make(map[string]programBranchType)
 	branchTypeOrder := make([]string, 0)
+	productCTypes := make(map[string]string, len(program.ProductTypes))
+	productCFields := make(map[string]map[string]string, len(program.ProductTypes))
+	for index, product := range program.ProductTypes {
+		productCTypes[product.ID] = globals.allocate("schway_"+cName(product.Name), "product", index)
+		fields := make(map[string]string, len(product.Fields))
+		fieldNames := newCNames("value")
+		for fieldIndex, field := range product.Fields {
+			fields[field.Name] = fieldNames.allocate(cLocal("field_"+field.Name), "product_field", fieldIndex)
+		}
+		productCFields[product.ID] = fields
+	}
 	branchTypeFor := func(typeName, representationType string) (programBranchType, error) {
 		if branchType, ok := branchTypes[typeName]; ok {
 			return branchType, nil
@@ -861,7 +876,11 @@ func emitProgramWithShell(program core.Program, shell programEntryShell, executi
 			case "FileByteOwner":
 				returnTypeNames[index] = "schway_file_byte_owner"
 			default:
-				return "", fmt.Errorf("function %q: unsupported linear C return type %q", function.ID, function.ReturnType)
+				if productType, ok := productCTypes[function.ReturnType]; ok {
+					returnTypeNames[index] = productType
+				} else {
+					return "", fmt.Errorf("function %q: unsupported linear C return type %q", function.ID, function.ReturnType)
+				}
 			}
 		}
 	}
@@ -886,7 +905,7 @@ func emitProgramWithShell(program core.Program, shell programEntryShell, executi
 	needsBuffer := false
 	needsByteView := false
 	needsByte := false
-	needsU64 := false
+	needsU64 := len(program.ProductTypes) > 0
 	needsDefect := false
 	for _, function := range functions {
 		switch function.Parameter.Type {
@@ -955,6 +974,13 @@ func emitProgramWithShell(program core.Program, shell programEntryShell, executi
 	if needsBuffer {
 		out.WriteString("typedef struct SCHWAY_BUFFER {\n  unsigned char bytes[4];\n  size_t length;\n} SCHWAY_BUFFER;\n\n")
 	}
+	for _, product := range program.ProductTypes {
+		fmt.Fprintf(&out, "typedef struct %s {\n", productCTypes[product.ID])
+		for _, field := range product.Fields {
+			fmt.Fprintf(&out, "  uint64_t %s;\n", productCFields[product.ID][field.Name])
+		}
+		fmt.Fprintf(&out, "} %s;\n\n", productCTypes[product.ID])
+	}
 	for _, typeName := range branchTypeOrder {
 		emitProgramBranchType(&out, branchTypes[typeName])
 	}
@@ -1010,7 +1036,7 @@ func emitProgramWithShell(program core.Program, shell programEntryShell, executi
 		} else if hasScalarOperations(function) {
 			err = emitProgramScalarFunction(&out, function, parameterTypeNames[index], returnTypeNames[index], functionNames[index], shell, lookup, childTableNames, dynamicInvocationSupport)
 		} else {
-			err = emitProgramFunction(&out, function, parameterTypeNames[index], returnTypeNames[index], functionNames[index], globalNames, lookup, childTableNames, pointerABIFacts[function.ID], shell)
+			err = emitProgramFunction(&out, function, parameterTypeNames[index], returnTypeNames[index], functionNames[index], globalNames, lookup, childTableNames, pointerABIFacts[function.ID], shell, productCTypes, productCFields)
 		}
 		if err != nil {
 			return "", err
@@ -2468,7 +2494,7 @@ func emitProgramByteConstants(out *strings.Builder, data []byte) {
 // OpCall, never written to stdout directly; the entry function's own
 // return value is written to stdout exactly once, by `main`, after it
 // returns).
-func emitProgramFunction(out *strings.Builder, function core.Function, parameterTypeName, returnTypeName, functionName string, globalNames []string, lookup *emitCallLookup, childTableNames map[string]string, pointerABI pointerABIFact, shell programEntryShell) error {
+func emitProgramFunction(out *strings.Builder, function core.Function, parameterTypeName, returnTypeName, functionName string, globalNames []string, lookup *emitCallLookup, childTableNames map[string]string, pointerABI pointerABIFact, shell programEntryShell, productCTypes map[string]string, productCFields map[string]map[string]string) error {
 	if hasScalarOperations(function) {
 		return emitProgramScalarFunction(out, function, parameterTypeName, returnTypeName, functionName, shell, nil, nil, false)
 	}
@@ -2510,7 +2536,7 @@ func emitProgramFunction(out *strings.Builder, function core.Function, parameter
 	returned := false
 	for _, operation := range function.Linear.Operations {
 		var source core.Place
-		if operation.Kind != core.OpConst && operation.Kind != core.OpWriteNewline && operation.Kind != core.OpWriteText && !(operation.Kind == core.OpReturn && function.ReturnType == "Unit") {
+		if operation.Kind != core.OpConst && operation.Kind != core.OpConstructProduct && operation.Kind != core.OpWriteNewline && operation.Kind != core.OpWriteText && !(operation.Kind == core.OpReturn && function.ReturnType == "Unit") {
 			var sourceKnown bool
 			source, sourceKnown = places[operation.SourceID]
 			if !sourceKnown {
@@ -2552,7 +2578,7 @@ func emitProgramFunction(out *strings.Builder, function core.Function, parameter
 			} else if operation.Kind == core.OpBorrowExclusive {
 				label = "exclusive borrow representation"
 			}
-			valueTypeName := parameterTypeName
+			valueTypeName := cTypeForProductPlace(function.Linear, target.TypeID, parameterTypeName, productCTypes)
 			sourceValue := locals[source.ID]
 			if pointerABI.PointerParameter {
 				valueTypeName = pointerABI.ValueCType
@@ -2573,6 +2599,33 @@ func emitProgramFunction(out *strings.Builder, function core.Function, parameter
 			fmt.Fprintf(out, "  if (!schway_record_event(%s, %s, %s, %s, %s, %s, schway_invocations[invocation_index], NULL)) abort();\n",
 				strconv.Quote(eventKind), strconv.Quote(operation.ID+":event"), strconv.Quote(function.ID),
 				strconv.Quote(operation.SourceID), strconv.Quote(operation.TargetID), strconv.Quote(operation.TypeID))
+			declared[operation.TargetID] = true
+		case core.OpConstructProduct:
+			target, exists := places[operation.TargetID]
+			productCType, knownProduct := productCTypes[operation.ProductID]
+			fields := productCFields[operation.ProductID]
+			if !exists || !knownProduct || declared[operation.TargetID] {
+				return fmt.Errorf("operation %q has invalid product target", operation.ID)
+			}
+			fmt.Fprintf(out, "  %s %s = {0}; /* product construct: %s */\n", productCType, locals[target.ID], operation.ID)
+			for _, field := range operation.ProductFields {
+				fieldName, knownField := fields[field.Name]
+				if !knownField {
+					return fmt.Errorf("operation %q has unknown product field %q", operation.ID, field.Name)
+				}
+				fmt.Fprintf(out, "  %s.%s = %s;\n", locals[target.ID], fieldName, locals[field.PlaceID])
+			}
+			fmt.Fprintf(out, "  (void)%s;\n", locals[target.ID])
+			fmt.Fprintf(out, "  if (!schway_record_event(%s, %s, %s, NULL, %s, %s, schway_invocations[invocation_index], NULL)) abort();\n", strconv.Quote("value.product_constructed"), strconv.Quote(operation.ID+":event"), strconv.Quote(function.ID), strconv.Quote(operation.TargetID), strconv.Quote(operation.TypeID))
+			declared[operation.TargetID] = true
+		case core.OpProjectProduct:
+			target, exists := places[operation.TargetID]
+			fieldName, knownField := productCFields[operation.ProductID][operation.ProductField]
+			if !exists || !knownField || declared[operation.TargetID] {
+				return fmt.Errorf("operation %q has invalid product projection", operation.ID)
+			}
+			fmt.Fprintf(out, "  uint64_t %s = %s.%s; /* product projection: %s */\n  (void)%s;\n", locals[target.ID], locals[operation.SourceID], fieldName, operation.ID, locals[target.ID])
+			fmt.Fprintf(out, "  if (!schway_record_event(%s, %s, %s, %s, %s, %s, schway_invocations[invocation_index], NULL)) abort();\n", strconv.Quote("value.product_projected"), strconv.Quote(operation.ID+":event"), strconv.Quote(function.ID), strconv.Quote(operation.SourceID), strconv.Quote(operation.TargetID), strconv.Quote(operation.TypeID))
 			declared[operation.TargetID] = true
 		case core.OpCall:
 			target, exists := places[operation.TargetID]
@@ -2624,6 +2677,25 @@ func emitProgramFunction(out *strings.Builder, function core.Function, parameter
 	}
 	out.WriteString("}\n\n")
 	return nil
+}
+
+func cTypeForProductPlace(linear *core.LinearBody, typeID, fallback string, products map[string]string) string {
+	for _, fact := range linear.Types {
+		if fact.ID != typeID {
+			continue
+		}
+		if fact.Shape.Constructor == "U64" {
+			return "uint64_t"
+		}
+		if fact.Shape.Constructor == "Bool" {
+			return "int"
+		}
+		if product, ok := products[fact.Shape.Constructor]; ok {
+			return product
+		}
+		return fallback
+	}
+	return fallback
 }
 
 // hasScalarOperations classifies a function as a scalar CFG body. Besides the

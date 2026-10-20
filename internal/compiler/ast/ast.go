@@ -6,6 +6,7 @@ type Program struct {
 	Module  string
 	Exports []Export
 	Data    []DataDecl
+	Records []RecordDecl
 	Funcs   []FuncDecl
 	// Foreign is the Phase 4 `foreign C { }` declaration surface (D-04-01):
 	// zero or more blocks, each declaring one or more foreign symbols a
@@ -19,6 +20,24 @@ type Program struct {
 	// Units is filled only by the modload merge (plan 30-04): one entry per
 	// module of a multi-module program. Empty means a single-file program.
 	Units []Unit
+}
+
+// RecordDecl is a flat nominal product declaration. Field order is semantic
+// declaration order; source offsets are retained for precise refusals.
+type RecordDecl struct {
+	Module   string
+	Name     string
+	Fields   []RecordField
+	Span     diagnostic.Span
+	NameSpan diagnostic.Span
+}
+
+type RecordField struct {
+	Name     string
+	Type     TypeRef
+	Span     diagnostic.Span
+	NameSpan diagnostic.Span
+	TypeSpan diagnostic.Span
 }
 
 // ImportDecl is one `import a.b { fn x  fn y }` declaration. Module is the raw
@@ -255,5 +274,17 @@ type RHS struct {
 	// Rationale is populated only when Kind == "discard_call": the required
 	// non-empty string literal explaining why the call's failure is not
 	// actionable here (D-04-06). Empty for every other Kind.
-	Rationale string
+	Rationale           string
+	ProductName         string
+	ProductNameSpan     diagnostic.Span
+	ProductFields       []ProductFieldValue
+	ProjectionField     string
+	ProjectionFieldSpan diagnostic.Span
+}
+
+type ProductFieldValue struct {
+	Name      string
+	Value     string
+	NameSpan  diagnostic.Span
+	ValueSpan diagnostic.Span
 }

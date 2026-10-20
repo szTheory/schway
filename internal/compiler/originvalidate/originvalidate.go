@@ -163,7 +163,8 @@ type calleeOriginFact struct {
 	Access string
 	// Derived reports whether the callee's DECLARED return contract says it
 	// returns a borrow of its own parameter at all.
-	Derived bool
+	Derived       bool
+	ProductReturn bool
 }
 
 // BuildCalleeOriginFacts builds the callee-contract map walkReturnOrigin
@@ -181,8 +182,13 @@ type calleeOriginFact struct {
 // carries no core.Function- or core.Program-shaped field to spell.
 func BuildCalleeOriginFacts(program core.Program) map[string]calleeOriginFact {
 	facts := make(map[string]calleeOriginFact, len(program.Functions))
+	productReturns := map[string]bool{}
+	for _, product := range program.ProductTypes {
+		productReturns[product.ID] = true
+	}
 	for _, function := range program.Functions {
 		fact := calleeOriginFact{ParameterType: function.Parameter.Type, ReturnType: function.ReturnType}
+		fact.ProductReturn = productReturns[function.ReturnType]
 		if function.PublicOrigin == nil {
 			facts[function.ID] = fact
 			continue
@@ -341,7 +347,7 @@ func originScalarCallFieldsClean(operation core.LinearOperation) bool {
 	return operation.LoanID == "" && operation.Foreign == nil && operation.OkEdgeID == "" && operation.ErrEdgeID == "" && operation.ErrTargetID == "" &&
 		operation.ReleasesOperationID == "" && operation.Allocator == "" && operation.Reason == "" && operation.PayloadType == "" && operation.PayloadTargetID == "" &&
 		operation.ConstU64 == "" && operation.TextSource == "" && len(operation.TextBytes) == 0 && operation.TextLength == 0 && operation.RightID == "" &&
-		operation.StoreTargetID == "" && operation.TrueEdgeID == "" && operation.FalseEdgeID == ""
+		operation.StoreTargetID == "" && operation.TrueEdgeID == "" && operation.FalseEdgeID == "" && operation.ProductID == "" && operation.ProductField == "" && len(operation.ProductFields) == 0
 }
 
 func originScalarCallContractProblem(function core.Function, calleeContracts map[string]calleeOriginFact) *Problem {
@@ -379,7 +385,9 @@ func originScalarCallContractProblem(function core.Function, calleeContracts map
 				targetType == "U64" && callee.ReturnType == "U64" && operation.ErrTargetID != "" && operation.OkEdgeID != "" && operation.ErrEdgeID != ""
 			if callTouchesScalar && !ownerViewCall && !pathProbe {
 				resultType := types[operation.TypeID]
-				validContract := calleeKnown && originScalarConstructor(callee.ParameterType) && originScalarConstructor(callee.ReturnType) &&
+				productCall := calleeKnown && callee.ProductReturn && callee.ParameterType == "U64" && sourceType == "U64" && targetType == callee.ReturnType && resultType == callee.ReturnType && originScalarCallFieldsClean(operation) &&
+					operation.SourceID != "" && operation.TargetID != "" && operation.SourceID != operation.TargetID && operation.TargetID != function.Parameter.ID && !written[operation.TargetID]
+				validContract := productCall || calleeKnown && originScalarConstructor(callee.ParameterType) && originScalarConstructor(callee.ReturnType) &&
 					sourceType == callee.ParameterType && targetType == callee.ReturnType && resultType == callee.ReturnType &&
 					operation.SourceID != "" && operation.TargetID != "" && operation.SourceID != operation.TargetID && !written[operation.TargetID] &&
 					operation.TargetID != function.Parameter.ID && originScalarCallFieldsClean(operation)

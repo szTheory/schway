@@ -13,16 +13,36 @@ const (
 )
 
 type Program struct {
-	Schema    string     `json:"schema"`
-	Module    string     `json:"module"`
-	ModuleID  string     `json:"module_id"`
-	DataTypes []DataType `json:"data_types"`
-	Functions []Function `json:"functions"`
+	Schema       string        `json:"schema"`
+	Module       string        `json:"module"`
+	ModuleID     string        `json:"module_id"`
+	DataTypes    []DataType    `json:"data_types"`
+	ProductTypes []ProductType `json:"product_types,omitempty"`
+	Functions    []Function    `json:"functions"`
 	// Imports is the Phase 30 (MOD-04) import facts corevalidate re-derives
 	// visibility from: every resolved `fn` import, sorted by (From, Module,
 	// Name). Additive and omitempty, so a program with no imports keeps its
 	// serialized bytes unchanged (D-15).
 	Imports []ModuleImport `json:"imports,omitempty"`
+}
+
+// ProductType is a flat nominal record declaration. Fields are always in
+// declaration order and each field has the fixed U64 type in this phase.
+type ProductType struct {
+	ID     string         `json:"id"`
+	Module string         `json:"module"`
+	Name   string         `json:"name"`
+	Fields []ProductField `json:"fields"`
+}
+
+type ProductField struct {
+	Name string `json:"name"`
+	Type string `json:"type"`
+}
+
+type ProductFieldValue struct {
+	Name    string `json:"name"`
+	PlaceID string `json:"place_id"`
 }
 
 // ModuleImport is one resolved function import: the importing unit (From,
@@ -721,6 +741,8 @@ const (
 	// populated field on OpMove, for the same anti-vacuity reason as
 	// OpConstructPayload.
 	OpDestructurePayload OperationKind = "destructure_payload"
+	OpConstructProduct   OperationKind = "construct_product"
+	OpProjectProduct     OperationKind = "project_product"
 	OpAddChecked         OperationKind = "add_checked"
 	OpLessU64            OperationKind = "less_u64"
 	OpEqualU64           OperationKind = "equal_u64"
@@ -886,7 +908,7 @@ const CalleeFrameNotDrained = "core.callee_frame_not_drained"
 // slice is exactly the defect this registry exists to catch --
 // TestAllOperationKindsRegistered fails the moment the two counts diverge.
 func AllOperationKinds() []OperationKind {
-	return []OperationKind{OpCopy, OpMove, OpBorrowShared, OpBorrowExclusive, OpReturn, OpForeignCall, OpFail, OpRelease, OpDefect, OpCall, OpConst, OpConstructPayload, OpDestructurePayload, OpAddChecked, OpLessU64, OpEqualU64, OpRemainderU64, OpBitXorU64, OpBitAndU64, OpBitOrU64, OpShiftLeftU64, OpShiftRightU64, OpScalarStore, OpBranch, OpWriteU64, OpWriteNewline, OpWriteText, OpBytesLen, OpBytesAt}
+	return []OperationKind{OpCopy, OpMove, OpBorrowShared, OpBorrowExclusive, OpReturn, OpForeignCall, OpFail, OpRelease, OpDefect, OpCall, OpConst, OpConstructPayload, OpDestructurePayload, OpConstructProduct, OpProjectProduct, OpAddChecked, OpLessU64, OpEqualU64, OpRemainderU64, OpBitXorU64, OpBitAndU64, OpBitOrU64, OpShiftLeftU64, OpShiftRightU64, OpScalarStore, OpBranch, OpWriteU64, OpWriteNewline, OpWriteText, OpBytesLen, OpBytesAt}
 }
 
 // TerminatorKinds returns exactly the operation kinds that end a block --
@@ -979,13 +1001,16 @@ type LinearOperation struct {
 	// TextSource is the exact quoted source token admitted by OpWriteText.
 	// TextBytes and TextLength are its decoded byte payload and exact length;
 	// every other operation kind leaves all three fields empty/zero.
-	TextSource    string `json:"text_source,omitempty"`
-	TextBytes     []byte `json:"text_bytes,omitempty"`
-	TextLength    uint64 `json:"text_length,omitempty"`
-	RightID       string `json:"right_id,omitempty"`
-	StoreTargetID string `json:"store_target_id,omitempty"`
-	TrueEdgeID    string `json:"true_edge_id,omitempty"`
-	FalseEdgeID   string `json:"false_edge_id,omitempty"`
+	TextSource    string              `json:"text_source,omitempty"`
+	TextBytes     []byte              `json:"text_bytes,omitempty"`
+	TextLength    uint64              `json:"text_length,omitempty"`
+	RightID       string              `json:"right_id,omitempty"`
+	StoreTargetID string              `json:"store_target_id,omitempty"`
+	TrueEdgeID    string              `json:"true_edge_id,omitempty"`
+	FalseEdgeID   string              `json:"false_edge_id,omitempty"`
+	ProductID     string              `json:"product_id,omitempty"`
+	ProductFields []ProductFieldValue `json:"product_fields,omitempty"`
+	ProductField  string              `json:"product_field,omitempty"`
 }
 
 type LinearBody struct {

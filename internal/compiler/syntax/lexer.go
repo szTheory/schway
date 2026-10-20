@@ -13,6 +13,7 @@ var keywords = map[string]Kind{
 	"import":  TokenImport,
 	"type":    TokenType,
 	"data":    TokenData,
+	"record":  TokenRecord,
 	"fn":      TokenFn,
 	"match":   TokenMatch,
 	"var":     TokenVar,

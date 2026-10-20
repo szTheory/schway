@@ -388,7 +388,7 @@ func (v *validator) run() {
 	}
 	functionIDs := make(map[string]struct{}, len(v.program.Functions))
 	pending := make([]pendingReplayEntry, 0, len(v.program.Functions))
-	requiresSchema1 := false
+	requiresSchema1 := len(v.program.ProductTypes) > 0
 	for index := range v.program.Functions {
 		function := &v.program.Functions[index]
 		if function.Linear != nil {
@@ -401,6 +401,27 @@ func (v *validator) run() {
 			v.problems = append(v.problems, Problem{Code: "core.schema", Detail: "lang.core/1 requires a linear body"})
 		}
 		return
+	}
+	if len(v.program.ProductTypes) > 0 && v.program.Schema != core.Schema1 {
+		v.check(false, "core.product_schema_required", v.program.Schema)
+		return
+	}
+	productIDs := map[string]struct{}{}
+	productNames := map[string]bool{}
+	for _, product := range v.program.ProductTypes {
+		if !v.unique(productIDs, product.ID, "core.product_duplicate_id") || product.Module == "" || product.Name == "" || product.ID != "s1:"+product.Module+":record:"+product.Name || productNames[product.Module+"\x00"+product.Name] || len(product.Fields) == 0 || len(product.Fields) > 64 {
+			v.check(false, "core.product_declaration_invalid", product.ID)
+			return
+		}
+		productNames[product.Module+"\x00"+product.Name] = true
+		fieldNames := map[string]bool{}
+		for _, field := range product.Fields {
+			if field.Name == "" || field.Type != "U64" || fieldNames[field.Name] {
+				v.check(false, "core.product_declaration_invalid", product.ID)
+				return
+			}
+			fieldNames[field.Name] = true
+		}
 	}
 	for index := range v.program.Functions {
 		function := &v.program.Functions[index]
@@ -1258,7 +1279,7 @@ func (v *validator) linearStructural(function *core.Function) (map[string]core.T
 			if !v.check(operation.SourceID == "", "core.source_kind_exclusive", operation.ID) {
 				return nil, nil, false
 			}
-		} else if optionalOperationSource(function, operation) {
+		} else if optionalOperationSource(function, operation) || operation.Kind == core.OpConstructProduct {
 			if !v.check(operation.SourceID == "", "core.source_kind_exclusive", operation.ID) {
 				return nil, nil, false
 			}
@@ -1293,6 +1314,37 @@ func (v *validator) linearStructural(function *core.Function) (map[string]core.T
 			}
 		}
 		switch operation.Kind {
+		case core.OpConstructProduct:
+			product, known := findProduct(v.program.ProductTypes, operation.ProductID)
+			target, targetKnown := places[operation.TargetID]
+			valid := known && targetKnown && types[target.TypeID].Shape.Constructor == operation.ProductID && operation.TypeID == target.TypeID && operation.SourceID == "" && operation.ProductField == "" && len(operation.ProductFields) == len(product.Fields) && operation.TargetID != function.Parameter.ID && operation.RightID == "" && operation.StoreTargetID == "" && operation.TargetID != ""
+			for index, field := range product.Fields {
+				if index >= len(operation.ProductFields) {
+					valid = false
+					break
+				}
+				value := operation.ProductFields[index]
+				place, exists := places[value.PlaceID]
+				valid = valid && value.Name == field.Name && exists && types[place.TypeID].Shape.Constructor == "U64"
+			}
+			if !v.check(valid, "core.product_construct_invalid", operation.ID) {
+				return nil, nil, false
+			}
+		case core.OpProjectProduct:
+			product, known := findProduct(v.program.ProductTypes, operation.ProductID)
+			source := places[operation.SourceID]
+			target, targetKnown := places[operation.TargetID]
+			fieldKnown := false
+			for _, field := range product.Fields {
+				if field.Name == operation.ProductField {
+					fieldKnown = true
+					break
+				}
+			}
+			valid := known && targetKnown && types[source.TypeID].Shape.Constructor == operation.ProductID && types[target.TypeID].Shape.Constructor == "U64" && operation.TypeID == target.TypeID && fieldKnown && operation.ProductField != "" && len(operation.ProductFields) == 0 && operation.TargetID != function.Parameter.ID && operation.RightID == "" && operation.StoreTargetID == ""
+			if !v.check(valid, "core.product_project_invalid", operation.ID) {
+				return nil, nil, false
+			}
 		case core.OpWriteU64:
 			source, known := places[operation.SourceID]
 			if !v.check(known && types[source.TypeID].Shape.Constructor == "U64" && operation.TypeID == source.TypeID && operation.TargetID == "" && operation.RightID == "" && operation.StoreTargetID == "" && operation.TrueEdgeID == "" && operation.FalseEdgeID == "", "core.write_operation_invalid", operation.ID) {
@@ -1478,6 +1530,15 @@ func (v *validator) linearStructural(function *core.Function) (map[string]core.T
 			if !v.check(operation.ErrTargetID != "" && operation.OkEdgeID != "" && operation.ErrEdgeID != "" && known && errTarget.TypeID != "" && len(linear.Blocks) != 0, "core.call_error_edges_invalid", operation.ID) {
 				return nil, nil, false
 			}
+		}
+		if (operation.Kind == core.OpConstructProduct || operation.Kind == core.OpProjectProduct) && (len(linear.Blocks) != 0 || len(linear.Edges) != 0) {
+			return nil, nil, v.check(false, "core.product_control_flow_refused", operation.ID)
+		}
+		if operation.Kind != core.OpConstructProduct && operation.Kind != core.OpProjectProduct && (operation.ProductID != "" || operation.ProductField != "" || len(operation.ProductFields) != 0) {
+			return nil, nil, v.check(false, "core.product_fields_kind_exclusive", operation.ID)
+		}
+		if operation.Kind == core.OpConstructProduct && operation.ProductField != "" || operation.Kind == core.OpProjectProduct && len(operation.ProductFields) != 0 {
+			return nil, nil, v.check(false, "core.product_fields_kind_exclusive", operation.ID)
 		}
 		if operation.Kind == core.OpCall {
 			if !v.check(operation.Foreign == nil, "core.scalar_call_operation_invalid", operation.ID) {
@@ -2950,7 +3011,7 @@ func (v *validator) replayStraightLine(function *core.Function, types map[string
 	returned := false
 	for index, operation := range operations {
 		source := places[operation.SourceID]
-		if !v.check(optionalOperationSource(function, operation) || initialized[operation.SourceID], finalOrTransitionCode(operation.Kind), operation.SourceID) {
+		if !v.check(optionalOperationSource(function, operation) || operation.Kind == core.OpConstructProduct || initialized[operation.SourceID], finalOrTransitionCode(operation.Kind), operation.SourceID) {
 			return false
 		}
 		// D-07-29: CalleeID is populated only on an OpCall -- every other
@@ -2974,6 +3035,39 @@ func (v *validator) replayStraightLine(function *core.Function, types map[string
 			if !v.check(validTextWriteOperation(operation, types), "core.write_operation_invalid", operation.ID) {
 				return false
 			}
+		case core.OpConstructProduct:
+			product, known := findProduct(v.program.ProductTypes, operation.ProductID)
+			target, targetKnown := places[operation.TargetID]
+			expected := fmt.Sprintf("%s:place:%d", function.ID, index+1)
+			valid := known && targetKnown && operation.TargetID == expected && !produced[operation.TargetID] && types[target.TypeID].Shape.Constructor == operation.ProductID && operation.TypeID == target.TypeID && len(operation.ProductFields) == len(product.Fields)
+			for fieldIndex, field := range product.Fields {
+				if fieldIndex >= len(operation.ProductFields) {
+					valid = false
+					break
+				}
+				value := operation.ProductFields[fieldIndex]
+				place, exists := places[value.PlaceID]
+				valid = valid && value.Name == field.Name && exists && initialized[value.PlaceID] && types[place.TypeID].Shape.Constructor == "U64"
+			}
+			if !v.check(valid, "core.product_construct_invalid", operation.ID) {
+				return false
+			}
+			initialized[operation.TargetID], produced[operation.TargetID] = true, true
+		case core.OpProjectProduct:
+			product, known := findProduct(v.program.ProductTypes, operation.ProductID)
+			target, targetKnown := places[operation.TargetID]
+			fieldKnown := false
+			for _, field := range product.Fields {
+				if field.Name == operation.ProductField {
+					fieldKnown = true
+					break
+				}
+			}
+			valid := known && initialized[operation.SourceID] && types[source.TypeID].Shape.Constructor == operation.ProductID && targetKnown && types[target.TypeID].Shape.Constructor == "U64" && operation.TypeID == target.TypeID && fieldKnown && operation.TargetID == fmt.Sprintf("%s:place:%d", function.ID, index+1) && !produced[operation.TargetID]
+			if !v.check(valid, "core.product_project_invalid", operation.ID) {
+				return false
+			}
+			initialized[operation.TargetID], produced[operation.TargetID] = true, true
 		case core.OpConst:
 			if !scalarTargetMatches(function, index, operation, places, produced) {
 				return false
@@ -4376,6 +4470,13 @@ func (v *validator) checkCallTypeContractForCaller(caller, callee core.Function,
 	}
 	argumentScalar := argumentConstructor == "U64" || argumentConstructor == "Bool"
 	resultScalar := targetConstructor == "U64" || targetConstructor == "Bool"
+	productReturn := false
+	for _, product := range v.program.ProductTypes {
+		if product.ID == targetConstructor && callee.ReturnType == product.ID {
+			productReturn = true
+			break
+		}
+	}
 	// The existing fallible PathToken probe is an ownership/error call, even
 	// though its result is U64. Its complete error edges and cleanup remain
 	// independently checked by validateTransferredOwner, not scalar transfer.
@@ -4384,6 +4485,9 @@ func (v *validator) checkCallTypeContractForCaller(caller, callee core.Function,
 	if (argumentScalar || resultScalar) && !pathProbe {
 		if argumentScalar && resultScalar {
 			return v.check(scalarCallOperationFieldsClean(operation), "core.scalar_call_operation_invalid", operation.ID)
+		}
+		if argumentConstructor == "U64" && productReturn && callee.Parameter.Type == "U64" {
+			return v.check(operation.SourceID != "" && operation.TargetID != "" && operation.TargetID != caller.Parameter.ID && operation.SourceID != operation.TargetID && scalarCallOperationFieldsClean(operation), "core.scalar_call_context_invalid", operation.ID)
 		}
 		// Preserve both existing owning-wrapper ByteView -> U64 routes.
 		// The file wrapper must satisfy its complete acquire/borrow/call/
@@ -4399,7 +4503,7 @@ func scalarCallOperationFieldsClean(operation core.LinearOperation) bool {
 	return operation.LoanID == "" && operation.Foreign == nil && operation.OkEdgeID == "" && operation.ErrEdgeID == "" && operation.ErrTargetID == "" &&
 		operation.ReleasesOperationID == "" && operation.Allocator == "" && operation.Reason == "" && operation.PayloadType == "" && operation.PayloadTargetID == "" &&
 		operation.ConstU64 == "" && operation.TextSource == "" && len(operation.TextBytes) == 0 && operation.TextLength == 0 && operation.RightID == "" &&
-		operation.StoreTargetID == "" && operation.TrueEdgeID == "" && operation.FalseEdgeID == ""
+		operation.StoreTargetID == "" && operation.TrueEdgeID == "" && operation.FalseEdgeID == "" && operation.ProductID == "" && operation.ProductField == "" && len(operation.ProductFields) == 0
 }
 
 // peerCalleeFrameDrained is Plan 10-05 Task 2's per-function-declaration
@@ -5280,11 +5384,23 @@ func (v *validator) derive(shape core.TypeRef, depth int) ([]core.Ability, []cor
 // sealed structural leaf, exactly as check.go's ability.DeriveSealed does on
 // the checker side — an independent implementation of the same law, per D-12.
 func (v *validator) sealedLeaves() map[string]bool {
-	names := make(map[string]bool, len(v.program.DataTypes))
+	names := make(map[string]bool, len(v.program.DataTypes)+len(v.program.ProductTypes))
 	for _, dataType := range v.program.DataTypes {
 		names[dataType.Name] = true
 	}
+	for _, product := range v.program.ProductTypes {
+		names[product.ID] = true
+	}
 	return names
+}
+
+func findProduct(products []core.ProductType, id string) (core.ProductType, bool) {
+	for _, product := range products {
+		if product.ID == id {
+			return product, true
+		}
+	}
+	return core.ProductType{}, false
 }
 
 func boundedTypeNodes(shape core.TypeRef) (int, bool) {
