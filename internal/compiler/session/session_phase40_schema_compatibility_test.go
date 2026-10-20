@@ -7,11 +7,13 @@ import (
 	"strings"
 	"testing"
 
+	compilercheck "github.com/szTheory/schway/internal/compiler/check"
 	"github.com/szTheory/schway/internal/compiler/core"
 	"github.com/szTheory/schway/internal/compiler/corevalidate"
 	"github.com/szTheory/schway/internal/compiler/evidence"
 	"github.com/szTheory/schway/internal/compiler/reduce"
 	"github.com/szTheory/schway/internal/compiler/session"
+	"github.com/szTheory/schway/internal/compiler/syntax"
 	"github.com/szTheory/schway/internal/compiler/testsupport"
 )
 
@@ -84,7 +86,7 @@ func phase40Evidence(t *testing.T, source string) evidence.Product {
 
 func TestPhase40ProductSchemaCompatibility(t *testing.T) {
 	children := []string{
-		"legacy-core-0-json", "legacy-core-1-json", "product-core-1", "product-core-0-refused", "unknown-schema-refused",
+		"legacy-core-0-json", "legacy-core-1-json", "product-core-1", "product-core-1-with-legacy-match-and-unused-record", "product-core-0-refused", "unknown-schema-refused",
 		"evidence-0-mapping", "evidence-1-mapping", "product-evidence-1-mapping", "reducer-legacy-schema-branch",
 		"product-digest-visible", "legacy-optional-facts-absent",
 	}
@@ -116,6 +118,27 @@ func TestPhase40ProductSchemaCompatibility(t *testing.T) {
 				}
 				if validated := corevalidate.Validate(program); !validated.Valid {
 					t.Fatalf("product /1 refused: %+v", validated.Problems)
+				}
+			case "product-core-1-with-legacy-match-and-unused-record":
+				source := []byte("module phase40.schema_legacy\nexport {}\ndata Switch =\n  | Off\n  | On\nrecord Unused { value: U64 }\nfn toggle(state: Switch) -> Switch {\n  match state {\n    Off => On\n    On => Off\n  }\n}\n")
+				parsed := syntax.Parse(source)
+				if len(parsed.Diagnostics) != 0 {
+					t.Fatalf("legacy match/product source parse: %+v", parsed.Diagnostics)
+				}
+				checked := compilercheck.Program(parsed.Program)
+				if len(checked.Diagnostics) != 0 {
+					t.Fatalf("legacy match/product source check: %+v", checked.Diagnostics)
+				}
+				if checked.Program.Schema != core.Schema1 || len(checked.Program.ProductTypes) != 1 || checked.Program.ProductTypes[0].Name != "Unused" {
+					t.Fatalf("unused product with only a legacy match body = schema %q products=%+v, want /1 with the retained Unused declaration", checked.Program.Schema, checked.Program.ProductTypes)
+				}
+				for _, function := range checked.Program.Functions {
+					if function.Linear != nil || function.Match == nil {
+						t.Fatalf("fixture did not retain only the legacy match body: %+v", function)
+					}
+				}
+				if validated := corevalidate.Validate(checked.Program); !validated.Valid {
+					t.Fatalf("checker-produced product core failed independent validation: %+v", validated.Problems)
 				}
 			case "product-core-0-refused":
 				program := phase40CheckedSchemaSource(t, phase40ProductSchemaSource("value"))
