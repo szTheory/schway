@@ -66,3 +66,34 @@ func TestPhase40CgenProductAdmissionIsLocalAndLoadBearing(t *testing.T) {
 		})
 	}
 }
+
+func TestPhase40CgenAdmissionChecksProductOperandTypeFacts(t *testing.T) {
+	program := phase40CProgram(t, "let count = Count { value: input }\nlet answer = count.value\nanswer")
+	operation := program.Functions[0].Linear.Operations[0]
+	targetTypeID := ""
+	for _, place := range program.Functions[0].Linear.Places {
+		if place.ID == operation.TargetID {
+			targetTypeID = place.TypeID
+		}
+	}
+	if targetTypeID == "" {
+		t.Fatal("fixture product target has no type fact")
+	}
+	for index := range program.Functions[0].Linear.Types {
+		if program.Functions[0].Linear.Types[index].ID == targetTypeID {
+			program.Functions[0].Linear.Types[index].Shape.Constructor = "Bool"
+		}
+	}
+	withGuard := cgen.SetPhase40ProductGuardFaultsForTest(true, false)
+	_, guardedErr := cgen.Emit(program)
+	withGuard()
+	if guardedErr == nil || !strings.Contains(guardedErr.Error(), "cgen.product_operation_invalid") {
+		t.Fatalf("C emitter did not reject a product target whose type fact names Bool under upstream bypass: %v", guardedErr)
+	}
+	withoutGuard := cgen.SetPhase40ProductGuardFaultsForTest(true, true)
+	_, mutantErr := cgen.Emit(program)
+	withoutGuard()
+	if mutantErr != nil {
+		t.Fatalf("disabling only the owning product guard did not change the direct raw boundary outcome: %v", mutantErr)
+	}
+}

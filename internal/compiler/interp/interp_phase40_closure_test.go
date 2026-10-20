@@ -55,3 +55,34 @@ func TestPhase40InterpreterProductAdmissionIsLocalAndLoadBearing(t *testing.T) {
 		t.Fatalf("disabling only the owning product guard did not change the direct raw boundary outcome: %v", mutantErr)
 	}
 }
+
+func TestPhase40InterpreterAdmissionChecksProductOperandTypeFacts(t *testing.T) {
+	program := phase40InterpProgram(t, "let count = Count { value: input }\nlet answer = count.value\nanswer")
+	operation := program.Functions[0].Linear.Operations[0]
+	targetTypeID := ""
+	for _, place := range program.Functions[0].Linear.Places {
+		if place.ID == operation.TargetID {
+			targetTypeID = place.TypeID
+		}
+	}
+	if targetTypeID == "" {
+		t.Fatal("fixture product target has no type fact")
+	}
+	for index := range program.Functions[0].Linear.Types {
+		if program.Functions[0].Linear.Types[index].ID == targetTypeID {
+			program.Functions[0].Linear.Types[index].Shape.Constructor = "Bool"
+		}
+	}
+	withGuard := interp.SetPhase40ProductGuardFaultsForTest(true, false)
+	_, guardedErr := interp.Run(program, "main", "5")
+	withGuard()
+	if guardedErr == nil || !strings.Contains(guardedErr.Error(), "interp.product_operation_invalid") {
+		t.Fatalf("interpreter did not reject a product target whose type fact names Bool under upstream bypass: %v", guardedErr)
+	}
+	withoutGuard := interp.SetPhase40ProductGuardFaultsForTest(true, true)
+	_, mutantErr := interp.Run(program, "main", "5")
+	withoutGuard()
+	if mutantErr != nil {
+		t.Fatalf("disabling only the owning product guard did not change the direct raw boundary outcome: %v", mutantErr)
+	}
+}
