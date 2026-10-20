@@ -193,6 +193,10 @@ func phase41PhysicalCopy(t *testing.T) (string, string, string) {
 }
 
 func phase41BuildPhysical(t *testing.T, entry, manifest string, limit int) string {
+	return phase41BuildPhysicalMutant(t, entry, manifest, limit, "")
+}
+
+func phase41BuildPhysicalMutant(t *testing.T, entry, manifest string, limit int, mutant string) string {
 	t.Helper()
 	artifact := filepath.Join(t.TempDir(), fmt.Sprintf("wc-physical-%d", limit))
 	restoreLimit := cgen.SetApplicationOutputLimitForTest(limit)
@@ -201,7 +205,11 @@ func phase41BuildPhysical(t *testing.T, entry, manifest string, limit int) strin
 		if strings.Count(source, anchor) != 1 {
 			t.Fatalf("generated wc C adapter include anchor count=%d", strings.Count(source, anchor))
 		}
-		return strings.Replace(source, anchor, anchor+phase41OutputHooks, 1) + phase41OutputImplementations
+		source = strings.Replace(source, anchor, anchor+phase41OutputHooks, 1)
+		if mutant != "" {
+			source = phase41MutatePhysicalRelease(t, source, mutant)
+		}
+		return source + phase41OutputImplementations
 	})
 	ctx, cancel := context.WithTimeout(context.Background(), 90*time.Second)
 	defer cancel()
@@ -212,6 +220,42 @@ func phase41BuildPhysical(t *testing.T, entry, manifest string, limit int) strin
 		t.Fatalf("build physical wc C: diagnostics=%+v err=%v", diagnostics, err)
 	}
 	return artifact
+}
+
+func phase41MutatePhysicalRelease(t *testing.T, source, mutant string) string {
+	t.Helper()
+	const marker = "  schway_file_bytes_release("
+	if strings.Count(source, marker) != 1 {
+		t.Fatalf("generated wc C release call count=%d, want one paired release", strings.Count(source, marker))
+	}
+	start := strings.Index(source, marker)
+	lineEnd := strings.IndexByte(source[start:], '\n')
+	if lineEnd < 0 {
+		t.Fatal("generated wc C paired release has no line ending")
+	}
+	lineEnd += start
+	line := source[start:lineEnd]
+	if !strings.Contains(line, "/* paired release:") {
+		t.Fatalf("generated wc C release line is not the paired owner discharge: %q", line)
+	}
+	call := strings.TrimSpace(strings.SplitN(line, ";", 2)[0]) + ";"
+	removed := "  /* phase41 physical mutant removed the paired release */"
+	source = source[:start] + removed + source[lineEnd:]
+	switch mutant {
+	case "missing-free":
+		return source
+	case "release-after-output":
+		const returned = "  if (!schway_record_event(\"function.returned\""
+		index := strings.Index(source[start:], returned)
+		if index < 0 {
+			t.Fatal("generated wc C return event not found after the paired release")
+		}
+		index += start
+		return source[:index] + "  " + call + " /* phase41 physical mutant delayed release */\n" + source[index:]
+	default:
+		t.Fatalf("unknown physical release mutant %q", mutant)
+		return source
+	}
 }
 
 func phase41WriteInput(t *testing.T, data []byte) string {
@@ -261,13 +305,27 @@ func phase41RunPhysical(t *testing.T, artifact, input, adapterFault, outputFault
 	return phase41PhysicalRun{Outcome: outcome, Stdout: stdout.String(), Stderr: stderr.String(), Receipt: phase41ParsePhysicalReceipt(t, receiptPath), Order: string(order)}
 }
 
-func phase41AssertPhase41Run(t *testing.T, run phase41PhysicalRun, code int, stdout, stderr, order string, receipt phase41PhysicalReceipt) {
-	t.Helper()
+func phase41PhysicalSemanticResult(run phase41PhysicalRun, code int, stdout, stderr string) error {
 	if run.Outcome.Kind != native.RunExited || run.Outcome.ExitCode != code || run.Stdout != stdout || run.Stderr != stderr {
-		t.Fatalf("native tuple=(%+v,%q,%q), want exit %d, %q, %q", run.Outcome, run.Stdout, run.Stderr, code, stdout, stderr)
+		return fmt.Errorf("native tuple=(%+v,%q,%q), want exit %d, %q, %q", run.Outcome, run.Stdout, run.Stderr, code, stdout, stderr)
+	}
+	return nil
+}
+
+func phase41PhysicalAcceptance(run phase41PhysicalRun, code int, stdout, stderr, order string, receipt phase41PhysicalReceipt) error {
+	if err := phase41PhysicalSemanticResult(run, code, stdout, stderr); err != nil {
+		return err
 	}
 	if run.Order != order || run.Receipt != receipt {
-		t.Fatalf("physical order/receipt=(%q,%+v), want (%q,%+v)", run.Order, run.Receipt, order, receipt)
+		return fmt.Errorf("physical order/receipt=(%q,%+v), want (%q,%+v)", run.Order, run.Receipt, order, receipt)
+	}
+	return nil
+}
+
+func phase41AssertPhase41Run(t *testing.T, run phase41PhysicalRun, code int, stdout, stderr, order string, receipt phase41PhysicalReceipt) {
+	t.Helper()
+	if err := phase41PhysicalAcceptance(run, code, stdout, stderr, order, receipt); err != nil {
+		t.Fatal(err)
 	}
 }
 
@@ -349,7 +407,7 @@ func TestPhase41UnitFilePhysicalCleanup(t *testing.T) {
 	small := phase41WriteInput(t, []byte("a b\n"))
 	over := phase41WriteInput(t, bytes.Repeat([]byte{'x'}, 65537))
 	missing := filepath.Join(t.TempDir(), "missing-input")
-	children := []string{"success", "cap", "short-write", "flush-failure", "default-sigpipe", "ignored-sigpipe", "file-unavailable", "file-too-large", "alloc-failed"}
+	children := []string{"success", "cap", "short-write", "flush-failure", "default-sigpipe", "ignored-sigpipe", "file-unavailable", "file-too-large", "alloc-failed", "physical-missing-free-mutant-reached", "physical-release-after-output-mutant-reached"}
 	seen := make(map[string]bool, len(children))
 	for _, child := range children {
 		child := child
@@ -406,6 +464,52 @@ func TestPhase41UnitFilePhysicalCleanup(t *testing.T) {
 			case "alloc-failed":
 				run := phase41RunPhysical(t, faithful, small, "malloc-null", "")
 				phase41AssertPhase41Run(t, run, 65, "", "FileError.AllocFailed\n", "C", phase41PhysicalReceipt{BytesRead: 0, Opens: 1, Closes: 1})
+			case "physical-missing-free-mutant-reached", "physical-release-after-output-mutant-reached":
+				mutant := "missing-free"
+				if child == "physical-release-after-output-mutant-reached" {
+					mutant = "release-after-output"
+				}
+				cases := []struct {
+					artifact string
+					input    string
+					code     int
+					stdout   string
+					stderr   string
+				}{
+					{artifact: faithful, input: small, code: 0, stdout: "1 2 4\n"},
+					{artifact: capArtifact, input: small, code: 65, stdout: "1 2 ", stderr: "schway: application output limit exceeded\n"},
+				}
+				for _, scenario := range cases {
+					wantReceipt := phase41PhysicalReceipt{Allocations: 1, Frees: 1, BytesRead: 4, Opens: 1, Closes: 1}
+					for _, baseline := range []string{"before", "after"} {
+						run := phase41RunPhysical(t, scenario.artifact, scenario.input, "none", "")
+						if err := phase41PhysicalAcceptance(run, scenario.code, scenario.stdout, scenario.stderr, "ACFO", wantReceipt); err != nil {
+							t.Fatalf("faithful %s baseline failed: %v", baseline, err)
+						}
+						if baseline == "before" {
+							mutated := phase41BuildPhysicalMutant(t, entry, manifest, 65536, mutant)
+							if scenario.code == 65 {
+								mutated = phase41BuildPhysicalMutant(t, entry, manifest, 4, mutant)
+							}
+							run = phase41RunPhysical(t, mutated, scenario.input, "none", "")
+							if err := phase41PhysicalSemanticResult(run, scenario.code, scenario.stdout, scenario.stderr); err != nil {
+								t.Fatalf("%s mutant changed the admitted result instead of physical cleanup: %v", mutant, err)
+							}
+							wantBadOrder := "ACO"
+							wantBadReceipt := phase41PhysicalReceipt{Allocations: 1, BytesRead: 4, Opens: 1, Closes: 1}
+							if mutant == "release-after-output" && scenario.code == 0 {
+								wantBadOrder = "ACOF"
+								wantBadReceipt.Frees = 1
+							}
+							if run.Order != wantBadOrder || run.Receipt != wantBadReceipt {
+								t.Fatalf("%s mutant physical observation=(%q,%+v), want (%q,%+v)", mutant, run.Order, run.Receipt, wantBadOrder, wantBadReceipt)
+							}
+							if err := phase41PhysicalAcceptance(run, scenario.code, scenario.stdout, scenario.stderr, "ACFO", wantReceipt); err == nil {
+								t.Fatalf("%s mutant passed physical order/receipt acceptance: %+v", mutant, run)
+							}
+						}
+					}
+				}
 			}
 		})
 	}

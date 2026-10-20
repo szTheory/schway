@@ -143,6 +143,7 @@
                 "TestPhase41WCCleanCheckoutGuide/missing-command-control",
                 "TestPhase41WCCleanCheckoutGuide/wrong-output-control",
                 "TestPhase41WCCleanCheckoutGuide/tracked-artifact-control",
+                "TestPhase41WCCleanCheckoutGuide/signal-status-conflation-control",
                 "TestPhase41WCCleanCheckoutGuide/ignored-artifacts",
                 "TestPhase41WCCleanCheckoutGuide/tracked-source-hashes"
               ]
@@ -1054,7 +1055,9 @@
                 "TestPhase41UnitFilePhysicalCleanup/ignored-sigpipe",
                 "TestPhase41UnitFilePhysicalCleanup/file-unavailable",
                 "TestPhase41UnitFilePhysicalCleanup/file-too-large",
-                "TestPhase41UnitFilePhysicalCleanup/alloc-failed"
+                "TestPhase41UnitFilePhysicalCleanup/alloc-failed",
+                "TestPhase41UnitFilePhysicalCleanup/physical-missing-free-mutant-reached",
+                "TestPhase41UnitFilePhysicalCleanup/physical-release-after-output-mutant-reached"
               ]
             },
             {

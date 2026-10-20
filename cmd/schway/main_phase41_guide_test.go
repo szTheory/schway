@@ -214,9 +214,10 @@ func phase41WCGuidanceStructureError(content string) error {
 		"no transactional stdout guarantee",
 		"does not promise cleanup on arbitrary abort-like defects",
 		"A direct generated native child with SIGPIPE ignored observes EPIPE, exits 3",
+		"With the default disposition, the native child terminates by SIGPIPE",
 		"raw child signal is distinct from the capture wrapper's 125",
 		"Go 1.24 public CLI resets an inherited ignored SIGPIPE",
-		"both default and ignored public-CLI cases therefore terminate by signal 13 (status 141) without an application diagnostic",
+		"both default and ignored public-CLI cases therefore exit normally with status 141 and no new application diagnostic",
 		"not the final macOS/Linux host matrix",
 	} {
 		if !strings.Contains(normalized, phrase) {
@@ -456,6 +457,17 @@ func TestPhase41WCCleanCheckoutGuide(t *testing.T) {
 	}) {
 		t.Fatal("tracked artifact control failed")
 	}
+	if !run("signal-status-conflation-control", func(t *testing.T) {
+		correct := "both default and ignored public-CLI cases therefore exit normally with status 141 and no new application diagnostic"
+		conflated := "both default and ignored public-CLI cases therefore terminate by signal 13 (status 141) without an application diagnostic"
+		normalized := strings.Join(strings.Fields(content), " ")
+		mutated := strings.Replace(normalized, correct, conflated, 1)
+		if mutated == normalized || phase41WCGuidanceStructureError(mutated) == nil {
+			t.Fatal("native SIGPIPE/public exit141 conflation passed the independent guide wording control")
+		}
+	}) {
+		t.Fatal("signal wording control failed")
+	}
 	if !run("ignored-artifacts", func(t *testing.T) {
 		for _, rel := range []string{
 			"schway",
@@ -497,7 +509,7 @@ func TestPhase41WCCleanCheckoutGuide(t *testing.T) {
 		"setup-cli", "setup-fixtures", "build-wc", "build-longest_line",
 		"wc-interpreter", "wc-native", "longest_line-interpreter", "longest_line-native",
 		"accepted-correction", "refused-product", "missing-command-control",
-		"wrong-output-control", "tracked-artifact-control", "ignored-artifacts", "tracked-source-hashes",
+		"wrong-output-control", "tracked-artifact-control", "signal-status-conflation-control", "ignored-artifacts", "tracked-source-hashes",
 	}
 	if len(seen) != len(wantChildren) {
 		t.Fatalf("clean guide subjects=%d, want exact inventory %v (seen=%v)", len(seen), wantChildren, seen)

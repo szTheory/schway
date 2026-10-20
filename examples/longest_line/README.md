@@ -32,12 +32,12 @@ arbitrary abort-like defects before release.
 
 The signal observations below describe their tested boundaries. A direct
 generated native child with SIGPIPE ignored observes EPIPE, exits 3, and emits
-`schway: unable to write application output` followed by LF. The Go 1.24 public
-CLI resets an inherited ignored SIGPIPE; both default and ignored public-CLI
-cases therefore terminate by signal 13 (status 141) without an application
-diagnostic. A raw child signal is distinct from the capture wrapper's 125
-status. These observations do not promise a signal policy for arbitrary
-launchers or hosts.
+`schway: unable to write application output` followed by LF. With the default
+disposition, the native child terminates by SIGPIPE. The Go 1.24 public CLI
+resets an inherited ignored SIGPIPE; both default and ignored public-CLI cases
+therefore exit normally with status 141 and no new application diagnostic. A
+raw child signal is distinct from the capture wrapper's 125 status. These
+observations do not promise a signal policy for arbitrary launchers or hosts.
 
 ## Run the guide
 
