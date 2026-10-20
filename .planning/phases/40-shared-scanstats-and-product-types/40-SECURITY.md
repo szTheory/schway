@@ -2,7 +2,7 @@
 phase: "40"
 slug: "shared-scanstats-and-product-types"
 status: draft
-threats_open: 4
+threats_open: 3
 asvs_level: 1
 created: "2026-10-20"
 ---
@@ -15,7 +15,7 @@ Independent typed security audit inspected `196cf0ad` read-only. It found 13/17 
 
 | Threat ID | Category | Component | Severity | Disposition | Mitigation / evidence | Status |
 |---|---|---|---|---|---|---|
-| T-40-01 | Tampering | construct/project facts and nominal IDs | high | mitigate | Interpreter/C emitter still rely on upstream validation for nominal declarations, U64 field/ability facts and import visibility; local guard-mutant controls are not reached independently. | open |
+| T-40-01 | Tampering | construct/project facts and nominal IDs | high | mitigate | Interpreter/C emitter still rely on upstream validation for nominal declarations, U64 field/ability facts and import visibility; local guard-mutant controls are not reached independently (initial finding; closed by the re-audit below). | closed |
 | T-40-02 | Denial of service | parser/raw-core clone and product traversal | high | mitigate | Non-construct operations can carry uncounted ProductFields/ProductID/ProductField before clone; only preflight work is charged. | open |
 | T-40-03 | Information disclosure | diagnostic spans/units and repair authority | medium | mitigate | 40-01-03 path-free multi-unit diagnostics, semantic identity invariance and no semantic repairs; independent auditor found the named implementation/control pattern | closed |
 | T-40-04 | Tampering | C17 field mapping/schema compatibility | high | mitigate | real O0 literal tracer, arbitrary-order/var-snapshot tests, schema matrix and old-JSON assertions; independent auditor found the named implementation/control pattern | closed |
@@ -47,3 +47,15 @@ The auditor separately flagged Plan03's narrow ASan ignorelist allowance as unre
 ## Accepted Risks
 
 None. The MOD-08 predicate-free probe remains flagged unresolved, with no security or test credit.
+
+## Security re-audit — 2026-10-20, source `84bdf4b9`
+
+Independent re-audit closes T-40-01: separate interpreter/C admission now derives nominal identity, fields, abilities, operands and visibility before upstream validation, with reached local guards. It also verifies the explicitly registered T-40-SC compiler-resource boundary; no unregistered flags remain. Four closure logs contain 62 top-level passes across ten packages and no fail/skip events. No tests were rerun by the auditor.
+
+Three high threats remain open:
+
+- T-40-02: five preflights count `operation.TypeID` by record-ID spelling, missing product-valued call references whose canonical ID is `functionID:type:N`. Resolve through the referenced type fact before clone/indexing; retain all-kind malformed-payload accounting.
+- T-40-07: interpreter/C admission and origin/path build `wantedUnits` with an uncharged TypeImports pass. C emission also sizes product serialization in a preliminary uncharged header pass. Eliminate/merge these passes or charge them while preserving the actual 4*C+16 ceiling, including many unused one-field declarations.
+- T-40-15: the published work claim remains unestablished until those omissions close.
+
+Original audit evidence is retained above. No risks accepted; phase advancement remains blocked pending the narrow repairs and re-audit.

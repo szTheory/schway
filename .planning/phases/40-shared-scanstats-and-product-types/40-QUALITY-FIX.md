@@ -41,3 +41,9 @@ git diff --check
 ```
 
 Protected config and all five pre-existing research-cache hashes matched `/tmp/schway40-protected.json`; those user files and the pre-existing state/lock/cache entries were not staged. No all-package sweep, full race, Linux run, or final host matrix was invoked or claimed. This evidence returns the gaps for independent security re-audit; `40-SECURITY.md`, validation promotion, and phase compliance remain parent-owned.
+
+## Re-audit corrections — 2026-10-20
+
+Source `84bdf4b9` closes independent admission and the explicit compiler-resource obligation, but three linked threats remain open. Restore product call-result raw-cell counting through each function's TypeFact ID → Shape.Constructor, rather than testing the ordinary `functionID:type:N` ID spelling for `:record:`. Add direct owning preflight controls at all five peers, including exact/+1 call-result cells and clone/index sentinels. Retain the all-kind malformed metadata fix.
+
+Eliminate or correctly reserve the preliminary TypeImports → wantedUnits passes in interpreter/C admission and origin/path. Eliminate C's uncharged serialization-sizing header pass by carrying already measured counts/index facts or merging passes. Keep actual 4*C+16<=262160, with many unused one-field declarations and import fan-out controls through real owning code; no standalone arithmetic substitute or weakened manifest claim. Preserve guards, semantics, historical bytes and prior reached controls. Record separate RED/fix commits and repeat only affected bounded selectors; return for re-audit without self-closing threats.
