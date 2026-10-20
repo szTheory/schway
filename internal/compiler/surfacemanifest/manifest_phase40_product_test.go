@@ -174,3 +174,68 @@ func TestPhase40LocalProductSurface(t *testing.T) {
 		t.Fatalf("surface subjects=%d seen=%d", len(children), len(seen))
 	}
 }
+
+func phase40TypeImportSurfaceIssues(manifest Manifest) []string {
+	var issues []string
+	product, found := phase40ProductSurfaceType(manifest.Types, "u64_record")
+	if !found {
+		return []string{"u64_record type is absent"}
+	}
+	if !contains(product.Contexts, "explicitly imported product types") {
+		issues = append(issues, "record type omits explicit imported-type context")
+	}
+	if !phase40HasSurfaceText(product.Constraints, "all fields") || !phase40HasSurfaceText(product.Constraints, "projection") {
+		issues = append(issues, "record type does not expose all fields for construction and projection")
+	}
+	imports, found := phase40ProductSurfaceEntry(manifest.Restrictions, "product_type_imports")
+	if !found {
+		issues = append(issues, "product type import rule is absent")
+		return issues
+	}
+	if !strings.Contains(imports.Syntax, "type Name") || !strings.Contains(imports.Syntax, "fn name") || !phase40HasSurfaceText(imports.Contexts, "explicit product type import") {
+		issues = append(issues, "type/function import syntax or visibility context is missing")
+	}
+	if phase40HasSurfaceText(imports.Constraints, "not admitted") || !phase40HasSurfaceText(imports.Constraints, "inferred result") || !phase40HasSurfaceText(imports.Constraints, "re-export") || !phase40HasSurfaceText(imports.Constraints, "ABI") {
+		issues = append(issues, "import constraints omit inferred-result, re-export or ABI boundaries")
+	}
+	return issues
+}
+
+func TestPhase40TypeImportSurface(t *testing.T) {
+	children := []string{"type-and-function-items", "explicit-inferred-result-type-import", "complete-field-visibility", "re-export-absent", "privacy-absent", "no-ABI-claim", "stale-manifest-control", "overstated-form-control"}
+	seen := map[string]bool{}
+	for _, child := range children {
+		child := child
+		t.Run(child, func(t *testing.T) {
+			seen[child] = true
+			manifest := Current()
+			switch child {
+			case "stale-manifest-control":
+				for index := range manifest.Restrictions {
+					if manifest.Restrictions[index].ID == "product_type_imports" {
+						manifest.Restrictions[index].Constraints = nil
+					}
+				}
+				if issues := phase40TypeImportSurfaceIssues(manifest); len(issues) == 0 {
+					t.Fatal("stale product-type import restriction passed surface controls")
+				}
+			case "overstated-form-control":
+				for index := range manifest.Restrictions {
+					if manifest.Restrictions[index].ID == "product_type_imports" {
+						manifest.Restrictions[index].Constraints = append(manifest.Restrictions[index].Constraints, "An inferred result imports its type implicitly.")
+					}
+				}
+				if issues := phase40TypeImportSurfaceIssues(manifest); len(issues) == 0 {
+					t.Fatal("overstated inferred type visibility passed surface controls")
+				}
+			default:
+				if issues := phase40TypeImportSurfaceIssues(manifest); len(issues) != 0 {
+					t.Fatalf("current type-import surface is inaccurate: %s", strings.Join(issues, "; "))
+				}
+			}
+		})
+	}
+	if len(seen) != len(children) {
+		t.Fatalf("type-import surface subjects=%d seen=%d", len(children), len(seen))
+	}
+}

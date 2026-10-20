@@ -25,6 +25,37 @@ func phase40CoreProduct(t *testing.T) core.Program {
 	return checked.Program
 }
 
+func phase40ImportedCoreProduct(t *testing.T) core.Program {
+	t.Helper()
+	parsed := syntax.Parse([]byte("module app.main\nexport {}\nrecord Count { value: U64 }\nfn main(input: U64) -> U64 { let count = Count { value: input } let answer = count.value answer }\n"))
+	if len(parsed.Diagnostics) != 0 {
+		t.Fatalf("imported raw fixture parse: %v", parsed.Diagnostics)
+	}
+	checked := check.Program(parsed.Program)
+	if len(checked.Diagnostics) != 0 {
+		t.Fatalf("imported raw fixture check: %+v", checked.Diagnostics)
+	}
+	program := checked.Program
+	const id = "s1:lib.counts:record:Count"
+	program.ProductTypes[0].ID, program.ProductTypes[0].Module, program.ProductTypes[0].Exported = id, "lib.counts", true
+	for functionIndex := range program.Functions {
+		function := &program.Functions[functionIndex]
+		for typeIndex := range function.Linear.Types {
+			if function.Linear.Types[typeIndex].Shape.Constructor != "U64" {
+				function.Linear.Types[typeIndex].Shape.Constructor = id
+			}
+		}
+		for operationIndex := range function.Linear.Operations {
+			operation := &function.Linear.Operations[operationIndex]
+			if operation.Kind == core.OpConstructProduct || operation.Kind == core.OpProjectProduct {
+				operation.ProductID = id
+			}
+		}
+	}
+	program.TypeImports = []core.ModuleTypeImport{{From: "", Module: "lib.counts", Name: "Count", TypeID: id}}
+	return program
+}
+
 func phase40WideCoreProduct(t *testing.T) core.Program {
 	t.Helper()
 	var source strings.Builder
@@ -190,6 +221,15 @@ func TestPhase40ProductRawCoreFactsAndPreflight(t *testing.T) {
 				}
 			}
 			result := corevalidate.Validate(program)
+			if child == "raw-cell-N" && phase40HasCoreLimit(result.Problems) {
+				t.Fatalf("raw peer refused exact product-cell N: %+v", result.Problems)
+			}
+			if child == "raw-cell-N-plus-one" && !phase40HasCoreLimit(result.Problems) {
+				t.Fatalf("raw peer did not refuse product-cell N+1: %+v", result.Problems)
+			}
+			if child == "work-N-plus-one" && result.Valid {
+				t.Fatal("over-limit charged work was admitted")
+			}
 			if child == "raw-cell-limit-N-before-clone" || child == "product-work-N" || child == "metadata-bytes-N" {
 				if !corevalidate.Phase40ProductCloneReachedForTest() {
 					t.Fatal("exact-N input was refused before clone")
@@ -214,5 +254,68 @@ func TestPhase40ProductRawCoreFactsAndPreflight(t *testing.T) {
 	}
 	if len(seen) != len(children) {
 		t.Fatalf("children=%d seen=%d", len(children), len(seen))
+	}
+}
+
+func TestPhase40ProductImportedRawIdentity(t *testing.T) {
+	children := []string{"valid-import", "missing-import-fact", "hidden-type", "forged-exported-status", "forged-defining-module", "forged-declaration-id", "forged-call-result-type", "forged-constructor-id", "forged-projection-id", "duplicate-type-import", "same-shape-other-module", "raw-cell-N", "raw-cell-N-plus-one", "work-N", "work-N-plus-one", "local-guard-mutant"}
+	seen := map[string]bool{}
+	for _, child := range children {
+		child := child
+		t.Run(child, func(t *testing.T) {
+			seen[child] = true
+			program := phase40ImportedCoreProduct(t)
+			valid := child == "valid-import" || child == "raw-cell-N" || child == "work-N" || child == "work-N-plus-one"
+			switch child {
+			case "missing-import-fact", "local-guard-mutant":
+				program.TypeImports = nil
+			case "hidden-type", "forged-exported-status":
+				program.ProductTypes[0].Exported = false
+			case "forged-defining-module":
+				program.ProductTypes[0].Module = "lib.other"
+			case "forged-declaration-id":
+				program.ProductTypes[0].ID += ":forged"
+			case "forged-call-result-type":
+				program.Functions[0].ReturnType = "s1:lib.other:record:Count"
+			case "forged-constructor-id":
+				for index := range program.Functions[0].Linear.Operations {
+					if program.Functions[0].Linear.Operations[index].Kind == core.OpConstructProduct {
+						program.Functions[0].Linear.Operations[index].ProductID = "s1:lib.other:record:Count"
+					}
+				}
+			case "forged-projection-id":
+				for index := range program.Functions[0].Linear.Operations {
+					if program.Functions[0].Linear.Operations[index].Kind == core.OpProjectProduct {
+						program.Functions[0].Linear.Operations[index].ProductID = "s1:lib.other:record:Count"
+					}
+				}
+			case "duplicate-type-import":
+				program.TypeImports = append(program.TypeImports, program.TypeImports[0])
+			case "same-shape-other-module":
+				program.TypeImports[0].Module = "lib.other"
+				program.TypeImports[0].TypeID = "s1:lib.other:record:Count"
+			}
+			if child == "raw-cell-N" || child == "raw-cell-N-plus-one" {
+				cells := core.MaxProductRawCells
+				if child == "raw-cell-N-plus-one" {
+					cells++
+				}
+				program = phase40ProductCellProgram(cells)
+				valid = child == "raw-cell-N"
+			}
+			if child == "work-N" || child == "work-N-plus-one" {
+				phase40AssertProductWorkBoundary(t, child == "work-N-plus-one")
+			}
+			result := corevalidate.Validate(program)
+			if valid && child == "valid-import" && !result.Valid {
+				t.Fatalf("valid explicit import refused: %+v", result.Problems)
+			}
+			if !valid && result.Valid {
+				t.Fatalf("forged imported-product facts passed raw core validation")
+			}
+		})
+	}
+	if len(seen) != len(children) {
+		t.Fatalf("raw imported identity children=%d want=%d", len(seen), len(children))
 	}
 }

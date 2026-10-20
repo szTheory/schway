@@ -25,6 +25,29 @@ func phase40CProgram(t *testing.T, body string) core.Program {
 	return checked.Program
 }
 
+func phase40CImportedProgram(t *testing.T) core.Program {
+	t.Helper()
+	program := phase40CProgram(t, "let count = Count { value: input }\nlet answer = count.value\nanswer")
+	oldID := program.ProductTypes[0].ID
+	const importedID = "s1:lib.counts:record:Count"
+	program.ProductTypes[0].ID, program.ProductTypes[0].Module, program.ProductTypes[0].Exported = importedID, "lib.counts", true
+	for functionIndex := range program.Functions {
+		function := &program.Functions[functionIndex]
+		for typeIndex := range function.Linear.Types {
+			if function.Linear.Types[typeIndex].Shape.Constructor == oldID {
+				function.Linear.Types[typeIndex].Shape.Constructor = importedID
+			}
+		}
+		for operationIndex := range function.Linear.Operations {
+			if function.Linear.Operations[operationIndex].ProductID == oldID {
+				function.Linear.Operations[operationIndex].ProductID = importedID
+			}
+		}
+	}
+	program.TypeImports = []core.ModuleTypeImport{{From: "", Module: "lib.counts", Name: "Count", TypeID: importedID}}
+	return program
+}
+
 func phase40CCells(cells int) core.Program {
 	p := core.Program{Schema: core.Schema1, Module: "m", ModuleID: "s1:m:module:m"}
 	for index, remaining := 0, cells; remaining > 0; index++ {
@@ -82,7 +105,7 @@ func phase40AssertProductWorkBoundary(t *testing.T, overLimit bool) {
 }
 
 func TestPhase40ProductC17FieldMapping(t *testing.T) {
-	children := []string{"valid-complete-product", "arbitrary-source-order", "let-var-snapshot", "repeated-projection-copyable", "forged-type-id", "forged-field-map", "authority-field", "raw-cell-limit-N", "raw-cell-limit-N-plus-one", "metadata-bytes-N", "metadata-bytes-N-plus-one", "product-work-N", "product-work-N-plus-one", "guard-mutant-reached"}
+	children := []string{"valid-complete-product", "arbitrary-source-order", "let-var-snapshot", "repeated-projection-copyable", "forged-type-id", "forged-field-map", "authority-field", "raw-cell-limit-N", "raw-cell-limit-N-plus-one", "metadata-bytes-N", "metadata-bytes-N-plus-one", "product-work-N", "product-work-N-plus-one", "guard-mutant-reached", "imported-wrong-module", "imported-forged-visibility"}
 	seen := map[string]bool{}
 	for _, child := range children {
 		child := child
@@ -125,6 +148,16 @@ func TestPhase40ProductC17FieldMapping(t *testing.T) {
 			}
 			if child == "guard-mutant-reached" {
 				program.ProductTypes[0].Fields[0].Type = "ByteView"
+			}
+			if child == "imported-wrong-module" || child == "imported-forged-visibility" {
+				program = phase40CImportedProgram(t)
+				wantOutput = false
+				if child == "imported-wrong-module" {
+					program.TypeImports[0].Module = "lib.other"
+					program.TypeImports[0].TypeID = "s1:lib.other:record:Count"
+				} else {
+					program.ProductTypes[0].Exported = false
+				}
 			}
 			output, err := cgen.Emit(program)
 			if wantOutput && err != nil {

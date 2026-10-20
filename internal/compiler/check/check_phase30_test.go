@@ -324,8 +324,8 @@ func TestPhase30ImportCollisions(t *testing.T) {
 		requireOne(t, Program(mergeForTest(t, phase30Entry("import lib {\n  fn main\n}\n"), lib)).Diagnostics, "module.main_not_importable")
 	})
 
-	t.Run("type items are unsupported", func(t *testing.T) {
-		requireOne(t, Program(mergeForTest(t, phase30Entry("import lib {\n  type T\n}\n"), map[string][]byte{"lib": libF})).Diagnostics, "module.type_import_unsupported")
+	t.Run("unexported type items retain missing-name refusal", func(t *testing.T) {
+		requireOne(t, Program(mergeForTest(t, phase30Entry("import lib {\n  type T\n}\n"), map[string][]byte{"lib": libF})).Diagnostics, "module.not_exported")
 	})
 
 	t.Run("an unloaded target fails closed", func(t *testing.T) {
