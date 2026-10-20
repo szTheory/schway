@@ -1270,7 +1270,7 @@ still has. Grade requirements against the tree, not the wiring diagram.
 Last session: 2026-10-20T05:05:58.318Z
 Stopped at: Completed 40-04-PLAN.md
 Resume file: None
-Next action: `$gsd-new-milestone` with fresh requirements. M007 is archived; preserve its receipt-bound phase/audit paths, two metadata limitations, six carried acknowledgments, config/cache/private sibling and immutable failed histories. No further remote action is authorized.
+Next action: `$gsd-execute-phase 39` to refresh its stale verification report before advancing M008. The resolver reports that Phase40 has four summaries but no verification report; afterward, resume Phase40 at its verification gate without replaying completed plans. Preserve M007 receipt-bound paths and the user's config/cache state; no remote action is authorized.
 
 Routing resolution — 2026-10-10 (historical; superseded by the M006 line above): the Phase 27 routing notes below describe M005 and are complete.
 Routing resolution — 2026-10-03 (current): Phase 27 has eight of ten plans

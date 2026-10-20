@@ -193,6 +193,8 @@ None — no external service or dependency configuration is required.
 
 Phase41 can import the same `lib.scan` implementation for `wc`. Its Unit file-entry and explicit-output route remain unadmitted; Phase41 must first pin the success, file-error, write-error, partial-output, output-limit, and cleanup contract. Phase42 owns final same-source macOS/Ubuntu receipts. MOD-08's unclassified deterministic probe remains unresolved, and no cold/warm latency distribution or human-readability result is claimed.
 
+The fresh progress resolver reports Phase39 as the earliest verification blocker because this plan changed files covered by its report. The next route is `$gsd-execute-phase 39`, which resumes at verification rather than replaying its completed plans. Phase40 has four summaries and no verification report; after refreshing Phase39, `$gsd-execute-phase 40` is its safe verification-gate resume route.
+
 ## Deferred Issues
 
 - MOD-08's deterministic `unclassified` probe remains visibly unresolved pending a concrete predicate; no result is inferred.
