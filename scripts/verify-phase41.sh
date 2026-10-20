@@ -10,9 +10,12 @@ fail() {
 task=$1
 case "$task" in
 	41-01-01)
-		package=./cmd/schway
-		import_path=github.com/szTheory/schway/cmd/schway
-		roots='TestPhase41WCPublicTracer TestPhase40SharedScanPublicTracer'
+		package_count=1
+		timeout_seconds=180
+		go_timeout=165s
+		;;
+	41-01-02)
+		package_count=3
 		timeout_seconds=180
 		go_timeout=165s
 		;;
@@ -30,24 +33,56 @@ gsd_tools=${GSD_TOOLS:-${HOME}/.codex/gsd-core/bin/gsd-tools.cjs}
 [ -f "$gsd_tools" ] || fail "GSD run-with-timeout is unavailable at $gsd_tools"
 
 run_dir=$(mktemp -d "/tmp/schway-phase41-${task}.XXXXXX")
-log="$run_dir/$(printf '%s' "$package" | tr '/.' '__').jsonl"
-receipt="$run_dir/receipt.json"
-regex="^($(printf '%s' "$roots" | tr ' ' '|'))$"
-go_command="GOCACHE=/tmp/ai-lang-verification-gocache go test -json -count=1 -timeout $go_timeout -run '$regex' $package"
+package_index=1
+while [ "$package_index" -le "$package_count" ]; do
+	case "$task:$package_index" in
+		41-01-01:1)
+			package=./cmd/schway
+			import_path=github.com/szTheory/schway/cmd/schway
+			roots='TestPhase41WCPublicTracer TestPhase40SharedScanPublicTracer'
+			;;
+		41-01-02:1)
+			package=./internal/compiler/interp
+			import_path=github.com/szTheory/schway/internal/compiler/interp
+			roots='TestPhase41UnitFileApplicationTracer TestPhase41UnitFileApplicationOutputCap TestPhase27OutputExactLimit TestPhase27OutputCrossingWrite TestPhase27OutputProductionLimit'
+			;;
+		41-01-02:2)
+			package=./internal/compiler/cgen
+			import_path=github.com/szTheory/schway/internal/compiler/cgen
+			roots='TestPhase41UnitFileOutputLowering TestPhase27OutputExactLimit TestPhase27OutputCrossingWrite TestPhase27OutputProductionLimit TestPhase27OutputFailureStopsExecution TestPhase31FileErrorStderrTable'
+			;;
+		41-01-02:3)
+			package=./cmd/schway
+			import_path=github.com/szTheory/schway/cmd/schway
+			roots='TestPhase41UnitFilePublicOutcomes TestPhase39LongestLinePublicFileMatrix TestPhase39FileRunOutcomes'
+			;;
+		*) fail "fixed task/package mapping is incomplete for $task package $package_index" ;;
+	esac
 
-set +e
-GOCACHE=/tmp/ai-lang-verification-gocache node "$gsd_tools" run-with-timeout "$timeout_seconds" -- \
-	go test -json -count=1 -timeout "$go_timeout" -run "$regex" "$package" >"$log" 2>&1
-go_status=$?
-set -e
+	log="$run_dir/$(printf '%s' "$package" | tr '/.' '__').jsonl"
+	if [ "$package_count" -eq 1 ]; then
+		receipt="$run_dir/receipt.json"
+	else
+		receipt="$run_dir/receipt-$package_index.json"
+	fi
+	regex="^($(printf '%s' "$roots" | tr ' ' '|'))$"
+	go_command="GOCACHE=/tmp/ai-lang-verification-gocache go test -json -count=1 -timeout $go_timeout -run '$regex' $package"
 
-set +e
-PHASE41_EXPECTED_ROOTS="$roots" node - "$expected" "$log" "$receipt" "$task" "$package" "$import_path" "$go_status" "$go_command" "$run_dir" <<'NODE'
+	set +e
+	GOCACHE=/tmp/ai-lang-verification-gocache node "$gsd_tools" run-with-timeout "$timeout_seconds" -- \
+		go test -json -count=1 -timeout "$go_timeout" -run "$regex" "$package" >"$log" 2>&1
+	go_status=$?
+	set -e
+
+	set +e
+	PHASE41_EXPECTED_ROOTS="$roots" node - "$expected" "$log" "$receipt" "$task" "$package_index" "$package_count" "$package" "$import_path" "$go_status" "$go_command" "$run_dir" <<'NODE'
 const fs = require("node:fs");
 const { spawnSync } = require("node:child_process");
 
-const [inventoryPath, logPath, receiptPath, taskId, packagePath, importPath, statusText, command, runDir] = process.argv.slice(2);
+const [inventoryPath, logPath, receiptPath, taskId, indexText, countText, packagePath, importPath, statusText, command, runDir] = process.argv.slice(2);
 const errors = [];
+const packageIndex = Number(indexText) - 1;
+const packageCount = Number(countText);
 const goStatus = Number(statusText);
 let inventory;
 try {
@@ -59,10 +94,10 @@ try {
 const task = inventory.tasks && inventory.tasks[taskId];
 if (!task) errors.push(`task ${taskId} is absent from the independent inventory`);
 const packages = task && Array.isArray(task.packages) ? task.packages : [];
-if (packages.length !== 1) errors.push(`task package count=${packages.length}, want exactly one`);
-const selected = packages[0] || {};
-if (selected.package !== packagePath) errors.push(`inventory package=${selected.package}, want ${packagePath}`);
-if (selected.import_path !== importPath) errors.push(`inventory import path=${selected.import_path}, want ${importPath}`);
+if (packages.length !== packageCount) errors.push(`task package count=${packages.length}, fixed runner count=${packageCount}`);
+const selected = packages[packageIndex] || {};
+if (selected.package !== packagePath) errors.push(`inventory package=${selected.package}, fixed runner package=${packagePath}`);
+if (selected.import_path !== importPath) errors.push(`inventory import path=${selected.import_path}, fixed runner import path=${importPath}`);
 
 const roots = Array.isArray(selected.roots) ? selected.roots : [];
 const expectedRoots = (process.env.PHASE41_EXPECTED_ROOTS || "").split(/\s+/).filter(Boolean);
@@ -88,10 +123,9 @@ if (new Set(expectedNames).size !== expectedNames.length) errors.push("inventory
 const sourceFiles = task && Array.isArray(task.source_files) ? task.source_files : [];
 if (sourceFiles.length === 0 || new Set(sourceFiles).size !== sourceFiles.length) errors.push("source_files must be a non-empty unique fixed list");
 
-let lines = [];
 let events = [];
 try {
-  lines = fs.readFileSync(logPath, "utf8").split(/\r?\n/).filter((line) => line.length > 0);
+  const lines = fs.readFileSync(logPath, "utf8").split(/\r?\n/).filter((line) => line.length > 0);
   if (lines.length === 0) errors.push("go test emitted no JSON events");
   events = lines.map((line, index) => {
     try { return JSON.parse(line); }
@@ -147,9 +181,11 @@ if (errors.length) {
   process.stderr.write(`phase41 verify: raw log and receipt retained in ${runDir}\n`);
   process.exit(1);
 }
-process.stdout.write(`phase41 verify: ${taskId} passed ${actualNames.length} exact test subjects; receipt=${receiptPath}\n`);
+process.stdout.write(`phase41 verify: ${taskId} package ${packageIndex + 1}/${packageCount} passed ${actualNames.length} exact test subjects; receipt=${receiptPath}\n`);
 NODE
-validator_status=$?
-set -e
+	validator_status=$?
+	set -e
 
-[ "$validator_status" -eq 0 ] || exit "$validator_status"
+	[ "$validator_status" -eq 0 ] || exit "$validator_status"
+	package_index=$((package_index + 1))
+done

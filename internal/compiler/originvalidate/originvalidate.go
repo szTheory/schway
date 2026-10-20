@@ -2322,7 +2322,7 @@ func fileBytesUnitOwnerOriginProblem(program core.Program, function core.Functio
 		return &Problem{Code: "core.file_bytes_owner_origin", Detail: fmt.Sprintf("%s: invalid Unit file-bytes owner operation %q", function.ID, operationID), FunctionID: function.ID}
 	}
 	linear := function.Linear
-	if function.Parameter.Type != "PathToken" || function.ReturnType != "Unit" || linear == nil || len(linear.Blocks) != 0 || len(linear.Edges) != 0 || len(linear.Operations) < 7 {
+	if function.Parameter.Type != "PathToken" || function.ReturnType != "Unit" || linear == nil || len(linear.Blocks) != 0 || len(linear.Edges) != 0 || len(linear.Operations) < 6 {
 		return fail(function.ID)
 	}
 	ops := linear.Operations

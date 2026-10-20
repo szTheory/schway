@@ -2540,7 +2540,7 @@ func validateFileBytesUnitOwnerFunction(program core.Program, function core.Func
 	fail := func(code, reason string) error {
 		return fmt.Errorf("pathoracle.%s: function %q %s", code, function.ID, reason)
 	}
-	if function.Parameter.Type != "PathToken" || function.ReturnType != "Unit" || function.Linear == nil || len(function.Linear.Blocks) != 0 || len(function.Linear.Edges) != 0 || len(function.Linear.Operations) < 7 {
+	if function.Parameter.Type != "PathToken" || function.ReturnType != "Unit" || function.Linear == nil || len(function.Linear.Blocks) != 0 || len(function.Linear.Edges) != 0 || len(function.Linear.Operations) < 6 {
 		return fail("file_bytes_owner_unit_route", "is outside the closed explicit-output route")
 	}
 	ops := function.Linear.Operations

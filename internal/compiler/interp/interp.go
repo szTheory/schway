@@ -499,6 +499,16 @@ type ApplicationResult struct {
 	ExplicitOutput      bool
 }
 
+var applicationOutputLimitForTest = -1
+
+// SetApplicationOutputLimitForTest lowers the file-application sink boundary
+// for focused contract tests. Production keeps the execution package limit.
+func SetApplicationOutputLimitForTest(limit int) (restore func()) {
+	previous := applicationOutputLimitForTest
+	applicationOutputLimitForTest = limit
+	return func() { applicationOutputLimitForTest = previous }
+}
+
 const EvidenceScopeModelOnly = "interpreter_model_only"
 
 // ForeignOutcome is an independently supplied semantic result for one
@@ -764,7 +774,11 @@ func runFileApplicationWithProbe(program core.Program, functionName, path string
 	if err != nil {
 		return ApplicationResult{}, err
 	}
-	sink := &applicationOutputSink{bytes: []byte{}, limit: execution.MaxApplicationOutputBytes}
+	outputLimit := execution.MaxApplicationOutputBytes
+	if applicationOutputLimitForTest >= 0 {
+		outputLimit = applicationOutputLimitForTest
+	}
+	sink := &applicationOutputSink{bytes: []byte{}, limit: outputLimit}
 	base := newFlatFrame(function, map[string]value{function.Parameter.ID: initial})
 	base.captureEnabled = captureEnabled
 	base.terminal = &terminalDetails{}
@@ -941,7 +955,7 @@ func validateFileApplicationUnitEntryIndexed(program core.Program, function core
 		return fail("requires the checked root PathToken-to-Unit main entry")
 	}
 	ops := function.Linear.Operations
-	if len(ops) < 7 {
+	if len(ops) < 6 {
 		return fail("requires acquire, view, imported product, projection, release, writes and Unit completion")
 	}
 	var fileError *core.DataType

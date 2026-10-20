@@ -1,9 +1,13 @@
 package main
 
 import (
+	"errors"
+	"io"
 	"os"
+	"strings"
 	"testing"
 
+	"github.com/szTheory/schway/internal/compiler/exitcode"
 	"github.com/szTheory/schway/internal/compiler/testsupport"
 )
 
@@ -137,4 +141,84 @@ func TestPhase41WCPublicTracer(t *testing.T) {
 			t.Errorf("required public tracer child %q did not execute", child)
 		}
 	}
+}
+
+type phase41ScriptedWriter struct {
+	calls    int
+	err      error
+	short    bool
+	accepted []byte
+}
+
+func (writer *phase41ScriptedWriter) Write(data []byte) (int, error) {
+	writer.calls++
+	accepted := len(data)
+	if writer.short {
+		accepted--
+	}
+	if writer.err != nil {
+		accepted /= 2
+	}
+	if accepted > 0 {
+		writer.accepted = append(writer.accepted, data[:accepted]...)
+	}
+	return accepted, writer.err
+}
+
+func TestPhase41UnitFilePublicOutcomes(t *testing.T) {
+	wc := testsupport.ProjectPath("examples", "longest_line", "wc.schway")
+	manifest := testsupport.ProjectPath("examples", "longest_line", "file_bytes.bindings.json")
+	inputDir := t.TempDir()
+	input := phase39WriteBytes(t, inputDir, "public input.bin", []byte("a b\n"))
+	missing := inputDir + "/missing.bin"
+	tooLarge := phase39WriteBytes(t, inputDir, "too large.bin", bytesOf(65537, 'x'))
+	for _, engine := range []string{"interpreter", "native"} {
+		manifestPath := ""
+		if engine == "native" {
+			manifestPath = manifest
+		}
+		code, stdout, stderr := captureLangRun(t, phase37RunArgs(engine, wc, manifestPath, input))
+		if code != 0 || stdout != "1 2 4\n" || stderr != "" {
+			t.Fatalf("%s Unit success = (%d,%q,%q), want (0,%q,empty)", engine, code, stdout, stderr, "1 2 4\n")
+		}
+		for _, outcome := range []struct{ name, path, stderr string }{
+			{name: "missing", path: missing, stderr: "FileError.FileUnavailable\n"},
+			{name: "too-large", path: tooLarge, stderr: "FileError.FileTooLarge\n"},
+		} {
+			code, stdout, stderr := captureLangRun(t, phase37RunArgs(engine, wc, manifestPath, outcome.path))
+			if code != exitcode.AppInputRefused || stdout != "" || stderr != outcome.stderr {
+				t.Fatalf("%s %s tuple = (%d,%q,%q), want (65,empty,%q)", engine, outcome.name, code, stdout, stderr, outcome.stderr)
+			}
+		}
+	}
+	short := &phase41ScriptedWriter{short: true}
+	status, diagnostic := writeUnitFileApplicationOutcome(short, []byte("prefix"), true)
+	if status != exitOperational || diagnostic != "schway: unable to write application output" || short.calls != 1 || string(short.accepted) != "prefi" {
+		t.Fatalf("short write outcome=(%d,%q) calls=%d accepted=%q, want transport status 3 after one write", status, diagnostic, short.calls, short.accepted)
+	}
+	shortClassification := &phase41ScriptedWriter{short: true}
+	if err := writeUnitFileApplicationOutput(shortClassification, []byte("prefix")); !errors.Is(err, io.ErrShortWrite) || shortClassification.calls != 1 {
+		t.Fatalf("short nil-error classification err=%v calls=%d, want io.ErrShortWrite after one call", err, shortClassification.calls)
+	}
+	failed := &phase41ScriptedWriter{err: errors.New("injected transport failure")}
+	status, diagnostic = writeUnitFileApplicationOutcome(failed, []byte("prefix"), true)
+	if status != exitOperational || diagnostic != "schway: unable to write application output" || failed.calls != 1 || string(failed.accepted) != "pre" {
+		t.Fatalf("failed write outcome=(%d,%q) calls=%d accepted=%q, want transport status 3 after one write", status, diagnostic, failed.calls, failed.accepted)
+	}
+	capWriter := &phase41ScriptedWriter{}
+	status, diagnostic = writeUnitFileApplicationOutcome(capWriter, []byte("prefix"), true)
+	if status != exitcode.AppInputRefused || diagnostic != "schway: application output limit exceeded" || capWriter.calls != 1 {
+		t.Fatalf("healthy cap outcome=(%d,%q) calls=%d, want cap status 65 after prefix flush", status, diagnostic, capWriter.calls)
+	}
+	if strings.Contains(diagnostic, inputDir) {
+		t.Fatal("cap diagnostic must be path-free")
+	}
+}
+
+func bytesOf(length int, value byte) []byte {
+	data := make([]byte, length)
+	for index := range data {
+		data[index] = value
+	}
+	return data
 }

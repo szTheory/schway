@@ -2018,7 +2018,7 @@ func (v *validator) fileBytesOwnerLifecycleValid(function *core.Function) bool {
 
 func (v *validator) fileBytesUnitOwnerLifecycleValid(function *core.Function) bool {
 	ops := function.Linear.Operations
-	if len(ops) < 7 || len(function.Linear.Blocks) != 0 || len(function.Linear.Edges) != 0 {
+	if len(ops) < 6 || len(function.Linear.Blocks) != 0 || len(function.Linear.Edges) != 0 {
 		return false
 	}
 	shapes := make(map[string]string, len(function.Linear.Types))

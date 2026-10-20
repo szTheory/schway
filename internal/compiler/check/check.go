@@ -5689,7 +5689,7 @@ func fileBytesProductEntryCandidate(function ast.FuncDecl) bool {
 
 func fileBytesUnitEntryCandidate(function ast.FuncDecl) bool {
 	body := function.Body.Linear
-	if body == nil || function.Parameter.Type.Constructor != "PathToken" || function.ReturnType.Constructor != "Unit" || len(body.Bindings) < 6 || len(body.Statements) == 0 {
+	if body == nil || function.Parameter.Type.Constructor != "PathToken" || function.ReturnType.Constructor != "Unit" || len(body.Bindings) < 4 {
 		return false
 	}
 	return fileBytesEntryCandidate(function) && body.Bindings[2].RHS.Kind == "call" && body.Bindings[3].RHS.Kind == "project_product"
@@ -6262,7 +6262,7 @@ func checkFileBytesUnitOwnerPostAssembly(function core.Function) []diagnostic.Di
 	fail := func(message string) []diagnostic.Diagnostic {
 		return []diagnostic.Diagnostic{diagnostic.Error("check.file_bytes_owner_shape_unsupported", function.Span, message)}
 	}
-	if len(function.Linear.Blocks) != 0 || len(function.Linear.Edges) != 0 || len(operations) < 7 || operations[0].Kind != core.OpForeignCall || operations[1].Kind != core.OpForeignCall || operations[2].Kind != core.OpCall {
+	if len(function.Linear.Blocks) != 0 || len(function.Linear.Edges) != 0 || len(operations) < 6 || operations[0].Kind != core.OpForeignCall || operations[1].Kind != core.OpForeignCall || operations[2].Kind != core.OpCall {
 		return fail("the Unit file route must use a straight acquire, view, product call, projections, release, writes, and return sequence")
 	}
 	shapes := make(map[string]string, len(function.Linear.Types))

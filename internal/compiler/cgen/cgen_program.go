@@ -3684,7 +3684,7 @@ func validateFileBytesUnitOwnerFunction(function core.Function) error {
 	fail := func(reason string) error {
 		return fmt.Errorf("function %q: unsupported Unit file-bytes owner C shape: %s", function.ID, reason)
 	}
-	if function.Linear == nil || function.Parameter.Type != "PathToken" || function.ReturnType != "Unit" || len(function.Linear.Blocks) != 0 || len(function.Linear.Edges) != 0 || len(function.Linear.Operations) < 7 {
+	if function.Linear == nil || function.Parameter.Type != "PathToken" || function.ReturnType != "Unit" || len(function.Linear.Blocks) != 0 || len(function.Linear.Edges) != 0 || len(function.Linear.Operations) < 6 {
 		return fail("entry is not a straight PathToken-to-Unit owner body")
 	}
 	ops := function.Linear.Operations

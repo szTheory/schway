@@ -666,6 +666,10 @@ func (p *parser) funcDecl() ast.FuncDecl {
 // linear prefix is followed by explicit output calls. Semantic admission stays
 // in check; this predicate only chooses the lossless AST composition.
 func (p *parser) fileBytesUnitBodyStart() bool {
+	if (p.peekNonTrivia(0).Kind == TokenLet || p.peekNonTrivia(0).Kind == TokenVar) &&
+		p.peekNonTrivia(3).Kind == TokenTry && p.peekNonTrivia(4).Text == "schway_file_bytes_acquire" {
+		return true
+	}
 	depth := 0
 	sawBinding := false
 	for offset := 0; ; offset++ {
@@ -1712,6 +1716,9 @@ func (p *parser) linearBodyMode(allowTerminalMatch, allowUnitWrites bool) ast.Li
 			body.Statements = append(body.Statements, statement)
 			body.Span.End = statement.Span.End
 		}
+		return body
+	}
+	if allowUnitWrites && p.peek().Kind == TokenRBrace {
 		return body
 	}
 	if allowTerminalMatch && p.peek().Kind == TokenMatch {
