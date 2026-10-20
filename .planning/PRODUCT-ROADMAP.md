@@ -1,5 +1,40 @@
 # Schway — Living Product Roadmap
 
+## Phase 41 implementation and local closeout — 2026-10-20
+
+`wc PATH` now runs through the public interpreter and native routes, sharing
+one ordinary-source `lib.scan` with `longest_line`. Its finite file-backed
+Unit entry releases its owner before explicit writes and emits only
+`LINES WORDS BYTES\n`. The actual result type is `ScanStats`, with fields
+`lines`, `words`, `bytes`, and `longest_line_bytes`. Four tracked `.schway`
+paths now live under `examples/longest_line`; the older three-path census
+is historical.
+
+Fresh checks after the security and guide repairs passed all 12 fixed task
+groups: 23 package receipts and 632 test/subtest executions across 10 packages.
+The [closeout receipt](phases/41-explicit-file-output-and-wc/evidence/41-closeout-local-controls.json)
+binds commands, literal subject inventories, current input hashes and raw-log
+digests. Independent security review closes 17/17 threats; the initial
+48-file code review's one warning is repaired and its three-file re-review
+is clean. Canonical goal verification is the remaining Phase 41 closeout gate.
+
+The user-approved D-07 amendment distinguishes direct native SIGPIPE from
+the Go CLI's normal exit 141, including the inherited-ignored launcher case.
+No production signal policy was added. Three concurrency backstops and two
+prohibition flags remain explicitly unverified; local checks do not establish
+arbitrary-interruption cleanup, transactional stdout, human readability,
+latency distributions or final macOS/Linux evidence. Phase 42 owns the latter
+same-source hosted/full/race evidence. The inherited pre-release abort-like
+exception remains outside the cleanup guarantee.
+
+The [Phase 41 transition](phases/41-explicit-file-output-and-wc/41-TRANSITION.md)
+records the ranked next capabilities and seed dispositions. All three seeds
+remain dormant. Actual allocation is 2+5+4 plans with two provisional Phase 42
+plans, within the explicitly reviewed 13-plan envelope. The dated discussion
+and earlier pending-capability paragraphs below retain their historical
+scopes; this amendment supersedes their present-tense Unit/wc and next-action
+claims. No new dependency, backend, general framework or remote action follows.
+
 ## Phase41 discussion and allocation review — 2026-10-20
 
 The selected next slice remains `wc PATH` sharing `lib.scan` with
@@ -99,9 +134,9 @@ records evidence limits, authoring friction, ranked next slices and seed disposi
 The previous M007 forecast that this pair forces arity-N is superseded for
 these consumers: a unary scan suffices. Plan 40-04 implements one ordinary
 `lib.scan` source with a complete four-field result and changes the actual
-`longest_line` entry to import and project it directly. The file-backed Unit
-entry and explicit output/write-failure contract remain Phase41 work. Keep the
-old research and receipts unchanged.
+`longest_line` entry to import and project it directly. Phase 41 now implements the file-backed Unit
+entry and explicit output/write-failure contract, with the final local scope
+recorded above. Keep the old research and receipts unchanged.
 
 Phase 40 implemented nominal `record` declarations, explicit complete named
 construction, U64 local snapshots, bound projection, explicit imported type
@@ -116,14 +151,15 @@ for evidence and remaining limits.
 
 | User-visible program | Current blocker | Smallest complete slice | Checker / guarantee changes | Evidence / debt | Owner / next action | Observation changing priority |
 |---|---|---|---|---|---|---|
-| `wc PATH` over the shared scan | File-backed `main(PathToken) -> Unit`, exact output/write-failure policy and guide are not admitted | Phase41: reuse the exact `lib.scan` result, project the three counters, release the owner, and emit `LINES WORDS BYTES\n` under the bounded output route | Independently derive Unit owner/output admission, partial-write outcomes, stdout/stderr/exit mapping and exactly-once cleanup; retain the U64 file route | APP-18/19/20 and DX-26/27; Phase40 supplies scan literals, whitespace mutants, native projections and physical cleanup, while write-error/output-limit evidence remains open | Phase41 file/output contract owner: settle the success/file-error/write-error/output-limit table before widening | A write failure changes the partial-output contract or the output bound prevents the simplest complete consumer |
-| `longest_line PATH` using shared `ScanStats` | Final same-source macOS/Ubuntu evidence remains Phase42 work; MOD-08's unclassified probe remains flagged | Phase40 is runnable: the existing file entry imports `lib.scan`, projects `longest_line_bytes`, and discharges the owner; Phase42 binds final source/fixture receipts | One scalar scan produces four exact U64 fields; the owner peer chain admits one imported product call and one named projection before release; Unit, product parameters and general interleaving remain refused | `TestPhase40SharedScanPublicTracer`, 120 literal field results, seven reached metric defects, public/physical controls, and five current-source Phase39 roots; EVD-18 and the unresolved MOD-08 probe remain visible | Phase42 evidence owner: freeze the final M008 source and run only the approved exact hosted receipt flow | A host differs from the independent bytes contract, a source/fixture digest changes after freeze, or the flagged probe receives a concrete predicate |
-| One named-tool bounded `key=value` checker | No consuming tool, finite schema, duplicate/unknown/missing-key policy or exact error contract has been selected | One named consumer and one bounded fixed schema with literal valid/invalid inputs; do not build a general parser framework | Only the required byte/index/control/error-value facts and cleanup paths; no generic JSON or parsing-completeness promise | Existing bounded parser and ownership foundations are source-inspected; no current M008 evidence establishes a checker or consumer | Future tool/schema owner: name the real consumer and define byte, duplicate, unknown and error rules before promotion | Concrete configuration demand names the schema, or direct JSON demand makes the intermediate format unnecessary |
+| `longest_line PATH` and `wc PATH` with final macOS/Linux receipts | Phase 41 canonical closeout, then final inventory/audit/freeze and separately authorized hosted actions | Phase 42: bind both utilities and inherited exact subjects to one accepted source/fixture set using existing full/race and aggregate lanes | No new language widening; retain exact host, source, subject, receipt-byte and signal classifications | EVD-18; current 632 local executions; older receipts remain historical; MOD-08 anonymous probe remains disclosed | Phase 42 evidence owner prepares final inventory, audit and concrete hosted flow after Phase 41 verification | Host disagreement, missing subject, changed frozen source, or a concrete predicate for the unresolved probe |
+| A small record constructor such as `Count { value: 7 }` | Current complete products require U64 local operands; actual G-40-1 feedback showed this temporary restriction costs understanding | Future proposed polish: admit direct U64 literals in complete flat constructors while preserving bound-local forms and precise field diagnostics | Derive literal type/value consistently through checker, core/origin/path, interpreter and C emitter; preserve nominal identity and refusal of partial/resource/nested products | Actual accepted Phase 40 feedback; no new implementation or requirement ID. `7` is a valid U64, while the constructor staging rule causes refusal | Future language/checker owner scopes one complete constructor slice after M008 evidence; no promotion in Phase 41/42 | Repeated authoring/review friction increases priority; a concrete consumer needing a broader capability may outrank it |
+| One named-tool bounded `key=value` checker | No named consumer, finite schema, duplicate/unknown/missing-key policy or exact error contract | One real tool and one bounded schema, with literal valid/invalid byte cases | Only the required byte/index/control/error-value facts and cleanup paths; no general parser framework | Existing byte/parser foundations are source-inspected; M008 does not establish this consumer | Future tool/schema owner names the consumer before requirements promotion | Concrete configuration demand names a schema, or direct JSON demand makes this intermediate format unnecessary |
 
-These are ranked capabilities, not committed milestone promises. The shared
-product-backed `longest_line` is locally runnable; its remaining step is final
-hosted evidence. Next is the separately owned `wc` Unit/output slice, followed
-by a named-tool bounded checker only if a concrete consumer is selected.
+The first is the committed next evidence phase. The latter two are conditional
+future proposals, with no new requirement IDs or automatic scope promotion.
+The shared-library outcome is locally runnable; final host acceptance remains
+Phase 42.
+
 ## Delivery and signal rules — 2026-10-20
 
 - Target four phases / twelve plans (2/4/4/2), an unvalidated review ceiling.

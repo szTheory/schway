@@ -11,9 +11,9 @@ created: "2026-10-20"
 
 Validation completed on 2026-10-20. All twelve fixed task groups passed after
 the independent inventory for task 41-01-02 was repaired from its plan and
-source contract. The fresh evidence contains 23 package receipts and 628 exact
+source contract. The fresh evidence contains 23 package receipts and 632 exact
 completed subjects, bound to current source hashes and raw-log digests in
-[41-final-local-controls.json](evidence/41-final-local-controls.json). Scope is
+[41-closeout-local-controls.json](evidence/41-closeout-local-controls.json). Scope is
 local Darwin/Go 1.24 only; the backstop truths and descriptor-less prohibition
 flags below remain explicitly unverified.
 
@@ -55,7 +55,7 @@ owning task before its guard can pass.
 | 41-02-02 | APP-18, APP-20 | `./internal/compiler/check` → new `TestPhase41UnitFileOwnerRoute`, existing `TestPhase40ProductFileOwnerRoute`. `./internal/compiler/corevalidate` → new `TestPhase41UnitFileOwnerLifecycle`, existing `TestPhase40ProductCoreOwnerLifecycle`. `./internal/compiler/originvalidate` → new `TestPhase41UnitFileOwnerOriginControls`, existing `TestPhase40ProductOriginAndOwnerControls` | Independently authored local forgery/effect/closure/bounds tables, malformed-before-clone, clean before/after | T-41-05, T-41-06, T-41-07 | green — 130/130 exact subjects |
 | 41-02-03 | APP-18, APP-20 | `./internal/compiler/pathoracle` → new `TestPhase41UnitFileOwnerPaths`, existing `TestPhase40ProductFileOwnerPaths`. `./internal/compiler/interp` → new `TestPhase41UnitFileInterpreterControls`, existing `TestPhase40ProductInterpreterOwnerControls`. `./internal/compiler/cgen` → new `TestPhase41UnitFileEmitterControls`, existing `TestPhase40ProductEmitterOwnerControls` | Raw facts directly reach each intended consumer; source effects/C emission cannot precede local refusal; bounded work/clone controls | T-41-05, T-41-06, T-41-07 | green — 148/148 exact subjects |
 | 41-03-01 | APP-19 | `./cmd/schway` → new `TestPhase41WCIndependentByteAnswers`, `TestPhase41WCReachedMutationControls` | Every ASCII whitespace byte, adjacency/final-word/CRLF/NUL/non-ASCII/empty/max literal answer, actual three mutant executions, both engines | T-41-09 | green — 58/58 exact subjects |
-| 41-03-02 | APP-18, APP-20 | `./internal/compiler/interp` → new `TestPhase41UnitFileSinkTransportControls`. `./internal/compiler/cgen` → new `TestPhase41GeneratedCWriteAndFlushFailures`. `./internal/compiler/native` → new `TestPhase41UnitFilePhysicalCleanup`, `TestPhase41UnitFileBrokenPipeOutcomes`, existing `TestPhase40SharedScanPhysicalCleanup`. `./cmd/schway` → `TestPhase41UnitFilePublicOutcomes` (created41-01) | Actual compiled C fwrite/fflush faults; Go sink separate from CLI writer; physical release-before-output; default/ignored pipe and raw-signal/wrapper125 distinction | T-41-10, T-41-11, T-41-12 | green — 53/53 exact subjects |
+| 41-03-02 | APP-18, APP-20 | `./internal/compiler/interp` → new `TestPhase41UnitFileSinkTransportControls`. `./internal/compiler/cgen` → new `TestPhase41GeneratedCWriteAndFlushFailures`. `./internal/compiler/native` → new `TestPhase41UnitFilePhysicalCleanup`, `TestPhase41UnitFileBrokenPipeOutcomes`, existing `TestPhase40SharedScanPhysicalCleanup`. `./cmd/schway` → `TestPhase41UnitFilePublicOutcomes` (created41-01) | Actual compiled C fwrite/fflush faults; Go sink separate from CLI writer; physical release-before-output; default/ignored pipe and raw-signal/wrapper125 distinction | T-41-10, T-41-11, T-41-12 | green — 55/55 exact subjects |
 | 41-03-03 | APP-19, APP-20 | `./internal/compiler/session` → new `TestPhase41WCSharedScanIdentity`, `TestPhase41ControlInventoryIntegrity`; existing `TestPhase40SharedScanSourceIdentity` | One physical source mutation changes both consumer identities and outputs; strict missing/extra/duplicate/skip/empty/stale-hash receipt controls | T-41-12, T-41-13 | green — 28/28 exact subjects |
 | 41-04-01 | DX-26 | `./internal/compiler/surfacemanifest` → new `TestPhase41UnitOwnerRouteSurface`. `./cmd/schway` → new `TestPhase41InstalledUnitSurface` | Actual installed surface and runnable described route; independent stale/overbroad/missing-refusal/wrong-cap controls | T-41-14 | green — 10/10 exact subjects |
 | 41-04-02 | DX-26 | `./cmd/schway` → new `TestPhase41UnitFileDiagnosticGuidance`, `TestPhase41UnitDiagnosticExamples`; existing `TestPhase40ProductDiagnosticGuidance` | Offending form/field coordinates, short multiline snippets, minimal correction actually checks; staging language | T-41-15 | green — 26/26 exact subjects |
@@ -71,11 +71,11 @@ before running, and the final run matched every expected terminal name. The
 phase has28 new roots, all declared in PLAN artifact lists.
 
 The exact outcome table is copied into41-01-PLAN.md and remains owned by
-41-CONTEXT.md D-06/D-07. Existing Phase39/40
-answers and cleanup roots are historical foundations and regression
-consumers, not freshly executed Phase41 evidence. Research's proposed test
-names are future targets, not proof those roots exist; the planner verifies
-every reused existing root and declares every new one.
+41-CONTEXT.md D-06/D-07. Existing Phase39/40 reports remain historical. The exact predecessor roots
+listed in the current fixed task groups were re-executed against the final
+reviewed source; this is targeted regression evidence, not a full predecessor
+suite. Research test names alone are not evidence; current receipts enumerate
+the actual root and descendant events.
 
 ## Wave 0 and Controls
 
@@ -83,7 +83,7 @@ The existing Go 1.24 standard-library runner, installed Clang, C fault seams,
 and physical observers executed successfully; no dependency installation or
 new framework was needed. The fixed inventory contains 28 unique Phase41 roots.
 All twelve exact groups passed after the task 41-01-02 child inventory repair,
-with 23 package receipts covering 628 exact terminal subjects. The project
+with 23 package receipts covering 632 exact terminal subjects. The project
 receipt validator confirmed current source hashes, exact expected/actual
 terminal names, and matching raw-log SHA-256 values. A Go failing writer is
 distinct from emitted C stdio failure. Exactly-once cleanup needs physical
@@ -118,7 +118,7 @@ goldens are byte-preserved. Final host/full/race evidence remains Phase42.
 | DX-27 | 41-04-03 `TestPhase41WCCleanCheckoutGuide` and `TestPhase37GuideCleanCheckout` |
 
 All listed task commands and full expected/actual subject inventories are
-retained in [41-final-local-controls.json](evidence/41-final-local-controls.json).
+retained in [41-closeout-local-controls.json](evidence/41-closeout-local-controls.json).
 
 ## Spec-less Probe and Source Coverage
 
@@ -161,3 +161,13 @@ visible as unverified flags and do not gain mechanical-proof claims.
 | Gaps found | 1 |
 | Resolved | 1 |
 | Escalated | 0 |
+
+## Final reviewed-source refresh — 2026-10-20
+
+After the security repairs and WR-01 guide correction, all 12 fixed groups
+were executed again: 23 receipts, 632 test/subtest executions, 10 packages,
+zero failures/skips and exact inventory agreement. The previous 628-subject
+aggregate remains historical at its embedded hashes. The new closeout
+aggregate embeds raw receipts and binds 67 source/input files; receipt
+validation rechecked current blobs and raw-log digests. The three backstop
+truths and two prohibition flags above remain unverified.

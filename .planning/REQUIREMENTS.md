@@ -20,7 +20,7 @@ Both utilities accept at most 65,536 bytes through their file binding. This cap 
 
 ## M008 Requirements
 
-APP-15 and APP-16 are complete; all remaining entries are pending implementation. IDs continue after M007 APP-14, MOD-07, DX-24 and EVD-17; REC is new.
+Phases 39 and 40 are complete. Phase 41 implementation and local checks are recorded below; its canonical phase verdict owns closeout. EVD-18 remains Phase 42 work. IDs continue after M007 APP-14, MOD-07, DX-24 and EVD-17; REC is new.
 
 ### Scalar runnable utility
 
@@ -38,11 +38,11 @@ APP-15 and APP-16 are complete; all remaining entries are pending implementation
 
 ### Unit output and complete wc
 
-- [ ] **APP-18 — Explicit-output file entry:** A developer can run a bounded file-backed `main(PathToken) -> Unit` that obtains the shared scan result, discharges the file owner and emits output through explicit writes. Both public engines produce only those writes, with no implicit Unit text or return-value newline, under the existing application-output bound. This is a distinct admission capability from Phase 40's U64 entry.
-- [ ] **APP-19 — Full byte-defined wc:** `wc PATH` imports the same `scan` implementation used by `longest_line` and prints the exact three-field contract above on both engines. Independently expected LF, word and raw-byte counts cover all six ASCII whitespace bytes, adjacent delimiters, final words, CRLF, NUL, non-ASCII, empty and maximum-size input; reached wrong-whitespace/last-word/field-order controls must fail.
-- [ ] **APP-20 — File/output failure composition:** Before admitting the widened Unit route, its owner resolves the current source contracts into an exact success/file-error/write-error/output-limit table covering stdout, stderr, exit class and cleanup. Acquisition failures preserve the existing `FileError` outcomes and empty stdout; writes cause no duplicate execution, and acquired owners are discharged exactly once on all admitted success and failure paths. Stream-failure cases pin the resolved partial-output policy and interpreter/native outcome mapping without assuming transactional stdout.
-- [ ] **DX-26 — Discoverable Unit-output boundary:** Unit file-entry admission and refused adjacent entry/owner/output shapes are accurately described by locatable diagnostics and the installed surface manifest, with independent drift controls. Existing U64 file programs keep their declared route and stdout behavior.
-- [ ] **DX-27 — Executable utility guide:** A clean-checkout guide runs both utilities with pinned output and error examples on both public engines, explains the exact byte semantics, 65,536-byte binding cap, shared scan API, explicit-output boundary and supported/refused product forms, and is executed by a deterministic test. Generated artifacts stay in ignored output paths.
+- [x] **APP-18** — **Explicit-output file entry:** A developer can run a bounded file-backed `main(PathToken) -> Unit` that obtains the shared scan result, discharges the file owner and emits output through explicit writes. Both public engines produce only those writes, with no implicit Unit text or return-value newline, under the existing application-output bound. This is a distinct admission capability from Phase 40's U64 entry.
+- [x] **APP-19** — **Full byte-defined wc:** `wc PATH` imports the same `scan` implementation used by `longest_line` and prints the exact three-field contract above on both engines. Independently expected LF, word and raw-byte counts cover all six ASCII whitespace bytes, adjacent delimiters, final words, CRLF, NUL, non-ASCII, empty and maximum-size input; reached wrong-whitespace/last-word/field-order controls must fail.
+- [x] **APP-20** — **File/output failure composition:** Before admitting the widened Unit route, its owner resolves the current source contracts into an exact success/file-error/write-error/output-limit table covering stdout, stderr, exit class and cleanup. Acquisition failures preserve the existing `FileError` outcomes and empty stdout; writes cause no duplicate execution, and acquired owners are discharged exactly once on all admitted success and failure paths. Stream-failure cases pin the resolved partial-output policy and interpreter/native outcome mapping without assuming transactional stdout.
+- [x] **DX-26** — **Discoverable Unit-output boundary:** Unit file-entry admission and refused adjacent entry/owner/output shapes are accurately described by locatable diagnostics and the installed surface manifest, with independent drift controls. Existing U64 file programs keep their declared route and stdout behavior.
+- [x] **DX-27** — **Executable utility guide:** A clean-checkout guide runs both utilities with pinned output and error examples on both public engines, explains the exact byte semantics, 65,536-byte binding cap, shared scan API, explicit-output boundary and supported/refused product forms, and is executed by a deterministic test. Generated artifacts stay in ignored output paths.
 
 ### Final evidence
 
@@ -85,7 +85,7 @@ Historical M007 prose predicting arity-N is superseded only for these consumers 
 
 **Kickoff evidence status (historical):** Research and proposal validation were not M008 runtime execution; no runtime receipt was claimed at kickoff.
 
-**Current evidence — 2026-10-20:** Phase39 and Phase40 are complete with their eight requirements checked above. Phase40 has current canonical verification and actual assisted diagnostic approval; its source-hashed local receipts retain their exact scopes. Phase41/42 requirements remain pending. No final M008 hosted result, independent readability study or cold/warm latency distribution is claimed.
+**Current evidence — 2026-10-20:** Phase39 and Phase40 are complete with their eight requirements checked above. Phase40 has current canonical verification and actual assisted diagnostic approval; its source-hashed local receipts retain their exact scopes. Phase41 implementation passed 12 targeted groups / 23 package receipts / 632 test-subtest executions after audit repairs; its canonical goal verdict is pending. Phase42 final-source evidence remains pending. No final M008 hosted result, independent readability study or cold/warm latency distribution is claimed.
 
 ## Future requirements ownership
 

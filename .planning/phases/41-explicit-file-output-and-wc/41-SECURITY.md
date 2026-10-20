@@ -72,7 +72,10 @@ subject executions, historical at those source hashes. Current affected
 groups have55 and34 subjects; all five receipts were independently checked
 against current hashes, raw-log digests and terminal events. See
 `41-SECURITY-REPAIR.md` for exact commands, receipts and retained failed attempt.
-The final all-twelve-group refresh remains a separate closeout step. No new
+The later all-twelve-group closeout refresh passed 632 executions in 23
+receipts, including the repaired physical controls and 35-subject guide group:
+[final local controls](evidence/41-closeout-local-controls.json). This later
+execution is orchestrator-run evidence, separate from the auditor re-audit. No new
 runtime test was run by the security auditor.
 Source inspection, current local receipts and final Phase42 host evidence
 remain separate. Preserve three unverified concurrency backstops and two

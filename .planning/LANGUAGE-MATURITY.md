@@ -1,5 +1,40 @@
 # Schway Language Maturity — Current Evidence
 
+## Phase 41 implementation and local closeout — 2026-10-20
+
+`wc PATH` now runs through the public interpreter and native routes, sharing
+one ordinary-source `lib.scan` with `longest_line`. Its finite file-backed
+Unit entry releases its owner before explicit writes and emits only
+`LINES WORDS BYTES\n`. The actual result type is `ScanStats`, with fields
+`lines`, `words`, `bytes`, and `longest_line_bytes`. Four tracked `.schway`
+paths now live under `examples/longest_line`; the older three-path census
+is historical.
+
+Fresh checks after the security and guide repairs passed all 12 fixed task
+groups: 23 package receipts and 632 test/subtest executions across 10 packages.
+The [closeout receipt](phases/41-explicit-file-output-and-wc/evidence/41-closeout-local-controls.json)
+binds commands, literal subject inventories, current input hashes and raw-log
+digests. Independent security review closes 17/17 threats; the initial
+48-file code review's one warning is repaired and its three-file re-review
+is clean. Canonical goal verification is the remaining Phase 41 closeout gate.
+
+The user-approved D-07 amendment distinguishes direct native SIGPIPE from
+the Go CLI's normal exit 141, including the inherited-ignored launcher case.
+No production signal policy was added. Three concurrency backstops and two
+prohibition flags remain explicitly unverified; local checks do not establish
+arbitrary-interruption cleanup, transactional stdout, human readability,
+latency distributions or final macOS/Linux evidence. Phase 42 owns the latter
+same-source hosted/full/race evidence. The inherited pre-release abort-like
+exception remains outside the cleanup guarantee.
+
+The [Phase 41 transition](phases/41-explicit-file-output-and-wc/41-TRANSITION.md)
+records the ranked next capabilities and seed dispositions. All three seeds
+remain dormant. Actual allocation is 2+5+4 plans with two provisional Phase 42
+plans, within the explicitly reviewed 13-plan envelope. The dated discussion
+and earlier pending-capability paragraphs below retain their historical
+scopes; this amendment supersedes their present-tense Unit/wc and next-action
+claims. No new dependency, backend, general framework or remote action follows.
+
 ## Phase41 discussion and allocation review — 2026-10-20
 
 The selected next slice remains `wc PATH` sharing `lib.scan` with
@@ -73,10 +108,10 @@ distributions and human readability remain unmeasured.
 |---|---|---|
 | Scalar computation | U64/Bool scalar loops, checked addition/remainder, comparisons, bitwise and literal shifts; unary local/imported helpers | `examples/sum_to_n.schway`, `examples/fizzbuzz.schway`, `examples/crc32/lib/crc32.schway`; `TestPhase36ScalarCallLoweringAndTypePairs`. Nonliteral shifts, recursion and authority-bearing loop carries stay refused |
 | Byte source libraries | Read-only ByteView length/index in scalar loops; ordinary-source Adler-32, CRC-32, longest_line and shared `scan(ByteView) -> ScanStats`; local function/type imports | `TestPhase36NativeFileByteViewLoopHelpers`, `TestPhase37CRC32Consumers`, `TestPhase40SharedScanPublicTracer`, `TestPhase40ProductLiteralFields`. No package/standard namespace or separate compilation claim |
-| Bounded file applications | Public interpreter/native routes admit the specialized PathToken-to-U64 owner/view/imported-product/one-projection/release/result composition | `TestPhase40ProductOwnerTracer`, `TestPhase40ProductNativeOwnerCleanup`, `TestPhase40SharedScanPhysicalCleanup`, and the five current-source `TestPhase39LongestLine...` roots; sample binding cap 65,536 bytes. General owner/scalar interleaving stays refused |
-| Output | Scalar Unit programs can perform bounded literal/U64/LF writes; the file entry route still serializes a U64 return | `TestPhase27WriteAdmission`, `TestPhase27OutputExactLimit`; `interp.RunFileApplication`. File-backed Unit output is not admitted by the existence of write primitives |
+| Bounded file applications | Public interpreter/native routes admit specialized PathToken-to-U64 and PathToken-to-Unit routes; the Unit route takes one flat U64 product result, projects needed counters, releases the owner and explicitly writes | `TestPhase41WCPublicTracer`, `TestPhase41UnitFilePhysicalCleanup`, the six independent Unit consumer matrices and retained Phase39/40 roots; sample binding cap 65,536 bytes. General owner/scalar interleaving stays refused |
+| Output | Bounded literal/U64/LF writes are admitted after owner release in the finite Unit file route; no implicit Unit text or LF. Legacy U64 file entries retain return serialization | `TestPhase41UnitFileApplicationOutputCap`, `TestPhase41GeneratedCWriteAndFlushFailures`, `TestPhase41UnitFilePublicOutcomes`; cap-accepted chunks and transport prefixes have distinct exact outcomes, with no transactional or arbitrary-interruption claim |
 | Products and type imports | Flat nominal U64 records support complete local construction, explicit type/function imports, unary returns and named projection; nested/resource/non-U64 fields, product parameters/carries and external ABI claims stay refused | `TestPhase40ProductSyntaxAndBounds`, `TestPhase40ProductTypeImportIdentityAndMergedLimits`, independent raw/origin identity controls, and `TestPhase40ProductC17ByValueLowering` |
-| Agent feedback | Source coordinates/snippets, bounded syntax recovery, explicit absent-form refusals and installed shared-scan/product surface discovery | `TestPhase40InstalledProductSurface`, `TestPhase40LocalProductSurface`, `TestPhase40TypeImportSurface`, `TestPhase40OwnerRouteSurface`; the installed route executes `schway surface --json` |
+| Agent feedback | Source coordinates/snippets, bounded syntax recovery, explicit absent-form refusals and installed shared-scan/product/Unit surface discovery | `TestPhase41InstalledUnitSurface`, `TestPhase41UnitOwnerRouteSurface`, `TestPhase41UnitFileDiagnosticGuidance` and retained Phase40 roots; the installed route executes `schway surface --json` |
 | Assurance and resource scope | Independent checker/core/origin/path consumers, interpreter/native execution, reached mutations, physical cleanup controls and source-bound receipts have distinct scopes | M007 run 39305431405/1 at 1058d299/D096 is historical. Event agreement alone does not establish pure values; model replay does not prove host I/O or physical cleanup |
 
 The shared scan now returns all four byte-defined counters from one ordinary
@@ -448,7 +483,7 @@ language specification.
 
 ## Corpus and guard census
 
-Corpus: **172 `.schway` programs, 5,695 lines total** (~33 lines average,
+Corpus: **173 `.schway` programs, 5,752 lines total** (~33 lines average,
 193-line maximum). These counts match the current machine-checked tree; the
 corpus predominantly contains focused semantic fixtures, not applications.
 
