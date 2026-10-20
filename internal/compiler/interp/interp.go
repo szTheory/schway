@@ -1397,34 +1397,35 @@ func preflightProductFacts(program core.Program) error {
 		if function.Linear == nil {
 			continue
 		}
-		productFacts := make(map[string]struct{})
 		for _, fact := range function.Linear.Types {
 			if productRef(fact.Shape.Constructor) {
 				if !addCell() || !addMetadata(fact.ID) || !addMetadata(fact.Shape.Constructor) {
 					return limit()
 				}
-				productFacts[fact.ID] = struct{}{}
 			}
 		}
 		for _, operation := range function.Linear.Operations {
-			switch operation.Kind {
-			case core.OpConstructProduct:
-				if !addCell() || !addMetadata(operation.ProductID) {
+			productPayload := operation.ProductID != "" || operation.ProductField != "" || len(operation.ProductFields) > 0
+			construct := operation.Kind == core.OpConstructProduct
+			project := operation.Kind == core.OpProjectProduct
+			if construct || project || productPayload {
+				if !addCell() {
 					return limit()
 				}
-				for _, field := range operation.ProductFields {
-					if !addCell() || !addMetadata(field.Name) || !addMetadata(field.PlaceID) {
-						return limit()
-					}
-				}
-			case core.OpProjectProduct:
-				if !addCell() || !addMetadata(operation.ProductID) || !addMetadata(operation.ProductField) {
+			}
+			if !addMetadata(operation.ProductID) || !addMetadata(operation.ProductField) {
+				return limit()
+			}
+			if productRef(operation.TypeID) && (!addCell() || !addMetadata(operation.TypeID)) {
+				return limit()
+			}
+			for _, field := range operation.ProductFields {
+				if !addCell() || !addMetadata(field.Name) || !addMetadata(field.PlaceID) {
 					return limit()
 				}
-			case core.OpCall:
-				if _, productResult := productFacts[operation.TypeID]; productResult && (!addCell() || !addMetadata(operation.TypeID)) {
-					return limit()
-				}
+			}
+			if productPayload && !(construct || project) || construct && operation.ProductField != "" || project && len(operation.ProductFields) > 0 {
+				return fmt.Errorf("interp.product_payload_kind: product fields do not match operation %q", operation.Kind)
 			}
 		}
 	}
