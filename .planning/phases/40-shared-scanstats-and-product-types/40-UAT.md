@@ -1,23 +1,14 @@
 ---
-status: testing
+status: complete
 phase: 40-shared-scanstats-and-product-types
 source: [40-VERIFICATION.md]
 started: 2026-10-20T07:32:24.842757+00:00
-updated: 2026-10-20
+updated: 2026-10-20T16:47:34.245Z
 ---
 
 ## Current Test
 
-number: 2
-name: Fresh developer-facing diagnostic clarity recheck
-expected: |
-  Review the fresh short multiline samples and their Glow width-80 rendering.
-  The projection should name Count and typo with an aligned marker. The literal
-  constructor should explain the bound-U64-local rule and show the complete
-  Count/value example. The bound-local correction checks; the literal stays
-  refused. Hidden import was previously understood; missing-fields remains
-  unassessed.
-awaiting: user review of evidence/diagnostic-uat-g40-1.md and its retained Glow80 output
+[testing complete]
 
 ## Tests
 
@@ -31,23 +22,23 @@ observations: Hidden-type-import was understandable. Missing-fields was not expl
 
 ### 2. Fresh developer-facing diagnostic clarity recheck
 expected: The new short multiline projection and constructor samples make the actual field/form, supported local-binding correction and source marker clear in the retained width-80 Glow rendering, without implying an automatic semantic repair.
-result: pending
-severity: major
-awaiting: user recheck of the fresh evidence; automated implementation evidence is not acceptance
-observations: Fresh CLI outcomes demonstrate the preserved projection/refusal codes and spans, the bound-local example checks, and direct literal construction remains refused. Hidden import was previously understood. Missing-fields has fresh evidence but still has no human assessment.
+result: pass
+source: human
+reported: "okay cool so yeah lgtm then"
+accepted_at: 2026-10-20T16:46:50Z
+observations: The user accepted the recheck after conversational clarification that 7 is a valid U64, while direct literal constructor operands are a temporary compiler restriction. This records assisted understanding and approval, not an unassisted diagnostic-readability study. Hidden import was previously understood. Missing-fields has automated evidence but was not separately assessed by the user.
 
 ## Summary
 
 total: 2
-passed: 0
+passed: 1
 issues: 1
-pending: 1
+pending: 0
 skipped: 0
 blocked: 0
 
 ## Gaps
 
-```yaml
 - gap_id: G-40-1
   truth: Product diagnostics identify the actual offending field/form and a concise supported correction, with an unambiguous source marker in the review samples.
   status: resolved
@@ -71,9 +62,8 @@ blocked: 0
     - Specific literal-constructor guidance and a checked bound-local correction, preserving the refusal code and span.
     - Fresh short multiline CLI samples and width-80 rendering evidence, preserving original raw samples.
   debug_session: .planning/debug/phase40-product-diagnostics.md
-```
 
-The original samples below are retained as the historical inputs to this feedback. A targeted fix must be demonstrated with actual CLI output and a checked correction; human acceptance is still pending.
+The original samples below are retained as the historical inputs to this feedback. G-40-1 is resolved by its executed plan, and Test 2 records the later actual human approval.
 
 ## Actual CLI samples
 
@@ -152,3 +142,17 @@ Test 2 remains pending for the actual human recheck. Independent review also
 found and closed a Unicode escaped-width edge case in b101196b. The final
 bounded receipt records 17 package/root pairs and 160 passing events, with no
 failures or skips: [diagnostic-g40-1-final-checks.json](evidence/diagnostic-g40-1-final-checks.json).
+
+## Human acceptance — 2026-10-20
+
+The reviewer asked whether 7 was a valid U64; the explanation distinguished
+its valid type from the temporary identifier-only constructor grammar. The
+reviewer then accepted that this staging restriction should not remain in a
+polished language, and approved with “okay cool so yeah lgtm then”. Test2
+records this actual assisted review. Test1's original failure and all original
+samples remain unchanged. The resolved gap is an ordinary structured bullet
+list so the SDK can reconcile it; it is not hidden in an illustrative fence.
+
+Direct literal construction is recorded as future polish, not implemented or
+promoted into a new Phase40 requirement. No arbitrary expression, evaluation
+order, ownership or automatic-repair authority follows from that direction.
