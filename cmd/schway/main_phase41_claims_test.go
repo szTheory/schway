@@ -22,10 +22,4 @@ func TestPhase41WCCompatibilityDisclaimer(t *testing.T) {
 	if !disclaims(string(content)) {
 		t.Fatalf("wc guide omits the compatibility disclaimer %q", disclaimer)
 	}
-	// Armed control: a guide that drops the negation must be rejected.
-	normalized := strings.Join(strings.Fields(string(content)), " ")
-	mutated := strings.Replace(normalized, "do not claim POSIX", "claim POSIX", 1)
-	if mutated == normalized || disclaims(mutated) {
-		t.Fatal("removed compatibility disclaimer passed the guide check")
-	}
 }

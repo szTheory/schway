@@ -41,6 +41,7 @@ type phase34SurfaceWitness struct {
 	ExpectedStatus      string                      `json:"expected_status"`
 	ExpectedCode        string                      `json:"expected_code"`
 	ExpectedHint        string                      `json:"expected_hint"`
+	ExpectedLine        string                      `json:"expected_line"`
 	Exercise            string                      `json:"exercise"`
 	ExpectedForm        string                      `json:"expected_form"`
 	ExpectedArity       int                         `json:"expected_arity"`
@@ -474,6 +475,20 @@ func phase34CheckSurfaceWitness(t *testing.T, witness phase34SurfaceWitness) (st
 	result, err := session.CheckCommandFile(entry)
 	if err != nil {
 		t.Fatalf("CheckCommandFile witness %s: %v", witness.ID, err)
+	}
+	// A generic parse code proves little alone; pin the line it was raised on.
+	if witness.ExpectedLine != "" {
+		line := ""
+		if len(result.Diagnostics) != 0 && result.Diagnostics[0].Unit == "" {
+			start := result.Diagnostics[0].Primary.Start
+			if start >= 0 && start <= len(witness.Source) {
+				from := strings.LastIndexByte(witness.Source[:start], '\n') + 1
+				line = strings.TrimSpace(strings.SplitN(witness.Source[from:], "\n", 2)[0])
+			}
+		}
+		if line != witness.ExpectedLine {
+			t.Fatalf("witness %s was refused at line %q, want %q", witness.ID, line, witness.ExpectedLine)
+		}
 	}
 	code, hint := firstPhase34Diagnostic(result.Diagnostics)
 	return string(result.Status), code, hint

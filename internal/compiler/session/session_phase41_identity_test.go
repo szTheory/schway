@@ -119,9 +119,9 @@ func phase41TrackedLongestLineSources(t *testing.T) []string {
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
 	command := exec.CommandContext(ctx, "git", "-C", root, "ls-files", "--", "examples/longest_line")
-	output, _, err := testsupport.RunBounded(command)
+	output, stderr, err := testsupport.RunBounded(command)
 	if err != nil {
-		t.Fatalf("enumerate tracked longest_line sources: %v", err)
+		t.Fatalf("enumerate tracked longest_line sources: %v: %s", err, stderr)
 	}
 	var got []string
 	for _, name := range strings.Fields(string(output)) {

@@ -548,7 +548,8 @@
       "source": "module m008.records\nexport {\n  fn main\n}\nrecord Hidden {\n  private left: U64\n}\nfn main(input: U64) -> U64 {\n  input\n}\n",
       "exercise": "private left: U64",
       "expected_status": "invalid",
-      "expected_code": "syntax.expected_colon"
+      "expected_code": "syntax.expected_colon",
+      "expected_line": "private left: U64"
     },
     {
       "id": "m008-refuse-nominal-mismatch",

@@ -78,17 +78,21 @@ func streamError(code string) error {
 
 // RunBounded runs a caller-built command with independently bounded stdout and
 // stderr. The caller owns the deadline: build command with exec.CommandContext.
-// Both streams are returned even when the command fails.
+// Both streams are returned even when the command fails. A grandchild that
+// keeps a pipe open past the deadline is abandoned after WaitDelay.
 func RunBounded(command *exec.Cmd) ([]byte, []byte, error) {
 	var stdout, stderr boundedWriter
 	command.Stdout = &stdout
 	command.Stderr = &stderr
+	if command.WaitDelay == 0 {
+		command.WaitDelay = 10 * time.Second
+	}
 	err := command.Run()
 	if stdout.overflowed() {
-		return stdout.bytes(), stderr.bytes(), streamError("testsupport.run_stdout_truncated")
+		return stdout.bytes(), stderr.bytes(), errors.Join(streamError("testsupport.run_stdout_truncated"), err)
 	}
 	if stderr.overflowed() {
-		return stdout.bytes(), stderr.bytes(), streamError("testsupport.run_stderr_truncated")
+		return stdout.bytes(), stderr.bytes(), errors.Join(streamError("testsupport.run_stderr_truncated"), err)
 	}
 	return stdout.bytes(), stderr.bytes(), err
 }

@@ -320,29 +320,8 @@ func TestPhase40ProductImportedRawIdentity(t *testing.T) {
 	}
 }
 
-const phase40ScalarLoopTailSource = `module phase40.scalar_product_tail
-export {}
-record Totals { scanned: U64 }
-fn scan(bytes: ByteView) -> Totals {
-  var index = 0
-  let length = byte_len(bytes)
-  while index < length {
-    let current = byte_at(bytes, index)
-    index = index + 1
-  }
-  var maximum = 0
-  if index < length {
-    maximum = index
-  } else {
-    maximum = length
-  }
-  let totals = Totals { scanned: index }
-  totals
-}
-`
-
 func TestPhase40ScalarLoopProductTailRawCore(t *testing.T) {
-	parsed := syntax.Parse([]byte(phase40ScalarLoopTailSource))
+	parsed := syntax.Parse([]byte(corevalidate.Phase40ScalarLoopTailSource))
 	if len(parsed.Diagnostics) != 0 {
 		t.Fatalf("loop/product-tail source did not parse: %+v", parsed.Diagnostics)
 	}
@@ -385,7 +364,7 @@ func TestPhase40ScalarLoopProductTailRawCore(t *testing.T) {
 // The top replay gate exempts OpConstructProduct because it has no SourceID;
 // its operands are the field places, which each replay must check itself.
 func TestPhase40ProductUninitializedFieldRawCore(t *testing.T) {
-	parsed := syntax.Parse([]byte(phase40ScalarLoopTailSource))
+	parsed := syntax.Parse([]byte(corevalidate.Phase40ScalarLoopTailSource))
 	if len(parsed.Diagnostics) != 0 {
 		t.Fatalf("loop/product-tail source did not parse: %+v", parsed.Diagnostics)
 	}
