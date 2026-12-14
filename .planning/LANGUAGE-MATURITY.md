@@ -1,5 +1,14 @@
 # Schway Language Maturity — Current Evidence
 
+## Phase 41 completion — 2026-12-14
+
+Phase 41 is verified `passed` with one developer override on diagnostic quality;
+see the dated amendment in [PRODUCT-ROADMAP.md](PRODUCT-ROADMAP.md). `wc` and
+`longest_line` maturity is unchanged: locally verified on macOS arm64, with no
+hosted, Linux or race result for M008. Admission is unchanged: a file-route
+consumer's record type must be imported from a library module, while the
+consumer function may be local.
+
 ## Phase 41 implementation and local closeout — 2026-10-20
 
 `wc PATH` now runs through the public interpreter and native routes, sharing

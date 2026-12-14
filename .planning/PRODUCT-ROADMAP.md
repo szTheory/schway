@@ -1,5 +1,34 @@
 # Schway — Living Product Roadmap
 
+## Phase 41 completion and transition — 2026-12-14
+
+Phase 41 is verified `passed`, 12/12, one must-have by developer override.
+Phases 39 and 40 pass against the same source. This supersedes the 2026-10-20
+statements that canonical verification was still open and that Phase 41 had
+four plans: it has five, the fifth closing a diagnostics gap (DX-26).
+
+Newly executed: one local non-race `go test ./...` on this Mac passed at
+90c43d62. Source changed afterwards (diagnostics, one manifest wording set and
+test controls) and was checked with focused tests only. No hosted, Linux or
+race result exists for M008; Phase 42 owns that evidence.
+
+Accepted limit: several refused file-route programs still get a mislocated or
+weak message. No behaviour differs. The list is in
+[deferred-items.md](phases/41-explicit-file-output-and-wc/deferred-items.md);
+no phase owns the follow-up.
+
+Delivery signal: repeated verification rounds each found another weak parser or
+route message, and Phases 39-41 had drifted repository-wide guards because only
+phase-local tests had run. Run the Inventory, Groundedness, Reconciliation and
+ValidationLifecycle selections and the surface and identity tests in each
+phase, not only at closeout.
+
+Next capabilities keep the three rows under "Current three recommendations":
+final two-host receipts (Phase 42, committed), direct U64 literals in record
+constructors, then a bounded `key=value` checker once a consumer is named. The
+latter two stay unpromoted. All three seeds stay dormant: no unexplained program
+failure, no measured query gap and no contested source form was observed.
+
 ## Phase 41 implementation and local closeout — 2026-10-20
 
 `wc PATH` now runs through the public interpreter and native routes, sharing
