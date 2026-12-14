@@ -47,6 +47,7 @@ var phase42InventoryChildren = []string{
 	"missing-reached", "extra-reached", "duplicate-reached", "swapped-reached", "reached-not-an-event",
 	"altered-inherited-case", "extra-control", "undeclared-root", "event-outside-pattern",
 	"blank-exclusion-reason", "multiline-exclusion-reason",
+	"extra-structured",
 }
 
 // phase42Excluded names every TestPhase39, TestPhase40 and TestPhase41 root
@@ -222,6 +223,7 @@ type phase42Rows struct {
 	events             [][2]string // control, test
 	cases              []string
 	reached            []string
+	structured         []string
 	problems           []string
 }
 
@@ -262,6 +264,8 @@ func phase42Parse(data []byte) phase42Rows {
 			rows.cases = append(rows.cases, line)
 		case strings.HasPrefix(line, "# reached "):
 			rows.reached = append(rows.reached, strings.Join(fields[2:], " "))
+		case strings.HasPrefix(line, "# structured "):
+			rows.structured = append(rows.structured, line)
 		}
 	}
 	return rows
@@ -466,6 +470,13 @@ func phase42InventoryProblems(sources phase42Sources, manifest []byte) []string 
 		}
 	}
 	problems = append(problems, phase42Compare("reached row", wantReached, got.reached, func(s string) string { return s })...)
+
+	// Structured rows carry claims of their own; M008 adds none to M007.
+	wantStructured := map[string]bool{}
+	for _, row := range old.structured {
+		wantStructured[row] = true
+	}
+	problems = append(problems, phase42Compare("structured row", wantStructured, got.structured, func(s string) string { return s })...)
 	slices.Sort(problems)
 	return problems
 }
@@ -940,6 +951,9 @@ func TestPhase42SubjectInventory(t *testing.T) {
 			"event outside its control pattern: m008-wc-public TestPhasePhantom"),
 		"blank-exclusion-reason":     reason(" "),
 		"multiline-exclusion-reason": reason("first line\nsecond line"),
+		// The binder accepts this row: its test reference is a real event.
+		"extra-structured": rejects(extra("# structured phantom ./cmd/schway TestPhase41WCPublicTracer phantom=999"),
+			"extra structured row: # structured phantom "),
 	}
 	if len(controls) != len(phase42InventoryChildren) {
 		t.Fatalf("inventory controls=%d, declared children=%d", len(controls), len(phase42InventoryChildren))
