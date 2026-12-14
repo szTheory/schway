@@ -48,6 +48,7 @@ var phase42InventoryChildren = []string{
 	"altered-inherited-case", "extra-control", "undeclared-root", "event-outside-pattern",
 	"blank-exclusion-reason", "multiline-exclusion-reason",
 	"extra-structured",
+	"split-programs", "split-controls",
 }
 
 // phase42Excluded names every TestPhase39, TestPhase40 and TestPhase41 root
@@ -231,13 +232,22 @@ var phase42RootName = regexp.MustCompile(`^Test[A-Za-z0-9_]+$`)
 
 func phase42Parse(data []byte) phase42Rows {
 	var rows phase42Rows
+	lists := map[string]int{}
+	list := func(key, line string) []string {
+		lists[key]++
+		if lists[key] == 2 {
+			// The driver and gate read only the first of these lines.
+			rows.problems = append(rows.problems, "repeated "+key+" line")
+		}
+		return strings.Split(strings.TrimPrefix(line, key+"="), ",")
+	}
 	for _, line := range strings.Split(string(data), "\n") {
 		fields := strings.Fields(line)
 		switch {
 		case strings.HasPrefix(line, "programs="):
-			rows.programs = append(rows.programs, strings.Split(strings.TrimPrefix(line, "programs="), ",")...)
+			rows.programs = append(rows.programs, list("programs", line)...)
 		case strings.HasPrefix(line, "controls="):
-			rows.controls = append(rows.controls, strings.Split(strings.TrimPrefix(line, "controls="), ",")...)
+			rows.controls = append(rows.controls, list("controls", line)...)
 		case strings.HasPrefix(line, "# root "):
 			if len(fields) != 5 || !strings.HasPrefix(fields[4], "^") || !strings.HasSuffix(fields[4], "$") {
 				rows.problems = append(rows.problems, "malformed root row: "+line)
@@ -954,6 +964,8 @@ func TestPhase42SubjectInventory(t *testing.T) {
 		// The binder accepts this row: its test reference is a real event.
 		"extra-structured": rejects(extra("# structured phantom ./cmd/schway TestPhase41WCPublicTracer phantom=999"),
 			"extra structured row: # structured phantom "),
+		"split-programs": rejects(line(programsTail, ",longest_line\nprograms=wc\n"), "repeated programs line"),
+		"split-controls": rejects(line(",m008-inventory\n", "\ncontrols=m008-inventory\n"), "repeated controls line"),
 	}
 	if len(controls) != len(phase42InventoryChildren) {
 		t.Fatalf("inventory controls=%d, declared children=%d", len(controls), len(phase42InventoryChildren))
