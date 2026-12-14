@@ -8,6 +8,7 @@ import (
 	"maps"
 	"os"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 	"testing"
@@ -202,14 +203,17 @@ func phase42SmallManifests() (m006, m007, m008 []byte) {
 		"# event smoke TestSmoke\n" +
 		"# reached crc32 check ./cmd/schway TestSmoke\n"
 	m007 = []byte("label=phase38\nprograms=crc32\ncontrols=smoke\n" + inherited)
-	m008 = []byte("label=phase42\nprograms=crc32,wc\ncontrols=smoke,m008-wc-public\n" + inherited +
+	m008 = []byte("label=phase42\nprograms=crc32,wc\ncontrols=smoke,m008-wc-public,m008-inventory\n" + inherited +
 		"# root m008-wc-public ./cmd/schway ^TestSmokeWC$\n" +
 		"# event m008-wc-public TestSmokeWC\n" +
 		"# event m008-wc-public TestSmokeWC/empty/interpreter\n" +
 		"# event m008-wc-public TestSmokeWC/empty/native\n" +
 		"# case wc empty 0 @testdata/phase42/wc-empty.out -\n" +
 		"# reached wc empty ./cmd/schway TestSmokeWC/empty/interpreter\n" +
-		"# reached wc empty ./cmd/schway TestSmokeWC/empty/native\n")
+		"# reached wc empty ./cmd/schway TestSmokeWC/empty/native\n" +
+		"# root m008-inventory ./internal/compiler/session ^TestPhase42SubjectInventory$\n" +
+		"# event m008-inventory TestPhase42SubjectInventory\n" +
+		"# event m008-inventory TestPhase42SubjectInventory/clean\n")
 	return m006, m007, m008
 }
 
@@ -268,6 +272,30 @@ func phase42WithoutLine(t *testing.T, manifest []byte, line string) []byte {
 		t.Fatalf("manifest line %q occurs %d times, want one", line, bytes.Count(manifest, full))
 	}
 	return bytes.Replace(manifest, full, []byte("\n"), 1)
+}
+
+// phase42WithoutControl removes one control from controls= together with its
+// root and event rows, leaving a self-consistent smaller manifest.
+func phase42WithoutControl(t *testing.T, manifest []byte, control string) []byte {
+	t.Helper()
+	var kept []string
+	removed := 0
+	for _, line := range strings.Split(string(manifest), "\n") {
+		if strings.HasPrefix(line, "# root "+control+" ") || strings.HasPrefix(line, "# event "+control+" ") {
+			removed++
+			continue
+		}
+		if names, ok := strings.CutPrefix(line, "controls="); ok {
+			list := strings.Split(names, ",")
+			list = slices.DeleteFunc(list, func(name string) bool { return name == control })
+			line = "controls=" + strings.Join(list, ",")
+		}
+		kept = append(kept, line)
+	}
+	if removed == 0 {
+		t.Fatalf("manifest has no rows for control %q", control)
+	}
+	return []byte(strings.Join(kept, "\n"))
 }
 
 func TestPhase42BindingControls(t *testing.T) {
@@ -355,6 +383,20 @@ func TestPhase42BindingControls(t *testing.T) {
 		}},
 		{"wc-one-engine-unreached", "reached_inventory", func(t *testing.T) []byte { return phase42WithoutLine(t, m008, wcReached) }},
 		{"longest-line-one-engine-unreached", "reached_inventory", func(t *testing.T) []byte { return phase42WithoutLine(t, m008, longestLineReached) }},
+		// The binder itself must refuse a set that never ran the comparator.
+		{"inventory-control-removed", "control_inventory", func(t *testing.T) []byte { return phase42WithoutControl(t, m008, "m008-inventory") }},
+		{"inventory-root-event-removed", "control_inventory", func(t *testing.T) []byte {
+			return phase42WithoutLine(t, m008, "# event m008-inventory TestPhase42SubjectInventory")
+		}},
+		{"inventory-clean-event-removed", "control_inventory", func(t *testing.T) []byte {
+			return phase42WithoutLine(t, m008, "# event m008-inventory TestPhase42SubjectInventory/clean")
+		}},
+		{"inventory-run-by-another-package", "control_inventory", func(t *testing.T) []byte {
+			return bytes.Replace(m008, []byte("\n# root m008-inventory ./internal/compiler/session "), []byte("\n# root m008-inventory ./cmd/schway "), 1)
+		}},
+		{"inherited-set-relabelled", "control_inventory", func(t *testing.T) []byte {
+			return bytes.Replace(m007, []byte("label=phase38\n"), []byte("label=phase42\n"), 1)
+		}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			mutated := tc.mutate(t)

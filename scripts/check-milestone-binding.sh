@@ -23,6 +23,8 @@ mode = args[0] if args else "usage"
 # "inherited_source" manifest that the milestone manifest must keep
 # byte-identically and in order. "two_engine" programs need one reached row per
 # engine for each new case; every other new case needs exactly one.
+# "required_events" names controls the manifest may not drop: the package that
+# must run each one and the events it must report.
 PROFILES = {
     "schway.m007-freeze/1": {
         "prefix": "phase38",
@@ -57,6 +59,9 @@ PROFILES = {
         "two_engine": ("crc32", "crc_low", "longest_line", "wc"),
         "inherited_source": "testdata/receipts/M007.manifest",
         "inherited_rows": ("# case ", "# root ", "# event ", "# reached ", "# structured "),
+        # The comparator behind this control is what requires the M008 subjects.
+        "required_events": {"m008-inventory": ("./internal/compiler/session",
+                                               ("TestPhase42SubjectInventory", "TestPhase42SubjectInventory/clean"))},
     },
 }
 # A refusal raised before a freeze schema is read keeps the M007 prefix.
@@ -290,6 +295,9 @@ def manifest_inventory(path):
         matches = [control for control, tests in event_sets.items()
                    if roots[control][0] == package and refs and all(ref in tests for ref in refs)]
         if len(matches) != 1: refuse("structured_inventory")
+    for control, (package, names) in profile.get("required_events", {}).items():
+        if control not in event_sets or roots[control][0] != package or not set(names) <= event_sets[control]:
+            refuse("control_inventory")
     return controls, roots, event_sets, cases, reached
 
 package_import_cache = {}
