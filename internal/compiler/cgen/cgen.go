@@ -123,21 +123,18 @@ func Emit(program core.Program) (string, error) {
 		}
 		work = &admitted
 	}
-	if bypassPhase40CoreValidationForTest {
-		generated, err := emitProgram(program, false, work)
-		if work != nil {
-			phase40ProductWorkObservedForTest = work.Observed()
+	admittedProgram := program
+	if !bypassPhase40CoreValidationForTest {
+		validated := corevalidate.Validate(program)
+		if !validated.Valid {
+			if work != nil {
+				phase40ProductWorkObservedForTest = work.Observed()
+			}
+			return "", fmt.Errorf("core validation failed: %s", validated.Problems[0].Code)
 		}
-		return generated, err
+		admittedProgram = validated.Program()
 	}
-	validated := corevalidate.Validate(program)
-	if !validated.Valid {
-		if work != nil {
-			phase40ProductWorkObservedForTest = work.Observed()
-		}
-		return "", fmt.Errorf("core validation failed: %s", validated.Problems[0].Code)
-	}
-	generated, err := emitProgram(validated.Program(), false, work)
+	generated, err := emitProgram(admittedProgram, false, work)
 	if work != nil {
 		phase40ProductWorkObservedForTest = work.Observed()
 	}
@@ -161,21 +158,18 @@ func EmitNative(program core.Program) (string, error) {
 		}
 		work = &admitted
 	}
-	if bypassPhase40CoreValidationForTest {
-		generated, err := emitProgram(program, true, work)
-		if work != nil {
-			phase40ProductWorkObservedForTest = work.Observed()
+	admittedProgram := program
+	if !bypassPhase40CoreValidationForTest {
+		validated := corevalidate.Validate(program)
+		if !validated.Valid {
+			if work != nil {
+				phase40ProductWorkObservedForTest = work.Observed()
+			}
+			return "", fmt.Errorf("core validation failed: %s", validated.Problems[0].Code)
 		}
-		return generated, err
+		admittedProgram = validated.Program()
 	}
-	validated := corevalidate.Validate(program)
-	if !validated.Valid {
-		if work != nil {
-			phase40ProductWorkObservedForTest = work.Observed()
-		}
-		return "", fmt.Errorf("core validation failed: %s", validated.Problems[0].Code)
-	}
-	generated, err := emitProgram(validated.Program(), true, work)
+	generated, err := emitProgram(admittedProgram, true, work)
 	if work != nil {
 		phase40ProductWorkObservedForTest = work.Observed()
 	}

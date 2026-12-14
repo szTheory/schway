@@ -103,8 +103,8 @@ func TestPhase35AdmissionRefusalMutationControls(t *testing.T) {
 				expected: []phase35AdmissionFailure{{test: "TestPhase35ShiftImmediateAdmission", subtest: "uninitialized_U64_source", marker: "ADMISSION_ACCEPTED:"}},
 				edits: []phase35AdmissionEdit{
 					{start: coreFixedShiftStart, end: coreFixedShiftEnd, before: "source.initialized && validAmount &&", after: "true && validAmount &&", sites: 1},
-					{start: coreReplayStraight, end: "\nfunc (v *validator) replayBlocks", before: "optionalOperationSource(function, operation) || initialized[operation.SourceID]", after: "optionalOperationSource(function, operation) || operation.Kind == core.OpShiftLeftU64 || operation.Kind == core.OpShiftRightU64 || initialized[operation.SourceID]", sites: 1},
-					{start: coreReplayBlocks, end: "\nfunc ", before: "optionalOperationSource(function, operation) || initialized[operation.SourceID]", after: "optionalOperationSource(function, operation) || operation.Kind == core.OpShiftLeftU64 || operation.Kind == core.OpShiftRightU64 || initialized[operation.SourceID]", sites: 1},
+					{start: coreReplayStraight, end: "\nfunc (v *validator) replayBlocks", before: "optionalOperationSource(function, operation) || operation.Kind == core.OpConstructProduct || initialized[operation.SourceID]", after: "optionalOperationSource(function, operation) || operation.Kind == core.OpConstructProduct || operation.Kind == core.OpShiftLeftU64 || operation.Kind == core.OpShiftRightU64 || initialized[operation.SourceID]", sites: 1},
+					{start: coreReplayBlocks, end: "\nfunc ", before: "optionalOperationSource(function, operation) || operation.Kind == core.OpConstructProduct || initialized[operation.SourceID]", after: "optionalOperationSource(function, operation) || operation.Kind == core.OpConstructProduct || operation.Kind == core.OpShiftLeftU64 || operation.Kind == core.OpShiftRightU64 || initialized[operation.SourceID]", sites: 1},
 				},
 			},
 			{

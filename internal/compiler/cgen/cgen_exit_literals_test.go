@@ -32,6 +32,7 @@ func TestEmittedCExitLiteralsMatchTable(t *testing.T) {
 	}
 	exitCounts := map[int]int{}
 	returnSet := map[int]bool{}
+	unitTransportExits := 0
 	for _, entry := range entries {
 		name := entry.Name()
 		if entry.IsDir() || !strings.HasSuffix(name, ".go") || strings.HasSuffix(name, "_test.go") {
@@ -54,6 +55,9 @@ func TestEmittedCExitLiteralsMatchTable(t *testing.T) {
 			for _, match := range exitRE.FindAllStringSubmatch(text, -1) {
 				value, _ := strconv.Atoi(match[1])
 				exitCounts[value]++
+				if value == exitcode.Operational && strings.HasPrefix(text, "static void schway_unit_output_failure(") {
+					unitTransportExits++
+				}
 			}
 			for _, match := range returnRE.FindAllStringSubmatch(text, -1) {
 				value, _ := strconv.Atoi(match[1])
@@ -67,12 +71,18 @@ func TestEmittedCExitLiteralsMatchTable(t *testing.T) {
 		gotExit = append(gotExit, value)
 	}
 	sort.Ints(gotExit)
-	wantExit := []int{exitcode.Success, exitcode.AppInputRefused, exitcode.EventCapacity, childWriteFailure}
+	wantExit := []int{exitcode.Success, exitcode.Operational, exitcode.AppInputRefused, exitcode.EventCapacity, childWriteFailure}
 	if !reflect.DeepEqual(gotExit, wantExit) {
 		t.Fatalf("distinct exit(N) values = %v, want %v", gotExit, wantExit)
 	}
 	if exitCounts[exitcode.AppInputRefused] < 1 || exitCounts[exitcode.EventCapacity] < 1 || exitCounts[childWriteFailure] < 1 {
 		t.Fatalf("exit(65) count %d, exit(69) count %d, and opaque child write-failure exit(74) count %d must each be at least 1", exitCounts[exitcode.AppInputRefused], exitCounts[exitcode.EventCapacity], exitCounts[childWriteFailure])
+	}
+	// Phase 41 D-06: the existing Operational class reports a detected
+	// application-output transport failure on the Unit file route. Its only
+	// sites are the two transport branches of schway_unit_output_failure.
+	if exitCounts[exitcode.Operational] != 2 || unitTransportExits != 2 {
+		t.Fatalf("exit(3) sites = %d, of which %d in schway_unit_output_failure; want exactly 2 and 2", exitCounts[exitcode.Operational], unitTransportExits)
 	}
 	// Generated-program child statuses; those outside the host table are
 	// opaque child codes the host only passes through (28-01 inventory).

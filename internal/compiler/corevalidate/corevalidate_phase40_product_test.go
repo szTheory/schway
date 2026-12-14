@@ -320,8 +320,7 @@ func TestPhase40ProductImportedRawIdentity(t *testing.T) {
 	}
 }
 
-func TestPhase40ScalarLoopProductTailRawCore(t *testing.T) {
-	const source = `module phase40.scalar_product_tail
+const phase40ScalarLoopTailSource = `module phase40.scalar_product_tail
 export {}
 record Totals { scanned: U64 }
 fn scan(bytes: ByteView) -> Totals {
@@ -341,7 +340,9 @@ fn scan(bytes: ByteView) -> Totals {
   totals
 }
 `
-	parsed := syntax.Parse([]byte(source))
+
+func TestPhase40ScalarLoopProductTailRawCore(t *testing.T) {
+	parsed := syntax.Parse([]byte(phase40ScalarLoopTailSource))
 	if len(parsed.Diagnostics) != 0 {
 		t.Fatalf("loop/product-tail source did not parse: %+v", parsed.Diagnostics)
 	}
@@ -378,5 +379,58 @@ fn scan(bytes: ByteView) -> Totals {
 	mutated.Functions[functionIndex] = mutatedFunction
 	if result := corevalidate.Validate(mutated); result.Valid {
 		t.Fatal("raw core peer admitted a mutable post-loop product snapshot")
+	}
+}
+
+// The top replay gate exempts OpConstructProduct because it has no SourceID;
+// its operands are the field places, which each replay must check itself.
+func TestPhase40ProductUninitializedFieldRawCore(t *testing.T) {
+	parsed := syntax.Parse([]byte(phase40ScalarLoopTailSource))
+	if len(parsed.Diagnostics) != 0 {
+		t.Fatalf("loop/product-tail source did not parse: %+v", parsed.Diagnostics)
+	}
+	loopTail := check.Program(parsed.Program)
+	if len(loopTail.Diagnostics) != 0 {
+		t.Fatalf("loop/product-tail source did not check: %+v", loopTail.Diagnostics)
+	}
+	for _, test := range []struct {
+		name    string
+		program core.Program
+		want    string
+	}{
+		{"straight line", phase40CoreProduct(t), "core.product_construct_invalid"},
+		{"post-loop tail", loopTail.Program, "core.place_uninitialized"},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			if result := corevalidate.Validate(test.program); !result.Valid {
+				t.Fatalf("unmutated program refused: %+v", result.Problems)
+			}
+			mutated := 0
+			for _, function := range test.program.Functions {
+				linear := function.Linear
+				for index := range linear.Operations {
+					operation := &linear.Operations[index]
+					if operation.Kind != core.OpConstructProduct {
+						continue
+					}
+					for _, place := range linear.Places {
+						if place.ID == operation.ProductFields[0].PlaceID {
+							place.ID = fmt.Sprintf("%s:place:%d", function.ID, len(linear.Places))
+							linear.Places = append(linear.Places, place)
+							operation.ProductFields[0].PlaceID = place.ID
+							mutated++
+							break
+						}
+					}
+				}
+			}
+			if mutated != 1 {
+				t.Fatalf("mutated %d construct operands, want 1", mutated)
+			}
+			result := corevalidate.Validate(test.program)
+			if result.Valid || len(result.Problems) == 0 || result.Problems[0].Code != test.want {
+				t.Fatalf("uninitialized product field: valid=%v problems=%+v, want %s", result.Valid, result.Problems, test.want)
+			}
+		})
 	}
 }
