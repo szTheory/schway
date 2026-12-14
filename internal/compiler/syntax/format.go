@@ -201,6 +201,9 @@ func (f *formatter) token(token Token, next Token) {
 		f.ensureLine()
 		f.write("type ")
 	case TokenMatch:
+		if f.lineOpen && f.insideFunctionBody() && endsExpression(Token{Kind: f.previous}) {
+			f.newline()
+		}
 		f.ensureLine()
 		f.write("match ")
 		f.header = "match"

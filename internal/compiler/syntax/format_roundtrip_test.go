@@ -13,9 +13,10 @@ import (
 func TestFormatPreservesParsedSource(t *testing.T) {
 	root := filepath.Join("..", "..", "..")
 	sources := map[string][]byte{
-		"body-one-line":    []byte("module a.b\nexport {}\nrecord Pair { left: U64 right: U64 }\nfn main(input: U64) -> U64 { var a = input var b = 0 b = a a = b let p = Pair { left: a right: b } let l = p.left let r = p.right let q = Pair { left: l right: r } let out = q.left out }\n"),
-		"record-two-field": []byte("module a.b\nexport {}\nrecord Pair { left: U64\nright: U64 }\n"),
-		"record-comments":  []byte("module a.b\nexport {}\nrecord Pair {\n  // lead\n  left: U64 // trailing\n  // own line\n  right: U64\n}\n"),
+		"body-match-after-assignment": []byte("module a.b\nexport {}\ndata T = | X | Y\nfn main(t: T) -> T {\n  let a = t\n  a = t\n  match a {\n    X => X\n    Y => Y\n  }\n}\n"),
+		"body-one-line":               []byte("module a.b\nexport {}\nrecord Pair { left: U64 right: U64 }\nfn main(input: U64) -> U64 { var a = input var b = 0 b = a a = b let p = Pair { left: a right: b } let l = p.left let r = p.right let q = Pair { left: l right: r } let out = q.left out }\n"),
+		"record-two-field":            []byte("module a.b\nexport {}\nrecord Pair { left: U64\nright: U64 }\n"),
+		"record-comments":             []byte("module a.b\nexport {}\nrecord Pair {\n  // lead\n  left: U64 // trailing\n  // own line\n  right: U64\n}\n"),
 	}
 	for _, top := range []string{"examples", "testdata"} {
 		err := filepath.WalkDir(filepath.Join(root, top), func(path string, entry os.DirEntry, err error) error {
