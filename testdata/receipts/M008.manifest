@@ -1,6 +1,6 @@
 label=phase42
-programs=checksum,adler_low,adler32_cli,adler32_fixture,byte_index_oob,sum_to_n,fizzbuzz,crc32,crc_low,helper_crc_step,helper_importer,helper_inline,wc
-controls=guide,route-audit,codedigest,receipt-rules,crc-public,helper-answers,helper-optimization,public-helper,bitwise-public,bitwise-optimization,bitwise-shift,bitwise-syntax,bitwise-session,crc-physical,phase371-executionpeer,phase371-cgen,phase371-session,m008-wc-public
+programs=checksum,adler_low,adler32_cli,adler32_fixture,byte_index_oob,sum_to_n,fizzbuzz,crc32,crc_low,helper_crc_step,helper_importer,helper_inline,longest_line,wc
+controls=guide,route-audit,codedigest,receipt-rules,crc-public,helper-answers,helper-optimization,public-helper,bitwise-public,bitwise-optimization,bitwise-shift,bitwise-syntax,bitwise-session,crc-physical,phase371-executionpeer,phase371-cgen,phase371-session,m008-longest-line-public,m008-wc-public,m008-surface,m008-native-cleanup,m008-session,m008-check,m008-corevalidate,m008-originvalidate,m008-pathoracle,m008-interp,m008-cgen,m008-surfacemanifest,m008-inventory
 # case checksum empty 0 1 -
 # case checksum zero 0 65537 -
 # case checksum wikipedia 0 300286872 -
@@ -1050,7 +1050,109 @@ controls=guide,route-audit,codedigest,receipt-rules,crc-public,helper-answers,he
 # structured bitwise-shift ./internal/compiler/check TestPhase35ShiftAdmission/name TestPhase35ShiftAdmission/computed_group TestPhase35ShiftAdmission/decimal_64 TestPhase35ShiftAdmission/hex_64 TestPhase35ShiftAdmission/maximum_U64 TestPhase35ShiftAdmission/overflow TestPhase35ShiftAdmission/accepted/decimal_zero TestPhase35ShiftAdmission/accepted/decimal_63 TestPhase35ShiftAdmission/accepted/hex_63
 # structured bitwise-refusal ./internal/compiler/syntax TestPhase35GroupedNegativeShiftAmountRefusal/grouped TestPhase35GroupedNegativeShiftAmountRefusal/nested_groups TestPhase35GroupedNegativeShiftAmountRefusal/comments_between_tokens
 # structured bitwise-engine-control ./internal/compiler/session TestPhase35EngineWrongAnswerControls/xor TestPhase35EngineWrongAnswerControls/and TestPhase35EngineWrongAnswerControls/or TestPhase35EngineWrongAnswerControls/shift_left TestPhase35EngineWrongAnswerControls/shift_right
-# root m008-wc-public ./cmd/schway ^(TestPhase41WCIndependentByteAnswers)$
+# root m008-longest-line-public ./cmd/schway ^(TestPhase39LongestLinePublicFileRunTracer|TestPhase39LongestLinePublicFileMatrix|TestPhase39LongestLinePublicMutationControls|TestPhase39FileRunOutcomes|TestPhase40SharedScanPublicTracer|TestPhase40LongestLineSharedScanPublicMatrix|TestPhase40LongestLineMutationControls)$
+# event m008-longest-line-public TestPhase39LongestLinePublicFileRunTracer
+# event m008-longest-line-public TestPhase39LongestLinePublicFileRunTracer/interpreter-with-clang-unavailable
+# event m008-longest-line-public TestPhase39LongestLinePublicFileRunTracer/native-private-one-shot
+# event m008-longest-line-public TestPhase39LongestLinePublicFileMatrix
+# event m008-longest-line-public TestPhase39LongestLinePublicFileMatrix/empty/interpreter
+# event m008-longest-line-public TestPhase39LongestLinePublicFileMatrix/empty/native
+# event m008-longest-line-public TestPhase39LongestLinePublicFileMatrix/lf-only/interpreter
+# event m008-longest-line-public TestPhase39LongestLinePublicFileMatrix/lf-only/native
+# event m008-longest-line-public TestPhase39LongestLinePublicFileMatrix/two-lf/interpreter
+# event m008-longest-line-public TestPhase39LongestLinePublicFileMatrix/two-lf/native
+# event m008-longest-line-public TestPhase39LongestLinePublicFileMatrix/one-byte-lf/interpreter
+# event m008-longest-line-public TestPhase39LongestLinePublicFileMatrix/one-byte-lf/native
+# event m008-longest-line-public TestPhase39LongestLinePublicFileMatrix/crlf/interpreter
+# event m008-longest-line-public TestPhase39LongestLinePublicFileMatrix/crlf/native
+# event m008-longest-line-public TestPhase39LongestLinePublicFileMatrix/nul-byte/interpreter
+# event m008-longest-line-public TestPhase39LongestLinePublicFileMatrix/nul-byte/native
+# event m008-longest-line-public TestPhase39LongestLinePublicFileMatrix/unterminated-suffix/interpreter
+# event m008-longest-line-public TestPhase39LongestLinePublicFileMatrix/unterminated-suffix/native
+# event m008-longest-line-public TestPhase39LongestLinePublicFileMatrix/high-bytes/interpreter
+# event m008-longest-line-public TestPhase39LongestLinePublicFileMatrix/high-bytes/native
+# event m008-longest-line-public TestPhase39LongestLinePublicFileMatrix/middle-shorter/interpreter
+# event m008-longest-line-public TestPhase39LongestLinePublicFileMatrix/middle-shorter/native
+# event m008-longest-line-public TestPhase39LongestLinePublicFileMatrix/two-equal-lines/interpreter
+# event m008-longest-line-public TestPhase39LongestLinePublicFileMatrix/two-equal-lines/native
+# event m008-longest-line-public TestPhase39LongestLinePublicMutationControls
+# event m008-longest-line-public TestPhase39LongestLinePublicMutationControls/faithful/interpreter
+# event m008-longest-line-public TestPhase39LongestLinePublicMutationControls/faithful/native
+# event m008-longest-line-public TestPhase39LongestLinePublicMutationControls/wrong-delimiter/interpreter
+# event m008-longest-line-public TestPhase39LongestLinePublicMutationControls/wrong-delimiter/native
+# event m008-longest-line-public TestPhase39LongestLinePublicMutationControls/drop-final-suffix/interpreter
+# event m008-longest-line-public TestPhase39LongestLinePublicMutationControls/drop-final-suffix/native
+# event m008-longest-line-public TestPhase39FileRunOutcomes
+# event m008-longest-line-public TestPhase39FileRunOutcomes/interpreter
+# event m008-longest-line-public TestPhase39FileRunOutcomes/interpreter/zero-non-lf-bytes
+# event m008-longest-line-public TestPhase39FileRunOutcomes/interpreter/one-non-lf-byte
+# event m008-longest-line-public TestPhase39FileRunOutcomes/interpreter/maximum-minus-one-non-lf-bytes
+# event m008-longest-line-public TestPhase39FileRunOutcomes/interpreter/maximum-non-lf-bytes
+# event m008-longest-line-public TestPhase39FileRunOutcomes/interpreter/maximum-size-lf-only
+# event m008-longest-line-public TestPhase39FileRunOutcomes/interpreter/maximum-size-ending-lf
+# event m008-longest-line-public TestPhase39FileRunOutcomes/interpreter/opaque-path
+# event m008-longest-line-public TestPhase39FileRunOutcomes/interpreter/typed-errors-have-exact-private-tuples
+# event m008-longest-line-public TestPhase39FileRunOutcomes/interpreter/typed-errors-have-exact-private-tuples/cap-plus-one
+# event m008-longest-line-public TestPhase39FileRunOutcomes/interpreter/typed-errors-have-exact-private-tuples/missing-regular-file
+# event m008-longest-line-public TestPhase39FileRunOutcomes/interpreter/typed-errors-have-exact-private-tuples/unreadable-regular-file
+# event m008-longest-line-public TestPhase39FileRunOutcomes/interpreter/typed-errors-have-exact-private-tuples/directory-policy
+# event m008-longest-line-public TestPhase39FileRunOutcomes/native
+# event m008-longest-line-public TestPhase39FileRunOutcomes/native/zero-non-lf-bytes
+# event m008-longest-line-public TestPhase39FileRunOutcomes/native/one-non-lf-byte
+# event m008-longest-line-public TestPhase39FileRunOutcomes/native/maximum-minus-one-non-lf-bytes
+# event m008-longest-line-public TestPhase39FileRunOutcomes/native/maximum-non-lf-bytes
+# event m008-longest-line-public TestPhase39FileRunOutcomes/native/maximum-size-lf-only
+# event m008-longest-line-public TestPhase39FileRunOutcomes/native/maximum-size-ending-lf
+# event m008-longest-line-public TestPhase39FileRunOutcomes/native/opaque-path
+# event m008-longest-line-public TestPhase39FileRunOutcomes/native/typed-errors-have-exact-private-tuples
+# event m008-longest-line-public TestPhase39FileRunOutcomes/native/typed-errors-have-exact-private-tuples/cap-plus-one
+# event m008-longest-line-public TestPhase39FileRunOutcomes/native/typed-errors-have-exact-private-tuples/missing-regular-file
+# event m008-longest-line-public TestPhase39FileRunOutcomes/native/typed-errors-have-exact-private-tuples/unreadable-regular-file
+# event m008-longest-line-public TestPhase39FileRunOutcomes/native/typed-errors-have-exact-private-tuples/directory-policy
+# event m008-longest-line-public TestPhase40SharedScanPublicTracer
+# event m008-longest-line-public TestPhase40SharedScanPublicTracer/source-one-pass
+# event m008-longest-line-public TestPhase40SharedScanPublicTracer/direct-product-entry
+# event m008-longest-line-public TestPhase40SharedScanPublicTracer/interpreter-with-clang-unavailable
+# event m008-longest-line-public TestPhase40SharedScanPublicTracer/native-private-one-shot
+# event m008-longest-line-public TestPhase40LongestLineSharedScanPublicMatrix
+# event m008-longest-line-public TestPhase40LongestLineSharedScanPublicMatrix/empty/interpreter
+# event m008-longest-line-public TestPhase40LongestLineSharedScanPublicMatrix/empty/native
+# event m008-longest-line-public TestPhase40LongestLineSharedScanPublicMatrix/lf-only/interpreter
+# event m008-longest-line-public TestPhase40LongestLineSharedScanPublicMatrix/lf-only/native
+# event m008-longest-line-public TestPhase40LongestLineSharedScanPublicMatrix/two-lf/interpreter
+# event m008-longest-line-public TestPhase40LongestLineSharedScanPublicMatrix/two-lf/native
+# event m008-longest-line-public TestPhase40LongestLineSharedScanPublicMatrix/one-byte-lf/interpreter
+# event m008-longest-line-public TestPhase40LongestLineSharedScanPublicMatrix/one-byte-lf/native
+# event m008-longest-line-public TestPhase40LongestLineSharedScanPublicMatrix/crlf/interpreter
+# event m008-longest-line-public TestPhase40LongestLineSharedScanPublicMatrix/crlf/native
+# event m008-longest-line-public TestPhase40LongestLineSharedScanPublicMatrix/nul-byte/interpreter
+# event m008-longest-line-public TestPhase40LongestLineSharedScanPublicMatrix/nul-byte/native
+# event m008-longest-line-public TestPhase40LongestLineSharedScanPublicMatrix/unterminated-suffix/interpreter
+# event m008-longest-line-public TestPhase40LongestLineSharedScanPublicMatrix/unterminated-suffix/native
+# event m008-longest-line-public TestPhase40LongestLineSharedScanPublicMatrix/high-bytes/interpreter
+# event m008-longest-line-public TestPhase40LongestLineSharedScanPublicMatrix/high-bytes/native
+# event m008-longest-line-public TestPhase40LongestLineSharedScanPublicMatrix/middle-shorter/interpreter
+# event m008-longest-line-public TestPhase40LongestLineSharedScanPublicMatrix/middle-shorter/native
+# event m008-longest-line-public TestPhase40LongestLineSharedScanPublicMatrix/two-equal-lines/interpreter
+# event m008-longest-line-public TestPhase40LongestLineSharedScanPublicMatrix/two-equal-lines/native
+# event m008-longest-line-public TestPhase40LongestLineSharedScanPublicMatrix/whitespace-only/interpreter
+# event m008-longest-line-public TestPhase40LongestLineSharedScanPublicMatrix/whitespace-only/native
+# event m008-longest-line-public TestPhase40LongestLineSharedScanPublicMatrix/max-file-size/interpreter
+# event m008-longest-line-public TestPhase40LongestLineSharedScanPublicMatrix/max-file-size/native
+# event m008-longest-line-public TestPhase40LongestLineMutationControls
+# event m008-longest-line-public TestPhase40LongestLineMutationControls/faithful/interpreter
+# event m008-longest-line-public TestPhase40LongestLineMutationControls/faithful/native
+# event m008-longest-line-public TestPhase40LongestLineMutationControls/swapped-field-label-mutant/interpreter
+# event m008-longest-line-public TestPhase40LongestLineMutationControls/swapped-field-label-mutant/native
+# event m008-longest-line-public TestPhase40LongestLineMutationControls/wrong-lf-delimiter-mutant/interpreter
+# event m008-longest-line-public TestPhase40LongestLineMutationControls/wrong-lf-delimiter-mutant/native
+# event m008-longest-line-public TestPhase40LongestLineMutationControls/dropped-final-suffix-mutant/interpreter
+# event m008-longest-line-public TestPhase40LongestLineMutationControls/dropped-final-suffix-mutant/native
+# root m008-wc-public ./cmd/schway ^(TestPhase41WCPublicTracer|TestPhase41WCIndependentByteAnswers|TestPhase41UnitFilePublicOutcomes|TestPhase41WCReachedMutationControls|TestPhase41WCCleanCheckoutGuide|TestPhase37GuideCleanCheckout|TestPhase41WCCompatibilityDisclaimer)$
+# event m008-wc-public TestPhase41WCPublicTracer
+# event m008-wc-public TestPhase41WCPublicTracer/interpreter
+# event m008-wc-public TestPhase41WCPublicTracer/native
+# event m008-wc-public TestPhase41WCPublicTracer/legacy-u64
 # event m008-wc-public TestPhase41WCIndependentByteAnswers
 # event m008-wc-public TestPhase41WCIndependentByteAnswers/empty/interpreter
 # event m008-wc-public TestPhase41WCIndependentByteAnswers/empty/native
@@ -1090,6 +1192,617 @@ controls=guide,route-audit,codedigest,receipt-rules,crc-public,helper-answers,he
 # event m008-wc-public TestPhase41WCIndependentByteAnswers/maximum-minus-one/native
 # event m008-wc-public TestPhase41WCIndependentByteAnswers/maximum-plus-one/interpreter
 # event m008-wc-public TestPhase41WCIndependentByteAnswers/maximum-plus-one/native
+# event m008-wc-public TestPhase41UnitFilePublicOutcomes
+# event m008-wc-public TestPhase41UnitFilePublicOutcomes/interpreter-success
+# event m008-wc-public TestPhase41UnitFilePublicOutcomes/native-success
+# event m008-wc-public TestPhase41UnitFilePublicOutcomes/interpreter-missing
+# event m008-wc-public TestPhase41UnitFilePublicOutcomes/native-missing
+# event m008-wc-public TestPhase41UnitFilePublicOutcomes/interpreter-too-large
+# event m008-wc-public TestPhase41UnitFilePublicOutcomes/native-too-large
+# event m008-wc-public TestPhase41UnitFilePublicOutcomes/short-nil-error
+# event m008-wc-public TestPhase41UnitFilePublicOutcomes/failed-write
+# event m008-wc-public TestPhase41UnitFilePublicOutcomes/zero-accepted-prefix
+# event m008-wc-public TestPhase41UnitFilePublicOutcomes/cap-healthy-prefix
+# event m008-wc-public TestPhase41UnitFilePublicOutcomes/cap-prefix-transport-fails
+# event m008-wc-public TestPhase41UnitFilePublicOutcomes/no-effect-replay
+# event m008-wc-public TestPhase41WCReachedMutationControls
+# event m008-wc-public TestPhase41WCReachedMutationControls/faithful-before/wrong_whitespace/interpreter
+# event m008-wc-public TestPhase41WCReachedMutationControls/faithful-before/wrong_whitespace/native
+# event m008-wc-public TestPhase41WCReachedMutationControls/faithful-before/lost_final_word/interpreter
+# event m008-wc-public TestPhase41WCReachedMutationControls/faithful-before/lost_final_word/native
+# event m008-wc-public TestPhase41WCReachedMutationControls/faithful-before/swapped_output_field/interpreter
+# event m008-wc-public TestPhase41WCReachedMutationControls/faithful-before/swapped_output_field/native
+# event m008-wc-public TestPhase41WCReachedMutationControls/wrong-whitespace-vt11/interpreter
+# event m008-wc-public TestPhase41WCReachedMutationControls/wrong-whitespace-vt11/native
+# event m008-wc-public TestPhase41WCReachedMutationControls/lost-final-word/interpreter
+# event m008-wc-public TestPhase41WCReachedMutationControls/lost-final-word/native
+# event m008-wc-public TestPhase41WCReachedMutationControls/swapped-words-and-bytes-projections/interpreter
+# event m008-wc-public TestPhase41WCReachedMutationControls/swapped-words-and-bytes-projections/native
+# event m008-wc-public TestPhase41WCReachedMutationControls/faithful-after/wrong_whitespace/interpreter
+# event m008-wc-public TestPhase41WCReachedMutationControls/faithful-after/wrong_whitespace/native
+# event m008-wc-public TestPhase41WCReachedMutationControls/faithful-after/lost_final_word/interpreter
+# event m008-wc-public TestPhase41WCReachedMutationControls/faithful-after/lost_final_word/native
+# event m008-wc-public TestPhase41WCReachedMutationControls/faithful-after/swapped_output_field/interpreter
+# event m008-wc-public TestPhase41WCReachedMutationControls/faithful-after/swapped_output_field/native
+# event m008-wc-public TestPhase41WCCleanCheckoutGuide
+# event m008-wc-public TestPhase41WCCleanCheckoutGuide/setup-cli
+# event m008-wc-public TestPhase41WCCleanCheckoutGuide/setup-fixtures
+# event m008-wc-public TestPhase41WCCleanCheckoutGuide/build-wc
+# event m008-wc-public TestPhase41WCCleanCheckoutGuide/build-longest_line
+# event m008-wc-public TestPhase41WCCleanCheckoutGuide/wc-interpreter
+# event m008-wc-public TestPhase41WCCleanCheckoutGuide/wc-interpreter/input
+# event m008-wc-public TestPhase41WCCleanCheckoutGuide/wc-interpreter/empty
+# event m008-wc-public TestPhase41WCCleanCheckoutGuide/wc-interpreter/missing-file
+# event m008-wc-public TestPhase41WCCleanCheckoutGuide/wc-interpreter/over-cap
+# event m008-wc-public TestPhase41WCCleanCheckoutGuide/wc-native
+# event m008-wc-public TestPhase41WCCleanCheckoutGuide/wc-native/input
+# event m008-wc-public TestPhase41WCCleanCheckoutGuide/wc-native/empty
+# event m008-wc-public TestPhase41WCCleanCheckoutGuide/wc-native/missing-file
+# event m008-wc-public TestPhase41WCCleanCheckoutGuide/wc-native/over-cap
+# event m008-wc-public TestPhase41WCCleanCheckoutGuide/longest_line-interpreter
+# event m008-wc-public TestPhase41WCCleanCheckoutGuide/longest_line-interpreter/input
+# event m008-wc-public TestPhase41WCCleanCheckoutGuide/longest_line-interpreter/empty
+# event m008-wc-public TestPhase41WCCleanCheckoutGuide/longest_line-interpreter/missing-file
+# event m008-wc-public TestPhase41WCCleanCheckoutGuide/longest_line-interpreter/over-cap
+# event m008-wc-public TestPhase41WCCleanCheckoutGuide/longest_line-native
+# event m008-wc-public TestPhase41WCCleanCheckoutGuide/longest_line-native/input
+# event m008-wc-public TestPhase41WCCleanCheckoutGuide/longest_line-native/empty
+# event m008-wc-public TestPhase41WCCleanCheckoutGuide/longest_line-native/missing-file
+# event m008-wc-public TestPhase41WCCleanCheckoutGuide/longest_line-native/over-cap
+# event m008-wc-public TestPhase41WCCleanCheckoutGuide/accepted-correction
+# event m008-wc-public TestPhase41WCCleanCheckoutGuide/refused-product
+# event m008-wc-public TestPhase41WCCleanCheckoutGuide/missing-command-control
+# event m008-wc-public TestPhase41WCCleanCheckoutGuide/wrong-output-control
+# event m008-wc-public TestPhase41WCCleanCheckoutGuide/tracked-artifact-control
+# event m008-wc-public TestPhase41WCCleanCheckoutGuide/signal-status-conflation-control
+# event m008-wc-public TestPhase41WCCleanCheckoutGuide/scanner-result-drift-control
+# event m008-wc-public TestPhase41WCCleanCheckoutGuide/ignored-artifacts
+# event m008-wc-public TestPhase41WCCleanCheckoutGuide/tracked-source-hashes
+# event m008-wc-public TestPhase37GuideCleanCheckout
+# event m008-wc-public TestPhase41WCCompatibilityDisclaimer
+# root m008-surface ./cmd/schway ^(TestPhase41InstalledUnitSurface|TestPhase41UnitFileDiagnosticGuidance|TestPhase41UnitDiagnosticExamples|TestPhase41UnitRouteNeighborDiagnostics|TestPhase40ProductDiagnosticGuidance)$
+# event m008-surface TestPhase41InstalledUnitSurface
+# event m008-surface TestPhase41InstalledUnitSurface/installed-json
+# event m008-surface TestPhase41InstalledUnitSurface/unit-interpreter
+# event m008-surface TestPhase41InstalledUnitSurface/unit-native
+# event m008-surface TestPhase41InstalledUnitSurface/legacy-u64
+# event m008-surface TestPhase41UnitFileDiagnosticGuidance
+# event m008-surface TestPhase41UnitFileDiagnosticGuidance/missing-imported-type
+# event m008-surface TestPhase41UnitFileDiagnosticGuidance/incorrect-imported-type
+# event m008-surface TestPhase41UnitFileDiagnosticGuidance/unknown-projection
+# event m008-surface TestPhase41UnitFileDiagnosticGuidance/non-u64-projection
+# event m008-surface TestPhase41UnitFileDiagnosticGuidance/pre-release-write
+# event m008-surface TestPhase41UnitFileDiagnosticGuidance/hidden-helper-effect
+# event m008-surface TestPhase41UnitFileDiagnosticGuidance/entry-loop
+# event m008-surface TestPhase41UnitFileDiagnosticGuidance/entry-branch
+# event m008-surface TestPhase41UnitFileDiagnosticGuidance/extra-call
+# event m008-surface TestPhase41UnitDiagnosticExamples
+# event m008-surface TestPhase41UnitDiagnosticExamples/missing-imported-type
+# event m008-surface TestPhase41UnitDiagnosticExamples/incorrect-imported-type
+# event m008-surface TestPhase41UnitDiagnosticExamples/unknown-projection
+# event m008-surface TestPhase41UnitDiagnosticExamples/non-u64-projection
+# event m008-surface TestPhase41UnitDiagnosticExamples/pre-release-write
+# event m008-surface TestPhase41UnitDiagnosticExamples/hidden-helper-effect
+# event m008-surface TestPhase41UnitDiagnosticExamples/entry-loop
+# event m008-surface TestPhase41UnitDiagnosticExamples/entry-branch
+# event m008-surface TestPhase41UnitDiagnosticExamples/extra-call
+# event m008-surface TestPhase41UnitRouteNeighborDiagnostics
+# event m008-surface TestPhase41UnitRouteNeighborDiagnostics/unit-local-record-consumer
+# event m008-surface TestPhase41UnitRouteNeighborDiagnostics/u64-local-record-consumer
+# event m008-surface TestPhase41UnitRouteNeighborDiagnostics/unit-local-consumer-imported-record-accepted
+# event m008-surface TestPhase41UnitRouteNeighborDiagnostics/u64-local-scalar-consumer-accepted
+# event m008-surface TestPhase41UnitRouteNeighborDiagnostics/write-without-projection
+# event m008-surface TestPhase41UnitRouteNeighborDiagnostics/write-without-consumer-call
+# event m008-surface TestPhase41UnitRouteNeighborDiagnostics/extra-call-after-projection
+# event m008-surface TestPhase41UnitRouteNeighborDiagnostics/value-tail
+# event m008-surface TestPhase41UnitRouteNeighborDiagnostics/owner-result
+# event m008-surface TestPhase41UnitRouteNeighborDiagnostics/owner-live-output
+# event m008-surface TestPhase41UnitRouteNeighborDiagnostics/post-release-view
+# event m008-surface TestPhase41UnitRouteNeighborDiagnostics/post-release-loop
+# event m008-surface TestPhase41UnitRouteNeighborDiagnostics/missing-brace-before-declaration
+# event m008-surface TestPhase41UnitRouteNeighborDiagnostics/extra-call-before-projection
+# event m008-surface TestPhase40ProductDiagnosticGuidance
+# event m008-surface TestPhase40ProductDiagnosticGuidance/unknown-projection
+# event m008-surface TestPhase40ProductDiagnosticGuidance/unicode-field-context
+# event m008-surface TestPhase40ProductDiagnosticGuidance/unsupported-constructor
+# event m008-surface TestPhase40ProductDiagnosticGuidance/bound-local-correction
+# event m008-surface TestPhase40ProductDiagnosticGuidance/unbound-local-control
+# root m008-native-cleanup ./internal/compiler/native ^(TestPhase39LongestLinePhysicalCleanup|TestPhase40SharedScanPhysicalCleanup|TestPhase41UnitFilePhysicalCleanup|TestPhase41UnitFileBrokenPipeOutcomes)$
+# event m008-native-cleanup TestPhase39LongestLinePhysicalCleanup
+# event m008-native-cleanup TestPhase39LongestLinePhysicalCleanup/success-and-consumer-release
+# event m008-native-cleanup TestPhase39LongestLinePhysicalCleanup/cap-and-cap-plus-one
+# event m008-native-cleanup TestPhase39LongestLinePhysicalCleanup/read-eio
+# event m008-native-cleanup TestPhase39LongestLinePhysicalCleanup/malloc-null
+# event m008-native-cleanup TestPhase39LongestLinePhysicalCleanup/missing-free-mutant
+# event m008-native-cleanup TestPhase39LongestLinePhysicalCleanup/short-read-mutant
+# event m008-native-cleanup TestPhase40SharedScanPhysicalCleanup
+# event m008-native-cleanup TestPhase40SharedScanPhysicalCleanup/success-one-release
+# event m008-native-cleanup TestPhase40SharedScanPhysicalCleanup/cap-65536
+# event m008-native-cleanup TestPhase40SharedScanPhysicalCleanup/cap-plus-one-65537
+# event m008-native-cleanup TestPhase40SharedScanPhysicalCleanup/missing-file
+# event m008-native-cleanup TestPhase40SharedScanPhysicalCleanup/unreadable-file
+# event m008-native-cleanup TestPhase40SharedScanPhysicalCleanup/read-eio
+# event m008-native-cleanup TestPhase40SharedScanPhysicalCleanup/malloc-null
+# event m008-native-cleanup TestPhase40SharedScanPhysicalCleanup/early-release-core-refusal
+# event m008-native-cleanup TestPhase40SharedScanPhysicalCleanup/physical-missing-free-mutant-reached
+# event m008-native-cleanup TestPhase40SharedScanPhysicalCleanup/short-read-mutant-reached
+# event m008-native-cleanup TestPhase41UnitFilePhysicalCleanup
+# event m008-native-cleanup TestPhase41UnitFilePhysicalCleanup/success
+# event m008-native-cleanup TestPhase41UnitFilePhysicalCleanup/cap
+# event m008-native-cleanup TestPhase41UnitFilePhysicalCleanup/short-write
+# event m008-native-cleanup TestPhase41UnitFilePhysicalCleanup/flush-failure
+# event m008-native-cleanup TestPhase41UnitFilePhysicalCleanup/default-sigpipe
+# event m008-native-cleanup TestPhase41UnitFilePhysicalCleanup/ignored-sigpipe
+# event m008-native-cleanup TestPhase41UnitFilePhysicalCleanup/file-unavailable
+# event m008-native-cleanup TestPhase41UnitFilePhysicalCleanup/file-too-large
+# event m008-native-cleanup TestPhase41UnitFilePhysicalCleanup/alloc-failed
+# event m008-native-cleanup TestPhase41UnitFilePhysicalCleanup/physical-missing-free-mutant-reached
+# event m008-native-cleanup TestPhase41UnitFilePhysicalCleanup/physical-release-after-output-mutant-reached
+# event m008-native-cleanup TestPhase41UnitFileBrokenPipeOutcomes
+# event m008-native-cleanup TestPhase41UnitFileBrokenPipeOutcomes/default-direct
+# event m008-native-cleanup TestPhase41UnitFileBrokenPipeOutcomes/default-public
+# event m008-native-cleanup TestPhase41UnitFileBrokenPipeOutcomes/ignored-direct
+# event m008-native-cleanup TestPhase41UnitFileBrokenPipeOutcomes/ignored-public
+# event m008-native-cleanup TestPhase41UnitFileBrokenPipeOutcomes/evidence-raw-signal-wrapper125
+# root m008-session ./internal/compiler/session ^(TestPhase39LongestLineBindingIdentity|TestPhase40SharedScanSourceIdentity|TestPhase40ScanMetricMutationControls|TestPhase41WCSharedScanIdentity|TestPhase41FixtureLedgerAdmissions|TestPhase41FixtureLedgerControls|TestPhase41UnitGenericRouteTracer|TestPhase41PreReleaseDefectLimit|TestPhase41ControlInventoryIntegrity)$
+# event m008-session TestPhase39LongestLineBindingIdentity
+# event m008-session TestPhase40SharedScanSourceIdentity
+# event m008-session TestPhase40SharedScanSourceIdentity/entry-imports-and-projects-product-directly
+# event m008-session TestPhase40SharedScanSourceIdentity/compatibility-helper-only-delegates
+# event m008-session TestPhase40SharedScanSourceIdentity/single-scalar-loop-then-complete-product
+# event m008-session TestPhase40SharedScanSourceIdentity/wc-direct-unit-entry
+# event m008-session TestPhase40ScanMetricMutationControls
+# event m008-session TestPhase40ScanMetricMutationControls/faithful/interpreter
+# event m008-session TestPhase40ScanMetricMutationControls/faithful/native
+# event m008-session TestPhase40ScanMetricMutationControls/swapped-field-labels-longest-line-bytes/interpreter
+# event m008-session TestPhase40ScanMetricMutationControls/swapped-field-labels-longest-line-bytes/native
+# event m008-session TestPhase40ScanMetricMutationControls/wrong-lf-delimiter-longest-line-bytes/interpreter
+# event m008-session TestPhase40ScanMetricMutationControls/wrong-lf-delimiter-longest-line-bytes/native
+# event m008-session TestPhase40ScanMetricMutationControls/dropped-final-suffix-longest-line-bytes/interpreter
+# event m008-session TestPhase40ScanMetricMutationControls/dropped-final-suffix-longest-line-bytes/native
+# event m008-session TestPhase40ScanMetricMutationControls/wrong-whitespace-words/interpreter
+# event m008-session TestPhase40ScanMetricMutationControls/wrong-whitespace-words/native
+# event m008-session TestPhase40ScanMetricMutationControls/dropped-word-start-words/interpreter
+# event m008-session TestPhase40ScanMetricMutationControls/dropped-word-start-words/native
+# event m008-session TestPhase40ScanMetricMutationControls/wrong-bytes-field-bytes/interpreter
+# event m008-session TestPhase40ScanMetricMutationControls/wrong-bytes-field-bytes/native
+# event m008-session TestPhase40ScanMetricMutationControls/wrong-line-count-lines/interpreter
+# event m008-session TestPhase40ScanMetricMutationControls/wrong-line-count-lines/native
+# event m008-session TestPhase41WCSharedScanIdentity
+# event m008-session TestPhase41WCSharedScanIdentity/tracked-four-source-census
+# event m008-session TestPhase41WCSharedScanIdentity/entry-delegation-only
+# event m008-session TestPhase41WCSharedScanIdentity/entry-delegation-only/clean
+# event m008-session TestPhase41WCSharedScanIdentity/entry-delegation-only/copied-scanner
+# event m008-session TestPhase41WCSharedScanIdentity/entry-delegation-only/entry-local-loop
+# event m008-session TestPhase41WCSharedScanIdentity/entry-delegation-only/compatibility-helper-local-loop
+# event m008-session TestPhase41WCSharedScanIdentity/shared-scan-module-identity
+# event m008-session TestPhase41WCSharedScanIdentity/shared-scan-module-identity/clean
+# event m008-session TestPhase41WCSharedScanIdentity/shared-scan-module-identity/alternate-module-root
+# event m008-session TestPhase41WCSharedScanIdentity/shared-scan-module-identity/stale-identity
+# event m008-session TestPhase41WCSharedScanIdentity/shared-scan-module-identity/missing-consumer
+# event m008-session TestPhase41WCSharedScanIdentity/shared-scan-mutates-both-consumers
+# event m008-session TestPhase41FixtureLedgerAdmissions
+# event m008-session TestPhase41FixtureLedgerControls
+# event m008-session TestPhase41FixtureLedgerControls/phase34
+# event m008-session TestPhase41FixtureLedgerControls/phase34/clean
+# event m008-session TestPhase41FixtureLedgerControls/phase34/missing-row
+# event m008-session TestPhase41FixtureLedgerControls/phase34/extra-row
+# event m008-session TestPhase41FixtureLedgerControls/phase34/duplicate-row
+# event m008-session TestPhase41FixtureLedgerControls/phase34/unsorted-row
+# event m008-session TestPhase41FixtureLedgerControls/phase34/unsafe-path
+# event m008-session TestPhase41FixtureLedgerControls/phase34/malformed-hash
+# event m008-session TestPhase41FixtureLedgerControls/phase34/wrong-source-hash
+# event m008-session TestPhase41FixtureLedgerControls/phase34/wrong-predecessor
+# event m008-session TestPhase41FixtureLedgerControls/phase34/blank-reason
+# event m008-session TestPhase41FixtureLedgerControls/phase34/frozen-exemption
+# event m008-session TestPhase41FixtureLedgerControls/phase34/missing-tracked-source
+# event m008-session TestPhase41FixtureLedgerControls/phase34/extra-tracked-source
+# event m008-session TestPhase41FixtureLedgerControls/phase36
+# event m008-session TestPhase41FixtureLedgerControls/phase36/clean
+# event m008-session TestPhase41FixtureLedgerControls/phase36/missing-row
+# event m008-session TestPhase41FixtureLedgerControls/phase36/extra-row
+# event m008-session TestPhase41FixtureLedgerControls/phase36/duplicate-row
+# event m008-session TestPhase41FixtureLedgerControls/phase36/unsorted-row
+# event m008-session TestPhase41FixtureLedgerControls/phase36/unsafe-path
+# event m008-session TestPhase41FixtureLedgerControls/phase36/malformed-hash
+# event m008-session TestPhase41FixtureLedgerControls/phase36/wrong-source-hash
+# event m008-session TestPhase41FixtureLedgerControls/phase36/wrong-predecessor
+# event m008-session TestPhase41FixtureLedgerControls/phase36/blank-reason
+# event m008-session TestPhase41FixtureLedgerControls/phase36/frozen-exemption
+# event m008-session TestPhase41FixtureLedgerControls/phase36/missing-tracked-source
+# event m008-session TestPhase41FixtureLedgerControls/phase36/extra-tracked-source
+# event m008-session TestPhase41UnitGenericRouteTracer
+# event m008-session TestPhase41UnitGenericRouteTracer/generic-interpreter
+# event m008-session TestPhase41UnitGenericRouteTracer/generic-native
+# event m008-session TestPhase41UnitGenericRouteTracer/zero-writes-interpreter
+# event m008-session TestPhase41UnitGenericRouteTracer/zero-writes-native
+# event m008-session TestPhase41PreReleaseDefectLimit
+# event m008-session TestPhase41PreReleaseDefectLimit/pre-release-defect-interpreter
+# event m008-session TestPhase41PreReleaseDefectLimit/pre-release-defect-native
+# event m008-session TestPhase41ControlInventoryIntegrity
+# event m008-session TestPhase41ControlInventoryIntegrity/clean
+# event m008-session TestPhase41ControlInventoryIntegrity/missing-name
+# event m008-session TestPhase41ControlInventoryIntegrity/extra-name
+# event m008-session TestPhase41ControlInventoryIntegrity/duplicate-name
+# event m008-session TestPhase41ControlInventoryIntegrity/skipped-native
+# event m008-session TestPhase41ControlInventoryIntegrity/zero-roots
+# event m008-session TestPhase41ControlInventoryIntegrity/malformed-completion
+# event m008-session TestPhase41ControlInventoryIntegrity/stale-hash
+# event m008-session TestPhase41ControlInventoryIntegrity/runner-uses-shared-validator
+# root m008-check ./internal/compiler/check ^(TestPhase40ProductFileOwnerRoute|TestPhase41UnitFileOwnerRoute)$
+# event m008-check TestPhase40ProductFileOwnerRoute
+# event m008-check TestPhase40ProductFileOwnerRoute/valid-route
+# event m008-check TestPhase40ProductFileOwnerRoute/early-release
+# event m008-check TestPhase40ProductFileOwnerRoute/double-release
+# event m008-check TestPhase40ProductFileOwnerRoute/missing-release
+# event m008-check TestPhase40ProductFileOwnerRoute/projection-after-release
+# event m008-check TestPhase40ProductFileOwnerRoute/forged-product-identity
+# event m008-check TestPhase40ProductFileOwnerRoute/forged-field-mapping
+# event m008-check TestPhase40ProductFileOwnerRoute/wrong-view-owner
+# event m008-check TestPhase40ProductFileOwnerRoute/authority-escape
+# event m008-check TestPhase40ProductFileOwnerRoute/unsupported-interleaving
+# event m008-check TestPhase40ProductFileOwnerRoute/pure-product-not-file-authority
+# event m008-check TestPhase40ProductFileOwnerRoute/Unit-entry-refused
+# event m008-check TestPhase40ProductFileOwnerRoute/product-parameter-refused
+# event m008-check TestPhase40ProductFileOwnerRoute/route-guard-fault-reached
+# event m008-check TestPhase41UnitFileOwnerRoute
+# event m008-check TestPhase41UnitFileOwnerRoute/clean
+# event m008-check TestPhase41UnitFileOwnerRoute/legacy-u64
+# event m008-check TestPhase41UnitFileOwnerRoute/forged-unit
+# event m008-check TestPhase41UnitFileOwnerRoute/forged-product-identity
+# event m008-check TestPhase41UnitFileOwnerRoute/wrong-projection-source
+# event m008-check TestPhase41UnitFileOwnerRoute/non-u64-projection
+# event m008-check TestPhase41UnitFileOwnerRoute/wrong-owner
+# event m008-check TestPhase41UnitFileOwnerRoute/wrong-view
+# event m008-check TestPhase41UnitFileOwnerRoute/wrong-release-provenance
+# event m008-check TestPhase41UnitFileOwnerRoute/early-release
+# event m008-check TestPhase41UnitFileOwnerRoute/double-release
+# event m008-check TestPhase41UnitFileOwnerRoute/missing-release
+# event m008-check TestPhase41UnitFileOwnerRoute/post-release-view
+# event m008-check TestPhase41UnitFileOwnerRoute/output-before-release
+# event m008-check TestPhase41UnitFileOwnerRoute/implicit-unit-output
+# event m008-check TestPhase41UnitFileOwnerRoute/extra-call
+# event m008-check TestPhase41UnitFileOwnerRoute/entry-branch
+# event m008-check TestPhase41UnitFileOwnerRoute/entry-loop
+# event m008-check TestPhase41UnitFileOwnerRoute/hidden-direct-write
+# event m008-check TestPhase41UnitFileOwnerRoute/hidden-transitive-write
+# event m008-check TestPhase41UnitFileOwnerRoute/hidden-resource-effect
+# event m008-check TestPhase41UnitFileOwnerRoute/hidden-untaken-branch
+# event m008-check TestPhase41UnitFileOwnerRoute/closure-cycle
+# event m008-check TestPhase41UnitFileOwnerRoute/closure-work-exact
+# event m008-check TestPhase41UnitFileOwnerRoute/closure-work-over
+# event m008-check TestPhase41UnitFileOwnerRoute/malformed-before-clone
+# event m008-check TestPhase41UnitFileOwnerRoute/renamed-fields
+# event m008-check TestPhase41UnitFileOwnerRoute/projection-write-work-exact
+# root m008-corevalidate ./internal/compiler/corevalidate ^(TestPhase40ProductCoreOwnerLifecycle|TestPhase41UnitFileOwnerLifecycle)$
+# event m008-corevalidate TestPhase40ProductCoreOwnerLifecycle
+# event m008-corevalidate TestPhase40ProductCoreOwnerLifecycle/valid-route
+# event m008-corevalidate TestPhase40ProductCoreOwnerLifecycle/early-release
+# event m008-corevalidate TestPhase40ProductCoreOwnerLifecycle/double-release
+# event m008-corevalidate TestPhase40ProductCoreOwnerLifecycle/missing-release
+# event m008-corevalidate TestPhase40ProductCoreOwnerLifecycle/projection-after-release
+# event m008-corevalidate TestPhase40ProductCoreOwnerLifecycle/forged-product-identity
+# event m008-corevalidate TestPhase40ProductCoreOwnerLifecycle/forged-field-mapping
+# event m008-corevalidate TestPhase40ProductCoreOwnerLifecycle/wrong-view-owner
+# event m008-corevalidate TestPhase40ProductCoreOwnerLifecycle/authority-escape
+# event m008-corevalidate TestPhase40ProductCoreOwnerLifecycle/unsupported-interleaving
+# event m008-corevalidate TestPhase40ProductCoreOwnerLifecycle/pure-product-not-file-authority
+# event m008-corevalidate TestPhase40ProductCoreOwnerLifecycle/Unit-entry-refused
+# event m008-corevalidate TestPhase40ProductCoreOwnerLifecycle/product-parameter-refused
+# event m008-corevalidate TestPhase40ProductCoreOwnerLifecycle/route-guard-fault-reached
+# event m008-corevalidate TestPhase41UnitFileOwnerLifecycle
+# event m008-corevalidate TestPhase41UnitFileOwnerLifecycle/clean
+# event m008-corevalidate TestPhase41UnitFileOwnerLifecycle/legacy-u64
+# event m008-corevalidate TestPhase41UnitFileOwnerLifecycle/forged-unit
+# event m008-corevalidate TestPhase41UnitFileOwnerLifecycle/forged-product-identity
+# event m008-corevalidate TestPhase41UnitFileOwnerLifecycle/wrong-projection-source
+# event m008-corevalidate TestPhase41UnitFileOwnerLifecycle/non-u64-projection
+# event m008-corevalidate TestPhase41UnitFileOwnerLifecycle/wrong-owner
+# event m008-corevalidate TestPhase41UnitFileOwnerLifecycle/wrong-view
+# event m008-corevalidate TestPhase41UnitFileOwnerLifecycle/wrong-release-provenance
+# event m008-corevalidate TestPhase41UnitFileOwnerLifecycle/early-release
+# event m008-corevalidate TestPhase41UnitFileOwnerLifecycle/double-release
+# event m008-corevalidate TestPhase41UnitFileOwnerLifecycle/missing-release
+# event m008-corevalidate TestPhase41UnitFileOwnerLifecycle/post-release-view
+# event m008-corevalidate TestPhase41UnitFileOwnerLifecycle/output-before-release
+# event m008-corevalidate TestPhase41UnitFileOwnerLifecycle/implicit-unit-output
+# event m008-corevalidate TestPhase41UnitFileOwnerLifecycle/extra-call
+# event m008-corevalidate TestPhase41UnitFileOwnerLifecycle/entry-branch
+# event m008-corevalidate TestPhase41UnitFileOwnerLifecycle/entry-loop
+# event m008-corevalidate TestPhase41UnitFileOwnerLifecycle/hidden-direct-write
+# event m008-corevalidate TestPhase41UnitFileOwnerLifecycle/hidden-transitive-write
+# event m008-corevalidate TestPhase41UnitFileOwnerLifecycle/hidden-resource-effect
+# event m008-corevalidate TestPhase41UnitFileOwnerLifecycle/hidden-untaken-branch
+# event m008-corevalidate TestPhase41UnitFileOwnerLifecycle/closure-cycle
+# event m008-corevalidate TestPhase41UnitFileOwnerLifecycle/closure-work-exact
+# event m008-corevalidate TestPhase41UnitFileOwnerLifecycle/closure-work-over
+# event m008-corevalidate TestPhase41UnitFileOwnerLifecycle/malformed-before-clone
+# event m008-corevalidate TestPhase41UnitFileOwnerLifecycle/renamed-fields
+# root m008-originvalidate ./internal/compiler/originvalidate ^(TestPhase40ProductOriginAndOwnerControls|TestPhase41UnitFileOwnerOriginControls)$
+# event m008-originvalidate TestPhase40ProductOriginAndOwnerControls
+# event m008-originvalidate TestPhase40ProductOriginAndOwnerControls/valid-route
+# event m008-originvalidate TestPhase40ProductOriginAndOwnerControls/early-release
+# event m008-originvalidate TestPhase40ProductOriginAndOwnerControls/double-release
+# event m008-originvalidate TestPhase40ProductOriginAndOwnerControls/missing-release
+# event m008-originvalidate TestPhase40ProductOriginAndOwnerControls/projection-after-release
+# event m008-originvalidate TestPhase40ProductOriginAndOwnerControls/forged-product-identity
+# event m008-originvalidate TestPhase40ProductOriginAndOwnerControls/forged-field-mapping
+# event m008-originvalidate TestPhase40ProductOriginAndOwnerControls/wrong-view-owner
+# event m008-originvalidate TestPhase40ProductOriginAndOwnerControls/authority-escape
+# event m008-originvalidate TestPhase40ProductOriginAndOwnerControls/unsupported-interleaving
+# event m008-originvalidate TestPhase40ProductOriginAndOwnerControls/route-guard-fault-reached
+# event m008-originvalidate TestPhase40ProductOriginAndOwnerControls/pure-product-not-file-authority
+# event m008-originvalidate TestPhase40ProductOriginAndOwnerControls/Unit-entry-refused
+# event m008-originvalidate TestPhase40ProductOriginAndOwnerControls/product-parameter-refused
+# event m008-originvalidate TestPhase41UnitFileOwnerOriginControls
+# event m008-originvalidate TestPhase41UnitFileOwnerOriginControls/clean
+# event m008-originvalidate TestPhase41UnitFileOwnerOriginControls/legacy-u64
+# event m008-originvalidate TestPhase41UnitFileOwnerOriginControls/forged-unit
+# event m008-originvalidate TestPhase41UnitFileOwnerOriginControls/forged-product-identity
+# event m008-originvalidate TestPhase41UnitFileOwnerOriginControls/wrong-projection-source
+# event m008-originvalidate TestPhase41UnitFileOwnerOriginControls/non-u64-projection
+# event m008-originvalidate TestPhase41UnitFileOwnerOriginControls/wrong-owner
+# event m008-originvalidate TestPhase41UnitFileOwnerOriginControls/wrong-view
+# event m008-originvalidate TestPhase41UnitFileOwnerOriginControls/wrong-release-provenance
+# event m008-originvalidate TestPhase41UnitFileOwnerOriginControls/early-release
+# event m008-originvalidate TestPhase41UnitFileOwnerOriginControls/double-release
+# event m008-originvalidate TestPhase41UnitFileOwnerOriginControls/missing-release
+# event m008-originvalidate TestPhase41UnitFileOwnerOriginControls/post-release-view
+# event m008-originvalidate TestPhase41UnitFileOwnerOriginControls/output-before-release
+# event m008-originvalidate TestPhase41UnitFileOwnerOriginControls/implicit-unit-output
+# event m008-originvalidate TestPhase41UnitFileOwnerOriginControls/extra-call
+# event m008-originvalidate TestPhase41UnitFileOwnerOriginControls/entry-branch
+# event m008-originvalidate TestPhase41UnitFileOwnerOriginControls/entry-loop
+# event m008-originvalidate TestPhase41UnitFileOwnerOriginControls/hidden-direct-write
+# event m008-originvalidate TestPhase41UnitFileOwnerOriginControls/hidden-transitive-write
+# event m008-originvalidate TestPhase41UnitFileOwnerOriginControls/hidden-resource-effect
+# event m008-originvalidate TestPhase41UnitFileOwnerOriginControls/hidden-untaken-branch
+# event m008-originvalidate TestPhase41UnitFileOwnerOriginControls/closure-cycle
+# event m008-originvalidate TestPhase41UnitFileOwnerOriginControls/closure-work-exact
+# event m008-originvalidate TestPhase41UnitFileOwnerOriginControls/closure-work-over
+# event m008-originvalidate TestPhase41UnitFileOwnerOriginControls/malformed-before-clone
+# event m008-originvalidate TestPhase41UnitFileOwnerOriginControls/renamed-fields
+# root m008-pathoracle ./internal/compiler/pathoracle ^(TestPhase40ProductFileOwnerPaths|TestPhase41UnitFileOwnerPaths)$
+# event m008-pathoracle TestPhase40ProductFileOwnerPaths
+# event m008-pathoracle TestPhase40ProductFileOwnerPaths/valid-route
+# event m008-pathoracle TestPhase40ProductFileOwnerPaths/early-release
+# event m008-pathoracle TestPhase40ProductFileOwnerPaths/double-release
+# event m008-pathoracle TestPhase40ProductFileOwnerPaths/missing-release
+# event m008-pathoracle TestPhase40ProductFileOwnerPaths/projection-after-release
+# event m008-pathoracle TestPhase40ProductFileOwnerPaths/forged-product-identity
+# event m008-pathoracle TestPhase40ProductFileOwnerPaths/forged-field-mapping
+# event m008-pathoracle TestPhase40ProductFileOwnerPaths/wrong-view-owner
+# event m008-pathoracle TestPhase40ProductFileOwnerPaths/authority-escape
+# event m008-pathoracle TestPhase40ProductFileOwnerPaths/unsupported-interleaving
+# event m008-pathoracle TestPhase40ProductFileOwnerPaths/pure-product-not-file-authority
+# event m008-pathoracle TestPhase40ProductFileOwnerPaths/Unit-entry-refused
+# event m008-pathoracle TestPhase40ProductFileOwnerPaths/product-parameter-refused
+# event m008-pathoracle TestPhase40ProductFileOwnerPaths/route-guard-fault-reached
+# event m008-pathoracle TestPhase41UnitFileOwnerPaths
+# event m008-pathoracle TestPhase41UnitFileOwnerPaths/clean
+# event m008-pathoracle TestPhase41UnitFileOwnerPaths/forged-unit
+# event m008-pathoracle TestPhase41UnitFileOwnerPaths/forged-product-identity
+# event m008-pathoracle TestPhase41UnitFileOwnerPaths/forged-imported-type
+# event m008-pathoracle TestPhase41UnitFileOwnerPaths/authority-bearing-result
+# event m008-pathoracle TestPhase41UnitFileOwnerPaths/wrong-projection-source
+# event m008-pathoracle TestPhase41UnitFileOwnerPaths/non-u64-projection
+# event m008-pathoracle TestPhase41UnitFileOwnerPaths/wrong-owner
+# event m008-pathoracle TestPhase41UnitFileOwnerPaths/wrong-view
+# event m008-pathoracle TestPhase41UnitFileOwnerPaths/wrong-release-provenance
+# event m008-pathoracle TestPhase41UnitFileOwnerPaths/early-release
+# event m008-pathoracle TestPhase41UnitFileOwnerPaths/double-release
+# event m008-pathoracle TestPhase41UnitFileOwnerPaths/missing-release
+# event m008-pathoracle TestPhase41UnitFileOwnerPaths/post-release-view
+# event m008-pathoracle TestPhase41UnitFileOwnerPaths/output-before-release
+# event m008-pathoracle TestPhase41UnitFileOwnerPaths/implicit-unit-output
+# event m008-pathoracle TestPhase41UnitFileOwnerPaths/extra-call
+# event m008-pathoracle TestPhase41UnitFileOwnerPaths/missing-callee
+# event m008-pathoracle TestPhase41UnitFileOwnerPaths/forged-result-identity
+# event m008-pathoracle TestPhase41UnitFileOwnerPaths/entry-branch
+# event m008-pathoracle TestPhase41UnitFileOwnerPaths/entry-loop
+# event m008-pathoracle TestPhase41UnitFileOwnerPaths/hidden-direct-write
+# event m008-pathoracle TestPhase41UnitFileOwnerPaths/hidden-transitive-write
+# event m008-pathoracle TestPhase41UnitFileOwnerPaths/hidden-resource-effect/acquire
+# event m008-pathoracle TestPhase41UnitFileOwnerPaths/hidden-resource-effect/borrow
+# event m008-pathoracle TestPhase41UnitFileOwnerPaths/hidden-resource-effect/release
+# event m008-pathoracle TestPhase41UnitFileOwnerPaths/hidden-untaken-branch/true-arm
+# event m008-pathoracle TestPhase41UnitFileOwnerPaths/hidden-untaken-branch/false-arm
+# event m008-pathoracle TestPhase41UnitFileOwnerPaths/closure-cycle
+# event m008-pathoracle TestPhase41UnitFileOwnerPaths/closure-work-exact
+# event m008-pathoracle TestPhase41UnitFileOwnerPaths/closure-work-over
+# event m008-pathoracle TestPhase41UnitFileOwnerPaths/malformed-before-clone
+# event m008-pathoracle TestPhase41UnitFileOwnerPaths/renamed-fields
+# root m008-interp ./internal/compiler/interp ^(TestPhase40ProductInterpreterOwnerControls|TestPhase41UnitFileInterpreterControls|TestPhase41UnitFileApplicationTracer|TestPhase41UnitFileApplicationOutputCap|TestPhase41UnitFileSinkTransportControls|TestPhase27OutputExactLimit|TestPhase27OutputCrossingWrite|TestPhase27OutputProductionLimit)$
+# event m008-interp TestPhase40ProductInterpreterOwnerControls
+# event m008-interp TestPhase40ProductInterpreterOwnerControls/valid-route
+# event m008-interp TestPhase40ProductInterpreterOwnerControls/early-release
+# event m008-interp TestPhase40ProductInterpreterOwnerControls/double-release
+# event m008-interp TestPhase40ProductInterpreterOwnerControls/missing-release
+# event m008-interp TestPhase40ProductInterpreterOwnerControls/projection-after-release
+# event m008-interp TestPhase40ProductInterpreterOwnerControls/forged-product-identity
+# event m008-interp TestPhase40ProductInterpreterOwnerControls/forged-field-mapping
+# event m008-interp TestPhase40ProductInterpreterOwnerControls/wrong-view-owner
+# event m008-interp TestPhase40ProductInterpreterOwnerControls/authority-escape
+# event m008-interp TestPhase40ProductInterpreterOwnerControls/unsupported-interleaving
+# event m008-interp TestPhase40ProductInterpreterOwnerControls/pure-product-not-file-authority
+# event m008-interp TestPhase40ProductInterpreterOwnerControls/Unit-entry-refused
+# event m008-interp TestPhase40ProductInterpreterOwnerControls/product-parameter-refused
+# event m008-interp TestPhase40ProductInterpreterOwnerControls/route-guard-fault-reached
+# event m008-interp TestPhase40ProductInterpreterOwnerControls/concurrent-independent-file-runs
+# event m008-interp TestPhase41UnitFileInterpreterControls
+# event m008-interp TestPhase41UnitFileInterpreterControls/clean
+# event m008-interp TestPhase41UnitFileInterpreterControls/forged-unit
+# event m008-interp TestPhase41UnitFileInterpreterControls/forged-product-identity
+# event m008-interp TestPhase41UnitFileInterpreterControls/forged-imported-type
+# event m008-interp TestPhase41UnitFileInterpreterControls/authority-bearing-result
+# event m008-interp TestPhase41UnitFileInterpreterControls/wrong-projection-source
+# event m008-interp TestPhase41UnitFileInterpreterControls/non-u64-projection
+# event m008-interp TestPhase41UnitFileInterpreterControls/wrong-owner
+# event m008-interp TestPhase41UnitFileInterpreterControls/wrong-view
+# event m008-interp TestPhase41UnitFileInterpreterControls/wrong-release-provenance
+# event m008-interp TestPhase41UnitFileInterpreterControls/early-release
+# event m008-interp TestPhase41UnitFileInterpreterControls/double-release
+# event m008-interp TestPhase41UnitFileInterpreterControls/missing-release
+# event m008-interp TestPhase41UnitFileInterpreterControls/post-release-view
+# event m008-interp TestPhase41UnitFileInterpreterControls/output-before-release
+# event m008-interp TestPhase41UnitFileInterpreterControls/implicit-unit-output
+# event m008-interp TestPhase41UnitFileInterpreterControls/extra-call
+# event m008-interp TestPhase41UnitFileInterpreterControls/missing-callee
+# event m008-interp TestPhase41UnitFileInterpreterControls/forged-result-identity
+# event m008-interp TestPhase41UnitFileInterpreterControls/entry-branch
+# event m008-interp TestPhase41UnitFileInterpreterControls/entry-loop
+# event m008-interp TestPhase41UnitFileInterpreterControls/hidden-direct-write
+# event m008-interp TestPhase41UnitFileInterpreterControls/hidden-transitive-write
+# event m008-interp TestPhase41UnitFileInterpreterControls/hidden-resource-effect/acquire
+# event m008-interp TestPhase41UnitFileInterpreterControls/hidden-resource-effect/borrow
+# event m008-interp TestPhase41UnitFileInterpreterControls/hidden-resource-effect/release
+# event m008-interp TestPhase41UnitFileInterpreterControls/hidden-untaken-branch/true-arm
+# event m008-interp TestPhase41UnitFileInterpreterControls/hidden-untaken-branch/false-arm
+# event m008-interp TestPhase41UnitFileInterpreterControls/closure-cycle
+# event m008-interp TestPhase41UnitFileInterpreterControls/closure-work-exact
+# event m008-interp TestPhase41UnitFileInterpreterControls/closure-work-over
+# event m008-interp TestPhase41UnitFileInterpreterControls/malformed-before-clone
+# event m008-interp TestPhase41UnitFileInterpreterControls/renamed-fields
+# event m008-interp TestPhase41UnitFileApplicationTracer
+# event m008-interp TestPhase41UnitFileApplicationTracer/zero-write
+# event m008-interp TestPhase41UnitFileApplicationTracer/empty-text-and-LF
+# event m008-interp TestPhase41UnitFileApplicationTracer/maximum-U64-decimal
+# event m008-interp TestPhase41UnitFileApplicationTracer/renamed-product-fields
+# event m008-interp TestPhase41UnitFileApplicationOutputCap
+# event m008-interp TestPhase41UnitFileApplicationOutputCap/cap-minus-one
+# event m008-interp TestPhase41UnitFileApplicationOutputCap/cap-exact
+# event m008-interp TestPhase41UnitFileApplicationOutputCap/cap-plus-one
+# event m008-interp TestPhase41UnitFileApplicationOutputCap/whole-crossing-chunk
+# event m008-interp TestPhase41UnitFileSinkTransportControls
+# event m008-interp TestPhase41UnitFileSinkTransportControls/zero-writes
+# event m008-interp TestPhase41UnitFileSinkTransportControls/exact-cap
+# event m008-interp TestPhase41UnitFileSinkTransportControls/rejected-crossing-chunk
+# event m008-interp TestPhase41UnitFileSinkTransportControls/retained-prefix
+# event m008-interp TestPhase41UnitFileSinkTransportControls/no-effect-replay
+# event m008-interp TestPhase27OutputExactLimit
+# event m008-interp TestPhase27OutputCrossingWrite
+# event m008-interp TestPhase27OutputProductionLimit
+# root m008-cgen ./internal/compiler/cgen ^(TestPhase40ProductEmitterOwnerControls|TestPhase41UnitFileEmitterControls|TestPhase41UnitFileOutputLowering|TestPhase41GeneratedCWriteAndFlushFailures|TestPhase27OutputExactLimit|TestPhase27OutputCrossingWrite|TestPhase27OutputProductionLimit|TestPhase27OutputFailureStopsExecution|TestPhase31FileErrorStderrTable)$
+# event m008-cgen TestPhase40ProductEmitterOwnerControls
+# event m008-cgen TestPhase40ProductEmitterOwnerControls/valid-route
+# event m008-cgen TestPhase40ProductEmitterOwnerControls/early-release
+# event m008-cgen TestPhase40ProductEmitterOwnerControls/double-release
+# event m008-cgen TestPhase40ProductEmitterOwnerControls/missing-release
+# event m008-cgen TestPhase40ProductEmitterOwnerControls/projection-after-release
+# event m008-cgen TestPhase40ProductEmitterOwnerControls/forged-product-identity
+# event m008-cgen TestPhase40ProductEmitterOwnerControls/forged-field-mapping
+# event m008-cgen TestPhase40ProductEmitterOwnerControls/wrong-view-owner
+# event m008-cgen TestPhase40ProductEmitterOwnerControls/authority-escape
+# event m008-cgen TestPhase40ProductEmitterOwnerControls/unsupported-interleaving
+# event m008-cgen TestPhase40ProductEmitterOwnerControls/pure-product-not-file-authority
+# event m008-cgen TestPhase40ProductEmitterOwnerControls/Unit-entry-refused
+# event m008-cgen TestPhase40ProductEmitterOwnerControls/product-parameter-refused
+# event m008-cgen TestPhase40ProductEmitterOwnerControls/route-guard-fault-reached
+# event m008-cgen TestPhase41UnitFileEmitterControls
+# event m008-cgen TestPhase41UnitFileEmitterControls/clean
+# event m008-cgen TestPhase41UnitFileEmitterControls/forged-unit
+# event m008-cgen TestPhase41UnitFileEmitterControls/forged-product-identity
+# event m008-cgen TestPhase41UnitFileEmitterControls/forged-imported-type
+# event m008-cgen TestPhase41UnitFileEmitterControls/authority-bearing-result
+# event m008-cgen TestPhase41UnitFileEmitterControls/wrong-projection-source
+# event m008-cgen TestPhase41UnitFileEmitterControls/non-u64-projection
+# event m008-cgen TestPhase41UnitFileEmitterControls/wrong-owner
+# event m008-cgen TestPhase41UnitFileEmitterControls/wrong-view
+# event m008-cgen TestPhase41UnitFileEmitterControls/wrong-release-provenance
+# event m008-cgen TestPhase41UnitFileEmitterControls/early-release
+# event m008-cgen TestPhase41UnitFileEmitterControls/double-release
+# event m008-cgen TestPhase41UnitFileEmitterControls/missing-release
+# event m008-cgen TestPhase41UnitFileEmitterControls/post-release-view
+# event m008-cgen TestPhase41UnitFileEmitterControls/output-before-release
+# event m008-cgen TestPhase41UnitFileEmitterControls/implicit-unit-output
+# event m008-cgen TestPhase41UnitFileEmitterControls/extra-call
+# event m008-cgen TestPhase41UnitFileEmitterControls/missing-callee
+# event m008-cgen TestPhase41UnitFileEmitterControls/forged-result-identity
+# event m008-cgen TestPhase41UnitFileEmitterControls/entry-branch
+# event m008-cgen TestPhase41UnitFileEmitterControls/entry-loop
+# event m008-cgen TestPhase41UnitFileEmitterControls/hidden-direct-write
+# event m008-cgen TestPhase41UnitFileEmitterControls/hidden-transitive-write
+# event m008-cgen TestPhase41UnitFileEmitterControls/hidden-resource-effect/acquire
+# event m008-cgen TestPhase41UnitFileEmitterControls/hidden-resource-effect/borrow
+# event m008-cgen TestPhase41UnitFileEmitterControls/hidden-resource-effect/release
+# event m008-cgen TestPhase41UnitFileEmitterControls/hidden-untaken-branch/true-arm
+# event m008-cgen TestPhase41UnitFileEmitterControls/hidden-untaken-branch/false-arm
+# event m008-cgen TestPhase41UnitFileEmitterControls/closure-cycle
+# event m008-cgen TestPhase41UnitFileEmitterControls/closure-work-exact
+# event m008-cgen TestPhase41UnitFileEmitterControls/closure-work-over
+# event m008-cgen TestPhase41UnitFileEmitterControls/malformed-before-clone
+# event m008-cgen TestPhase41UnitFileEmitterControls/renamed-fields
+# event m008-cgen TestPhase41UnitFileOutputLowering
+# event m008-cgen TestPhase41GeneratedCWriteAndFlushFailures
+# event m008-cgen TestPhase41GeneratedCWriteAndFlushFailures/short-fwrite
+# event m008-cgen TestPhase41GeneratedCWriteAndFlushFailures/failed-fwrite
+# event m008-cgen TestPhase41GeneratedCWriteAndFlushFailures/failed-final-fflush
+# event m008-cgen TestPhase41GeneratedCWriteAndFlushFailures/cap-healthy-prefix
+# event m008-cgen TestPhase41GeneratedCWriteAndFlushFailures/cap-prefix-flush-fails
+# event m008-cgen TestPhase41GeneratedCWriteAndFlushFailures/exact-cap
+# event m008-cgen TestPhase27OutputExactLimit
+# event m008-cgen TestPhase27OutputCrossingWrite
+# event m008-cgen TestPhase27OutputProductionLimit
+# event m008-cgen TestPhase27OutputFailureStopsExecution
+# event m008-cgen TestPhase31FileErrorStderrTable
+# event m008-cgen TestPhase31FileErrorStderrTable/derived-table
+# event m008-cgen TestPhase31FileErrorStderrTable/reversed-alternatives
+# event m008-cgen TestPhase31FileErrorStderrTable/reversed-alternatives/reversed
+# event m008-cgen TestPhase31FileErrorStderrTable/reversed-alternatives/too-few
+# event m008-cgen TestPhase31FileErrorStderrTable/reversed-alternatives/too-many
+# event m008-cgen TestPhase31FileErrorStderrTable/reversed-alternatives/renamed
+# root m008-surfacemanifest ./internal/compiler/surfacemanifest ^(TestPhase41UnitOwnerRouteSurface)$
+# event m008-surfacemanifest TestPhase41UnitOwnerRouteSurface
+# event m008-surfacemanifest TestPhase41UnitOwnerRouteSurface/stale-route
+# event m008-surfacemanifest TestPhase41UnitOwnerRouteSurface/overstated-route
+# event m008-surfacemanifest TestPhase41UnitOwnerRouteSurface/missing-refusal
+# event m008-surfacemanifest TestPhase41UnitOwnerRouteSurface/wrong-cap
+# root m008-inventory ./internal/compiler/session ^(TestPhase42SubjectInventory)$
+# event m008-inventory TestPhase42SubjectInventory
+# event m008-inventory TestPhase42SubjectInventory/clean
+# event m008-inventory TestPhase42SubjectInventory/missing-program
+# event m008-inventory TestPhase42SubjectInventory/extra-program
+# event m008-inventory TestPhase42SubjectInventory/duplicate-program
+# event m008-inventory TestPhase42SubjectInventory/missing-case
+# event m008-inventory TestPhase42SubjectInventory/extra-case
+# event m008-inventory TestPhase42SubjectInventory/duplicate-case
+# event m008-inventory TestPhase42SubjectInventory/missing-root
+# event m008-inventory TestPhase42SubjectInventory/extra-root
+# event m008-inventory TestPhase42SubjectInventory/duplicate-root
+# event m008-inventory TestPhase42SubjectInventory/missing-event
+# event m008-inventory TestPhase42SubjectInventory/extra-event
+# event m008-inventory TestPhase42SubjectInventory/duplicate-event
+# event m008-inventory TestPhase42SubjectInventory/required-pair-missing
+# event m008-inventory TestPhase42SubjectInventory/required-pair-excluded
+# event m008-inventory TestPhase42SubjectInventory/unlisted-root
+# event m008-inventory TestPhase42SubjectInventory/stale-exclusion
+# event m008-inventory TestPhase42SubjectInventory/excluded-and-selected
+# event m008-inventory TestPhase42SubjectInventory/altered-case-exit
+# event m008-inventory TestPhase42SubjectInventory/altered-case-stdout
+# event m008-inventory TestPhase42SubjectInventory/altered-case-stderr
+# event m008-inventory TestPhase42SubjectInventory/altered-expected-output-bytes
+# case longest_line empty 0 0 -
+# case longest_line lf-only 0 0 -
+# case longest_line two-lf 0 0 -
+# case longest_line one-byte-lf 0 1 -
+# case longest_line crlf 0 1 -
+# case longest_line nul-byte 0 4 -
+# case longest_line unterminated-suffix 0 4 -
+# case longest_line high-bytes 0 2 -
+# case longest_line middle-shorter 0 2 -
+# case longest_line two-equal-lines 0 2 -
+# case longest_line whitespace-only 0 4 -
+# case longest_line max-file-size 0 65536 -
+# case longest_line zero-non-lf-bytes 0 0 -
+# case longest_line one-non-lf-byte 0 1 -
+# case longest_line maximum-minus-one-non-lf-bytes 0 65535 -
+# case longest_line maximum-non-lf-bytes 0 65536 -
+# case longest_line maximum-size-lf-only 0 0 -
+# case longest_line maximum-size-ending-lf 0 65535 -
+# case longest_line cap-plus-one 65 - FileError.FileTooLarge
+# case longest_line missing-regular-file 65 - FileError.FileUnavailable
+# case longest_line unreadable-regular-file 65 - FileError.FileUnavailable
+# case longest_line directory-policy 65 - FileError.FileUnavailable
 # case wc empty 0 @testdata/phase42/wc-empty.out -
 # case wc one-byte 0 @testdata/phase42/wc-one-byte.out -
 # case wc lf-only 0 @testdata/phase42/wc-lf-only.out -
@@ -1109,6 +1822,51 @@ controls=guide,route-audit,codedigest,receipt-rules,crc-public,helper-answers,he
 # case wc maximum-adjacent-pairs 0 @testdata/phase42/wc-maximum-adjacent-pairs.out -
 # case wc maximum-minus-one 0 @testdata/phase42/wc-maximum-minus-one.out -
 # case wc maximum-plus-one 65 - FileError.FileTooLarge
+# case wc missing 65 - FileError.FileUnavailable
+# reached longest_line empty ./cmd/schway TestPhase40LongestLineSharedScanPublicMatrix/empty/interpreter
+# reached longest_line empty ./cmd/schway TestPhase40LongestLineSharedScanPublicMatrix/empty/native
+# reached longest_line lf-only ./cmd/schway TestPhase40LongestLineSharedScanPublicMatrix/lf-only/interpreter
+# reached longest_line lf-only ./cmd/schway TestPhase40LongestLineSharedScanPublicMatrix/lf-only/native
+# reached longest_line two-lf ./cmd/schway TestPhase40LongestLineSharedScanPublicMatrix/two-lf/interpreter
+# reached longest_line two-lf ./cmd/schway TestPhase40LongestLineSharedScanPublicMatrix/two-lf/native
+# reached longest_line one-byte-lf ./cmd/schway TestPhase40LongestLineSharedScanPublicMatrix/one-byte-lf/interpreter
+# reached longest_line one-byte-lf ./cmd/schway TestPhase40LongestLineSharedScanPublicMatrix/one-byte-lf/native
+# reached longest_line crlf ./cmd/schway TestPhase40LongestLineSharedScanPublicMatrix/crlf/interpreter
+# reached longest_line crlf ./cmd/schway TestPhase40LongestLineSharedScanPublicMatrix/crlf/native
+# reached longest_line nul-byte ./cmd/schway TestPhase40LongestLineSharedScanPublicMatrix/nul-byte/interpreter
+# reached longest_line nul-byte ./cmd/schway TestPhase40LongestLineSharedScanPublicMatrix/nul-byte/native
+# reached longest_line unterminated-suffix ./cmd/schway TestPhase40LongestLineSharedScanPublicMatrix/unterminated-suffix/interpreter
+# reached longest_line unterminated-suffix ./cmd/schway TestPhase40LongestLineSharedScanPublicMatrix/unterminated-suffix/native
+# reached longest_line high-bytes ./cmd/schway TestPhase40LongestLineSharedScanPublicMatrix/high-bytes/interpreter
+# reached longest_line high-bytes ./cmd/schway TestPhase40LongestLineSharedScanPublicMatrix/high-bytes/native
+# reached longest_line middle-shorter ./cmd/schway TestPhase40LongestLineSharedScanPublicMatrix/middle-shorter/interpreter
+# reached longest_line middle-shorter ./cmd/schway TestPhase40LongestLineSharedScanPublicMatrix/middle-shorter/native
+# reached longest_line two-equal-lines ./cmd/schway TestPhase40LongestLineSharedScanPublicMatrix/two-equal-lines/interpreter
+# reached longest_line two-equal-lines ./cmd/schway TestPhase40LongestLineSharedScanPublicMatrix/two-equal-lines/native
+# reached longest_line whitespace-only ./cmd/schway TestPhase40LongestLineSharedScanPublicMatrix/whitespace-only/interpreter
+# reached longest_line whitespace-only ./cmd/schway TestPhase40LongestLineSharedScanPublicMatrix/whitespace-only/native
+# reached longest_line max-file-size ./cmd/schway TestPhase40LongestLineSharedScanPublicMatrix/max-file-size/interpreter
+# reached longest_line max-file-size ./cmd/schway TestPhase40LongestLineSharedScanPublicMatrix/max-file-size/native
+# reached longest_line zero-non-lf-bytes ./cmd/schway TestPhase39FileRunOutcomes/interpreter/zero-non-lf-bytes
+# reached longest_line zero-non-lf-bytes ./cmd/schway TestPhase39FileRunOutcomes/native/zero-non-lf-bytes
+# reached longest_line one-non-lf-byte ./cmd/schway TestPhase39FileRunOutcomes/interpreter/one-non-lf-byte
+# reached longest_line one-non-lf-byte ./cmd/schway TestPhase39FileRunOutcomes/native/one-non-lf-byte
+# reached longest_line maximum-minus-one-non-lf-bytes ./cmd/schway TestPhase39FileRunOutcomes/interpreter/maximum-minus-one-non-lf-bytes
+# reached longest_line maximum-minus-one-non-lf-bytes ./cmd/schway TestPhase39FileRunOutcomes/native/maximum-minus-one-non-lf-bytes
+# reached longest_line maximum-non-lf-bytes ./cmd/schway TestPhase39FileRunOutcomes/interpreter/maximum-non-lf-bytes
+# reached longest_line maximum-non-lf-bytes ./cmd/schway TestPhase39FileRunOutcomes/native/maximum-non-lf-bytes
+# reached longest_line maximum-size-lf-only ./cmd/schway TestPhase39FileRunOutcomes/interpreter/maximum-size-lf-only
+# reached longest_line maximum-size-lf-only ./cmd/schway TestPhase39FileRunOutcomes/native/maximum-size-lf-only
+# reached longest_line maximum-size-ending-lf ./cmd/schway TestPhase39FileRunOutcomes/interpreter/maximum-size-ending-lf
+# reached longest_line maximum-size-ending-lf ./cmd/schway TestPhase39FileRunOutcomes/native/maximum-size-ending-lf
+# reached longest_line cap-plus-one ./cmd/schway TestPhase39FileRunOutcomes/interpreter/typed-errors-have-exact-private-tuples/cap-plus-one
+# reached longest_line cap-plus-one ./cmd/schway TestPhase39FileRunOutcomes/native/typed-errors-have-exact-private-tuples/cap-plus-one
+# reached longest_line missing-regular-file ./cmd/schway TestPhase39FileRunOutcomes/interpreter/typed-errors-have-exact-private-tuples/missing-regular-file
+# reached longest_line missing-regular-file ./cmd/schway TestPhase39FileRunOutcomes/native/typed-errors-have-exact-private-tuples/missing-regular-file
+# reached longest_line unreadable-regular-file ./cmd/schway TestPhase39FileRunOutcomes/interpreter/typed-errors-have-exact-private-tuples/unreadable-regular-file
+# reached longest_line unreadable-regular-file ./cmd/schway TestPhase39FileRunOutcomes/native/typed-errors-have-exact-private-tuples/unreadable-regular-file
+# reached longest_line directory-policy ./cmd/schway TestPhase39FileRunOutcomes/interpreter/typed-errors-have-exact-private-tuples/directory-policy
+# reached longest_line directory-policy ./cmd/schway TestPhase39FileRunOutcomes/native/typed-errors-have-exact-private-tuples/directory-policy
 # reached wc empty ./cmd/schway TestPhase41WCIndependentByteAnswers/empty/interpreter
 # reached wc empty ./cmd/schway TestPhase41WCIndependentByteAnswers/empty/native
 # reached wc one-byte ./cmd/schway TestPhase41WCIndependentByteAnswers/one-byte/interpreter
@@ -1147,3 +1905,5 @@ controls=guide,route-audit,codedigest,receipt-rules,crc-public,helper-answers,he
 # reached wc maximum-minus-one ./cmd/schway TestPhase41WCIndependentByteAnswers/maximum-minus-one/native
 # reached wc maximum-plus-one ./cmd/schway TestPhase41WCIndependentByteAnswers/maximum-plus-one/interpreter
 # reached wc maximum-plus-one ./cmd/schway TestPhase41WCIndependentByteAnswers/maximum-plus-one/native
+# reached wc missing ./cmd/schway TestPhase41UnitFilePublicOutcomes/interpreter-missing
+# reached wc missing ./cmd/schway TestPhase41UnitFilePublicOutcomes/native-missing
