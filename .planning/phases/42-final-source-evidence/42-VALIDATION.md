@@ -6,7 +6,7 @@ nyquist_compliant: true
 wave_0_complete: true
 created: "2026-12-14"
 ---
-<!-- phase42-preparation/1 kind=validation source_sha=5401bc3ab11ee96580ba70ca6346d41b3c268dcc codedigest=453996c771cc4862e1969ee98a7ae699fe79b54b87fd165ac310b9f07acf16e9 disposition=focused -->
+<!-- phase42-preparation/1 kind=validation source_sha=0ab9ba5f5d7dc3483a6705e0e4bf15ac92968a44 codedigest=453996c771cc4862e1969ee98a7ae699fe79b54b87fd165ac310b9f07acf16e9 disposition=focused -->
 
 # Phase 42 — Validation Strategy
 
@@ -16,14 +16,14 @@ This section records a **local rehearsal, not hosted evidence**. No workflow was
 dispatched or rerun and nothing was pushed. EVD-18 stays unchecked: it needs the
 accepted hosted macOS and Ubuntu attempt that plan 42-02 owns.
 
-This rehearsal replaces the one at commit `4201faa6`, which went out of date when
+This rehearsal replaces the one at commit `9106c87f`, which went out of date when
 the formatter, native capture validation, guide wording and the Phase 42 binder
 and inventory checks changed.
 
 Both host families ran from one clean clone at commit
-`04fb66a2001618ca8c58844dbb9ef0bfd34f1d43`, codedigest
+`4fd5241ccc0dda9e65106d71188ab76cc0d597a0`, codedigest
 `453996c771cc4862e1969ee98a7ae699fe79b54b87fd165ac310b9f07acf16e9`,
-tree clean. A later commit, `66bb99d3`, changes only two verification records;
+tree clean. A later commit, `04ea144f`, changes only two verification records;
 the codedigest computed at it is the same. Linux ran in a throwaway
 `ubuntu:24.04` container as a non-root user with networking disabled. Raw logs
 stay in temporary storage and are not committed.

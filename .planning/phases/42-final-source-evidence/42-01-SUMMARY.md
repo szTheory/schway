@@ -19,8 +19,8 @@ actuals:
   tokens: 60800
   tasks: 3
   commits: 4
-plan_head_before: 2f542c0fc4f994be12fc5bd0ddb227a127f0a0c1
-plan_head_after: 5676e6e1e98b7cb77381600de8be3d42cffa6851
+plan_head_before: ee187fd24374cf54682058ed1a6d487ba4f462cb
+plan_head_after: 01246dffb896c3523ba17c9e575765e430238e2b
 
 tech-stack:
   added: []
@@ -115,13 +115,13 @@ The M008 receipt path now runs from manifest to producer, two-host gate, binder 
 
 ## Task Commits
 
-1. **Task 1: one wc path through manifest, driver, binder, CI and test** - `bc79e579` (feat)
-2. **Task 2: full inventory, independent enumeration and refusal controls** - `c8c65d92` (test, RED), `4201faa6` (feat, GREEN)
-3. **Task 3: two-platform rehearsal record** - `5676e6e1` (docs)
+1. **Task 1: one wc path through manifest, driver, binder, CI and test** - `6b7e9303` (feat)
+2. **Task 2: full inventory, independent enumeration and refusal controls** - `ca1f4c47` (test, RED), `9106c87f` (feat, GREEN)
+3. **Task 3: two-platform rehearsal record** - `01246dff` (docs)
 
 ## TDD Gate Compliance
 
-Task 2 has a RED commit (`c8c65d92`), where the comparator failed against the Task 1 manifest with 25 missing-case reports, followed by the GREEN commit (`4201faa6`). `TestPhase42BindingControls` and `TestPhase42WorkflowControls` went into the GREEN commit: they test binder and CI behavior that Task 1 had already built, so they had no RED state.
+Task 2 has a RED commit (`ca1f4c47`), where the comparator failed against the Task 1 manifest with 25 missing-case reports, followed by the GREEN commit (`9106c87f`). `TestPhase42BindingControls` and `TestPhase42WorkflowControls` went into the GREEN commit: they test binder and CI behavior that Task 1 had already built, so they had no RED state.
 
 ## Deviations from Plan
 
@@ -132,13 +132,13 @@ Task 2 has a RED commit (`c8c65d92`), where the comparator failed against the Ta
 - **Issue:** The plan asks for `status: draft` and also for the guard filter to pass over the new document. `TestPhase20ValidationLifecycle` refuses any draft validation record.
 - **Fix:** Used `status: in-progress`, a value already present in the corpus. No guard changed. Plan 42-02 still sets `validated` at freeze.
 - **Files modified:** `.planning/phases/42-final-source-evidence/42-VALIDATION.md`
-- **Commit:** `5676e6e1`
+- **Commit:** `01246dff`
 
 **2. [Rule 3 - Blocking] Recorded Phase 42 test command uses the plain selector**
 - **Found during:** Task 3
 - **Issue:** The groundedness guard cannot split a parenthesised `-run` alternation and reported it as R2b.
 - **Fix:** Ran `-run 'TestPhase42'`, which reached the same four roots with no skip, and recorded that command.
-- **Commit:** `5676e6e1`
+- **Commit:** `01246dff`
 
 **Total deviations:** 2 auto-fixed, both Rule 3. **Impact:** documentation only; no source, assertion, M007 literal or subject list changed because of them.
 

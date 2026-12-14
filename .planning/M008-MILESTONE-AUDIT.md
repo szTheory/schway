@@ -2,7 +2,7 @@
 milestone: M008
 milestone_name: Composable Byte Scans and File Utilities
 audited: "2026-12-14"
-source_sha: 04fb66a2001618ca8c58844dbb9ef0bfd34f1d43
+source_sha: 4fd5241ccc0dda9e65106d71188ab76cc0d597a0
 codedigest: 453996c771cc4862e1969ee98a7ae699fe79b54b87fd165ac310b9f07acf16e9
 status: gaps_found
 scores:
@@ -23,7 +23,7 @@ nyquist:
   partial_phases: ["42"]
   not_validated_phases: []
 ---
-<!-- phase42-preparation/1 kind=audit source_sha=5401bc3ab11ee96580ba70ca6346d41b3c268dcc codedigest=453996c771cc4862e1969ee98a7ae699fe79b54b87fd165ac310b9f07acf16e9 disposition=EVD-18-pending -->
+<!-- phase42-preparation/1 kind=audit source_sha=0ab9ba5f5d7dc3483a6705e0e4bf15ac92968a44 codedigest=453996c771cc4862e1969ee98a7ae699fe79b54b87fd165ac310b9f07acf16e9 disposition=EVD-18-pending -->
 
 # M008 milestone audit
 
@@ -31,7 +31,7 @@ EVD-18 is the only unsatisfied requirement, and Phase 42 owns it. The milestone
 cannot be archived until it closes. No integration or flow gap blocks the freeze.
 
 Who checked: a `gsd-integration-checker` subagent ran the cross-phase check at
-`b8a107e8`; `gsd-verifier` subagents re-verified Phases 40 and 41 after the
+`9aa23ec5`; `gsd-verifier` subagents re-verified Phases 40 and 41 after the
 fixes below. The orchestrating session wrote this record from their reports. All
 of it is local macOS evidence.
 
@@ -70,11 +70,11 @@ which the surface manifest documents.
 - `format` joined record fields, constructor fields, one-line statements,
   generic field types and a `match` after a statement, producing output that did
   not parse; `evidence` refused multi-field record programs. Fixed in
-  `62458284`, `5e3022ae` and `04fb66a2`.
+  `d771f352`, `7f011891` and `4fd5241c`.
 - `app run --evidence=events` on `wc` always ended incomplete. Fixed in
-  `79fc7f0f` and narrowed in `0c95dd61`.
+  `0007359c` and narrowed in `21d9b506`.
 - The guide claimed native output always reports a flush failure. Corrected in
-  `16758615`.
+  `dfe7b3cb`.
 - Five warnings in the Phase 42 evidence tooling; see `42-REVIEW.md`.
 
 ## Disclosed, not fixed

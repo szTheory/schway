@@ -1,6 +1,6 @@
 # Phase 41 deferred items
 
-## gofmt drift (found in plan 41-05, unchanged since 31b9c58a)
+## gofmt drift (found in plan 41-05, unchanged since 95c300b5)
 
 `gofmt -l internal cmd` (go1.24.0) prints:
 
@@ -20,8 +20,8 @@ Every program below is refused. Only the message is wrong or weak.
 - An entry `if` or `while` anywhere before the last field projection is
   misreported on a later or neighbouring valid line. Between acquire and the last
   projection it is `syntax.expected_linear_result` on a projection line (same
-  output at 31b9c58a). Before acquire it is `syntax.expected_scalar_operand` and
-  `syntax.expected_rbrace` on the acquire line (not compared with 31b9c58a).
+  output at 95c300b5). Before acquire it is `syntax.expected_scalar_operand` and
+  `syntax.expected_rbrace` on the acquire line (not compared with 95c300b5).
 - A write before acquire, or between acquire and view: the advice omits that
   acquire and view must also precede the first write.
 - A Unit `main` with no projection and no write gets the U64 route message.

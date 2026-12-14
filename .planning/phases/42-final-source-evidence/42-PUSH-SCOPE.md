@@ -2,8 +2,8 @@
 
 | Item | Value |
 | --- | --- |
-| Live remote tip of `phase26-validation` | `1058d299827867b21f7ef0edeeda9f47fa7e5e76` |
-| FREEZE_SHA | `5401bc3ab11ee96580ba70ca6346d41b3c268dcc` |
+| Live remote tip of `phase26-validation` | `841a3f2897c72e0d1446379bee902bda001d4b9f` |
+| FREEZE_SHA | `0ab9ba5f5d7dc3483a6705e0e4bf15ac92968a44` |
 | Fast-forward | yes |
 | Commits to publish | 221 |
 | Changed paths across those commits | 335 |

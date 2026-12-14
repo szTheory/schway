@@ -9,7 +9,7 @@ stopped_at: Completed 42-01-PLAN.md
 last_updated: "2026-12-14T21:44:05.768Z"
 last_activity: 2026-12-14
 last_activity_desc: Phase 41 complete, transitioned to Phase 42
-state_head: 5676e6e1e98b7cb77381600de8be3d42cffa6851
+state_head: 01246dffb896c3523ba17c9e575765e430238e2b
 progress:
   total_phases: 4
   completed_phases: 3
@@ -58,7 +58,7 @@ from intent to sound, reproducible evidence without wasting iteration time or
 hiding runtime costs.
 **Current focus:** Phase 41 — Explicit file output and wc
 
-M007 closes EVD-17 with retained39305431405/1 receipts at1058d299/D096. Earlier M006 receipts retain their historical scope; final closeout checks preserve the M007 binding.
+M007 closes EVD-17 with retained39305431405/1 receipts at841a3f28/D096. Earlier M006 receipts retain their historical scope; final closeout checks preserve the M007 binding.
 
 **Checkout location (2026-10-03):** This is the current, canonical `schway`
 checkout, renamed from `schway-public`. The active branch is
@@ -782,7 +782,7 @@ decision history; they no longer describe current status.
 - [Phase 26]: Scalar immutable snapshots copy into fresh places; per-invocation/site occurrence zero is omitted to preserve legacy bytes, and the execution peer rejects forged sequences.
 - [Phase 26]: Keep child outcome, ToolError, capture status, and independent verification separate; capture never self-claims verification. The dated 26-PLANNING-AMENDMENTS.md corrects Plan 05 wording.
 - [Phase 26]: Checked-add terminal evidence requires fixed reason/source/type, final position and empty defect outcome; C size preflight includes the possible terminal record. Peer structural attribution does not prove operand arithmetic.
-- [Phase 26]: Focused/full hosted runs 37118144404/37118315516 pass on Ubuntu/macOS at 46bee44; no local tests/native runs. Independent goal verification passes 5/5, review is clean, and all 12 declared security mitigations are closed.
+- [Phase 26]: Focused/full hosted runs 37118144404/37118315516 pass on Ubuntu/macOS at e9eeddb; no local tests/native runs. Independent goal verification passes 5/5, review is clean, and all 12 declared security mitigations are closed.
 - [Phase 27]: Unit is an explicit scalar return mode recorded in the declared function signature; it is not inferred from write events. — This keeps the legacy U64-returning application behavior independent from explicitly-writing applications.
 - [Phase 27]: Write operations produce no place: write_u64 consumes a typed U64 operand and write_newline consumes no operand. — Separate operation identities let later interpreter/native evidence distinguish output events without granting general formatting or string values.
 - [Phase 27]: Keep application bytes separate from interpreter execution evidence; Unit returns add no line while U64 returns retain the automatic decimal line. — The Phase 27 tracer needs explicit output to share the existing app boundary without changing the execution-document schema, and the legacy sum control pins return-type-selected printing.
@@ -796,10 +796,10 @@ decision history; they no longer describe current status.
 - [Phase 27]: Native output-limit failures stop further app writes, allow normal cleanup and requested evidence serialization, then return exit 65. — Plan 27-08 requires the child failure and evidence verdict to remain independently observable in one run. Immediate exit from the output writer prevented that evidence capture.
 - [Phase 27]: Validate retained application captures under a private returned-application contract that permits a Unit empty result while preserving strict U64 conformance validation. — FizzBuzz has a Unit entry and writes bytes on the application output channel. The previous native capture decoder reused a U64-only non-empty result contract, which incorrectly marked valid Unit evidence incomplete.
 - [Phase 27]: 27-09: receipt gate recomputes expected hashes from its checkout and requires tree=clean; local dirty-tree runs are development receipts only
-- [Phase 27]: 27-10: EVD-12 claimed only from hosted run 38052601527 at fa5a169; earlier failing run at c7bf17c superseded
+- [Phase 27]: 27-10: EVD-12 claimed only from hosted run 38052601527 at a9d6af8; earlier failing run at 525fd12 superseded
 - [Phase 27.1]: Application routes (build, app verify, interpreter application) share admitPublishedApplication; internal lanes stay ungated
 - [Phase 27.1]: 27.1-02: receipt gate hint is stderr-only; guide documents fresh-artifact and pinned re-check uses, pinned command executed by test
-- [Phase 27.2]: 27.2-01: accepted-corpus golden pinned at 9459f37 (92 sources, 83 EmitApplication refusals recorded verbatim); sum_to_n main pinned at 7 blocks/7 edges
+- [Phase 27.2]: 27.2-01: accepted-corpus golden pinned at 91cba8a (92 sources, 83 EmitApplication refusals recorded verbatim); sum_to_n main pinned at 7 blocks/7 edges
 - [Phase 27.2]: 27.2-02: return-block split fires only when no if/while ran; cgen structural scalar clause plus conditional (void)param keep accepted corpus byte-identical
 - [Phase 27.3]: 27.3-01: corpus floor set to observed 93; run-native loop proof split between real-C runner test and RunNativeCommandFile surfacing test (D-27.3-10 amendment)
 - [Phase 27.3]: 27.3-02: capacity contract is exit 69 plus exact stderr line, adjudicated only on wait-status Exited; app verify recovers per-case via failure-path per-input re-run (Run signature unchanged)
@@ -820,7 +820,7 @@ decision history; they no longer describe current status.
 - [Phase 29]: 29-10: ASan lane uses -fno-sanitize-ignorelist; detect_leaks=0 on darwin (LSan unsupported)
 - [Phase 29]: 29-11: all seeds retained dormant; z1s superseded wording after byte-read syntax settled
 - [Phase 29]: Spike 008 VALIDATED: byte view cap kept at 65,536 (hosted run 38186068052, both hosts, plain and -race)
-- [Phase 30]: 30-00 gate verdict PROCEED: flags a-f passed with armed controls; golden pinned at 4ea05fd with 160 entries
+- [Phase 30]: 30-00 gate verdict PROCEED: flags a-f passed with armed controls; golden pinned at 3d8643d with 160 entries
 - [Phase 30]: 30-01: stray tokens in an import item list are refused with syntax.expected_import_name (no new code); late imports stay in Program.Imports for recovery; duplicate-import delete repair is subset-only against the first declaration.
 - [Phase 30]: 30-02: Unit is the dotted module name on Diagnostic/Cause/Repair (omitempty); spans stay file-local; repair driver declines cross-unit repairs
 - [Phase 30]: 30-03: resolver read() validates D-18 grammar then calls readSegments; any listing over 65,536 entries is module.directory_limit
@@ -854,7 +854,7 @@ decision history; they no longer describe current status.
 - [Phase 32.1]: 32.1-06: retired-test citation reconciled per citing doc+line; codedigest.sh cwd-independent (scripts/ edits move digest at 32.1-09 freeze)
 - [Phase 32.1]: 32.1-07: module-aware route set lives in check.ModuleAwareRoutes(); explain/query report refusal as pass (exit 0)
 - [Phase 32.1]: 32.1-08: Phase 29 WR-01 skipped (FFI trust class), WR-04/IN-02/IN-03 deferred; Phase 32 findings all fixed
-- [Phase 32.1]: Phase 32.1 code frozen at 0aac0a7b (codedigest b9253457705a224a0580d74896e8e5bd3821446a1d467626b7d611ca0d1c4b5c)
+- [Phase 32.1]: Phase 32.1 code frozen at aaad59fe (codedigest b9253457705a224a0580d74896e8e5bd3821446a1d467626b7d611ca0d1c4b5c)
 - [Phase 33]: Keep the archived receipt prose byte-for-byte and append dated amendments while changing only the two checked marker lines.
 - [Phase 33]: Read the capture through the opened handle with LimitReader(limit+1), avoiding a path-based Stat race.
 - [Phase 33]: Copy the accepted coverage-kind enum into the Go test without adding a dependency.
@@ -934,7 +934,7 @@ decision history; they no longer describe current status.
 - [Phase 36]: Native ByteView caller composition changes only checked scalar-call applicability and borrowed-view caller admission; the scalar call signature remains U64/Bool.
 - [Phase 36]: Publish only exact arity-one U64/Bool scalar calls and preserve all unrelated refusal boundaries.
 - [Phase 36]: Supersede only exact obsolete no-call witness and branch claims; keep owner/path proof on complete session routes.
-- [Phase 36]: Bind final owner evidence to source HEAD d117ca4058fbf6a727cb5aa634768cf6194bac34; later commits changed planning documents only.
+- [Phase 36]: Bind final owner evidence to source HEAD a9cbc1961f42f6ad59b328b1ae017e96c9742e8f; later commits changed planning documents only.
 - [Phase 36]: Keep CALL-01 and CALL-02 pending until the orchestrator-owned Phase 36 verification and audit gates pass.
 - [Phase 37]: Use reflected ISO-HDLC CRC-32 with polynomial 0xEDB88320, all-ones seed/final XOR, and one private crc_byte call per byte.
 - [Phase 37]: Keep the existing FileBytes ABI and copy its local adapter triple byte-for-byte for the second consumer.
@@ -1076,7 +1076,7 @@ remains (verifier 4/4, UAT 6/6 automated, threats 36/36 closed). Open carries:
 - the formatter merges a trailing result line into the preceding `var`
   assignment (`r = r + a` / `r` → `r = r + ar`); a major todo, and the
   phase30 Adler-32 sources are committed unformatted because of it;
-- hosted CI run 38283564836 passed at b6f45bb8 (ubuntu and macOS checks and
+- hosted CI run 38283564836 passed at 709b9d2e (ubuntu and macOS checks and
   evidence aggregate; final M006 receipts remain EVD-15, Phase 32);
 - review findings IN-01 and IN-02 are deferred;
 - `debug-map` already panicked on 5 sources before this phase; those panics
@@ -1183,7 +1183,7 @@ still has. Grade requirements against the tree, not the wiring diagram.
 - The Phase 16 gate's earlier full-suite and Phase 18 pathoracle findings were
   resolved by later M003 work. Treat those old blocker notes as historical; the
   M003 phase artifacts and audit are the current record.
-- Resolved 2026-10-10: 27.1 hosted run 38066884218 at e6ec151 failed on session meta-tests; fixed in 7936dac and run 38068888687 at 7936dac passed on both hosts (27.1-HOST-EVIDENCE.md).
+- Resolved 2026-10-10: 27.1 hosted run 38066884218 at 579acf3 failed on session meta-tests; fixed in ef50090 and run 38068888687 at ef50090 passed on both hosts (27.1-HOST-EVIDENCE.md).
 - TestVerificationGroundednessThreeClassesAreEmpty still reports stale Phase 34 research/frontier ownership at 34-RESEARCH.md lines 265, 270, 271, and 272; parent follow-up owns reconciliation and rerun.
 
 ### Roadmap Evolution
@@ -1223,7 +1223,7 @@ still has. Grade requirements against the tree, not the wiring diagram.
 - Phase 27.1 inserted after Phase 27: Address tech debt: build-route origin validation and receipt-gate docs (URGENT)
 - Phase 27.2 inserted after Phase 27.1: Address tech debt: straight-line scalar let admission (R1) (URGENT)
 - Phase 27.3 inserted after Phase 27: Address tech debt: app verify capacity abort and guide clean-tree outputs (W1, W4) (URGENT)
-- Phase 32.1 inserted after Phase 32: Address tech debt: CLI exit classes and module-aware routes (from M006 audit, 558cbbae) (URGENT)
+- Phase 32.1 inserted after Phase 32: Address tech debt: CLI exit classes and module-aware routes (from M006 audit, 4a345940) (URGENT)
 - M007 roadmap (2026-10-13): Phases 33–38 from research/M007/SUMMARY.md order; EVD-17 split into its own post-audit Phase 38.
 - Phase 36 changed: Phase 36 discussion clarifies CALL-01/02 through 36-CONTEXT D-18 and dated REQUIREMENTS amendment: U64/Bool callee overflow/remainder, existing ByteView-callee bounds regression, peer-specific source/IR/value/causal evidence. Original roadmap wording preserved.
 - Phase 37.1 inserted after Phase 37: Close gap: legacy terminal outcomes; owns M007 audit CR-03/04/06 closure before Phase 38; plan 37.1, then audit again (URGENT)
@@ -1255,15 +1255,15 @@ still has. Grade requirements against the tree, not the wiring diagram.
 | 260928-sof | Record the empty public GitHub repository github.com/szTheory/schway and the no-PII, no-source-push boundary | 2026-09-28 | — | passed | [260928-sof-record-the-empty-public-github-repositor](./quick/260928-sof-record-the-empty-public-github-repositor/) |
 | 261001-ikw | Archive the original checkout and restore the current source to the canonical schway folder | 2026-10-01 | — | passed | [261001-ikw-archive-the-original-checkout-and-restor](./quick/261001-ikw-archive-the-original-checkout-and-restor/) |
 | 261001-wmx | Close Phase 25 security audit findings and repair integration regressions | 2026-10-02 | 95ce75b | passed | [261001-wmx-close-phase-25-security-audit-findings-a](./quick/261001-wmx-close-phase-25-security-audit-findings-a/) |
-| 261002-8ry | Pin the two measured Phase 25 groundedness R2b validation commands and assign their existing P25 owners; preserve classifier behavior and verify the frontier and ownership gates. | 2026-10-02 | abe9124 | Verified | ./quick/261002-8ry-pin-the-two-measured-phase-25-groundne/ |
-| 261002-4wy | Regenerate the validation corpus run record and manifest from the current consumer-derived pair list after Phase 25 validation became eligible; preserve the fail-closed test gate and verify the isolated test plus full Go suite. | 2026-10-02 | 76f1b2e | Verified | ./quick/261002-4wy-regenerate-the-validation-corpus-run-rec/ |
-| 261002-ahx | Record shift-left verification defaults and automate Phase 25 evidence-index link verification. | 2026-10-02 | 123f8a6 | Verified | [261002-ahx-record-shift-left-verification-as-the-de](./quick/261002-ahx-record-shift-left-verification-as-the-de/) |
-| 261002-awt | Link Phase 24 physical-cleanup observer and hosted receipt in README, and pin them in the focused evidence contract. | 2026-10-02 | 48a1fbb | Verified | [261002-awt-link-the-phase-24-native-physical-cleanu](./quick/261002-awt-link-the-phase-24-native-physical-cleanu/) |
-| 261002-cqo | Record merged M004 closeout and live verifier handoff without replaying UAT. | 2026-10-02 | 704199c | complete | [261002-cqo-record-the-merged-m004-closeout-and-repl](./quick/261002-cqo-record-the-merged-m004-closeout-and-repl/) |
-| 261002-fab | Repair Phase 25 threat-ID collisions and finalize M004 handoff | 2026-10-02 | 7a8ed47 | Verified | [261002-fab-repair-duplicate-phase-25-security-threa](./quick/261002-fab-repair-duplicate-phase-25-security-threa/) |
-| 261002-gz6 | Repair Phase 25 verification commands flagged by groundedness audit | 2026-10-02 | 88f39a8 | passed | [261002-gz6-repair-phase-25-verification-commands-fl](./quick/261002-gz6-repair-phase-25-verification-commands-fl/) |
-| 261008-lfw | Critically assess Dashbit AI-era ideas and plant three dormant planning seeds | 2026-10-08 | 13c03ad | passed | [261008-lfw-critically-assess-dashbit-ai-era-languag](./quick/261008-lfw-critically-assess-dashbit-ai-era-languag/) |
-| 261013-hht | Switch OpenGSD to Codex with 6.1 Sol top tier and audit project model settings | 2026-10-13 | e232484a | passed | [261013-hht-switch-opengsd-runtime-from-claude-to-co](./quick/261013-hht-switch-opengsd-runtime-from-claude-to-co/) |
+| 261002-8ry | Pin the two measured Phase 25 groundedness R2b validation commands and assign their existing P25 owners; preserve classifier behavior and verify the frontier and ownership gates. | 2026-10-02 | de039e0 | Verified | ./quick/261002-8ry-pin-the-two-measured-phase-25-groundne/ |
+| 261002-4wy | Regenerate the validation corpus run record and manifest from the current consumer-derived pair list after Phase 25 validation became eligible; preserve the fail-closed test gate and verify the isolated test plus full Go suite. | 2026-10-02 | f4962f8 | Verified | ./quick/261002-4wy-regenerate-the-validation-corpus-run-rec/ |
+| 261002-ahx | Record shift-left verification defaults and automate Phase 25 evidence-index link verification. | 2026-10-02 | fe1bc92 | Verified | [261002-ahx-record-shift-left-verification-as-the-de](./quick/261002-ahx-record-shift-left-verification-as-the-de/) |
+| 261002-awt | Link Phase 24 physical-cleanup observer and hosted receipt in README, and pin them in the focused evidence contract. | 2026-10-02 | a01ae6f | Verified | [261002-awt-link-the-phase-24-native-physical-cleanu](./quick/261002-awt-link-the-phase-24-native-physical-cleanu/) |
+| 261002-cqo | Record merged M004 closeout and live verifier handoff without replaying UAT. | 2026-10-02 | dc5688c | complete | [261002-cqo-record-the-merged-m004-closeout-and-repl](./quick/261002-cqo-record-the-merged-m004-closeout-and-repl/) |
+| 261002-fab | Repair Phase 25 threat-ID collisions and finalize M004 handoff | 2026-10-02 | ca2bf77 | Verified | [261002-fab-repair-duplicate-phase-25-security-threa](./quick/261002-fab-repair-duplicate-phase-25-security-threa/) |
+| 261002-gz6 | Repair Phase 25 verification commands flagged by groundedness audit | 2026-10-02 | 362bed7 | passed | [261002-gz6-repair-phase-25-verification-commands-fl](./quick/261002-gz6-repair-phase-25-verification-commands-fl/) |
+| 261008-lfw | Critically assess Dashbit AI-era ideas and plant three dormant planning seeds | 2026-10-08 | a3df51b | passed | [261008-lfw-critically-assess-dashbit-ai-era-languag](./quick/261008-lfw-critically-assess-dashbit-ai-era-languag/) |
+| 261013-hht | Switch OpenGSD to Codex with 6.1 Sol top tier and audit project model settings | 2026-10-13 | 23d1cff6 | passed | [261013-hht-switch-opengsd-runtime-from-claude-to-co](./quick/261013-hht-switch-opengsd-runtime-from-claude-to-co/) |
 
 ## Deferred Items
 
@@ -1295,7 +1295,7 @@ still has. Grade requirements against the tree, not the wiring diagram.
 Last session: 2026-12-14T21:43:53.023Z
 Stopped at: Completed 42-01-PLAN.md
 Resume file: none
-Next action: plan 42-02 Task 1 is done (frozen at 5401bc3a; see 42-FREEZE.json and 42-PUSH-SCOPE.md). Do not freeze again. Task 2 waits for the developer to push that SHA and dispatch CI; then run Task 3. Do not change .planning/config.json before then.
+Next action: history was rewritten on 2026-12-14 to remove a local home-directory path, which voided the first M008 freeze. Re-rehearse, re-freeze, then the developer force-pushes and dispatches CI. See HISTORY-REWRITE-2026-12-14.md. Do not change .planning/config.json before the hosted run is bound.
 
 Routing resolution — 2026-10-10 (historical; superseded by the M006 line above): the Phase 27 routing notes below describe M005 and are complete.
 Routing resolution — 2026-10-03 (current): Phase 27 has eight of ten plans
@@ -1323,8 +1323,8 @@ README cold-read and focused link checks are recorded separately from CI. The
 older 2026-10-01 routing note below is historical and superseded by this
 receipt; its local-only limitations were accurate at that earlier time.
 PR #1 (`https://github.com/szTheory/schway/pull/1`) is merged by squash commit
-`a816279d5a5075b2a12592a9973864f5676d3aec`. Final PR head
-`692f791051ba671c49c68fdd2073229feb51b090` was tested by hosted run
+`5dda7be06067ee19d57dc7efbde9ce9d03cf661b`. Final PR head
+`68b820ba0f1e92dbadf89f386e548dfcdd09730e` was tested by hosted run
 `37005701631` (`https://github.com/szTheory/schway/actions/runs/37005701631`),
 whose overall conclusion and `checks` plus `current evidence aggregate` jobs
 are successful on Ubuntu and macOS. Keep the final PR head, CI receipt, and
@@ -1484,7 +1484,7 @@ All five plans and four roadmap truths are complete; canonical `verification.sta
 
 The next command is `$gsd-discuss-phase 34`: `init.progress` identifies Phase 34 as not started with no directory, plans or context. STATE's generic Ready to plan position is not evidence that discussion exists. The living documents and `33-TRANSITION-CHECK.md` record the next three capabilities and dormant seed dispositions.
 
-Completion returned two summary-file warnings: the path scanner treated `sh -n scripts/check-freeze.sh scripts/check-receipts.sh scripts/codedigest.sh`, `git show 9f8f878f:scripts/verify-phase32.sh` (33-03), and `sh -n scripts/verify-phase32.sh` (33-04) as file names. These are recorded commands, not missing artifacts; all four current scripts exist, shell syntax passes, and the archived producer was inspected during execution. No real artifact gap or human verification remains.
+Completion returned two summary-file warnings: the path scanner treated `sh -n scripts/check-freeze.sh scripts/check-receipts.sh scripts/codedigest.sh`, `git show f78802b1:scripts/verify-phase32.sh` (33-03), and `sh -n scripts/verify-phase32.sh` (33-04) as file names. These are recorded commands, not missing artifacts; all four current scripts exist, shell syntax passes, and the archived producer was inspected during execution. No real artifact gap or human verification remains.
 
 ### Phase 34 completion handoff — 2026-10-13
 
@@ -1814,13 +1814,13 @@ Resume file: None
 
 ## Current corrective-freeze checkpoint — 2026-10-19
 
-Actual sourcebb42d9f8/digest860e92d4…f428b corrects the unused interp-test import and797-event M007inventory, including actual source NUL comparison; production/gate/workflow unchanged. Independent review/security/integration clear the correction;24freshbounded captures/198names/958events,46finite validator controls and currentledgergate pass. Fresh audit18/19leaves onlyEVD17. Allseven canonical verifications pass beforeactualFbinding; final37.2metadata refresh follows audit-marker/ledger-byte change. Actualfreeze93f80a43e57ce505209f5805d822ce40bdaad018/preflightpass, oldremotetipcdd959fd,10newcommits/42paths, threefalseinputs. No replacementremoteapproval exists; waitforthatconcretecheckpoint. The priorhostrun failedvet/aggregate, full/racedidnotexecute, no retry. No Plan03ingest orEVD17completion. Protectedconfig/lock/cache/private siblingpreserved.
+Actual sourcebb42d9f8/digest860e92d4…f428b corrects the unused interp-test import and797-event M007inventory, including actual source NUL comparison; production/gate/workflow unchanged. Independent review/security/integration clear the correction;24freshbounded captures/198names/958events,46finite validator controls and currentledgergate pass. Fresh audit18/19leaves onlyEVD17. Allseven canonical verifications pass beforeactualFbinding; final37.2metadata refresh follows audit-marker/ledger-byte change. Actualfreeze93f80a43e57ce505209f5805d822ce40bdaad018/preflightpass, oldremotetipa8cba458,10newcommits/42paths, threefalseinputs. No replacementremoteapproval exists; waitforthatconcretecheckpoint. The priorhostrun failedvet/aggregate, full/racedidnotexecute, no retry. No Plan03ingest orEVD17completion. Protectedconfig/lock/cache/private siblingpreserved.
 
 ## Phase38 completion transition — 2026-10-19
 
 Actual user yes resolves the sole claim-scope judgment in38-UAT.md. Canonical verify-work UAT predicate and verification status pass; phase.complete38 executed once with3/3plans and0warnings. Livingroadmap/maturity, seedtriggers and localDashbit appraisal were reread. Retain z1g dormant atQueryCommandFile/search forCRChelperreview withoutmeasuredgap; trz dormant atreadApplicationCapture/replay becausecurrentevidence explainsfailures; z1s dormant atsyntax.Format/checkedsource withoutcontestedform. Three complete capability/owner/priority rows remain in38-TRANSITION: CRC/checksum receipts satisfied (nextaudit), then proposedwc/longest_line, then boundedkey=value. No requirement/experiment/dependency/backend promoted. Graduation scan found no LEARNINGS files (belowfive-item guard), so no promotion candidate. Auto-chain is alreadyfalse and protectedconfig is unchanged; stop at milestone boundary without archive.
 
-Fresh completion documentation evidence: the exact16registry/reconciliation/groundedness/summary-coverage roots passed144run/pass names/2135events in3348ms,0fail/skip/stderr, at unchangedcode1058d299/D096 and planningHEAD7757a5fd. Raw825347bytes/SHA256bbcba6175f09389b40b67622f91ea5a59777b7d9ca963728f7d0a286c799a174. This newly executed finite check follows the actual human resolution and completion-document writes. Final source/retained-byte gate is repeated against the actual last committedHEAD; no anticipated finalSHA is recorded here.
+Fresh completion documentation evidence: the exact16registry/reconciliation/groundedness/summary-coverage roots passed144run/pass names/2135events in3348ms,0fail/skip/stderr, at unchangedcode1058d299/D096 and planningHEAD8b24b5b1. Raw825347bytes/SHA256bbcba6175f09389b40b67622f91ea5a59777b7d9ca963728f7d0a286c799a174. This newly executed finite check follows the actual human resolution and completion-document writes. Final source/retained-byte gate is repeated against the actual last committedHEAD; no anticipated finalSHA is recorded here.
 
 ## Historical Operator Next Steps — Phase39 completion
 

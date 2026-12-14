@@ -1,6 +1,6 @@
 # Phase 42: Final-source evidence - Research
 
-**Researched:** 2026-12-14, at HEAD `8f0d4262`
+**Researched:** 2026-12-14, at HEAD `277f6d15`
 **Domain:** Repository evidence tooling (POSIX shell, embedded Python, Go tests, GitHub Actions)
 **Confidence:** HIGH for the tooling and the local rehearsals; MEDIUM for hosted outcome (full and race suites were not run)
 
@@ -133,7 +133,7 @@ A dispatch with the three inputs false runs `checks` (ubuntu, macos: vet, build,
 | Session meta-tests (inventory, groundedness, reconciliation, lifecycle, census, CI text, code digest, suppression) | pass | pass |
 | Drift-prone name filter (Corpus, Prechange, Compat, Conformance, FixtureLedger; `cmd/schway` guide and audit) | pass | not run |
 
-Container notes: the first Linux run lacked `node` and `/usr/bin/time`; both are needed (Phase 41 validator, Phase 25 gate) and both passed once installed. The Phase 6 failure on this Mac also happens with a binary built from the M007 freeze `1058d299`, which passed hosted. Its expected output assumes an unratified QLT-02 machine; this Mac appears to be ratified (inferred from the script's expected diagnostics). It is not a current-source regression.
+Container notes: the first Linux run lacked `node` and `/usr/bin/time`; both are needed (Phase 41 validator, Phase 25 gate) and both passed once installed. The Phase 6 failure on this Mac also happens with a binary built from the M007 freeze `841a3f28`, which passed hosted. Its expected output assumes an unratified QLT-02 machine; this Mac appears to be ratified (inferred from the script's expected diagnostics). It is not a current-source regression.
 
 ### Not verified
 - The full suite and race suite (excluded by instruction). Unfiltered older tests could still fail.
@@ -175,7 +175,7 @@ git ls-remote origin refs/heads/phase26-validation
 gh workflow run ci.yml --repo szTheory/schway --ref phase26-validation -f record_validation_corpus=false -f phase26_focused=false -f spike008_strict=false
 ```
 
-Pushing by SHA keeps later planning commits local, so the dispatched head equals the freeze SHA. The remote tip is `1058d299` and is an ancestor of HEAD, so the push is a fast-forward of 193 commits plus Phase 42's.
+Pushing by SHA keeps later planning commits local, so the dispatched head equals the freeze SHA. The remote tip is `841a3f28` and is an ancestor of HEAD, so the push is a fast-forward of 193 commits plus Phase 42's.
 
 **Push-scope note for step 6.** The push range adds 26 lines containing a local home-directory path (for example in Phase 40/41 red-evidence JSON). Tracked files already on the remote contain such paths too, so this is not new in kind, but the developer should decide before publishing. No new author or committer email appears in the range.
 

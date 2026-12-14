@@ -41,7 +41,7 @@ status: issues_found
 
 **Reviewed:** 2026-12-14T21:56:10Z
 **Depth:** deep
-**Range:** `2f542c0f..b8a107e8`, excluding `.planning`
+**Range:** `ee187fd2..9aa23ec5`, excluding `.planning`
 **Files Reviewed:** 24
 **Status:** issues_found
 
@@ -61,7 +61,7 @@ manifest with no M008 subjects, so completeness rests entirely on one Go test.
 Several of that test's checks, and most of the CI wiring control, can be removed
 or bypassed with the tests still green.
 
-Verification performed, all in a scratch clone at `b8a107e8`:
+Verification performed, all in a scratch clone at `9aa23ec5`:
 
 - `go test ./internal/compiler/session -run 'TestPhase42|TestPhase38'`: pass.
 - `dash scripts/verify-phase32.sh --milestone M008` on macOS: pass, 148 cases,
@@ -235,14 +235,14 @@ _Depth: deep_
 
 | Finding | Disposition |
 |---------|-------------|
-| WR-01 | Fixed in `2508d8dc` |
-| WR-02 | Fixed in `50d7b65c` |
-| WR-03 | Fixed in `2226708d` |
-| WR-04 | Fixed in `2618e302` |
-| WR-05 | Fixed in `9b3fffcf` |
-| IN-01 | Fixed in `e468bf57` |
+| WR-01 | Fixed in `85e2d419` |
+| WR-02 | Fixed in `2c9979e2` |
+| WR-03 | Fixed in `2cc27c07` |
+| WR-04 | Fixed in `8f91c4f2` |
+| WR-05 | Fixed in `d7b715af` |
+| IN-01 | Fixed in `9380ce1b` |
 | IN-02 | Open: changing it would change M007 refusal output |
-| IN-03 | Documented in `74548fa8` |
+| IN-03 | Documented in `ce5e2a88` |
 | IN-04 | Open: needs observed hosted durations |
 
 The fixes were checked by the agent that wrote them, with mutation proofs on
