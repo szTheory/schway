@@ -15,12 +15,17 @@ This section records a **local rehearsal, not hosted evidence**. No workflow was
 dispatched or rerun and nothing was pushed. EVD-18 stays unchecked: it needs the
 accepted hosted macOS and Ubuntu attempt that plan 42-02 owns.
 
+This rehearsal replaces the one at commit `4201faa6`, which went out of date when
+the formatter, native capture validation, guide wording and the Phase 42 binder
+and inventory checks changed.
+
 Both host families ran from one clean clone at commit
-`4201faa6fc6a646f053963162657ce69a474c01a`, codedigest
-`f11dcbef710bddcd701ff560aef801fe618669f7b8d6993997a219b1aecf3a8d`,
-tree clean. Linux ran in a throwaway `ubuntu:24.04` container as a non-root user
-with networking disabled. Raw logs stay in temporary storage and are not
-committed.
+`04fb66a2001618ca8c58844dbb9ef0bfd34f1d43`, codedigest
+`453996c771cc4862e1969ee98a7ae699fe79b54b87fd165ac310b9f07acf16e9`,
+tree clean. A later commit, `66bb99d3`, changes only two verification records;
+the codedigest computed at it is the same. Linux ran in a throwaway
+`ubuntu:24.04` container as a non-root user with networking disabled. Raw logs
+stay in temporary storage and are not committed.
 
 ### Toolchains
 
@@ -35,34 +40,35 @@ Each block is the final line of the unchanged driver on that host.
 
 ```text
 M006 macOS
-phase32 host result host=macOS codedigest=f11dcbef710bddcd701ff560aef801fe618669f7b8d6993997a219b1aecf3a8d tree=clean cases=39 controls=4 programs=checksum,adler_low,adler32_cli,adler32_fixture,byte_index_oob,sum_to_n,fizzbuzz status=pass
+phase32 host result host=macOS codedigest=453996c771cc4862e1969ee98a7ae699fe79b54b87fd165ac310b9f07acf16e9 tree=clean cases=39 controls=4 programs=checksum,adler_low,adler32_cli,adler32_fixture,byte_index_oob,sum_to_n,fizzbuzz status=pass
 M006 Linux
-phase32 host result host=Linux codedigest=f11dcbef710bddcd701ff560aef801fe618669f7b8d6993997a219b1aecf3a8d tree=clean cases=39 controls=4 programs=checksum,adler_low,adler32_cli,adler32_fixture,byte_index_oob,sum_to_n,fizzbuzz status=pass
+phase32 host result host=Linux codedigest=453996c771cc4862e1969ee98a7ae699fe79b54b87fd165ac310b9f07acf16e9 tree=clean cases=39 controls=4 programs=checksum,adler_low,adler32_cli,adler32_fixture,byte_index_oob,sum_to_n,fizzbuzz status=pass
 M007 macOS
-phase38 host result host=macOS codedigest=f11dcbef710bddcd701ff560aef801fe618669f7b8d6993997a219b1aecf3a8d tree=clean cases=106 controls=17 programs=checksum,adler_low,adler32_cli,adler32_fixture,byte_index_oob,sum_to_n,fizzbuzz,crc32,crc_low,helper_crc_step,helper_importer,helper_inline status=pass
+phase38 host result host=macOS codedigest=453996c771cc4862e1969ee98a7ae699fe79b54b87fd165ac310b9f07acf16e9 tree=clean cases=106 controls=17 programs=checksum,adler_low,adler32_cli,adler32_fixture,byte_index_oob,sum_to_n,fizzbuzz,crc32,crc_low,helper_crc_step,helper_importer,helper_inline status=pass
 M007 Linux
-phase38 host result host=Linux codedigest=f11dcbef710bddcd701ff560aef801fe618669f7b8d6993997a219b1aecf3a8d tree=clean cases=106 controls=17 programs=checksum,adler_low,adler32_cli,adler32_fixture,byte_index_oob,sum_to_n,fizzbuzz,crc32,crc_low,helper_crc_step,helper_importer,helper_inline status=pass
+phase38 host result host=Linux codedigest=453996c771cc4862e1969ee98a7ae699fe79b54b87fd165ac310b9f07acf16e9 tree=clean cases=106 controls=17 programs=checksum,adler_low,adler32_cli,adler32_fixture,byte_index_oob,sum_to_n,fizzbuzz,crc32,crc_low,helper_crc_step,helper_importer,helper_inline status=pass
 M008 macOS
-phase42 host result host=macOS codedigest=f11dcbef710bddcd701ff560aef801fe618669f7b8d6993997a219b1aecf3a8d tree=clean cases=148 controls=30 programs=checksum,adler_low,adler32_cli,adler32_fixture,byte_index_oob,sum_to_n,fizzbuzz,crc32,crc_low,helper_crc_step,helper_importer,helper_inline,longest_line,wc status=pass
+phase42 host result host=macOS codedigest=453996c771cc4862e1969ee98a7ae699fe79b54b87fd165ac310b9f07acf16e9 tree=clean cases=148 controls=30 programs=checksum,adler_low,adler32_cli,adler32_fixture,byte_index_oob,sum_to_n,fizzbuzz,crc32,crc_low,helper_crc_step,helper_importer,helper_inline,longest_line,wc status=pass
 M008 Linux
-phase42 host result host=Linux codedigest=f11dcbef710bddcd701ff560aef801fe618669f7b8d6993997a219b1aecf3a8d tree=clean cases=148 controls=30 programs=checksum,adler_low,adler32_cli,adler32_fixture,byte_index_oob,sum_to_n,fizzbuzz,crc32,crc_low,helper_crc_step,helper_importer,helper_inline,longest_line,wc status=pass
+phase42 host result host=Linux codedigest=453996c771cc4862e1969ee98a7ae699fe79b54b87fd165ac310b9f07acf16e9 tree=clean cases=148 controls=30 programs=checksum,adler_low,adler32_cli,adler32_fixture,byte_index_oob,sum_to_n,fizzbuzz,crc32,crc_low,helper_crc_step,helper_importer,helper_inline,longest_line,wc status=pass
 ```
 
 | Run | macOS log bytes | macOS seconds | Linux log bytes | Linux seconds |
 | --- | --- | --- | --- | --- |
-| M006 | 5367 | 15 | 5360 | 15 |
-| M007 | 1500766 | 85 | 1487123 | 66 |
-| M008 | 2980086 | 156 | 2953769 | 115 |
+| M006 | 5367 | 13 | 5360 | 15 |
+| M007 | 1500652 | 74 | 1487103 | 63 |
+| M008 | 3004482 | 151 | 2978257 | 110 |
 
-Times are single measurements on one machine, not latency claims. Every M008 log
-is below the 16 MiB limit.
+All six driver runs exited 0. Times are single measurements on one machine, not
+latency claims. Every M008 log is below the 16 MiB limit. The M008 manifest at
+this commit declares 148 cases, 30 controls and 1529 event rows.
 
 ### Two-host gate
 
 ```text
-phase32 receipt gate: status=pass hosts=macOS,Linux codedigest=f11dcbef710bddcd701ff560aef801fe618669f7b8d6993997a219b1aecf3a8d programs=checksum,adler_low,adler32_cli,adler32_fixture,byte_index_oob,sum_to_n,fizzbuzz cases=39 digest_source=computed
-phase38 receipt gate: status=pass hosts=macOS,Linux codedigest=f11dcbef710bddcd701ff560aef801fe618669f7b8d6993997a219b1aecf3a8d programs=checksum,adler_low,adler32_cli,adler32_fixture,byte_index_oob,sum_to_n,fizzbuzz,crc32,crc_low,helper_crc_step,helper_importer,helper_inline cases=106 digest_source=computed
-phase42 receipt gate: status=pass hosts=macOS,Linux codedigest=f11dcbef710bddcd701ff560aef801fe618669f7b8d6993997a219b1aecf3a8d programs=checksum,adler_low,adler32_cli,adler32_fixture,byte_index_oob,sum_to_n,fizzbuzz,crc32,crc_low,helper_crc_step,helper_importer,helper_inline,longest_line,wc cases=148 digest_source=computed
+phase32 receipt gate: status=pass hosts=macOS,Linux codedigest=453996c771cc4862e1969ee98a7ae699fe79b54b87fd165ac310b9f07acf16e9 programs=checksum,adler_low,adler32_cli,adler32_fixture,byte_index_oob,sum_to_n,fizzbuzz cases=39 digest_source=computed
+phase38 receipt gate: status=pass hosts=macOS,Linux codedigest=453996c771cc4862e1969ee98a7ae699fe79b54b87fd165ac310b9f07acf16e9 programs=checksum,adler_low,adler32_cli,adler32_fixture,byte_index_oob,sum_to_n,fizzbuzz,crc32,crc_low,helper_crc_step,helper_importer,helper_inline cases=106 digest_source=computed
+phase42 receipt gate: status=pass hosts=macOS,Linux codedigest=453996c771cc4862e1969ee98a7ae699fe79b54b87fd165ac310b9f07acf16e9 programs=checksum,adler_low,adler32_cli,adler32_fixture,byte_index_oob,sum_to_n,fizzbuzz,crc32,crc_low,helper_crc_step,helper_importer,helper_inline,longest_line,wc cases=148 digest_source=computed
 ```
 
 ### Binder
