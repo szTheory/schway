@@ -189,7 +189,7 @@ func phase41UnitDiagnosticCases() []phase41UnitDiagnosticSpec {
 		},
 		{
 			name: "unknown-projection", code: "check.file_bytes_owner_product_projection",
-			message:   "each declared U64 product field must be projected once",
+			message:   phase41NeighborProjectionOnlyMessage,
 			entryEdit: "unknown-projection", spanFile: "main.schway",
 			spanText: "missing", markerLine: "  let value = stats.missing",
 			markerToken: "missing", correctionNote: "project `stats.amount`",
@@ -234,7 +234,7 @@ func phase41UnitDiagnosticCases() []phase41UnitDiagnosticSpec {
 		},
 		{
 			name: "extra-call", code: "check.file_bytes_owner_product_projection",
-			message:   "each declared U64 product field must be projected once",
+			message:   phase41NeighborProjectionOnlyMessage,
 			entryEdit: "extra-call", entryHelper: `fn tweak(value: U64) -> U64 {
   value
 }
@@ -434,6 +434,14 @@ const (
 
 	phase41NeighborRecordImportMessage = "file route consumer must return an imported record: " +
 		"move the record to a library module and import it"
+	phase41NeighborMissingProjectionMessage = "the Unit file route needs a projected U64 field: " +
+		"add `let n = result.field` after the consumer call, before writing"
+	phase41NeighborProjectionOnlyMessage = "for now only projections of declared U64 fields, each at most once, " +
+		"may follow the file route consumer call"
+	phase41NeighborNoOtherCallMessage = "for now the Unit file route admits only acquire, view, " +
+		"one consumer call, its projections, then writes"
+	phase41NeighborAfterWriteMessage = "for now only writes may follow the first write: " +
+		"move bindings above it and remove any result value"
 )
 
 // phase41NeighborVariant applies ordered old/new replacements to the admitted
@@ -526,5 +534,96 @@ func TestPhase41UnitRouteNeighborDiagnostics(t *testing.T) {
 			phase41NeighborImportBlock, "",
 			"fn main(", "fn scan(bytes: ByteView) -> U64 {\n  let amount = byte_len(bytes)\n  amount\n}\n\nfn main(",
 			"  let value = stats.amount\n  value", "  stats"), library)
+	})
+
+	const projection = "  let value = stats.amount\n"
+	const firstWrite = "  write_u64(value)\n"
+	tweak := "fn tweak(value: U64) -> U64 {\n  value\n}\n\nfn main("
+	for _, spec := range []struct {
+		name, code, message, markerLine, markerToken string
+		replacements, correction                     []string
+	}{
+		{
+			name: "write-without-projection", code: "check.file_bytes_owner_product_projection",
+			message:    phase41NeighborMissingProjectionMessage,
+			markerLine: "  write_newline()", markerToken: "write_newline()",
+			replacements: []string{projection + firstWrite, ""},
+			correction:   []string{firstWrite, ""},
+		},
+		{
+			name: "write-without-consumer-call", code: "check.file_bytes_owner_product_projection",
+			message:    phase41NeighborMissingProjectionMessage,
+			markerLine: "  write_newline()", markerToken: "write_newline()",
+			replacements: []string{consumerCall + "\n" + projection + firstWrite, ""},
+		},
+		{
+			name: "extra-call-after-projection", code: "check.file_bytes_owner_product_projection",
+			message:    phase41NeighborProjectionOnlyMessage,
+			markerLine: "  let adjusted = tweak(value)", markerToken: "tweak",
+			replacements: []string{"fn main(", tweak,
+				firstWrite, "  let adjusted = tweak(value)\n  write_u64(adjusted)\n"},
+		},
+		{
+			name: "value-tail", code: "syntax.expected_rbrace", message: phase41NeighborAfterWriteMessage,
+			markerLine: "  value", markerToken: "value",
+			replacements: []string{"  write_newline()", "  write_newline()\n  value"},
+		},
+		{
+			name: "owner-result", code: "syntax.expected_rbrace", message: phase41NeighborAfterWriteMessage,
+			markerLine: "  owner", markerToken: "owner",
+			replacements: []string{"  write_newline()", "  write_newline()\n  owner"},
+		},
+		{
+			name: "owner-live-output", code: "syntax.expected_rbrace", message: phase41NeighborAfterWriteMessage,
+			markerLine: consumerCall, markerToken: "let",
+			replacements: []string{consumerCall, "  write_newline()\n" + consumerCall},
+		},
+		{
+			name: "post-release-view", code: "syntax.expected_rbrace", message: phase41NeighborAfterWriteMessage,
+			markerLine: "  let n = byte_len(view)", markerToken: "let",
+			replacements: []string{"  write_newline()", "  write_newline()\n  let n = byte_len(view)\n  write_u64(n)"},
+		},
+		{
+			name: "post-release-loop", code: "syntax.expected_rbrace", message: phase41NeighborAfterWriteMessage,
+			markerLine: "  while value < 1 {", markerToken: "while",
+			replacements: []string{"  write_newline()",
+				"  write_newline()\n  while value < 1 {\n    write_u64(value)\n  }"},
+		},
+	} {
+		t.Run(spec.name, func(t *testing.T) {
+			phase41NeighborRefused(t, phase41NeighborVariant(t, base, spec.replacements...), library,
+				spec.code, spec.message, spec.markerLine, spec.markerToken)
+			corrected := base
+			if len(spec.correction) != 0 {
+				corrected = phase41NeighborVariant(t, base, spec.correction...)
+			}
+			phase41NeighborAccepted(t, corrected, library)
+		})
+	}
+
+	// This refusal keeps the whole-body span, so it is pinned separately.
+	t.Run("extra-call-before-projection", func(t *testing.T) {
+		entry := phase41NeighborVariant(t, base, consumerCall+"\n", consumerCall+"\n  let other = scan(view)\n")
+		phase40AssertShortASCII(t, "main.schway", entry)
+		mainPath, _ := phase41WriteDiagnosticFixture(t, t.TempDir(), entry, library)
+		status, stdout, stderr := captureLangRun(t, []string{"check", mainPath})
+		if status != exitcode.Invalid || stdout != "" {
+			t.Fatalf("refused check = (%d,%q,%q), want invalid source on stderr", status, stdout, stderr)
+		}
+		const last = "  write_newline()"
+		want := phase40DiagnosticFact{
+			Code:  "check.file_bytes_owner_shape_unsupported",
+			Start: strings.Index(entry, "let owner"),
+			End:   strings.LastIndex(entry, last) + len(last),
+		}
+		facts := phase41DiagnosticFacts(t, stderr)
+		if len(facts) != 1 || facts[0] != want {
+			t.Fatalf("diagnostic facts=%+v, want %+v; output=%q", facts, want, stderr)
+		}
+		if len(phase41NeighborNoOtherCallMessage) > 120 || !strings.Contains(stderr, phase41NeighborNoOtherCallMessage) ||
+			strings.Contains(stderr, "optional local U64 tail") {
+			t.Fatalf("diagnostic does not state the Unit route rule: %q", stderr)
+		}
+		phase41NeighborAccepted(t, base, library)
 	})
 }
