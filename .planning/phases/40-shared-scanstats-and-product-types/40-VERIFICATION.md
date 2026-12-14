@@ -1,6 +1,6 @@
 ---
 phase: 40-shared-scanstats-and-product-types
-verified: 2026-12-14T22:24:30Z
+verified: 2026-12-14T23:58:43Z
 status: passed
 score: 41/41 must-haves verified
 covered_files:
@@ -111,14 +111,13 @@ covered_files:
   - testdata/phase40/new-fixture-ledger.json
   - testdata/phase40/surface-witnesses.json
   - testdata/phase41/surface-witnesses.json
-covered_digest: "v4:sha256:a1568963be0262cb0127f2a9a2f4301dd251bf5b0df8c69da79dcaa78f924510"
+covered_digest: "v4:sha256:371c5b99279044ac3df595acafecc90f9f363d4bdf2cfda4933ea0d13ff72c2a"
 behavior_unverified: 0
 overrides_applied: 0
 re_verification:
   previous_status: passed
   previous_score: 41/41
-  gaps_closed:
-    - "Advisory W7: a match following a statement now starts its own line (04fb66a2)."
+  gaps_closed: []
   gaps_remaining: []
   regressions: []
 decision_coverage:
@@ -130,9 +129,9 @@ decision_coverage:
 # Phase 40: Shared ScanStats and Product Types Verification Report
 
 **Phase Goal:** A developer can import one source scan returning complete immutable U64 metrics and run `longest_line` by projecting that result through the bounded file-owner route.
-**Verified:** 2026-12-14T22:24:30Z, on the tree at `04fb66a2`.
+**Verified:** 2026-12-14T23:58:43Z.
 **Status:** passed
-**Re-verification:** Yes, after `04fb66a2` (`format.go` and its round-trip test). Earlier in the day `5e3022ae` closed the one-line formatting gap (previously 40/41).
+**Re-verification:** Yes, after a history rewrite that replaced a local path and re-pinned commit IDs and content hashes; commit IDs here are the rewritten ones. In the covered files only the five PLAN files (two `@` include paths each) and one pinned hash in `session_phase30_prechange_test.go` changed. Non-test code is identical. Earlier in the day `7f011891` and `4fd5241c` closed the two formatter defects (previously 40/41).
 
 ## Goal Achievement
 
@@ -141,7 +140,7 @@ The goal, the four roadmap criteria and all 41 must-haves hold. Both formatter d
 ### Closed gap
 
 - One-line constructors, a collapsed `ScanStats` literal, one-line assignments and `Box<Box<U64>>right` now format to parseable output. `evidence` accepts the one-line constructor program, gives the same ID after formatting, and `--validate` passes.
-- The extended `TestFormatPreservesParsedSource` passes now and fails against the parents of `5e3022ae` and `04fb66a2`, so it detects both defects.
+- The extended `TestFormatPreservesParsedSource` passes now and fails against the parents of `7f011891` and `4fd5241c`, so it detects both defects.
 - W7: the reproduction now formats to source that checks, and `evidence` accepts the original.
 - All tracked `.schway` files format identically across both commits.
 
@@ -151,7 +150,7 @@ The goal, the four roadmap criteria and all 41 must-haves hold. Both formatter d
 |---|---|
 | Every tracked `.schway` source and the hand-written programs as written, on one line, and one token per line (540 variants) | Token stream kept, output parses, idempotent |
 | A comment inserted at each token boundary of the hand-written programs and `lib/scan.schway` (1,273 variants) | Same, no failure |
-| Before `04fb66a2`: comments at each boundary of the smaller tracked sources (11,838 variants) | No failure; not repeated |
+| Before `4fd5241c`: comments at each boundary of the smaller tracked sources (11,838 variants) | No failure; not repeated since |
 | `match` after a write-free assignment chain, after a projection, and with block arms | Parses, idempotent |
 | Collapsed imported `longest_line` modules, formatted, then run | Interpreter and native print 7, as the originals do |
 
@@ -184,7 +183,7 @@ All 16 plan-declared artifacts pass `verify.artifacts`. `verify.key-links` still
 
 ## Behavioral Spot-Checks and Tests
 
-All runs used `GOCACHE=/tmp/ai-lang-verification-gocache`. After `04fb66a2` only the first row and the `syntax`, `session` and `cmd/schway` Phase 40 roots were rerun; the other rows are from `a3740236`.
+All runs used `GOCACHE=/tmp/ai-lang-verification-gocache`, and every row below was rerun on the rewritten tree.
 
 | Check | Result |
 |---|---|
@@ -193,7 +192,7 @@ All runs used `GOCACHE=/tmp/ai-lang-verification-gocache`. After `04fb66a2` only
 | `go test ./internal/compiler/syntax ./internal/compiler/check ./internal/compiler/core ./internal/compiler/corevalidate ./internal/compiler/originvalidate ./internal/compiler/pathoracle ./internal/compiler/interp ./internal/compiler/cgen ./internal/compiler/modload ./internal/compiler/native ./internal/compiler/surfacemanifest ./internal/compiler/session ./cmd/schway -run '^TestPhase40\|^TestAllOperationKinds\|^TestPhase35CoreShape' -count=1` | All 13 packages `ok` |
 | `go test ./internal/compiler/session ./internal/compiler/native ./cmd/schway -run '^TestPhase39\|^TestPhase41Unit' -count=1` | All `ok` |
 | `go test ./cmd/schway ./internal/compiler/surfacemanifest ./internal/compiler/session -run 'TestPhase41\|SurfaceManifest\|Manifest\|Phase34\|Ledger' -count=1` | All `ok` |
-| `go test ./internal/compiler/native -run '^TestPhase27ApplicationReturnShapeCoupling$' -count=1` | `ok` (covers the `0c95dd61` change) |
+| `go test ./internal/compiler/native -run '^TestPhase27ApplicationReturnShapeCoupling$' -count=1` | `ok` (covers the `21d9b506` change) |
 
 Not run: `go test ./...`, whole-package sweeps of session or cmd/schway, `-race`, hosted matrix. No probes are declared.
 
@@ -219,14 +218,14 @@ No orphaned ID. The 16 trackable CONTEXT.md decisions are honored.
 | W3 | A product-building function cannot also do arithmetic after the product; the message does not say why. | Carried; not re-run. |
 | W4 | The owner-route shape message is longer than the 120-column crop. | Carried; not re-run. |
 | W6 | `format --check` reports the tracked `longest_line.schway`, `wc.schway` and `lib/scan.schway` as non-canonical. | Example sources are not in canonical form; output parses. |
-| W8 | A scalar-loop product tail in a function with a `U64` parameter is refused as "constructor is missing declared fields" plus "must name an already-bound local", though both hold in the source. `ByteView` parameters work. | Fail-closed, within the bounded route, misleading text. Same at `bea0d448`. |
-| W9 | A match arm with a payload value formats as `Box(v) => Box` / `(v) Nil => Nil`. | Poor layout only; output parses. Same at `bea0d448`. |
+| W8 | A scalar-loop product tail in a function with a `U64` parameter is refused as "constructor is missing declared fields" plus "must name an already-bound local", though both hold in the source. `ByteView` parameters work. | Fail-closed, within the bounded route, misleading text. Same at `1a475d8a`. |
+| W9 | A match arm with a payload value formats as `Box(v) => Box` / `(v) Nil => Nil`. | Poor layout only; output parses. Same at `1a475d8a`. |
 
-W5 (`5e3022ae`) and W7 (`04fb66a2`) are closed.
+W5 (`7f011891`) and W7 (`4fd5241c`) are closed.
 
 ## Anti-Patterns
 
-No TBD, FIXME or XXX added by `5e3022ae` or `04fb66a2`.
+No TBD, FIXME or XXX added by `7f011891` or `4fd5241c`.
 
 ## Advisory (New Scope, Unevidenced)
 
@@ -242,5 +241,5 @@ No gaps. No overrides exist or were added. The remaining warnings do not block.
 
 ---
 
-_Verified: 2026-12-14T22:24:30Z_
+_Verified: 2026-12-14T23:58:43Z_
 _Verifier: Claude (gsd-verifier)_
