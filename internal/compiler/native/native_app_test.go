@@ -1235,4 +1235,24 @@ func TestPhase27ApplicationReturnShapeCoupling(t *testing.T) {
 			t.Errorf("%s: validateExecution err=%v, wantOK=%v", test.name, err, test.wantOK)
 		}
 	}
+	// A Unit program's callee may return a value; its entry may not.
+	for _, test := range []struct {
+		name, invocation string
+		wantOK           bool
+	}{
+		{"callee value return", "inv:entry:main/call#0", true},
+		{"forged entry value return", "inv:entry:main", false},
+	} {
+		value := build("", "")
+		earlier := value.Events[0]
+		earlier.ID, earlier.SourcePlace, earlier.Invocation = "scan:event:returned", "place:input", test.invocation
+		value.Events = []execution.Event{earlier, value.Events[0]}
+		for index := range value.Events {
+			value.Events[index].Occurrence = 0
+		}
+		err := validateExecution(value, expectApplication)
+		if (err == nil) != test.wantOK {
+			t.Errorf("%s: validateExecution err=%v, wantOK=%v", test.name, err, test.wantOK)
+		}
+	}
 }

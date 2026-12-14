@@ -1024,9 +1024,9 @@ func validateExecution(value execution.Execution, expect TerminalOutcome) error 
 				if event.Input == "" || event.Output == "" || event.SourcePlace != "" || event.TypeID != "" {
 					return errors.New("match return event fields are invalid")
 				}
-			} else if expect == expectApplication && value.Outcome.Value == "" && (isLast || event.SourcePlace == "") {
-				// Only the base frame, always last, is bound to the Unit
-				// outcome. A callee may return a value of its own.
+			} else if expect == expectApplication && value.Outcome.Value == "" && (event.SourcePlace == "" || value.Schema != execution.Schema2 || event.Invocation == value.Events[len(value.Events)-1].Invocation) {
+				// The entry invocation, which emits the last event, is bound
+				// to the Unit outcome. A callee may return its own value.
 				if event.SourcePlace != "" || event.TypeID == "" || event.Input != "" || event.Output != "" {
 					return errors.New("Unit application return event fields are invalid")
 				}
