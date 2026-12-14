@@ -26,8 +26,10 @@ file outcomes are exact: unavailable input returns status 65, empty stdout,
 and `FileError.FileUnavailable` followed by LF; an input over the cap returns
 status 65, empty stdout, and `FileError.FileTooLarge` followed by LF. On an
 output cap or transport failure, already accepted stdout bytes are not rolled
-back and the application does not replay the effect. Native output performs
-its final flush and reports a flush failure. There is no transactional stdout
+back and the application does not replay the effect. Native `wc` performs
+its final flush and reports a flush failure. Native `longest_line`, which uses
+the implicit U64 output, does not check that write: it can exit 0 after stdout
+refused the bytes, where the interpreter exits 3. There is no transactional stdout
 guarantee, and the release-before-output route does not promise cleanup on
 arbitrary abort-like defects before release.
 
