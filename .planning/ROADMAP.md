@@ -119,7 +119,7 @@ Plans:
 3. Unit execution emits only explicit writes, with no implicit Unit serialization or newline. File/write/output-limit cases match the resolved exact outcome table, retain the binding cap, perform effects once and discharge each acquired owner exactly once on success and admitted failures. (APP-18, APP-20)
 4. The installed surface and actionable diagnostics accurately identify the newly admitted Unit route and refused neighbors while U64 file behavior remains intact. A deterministic clean-checkout guide runs both utilities and their exact output/error examples without dirtying tracked files. (DX-26, DX-27)
 
-**Plans:** TBD; target allocation 4, subject to planning review.
+**Plans:** 5 plans (4 complete, 1 gap closure for the DX-26 diagnostics finding).
 **Wave 1**
 - [x] 41-01-PLAN.md
 
@@ -131,6 +131,9 @@ Plans:
 
 **Wave 4** *(blocked on Wave 3 completion)*
 - [x] 41-04-PLAN.md
+
+**Wave 5** *(gap closure)*
+- [ ] 41-05-PLAN.md — Accurate, located Unit-route diagnostics, Phase 40 W4 limit text and one UAT evidence correction.
 
 **Owner / next action:** Application/output and independent execution/lifetime peer owner resolves stream contracts, then admits the narrow Unit route with the `wc` source consumer; utility/DX owner supplies the executable guide and discovery controls.
 
