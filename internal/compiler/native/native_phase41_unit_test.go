@@ -585,6 +585,24 @@ func TestPhase41UnitFileBrokenPipeOutcomes(t *testing.T) {
 				witnessPath := phase41LauncherWitnessPath(t)
 				reportPath := filepath.Join(t.TempDir(), "evidence-report.json")
 				args := []string{"app", "run", artifact, "--report", reportPath, "--evidence=events", "--", input}
+				// The same run with a readable pipe must be complete, or the
+				// 125 below would prove nothing about the broken pipe.
+				ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+				defer cancel()
+				if stdout, stderr, err := testsupport.RunBounded(exec.CommandContext(ctx, cli, args...)); err != nil {
+					t.Fatalf("healthy evidence run: %v\n%s%s", err, stdout, stderr)
+				}
+				healthyData, err := os.ReadFile(reportPath)
+				if err != nil {
+					t.Fatalf("read healthy evidence report: %v", err)
+				}
+				var healthyReport native.ApplicationEvidenceReport
+				if err := json.Unmarshal(healthyData, &healthyReport); err != nil {
+					t.Fatalf("decode healthy evidence report: %v", err)
+				}
+				if healthyReport.CaptureStatus != native.EvidenceStatusComplete {
+					t.Fatalf("healthy evidence report capture=%s", healthyReport.CaptureStatus)
+				}
 				result = phase41RunClosedPipe(t, launcher, "default", cli, args...)
 				phase41AssertLauncherDisposition(t, witnessPath, "default")
 				if !result.status.Exited() || result.status.ExitStatus() != 125 || !strings.Contains(result.stderr, "native.evidence_incomplete") {
