@@ -1,0 +1,51 @@
+{
+  "schema": "schway.m008-freeze/1",
+  "freeze_sha": "5401bc3ab11ee96580ba70ca6346d41b3c268dcc",
+  "codedigest": "453996c771cc4862e1969ee98a7ae699fe79b54b87fd165ac310b9f07acf16e9",
+  "manifest": {
+    "path": "testdata/receipts/M008.manifest",
+    "sha256": "2b72175577209d115b422817c0c0ea52ec88deabcfbfde6634d632065155407d"
+  },
+  "repository": "szTheory/schway",
+  "destination_ref": "refs/heads/phase26-validation",
+  "workflow_path": ".github/workflows/ci.yml",
+  "inputs": {
+    "record_validation_corpus": false,
+    "phase26_focused": false,
+    "spike008_strict": false
+  },
+  "preparation": {
+    "review": {
+      "path": ".planning/phases/42-final-source-evidence/42-PRE-FREEZE-REVIEW.md",
+      "sha256": "c379da60590ab9b9085f0f4ceea5f2b83b1583c48bb8a09bf82b243982fb9d59",
+      "source_sha": "5401bc3ab11ee96580ba70ca6346d41b3c268dcc",
+      "codedigest": "453996c771cc4862e1969ee98a7ae699fe79b54b87fd165ac310b9f07acf16e9",
+      "disposition": "clear"
+    },
+    "security": {
+      "path": ".planning/phases/42-final-source-evidence/42-PRE-FREEZE-SECURITY.md",
+      "sha256": "0f578eaf70e3ee9831965d3338da0f00a140d864c1e22fad16b63e2cf32b1fe7",
+      "source_sha": "5401bc3ab11ee96580ba70ca6346d41b3c268dcc",
+      "codedigest": "453996c771cc4862e1969ee98a7ae699fe79b54b87fd165ac310b9f07acf16e9",
+      "disposition": "secured"
+    },
+    "validation": {
+      "path": ".planning/phases/42-final-source-evidence/42-VALIDATION.md",
+      "sha256": "1eb509c1600c407631b2be9b8adcf6498eff9f089762bd3a2ba238442943f3cf",
+      "source_sha": "5401bc3ab11ee96580ba70ca6346d41b3c268dcc",
+      "codedigest": "453996c771cc4862e1969ee98a7ae699fe79b54b87fd165ac310b9f07acf16e9",
+      "disposition": "focused"
+    },
+    "audit": {
+      "path": ".planning/M008-MILESTONE-AUDIT.md",
+      "sha256": "5929385d2228376e20f3945aa77f33ff4851cc8a3ef7cf296c9018f8fd6ccc04",
+      "source_sha": "5401bc3ab11ee96580ba70ca6346d41b3c268dcc",
+      "codedigest": "453996c771cc4862e1969ee98a7ae699fe79b54b87fd165ac310b9f07acf16e9",
+      "disposition": "EVD-18-pending"
+    }
+  },
+  "workspace_config": {
+    "path": ".planning/config.json",
+    "sha256": "d38325823a5565024df039be91eb8c64158be730f495b12f1a4af22b46dbd35c"
+  }
+}
