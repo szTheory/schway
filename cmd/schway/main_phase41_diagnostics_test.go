@@ -427,3 +427,104 @@ func phase41DiagnosticExampleSection(document, name string) string {
 	}
 	return document[start:end]
 }
+
+const (
+	phase41NeighborImportBlock = "import lib.scan {\n  type Stats\n  fn scan\n}\n\n"
+	phase41NeighborWrites      = "  write_u64(value)\n  write_newline()"
+
+	phase41NeighborRecordImportMessage = "file route consumer must return an imported record: " +
+		"move the record to a library module and import it"
+)
+
+// phase41NeighborVariant applies ordered old/new replacements to the admitted
+// Unit entry. Every old text must be present so a mutation cannot silently no-op.
+func phase41NeighborVariant(t *testing.T, entry string, replacements ...string) string {
+	t.Helper()
+	for index := 0; index+1 < len(replacements); index += 2 {
+		if !strings.Contains(entry, replacements[index]) {
+			t.Fatalf("neighbor mutation anchor %q is absent from the entry", replacements[index])
+		}
+		entry = strings.Replace(entry, replacements[index], replacements[index+1], 1)
+	}
+	return entry
+}
+
+// phase41NeighborAccepted checks a whole program and requires check pass.
+func phase41NeighborAccepted(t *testing.T, entry, library string) {
+	t.Helper()
+	phase40AssertShortASCII(t, "main.schway", entry)
+	mainPath, _ := phase41WriteDiagnosticFixture(t, t.TempDir(), entry, library)
+	code, stdout, stderr := captureLangRun(t, []string{"check", mainPath})
+	if code != exitcode.Success || stderr != "" || !strings.Contains(stdout, "check pass") {
+		t.Fatalf("admitted neighbor did not check: (%d,%q,%q)", code, stdout, stderr)
+	}
+}
+
+// phase41NeighborRefused requires exactly one located diagnostic. The span and
+// the human marker are derived from the last occurrence of the marker line.
+func phase41NeighborRefused(t *testing.T, entry, library, code, message, markerLine, markerToken string) {
+	t.Helper()
+	phase40AssertShortASCII(t, "main.schway", entry)
+	if len(message) > 120 {
+		t.Fatalf("message exceeds the 120-column crop: %q", message)
+	}
+	mainPath, _ := phase41WriteDiagnosticFixture(t, t.TempDir(), entry, library)
+	status, stdout, stderr := captureLangRun(t, []string{"check", mainPath})
+	if status != exitcode.Invalid || stdout != "" || stderr == "" {
+		t.Fatalf("refused check = (%d,%q,%q), want invalid source on stderr", status, stdout, stderr)
+	}
+	line := strings.LastIndex(entry, markerLine)
+	if line < 0 {
+		t.Fatalf("marker line %q is absent", markerLine)
+	}
+	start := line + strings.Index(markerLine, markerToken)
+	want := phase40DiagnosticFact{Code: code, Start: start, End: start + len(markerToken)}
+	facts := phase41DiagnosticFacts(t, stderr)
+	if len(facts) != 1 || facts[0] != want {
+		t.Fatalf("diagnostic facts=%+v, want %+v; output=%q", facts, want, stderr)
+	}
+	if !strings.Contains(stderr, message) {
+		t.Fatalf("diagnostic omitted %q: %q", message, stderr)
+	}
+	phase40AssertHumanMarker(t, stderr, markerLine, markerToken)
+}
+
+// TestPhase41UnitRouteNeighborDiagnostics covers the refused neighbors of the
+// Unit file route named by the DX-26 verification gap, with accept-set controls.
+func TestPhase41UnitRouteNeighborDiagnostics(t *testing.T) {
+	base, library := phase41UnitDiagnosticSources(phase41UnitDiagnosticSpec{})
+	u64 := func(t *testing.T, entry string) string {
+		return phase41NeighborVariant(t, entry, "(path: PathToken) -> Unit {\n  let owner", "(path: PathToken) -> U64 {\n  let owner",
+			phase41NeighborWrites, "  value")
+	}
+	localRecord := func(t *testing.T, entry string) string {
+		return phase41NeighborVariant(t, entry, phase41NeighborImportBlock, "",
+			"fn main(", "record Stats {\n  amount: U64\n}\n\n"+
+				"fn scan(bytes: ByteView) -> Stats {\n  let amount = byte_len(bytes)\n"+
+				"  let stats = Stats { amount: amount }\n  stats\n}\n\nfn main(")
+	}
+	const consumerCall = "  let stats = scan(view)"
+
+	t.Run("unit-local-record-consumer", func(t *testing.T) {
+		phase41NeighborRefused(t, localRecord(t, base), library, "check.file_bytes_owner_product_route",
+			phase41NeighborRecordImportMessage, consumerCall, "scan")
+		phase41NeighborAccepted(t, base, library)
+	})
+	t.Run("u64-local-record-consumer", func(t *testing.T) {
+		phase41NeighborRefused(t, u64(t, localRecord(t, base)), library, "check.file_bytes_owner_product_route",
+			phase41NeighborRecordImportMessage, consumerCall, "scan")
+		phase41NeighborAccepted(t, u64(t, base), library)
+	})
+	t.Run("unit-local-consumer-imported-record-accepted", func(t *testing.T) {
+		phase41NeighborAccepted(t, phase41NeighborVariant(t, base,
+			phase41NeighborImportBlock, "import lib.scan {\n  type Stats\n}\n\n",
+			"fn main(", "fn scan(bytes: ByteView) -> Stats {\n  let amount = byte_len(bytes)\n"+
+				"  let stats = Stats { amount: amount }\n  stats\n}\n\nfn main("), library)
+	})
+	t.Run("u64-local-scalar-consumer-accepted", func(t *testing.T) {
+		phase41NeighborAccepted(t, phase41NeighborVariant(t, u64(t, base),
+			phase41NeighborImportBlock, "",
+			"fn main(", "fn scan(bytes: ByteView) -> U64 {\n  let amount = byte_len(bytes)\n  amount\n}\n\nfn main(",
+			"  let value = stats.amount\n  value", "  stats"), library)
+	})
+}

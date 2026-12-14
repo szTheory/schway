@@ -469,7 +469,7 @@ func Program(program ast.Program) Result {
 				continue
 			}
 			if fileBytesEntryCandidate(function) && fileBytesProductEntryCandidate(function) {
-				checked, diagnostics, work := checkFileBytesProductEntry(functionID, function, foreignSymbols, calleeContracts, types, visibleProducts)
+				checked, diagnostics, work := checkFileBytesProductEntry(functionID, function, foreignSymbols, calleeContracts, types, visibleProducts, module)
 				result.Work += work
 				for _, problem := range diagnostics {
 					result.Diagnostics = append(result.Diagnostics, stampUnit(problem, function.Module))
@@ -5824,6 +5824,11 @@ func checkFileBytesUnitEntry(functionID string, function ast.FuncDecl, symbols m
 	if diagnostics := checkFileBytesOwnerPostAssembly(checked); len(diagnostics) != 0 {
 		return core.Function{}, diagnostics, b.work
 	}
+	// The peers require the consumer's record to be imported. Refuse here, after
+	// every other rule, so only programs already refused downstream are moved.
+	if product.Module == idModule(program, function) {
+		return refuse("check.file_bytes_owner_product_route", fileBytesLocalRecordMessage, callBinding.RHS.Span)
+	}
 	return checked, nil, b.work + len(body.Bindings) + len(body.Statements)
 }
 
@@ -5952,10 +5957,12 @@ func checkPreReleaseHelperClosure(program ast.Program, scopes map[string]moduleS
 	return work, visit(rootID)
 }
 
+const fileBytesLocalRecordMessage = "file route consumer must return an imported record: move the record to a library module and import it"
+
 // checkFileBytesProductEntry admits only the imported, one-call product
 // projection route. It keeps the owner and borrowed view facts explicit and
 // places the compiler-owned release after the product's final view read.
-func checkFileBytesProductEntry(functionID string, function ast.FuncDecl, symbols map[string]foreignSymbolInfo, callees map[string]calleeContract, dataTypes map[string]core.DataType, products map[string]core.ProductType) (core.Function, []diagnostic.Diagnostic, int) {
+func checkFileBytesProductEntry(functionID string, function ast.FuncDecl, symbols map[string]foreignSymbolInfo, callees map[string]calleeContract, dataTypes map[string]core.DataType, products map[string]core.ProductType, module string) (core.Function, []diagnostic.Diagnostic, int) {
 	body := function.Body.Linear
 	refuse := func(code, message string, span diagnostic.Span) (core.Function, []diagnostic.Diagnostic, int) {
 		return core.Function{}, []diagnostic.Diagnostic{diagnostic.Error(code, span, message)}, 1
@@ -6071,6 +6078,9 @@ func checkFileBytesProductEntry(functionID string, function ast.FuncDecl, symbol
 	}
 	if diagnostics := checkFileBytesOwnerPostAssembly(assembled); len(diagnostics) != 0 {
 		return core.Function{}, diagnostics, 1
+	}
+	if product.Module == module {
+		return refuse("check.file_bytes_owner_product_route", fileBytesLocalRecordMessage, callBinding.RHS.Span)
 	}
 	return assembled, nil, 20
 }
