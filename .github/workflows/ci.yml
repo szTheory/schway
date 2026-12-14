@@ -80,6 +80,7 @@ jobs:
       - run: go vet ./...
       - run: go build ./...
       - run: go test ./...
+        env: {GOFLAGS: -timeout=20m}
       - run: go test -race -timeout=20m ./...
       - name: spike 008 strict budget
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.spike008_strict }}
@@ -160,6 +161,23 @@ jobs:
         with:
           name: phase38-receipt-${{ matrix.os }}-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/phase38/receipt-${{ matrix.os }}-${{ github.run_id }}-${{ github.run_attempt }}.log
+          if-no-files-found: error
+          retention-days: 14
+      - name: scripts/verify-phase32.sh M008
+        shell: bash
+        env:
+          PHASE42_RUN_ID: ${{ github.run_id }}
+          PHASE42_RUN_ATTEMPT: ${{ github.run_attempt }}
+        run: |
+          set -o pipefail
+          mkdir -p "$RUNNER_TEMP/phase42"
+          sh scripts/verify-phase32.sh --milestone M008 2>&1 | tee "$RUNNER_TEMP/phase42/receipt-${{ matrix.os }}-${{ github.run_id }}-${{ github.run_attempt }}.log"
+      - name: Upload M008 host receipt
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase42-receipt-${{ matrix.os }}-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/phase42/receipt-${{ matrix.os }}-${{ github.run_id }}-${{ github.run_attempt }}.log
           if-no-files-found: error
           retention-days: 14
       - name: scripts/verify-phase24.sh

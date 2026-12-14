@@ -21,7 +21,10 @@
 set -eu
 
 receipt_label=phase32
+# m007_mode gates the M007-only test controls and probe. milestone is the
+# receipt mode (empty, M007 or M008) that both milestone selectors share.
 m007_mode=false
+milestone=
 fail() {
 	echo "$receipt_label verify: $1" >&2
 	printf '%s host result status=fail reason=%s\n' "$receipt_label" "$2"
@@ -31,7 +34,11 @@ fail() {
 if [ "$#" -gt 0 ]; then
 	if [ "$#" -eq 2 ] && [ "$1" = --milestone ] && [ "$2" = M007 ]; then
 		receipt_label=phase38
+		milestone=M007
 		m007_mode=true
+	elif [ "$#" -eq 2 ] && [ "$1" = --milestone ] && [ "$2" = M008 ]; then
+		receipt_label=phase42
+		milestone=M008
 	elif [ "$#" -eq 4 ] && [ "$1" = --milestone ] && [ "$2" = M007 ] && [ "$3" = --probe ] && [ "$4" = crc32/check ]; then
 		:
 	else
@@ -75,7 +82,7 @@ done
 verify_root=$(CDPATH= cd "$(dirname "$0")/.." && pwd -P)
 cd "$verify_root"
 receipt_manifest="$verify_root/testdata/receipts/M006.manifest"
-[ "$m007_mode" = false ] || receipt_manifest="$verify_root/testdata/receipts/M007.manifest"
+[ -z "$milestone" ] || receipt_manifest="$verify_root/testdata/receipts/$milestone.manifest"
 receipt_programs=$(sed -n 's/^programs=//p' "$receipt_manifest" | sed -n '1p')
 [ -n "$receipt_programs" ] || fail "programs line is missing" "programs_line_missing"
 table_count=$(grep -c '^# case ' "$receipt_manifest")
@@ -114,12 +121,14 @@ clang_version=$(clang --version | sed -n '1p')
 clang_target=$(clang -dumpmachine)
 headsha=$(git rev-parse HEAD)
 codedigest=$(sh scripts/codedigest.sh) || fail "codedigest failed" "codedigest_failed"
-phase38_run_id=
-phase38_run_attempt=
-if [ "$m007_mode" = true ]; then
-	phase38_run_id=${PHASE38_RUN_ID:-}
-	phase38_run_attempt=${PHASE38_RUN_ATTEMPT:-}
-	python3 - "$phase38_run_id" "$phase38_run_attempt" <<'PY' || fail "M007 run identity must contain canonical positive integers" "invalid_host_run_identity"
+run_id=
+run_attempt=
+if [ -n "$milestone" ]; then
+	case "$milestone" in
+		M007) run_id=${PHASE38_RUN_ID:-}; run_attempt=${PHASE38_RUN_ATTEMPT:-} ;;
+		M008) run_id=${PHASE42_RUN_ID:-}; run_attempt=${PHASE42_RUN_ATTEMPT:-} ;;
+	esac
+	python3 - "$run_id" "$run_attempt" <<'PY' || fail "$milestone run identity must contain canonical positive integers" "invalid_host_run_identity"
 import sys
 
 maximum = 9223372036854775807
@@ -140,9 +149,9 @@ if [ -z "$host_arch" ] || [ -z "$go_host" ] || [ -z "$clang_version" ] || [ -z "
 fi
 tree_start=$(tree_state)
 
-if [ "$m007_mode" = true ]; then
+if [ -n "$milestone" ]; then
 	printf '%s host identity host=%s run_id=%s attempt=%s arch=%s go=%s clang_target=%s headsha=%s codedigest=%s tree=%s\n' \
-		"$receipt_label" "$host_name" "$phase38_run_id" "$phase38_run_attempt" "$host_arch" "$go_host" "$clang_target" "$headsha" "$codedigest" "$tree_start"
+		"$receipt_label" "$host_name" "$run_id" "$run_attempt" "$host_arch" "$go_host" "$clang_target" "$headsha" "$codedigest" "$tree_start"
 else
 	printf '%s host identity host=%s arch=%s go=%s clang_target=%s headsha=%s codedigest=%s tree=%s\n' \
 		"$receipt_label" "$host_name" "$host_arch" "$go_host" "$clang_target" "$headsha" "$codedigest" "$tree_start"
@@ -151,9 +160,9 @@ printf '%s toolchain go="%s" clang="%s"\n' "$receipt_label" "$go_version" "$clan
 
 case_table=$(grep '^# case ' "$receipt_manifest" || true)
 [ -n "$case_table" ] || fail "case table is empty" "case_table_empty"
-if [ "$m007_mode" = true ]; then
+if [ -n "$milestone" ]; then
 	case_table=$(grep '^# case ' "$verify_root/testdata/receipts/M006.manifest" || true)
-	command -v python3 >/dev/null 2>&1 || fail "Python 3 is required for M007 JSON event capture" "unavailable_tool_python3"
+	command -v python3 >/dev/null 2>&1 || fail "Python 3 is required for $milestone JSON event capture" "unavailable_tool_python3"
 fi
 case_count=0
 if [ -z "$phase38_test_control" ]; then
@@ -177,7 +186,7 @@ build_program adler32_fixture examples/phase29/adler32_fixture.schway examples/p
 build_program byte_index_oob examples/phase29/byte_index_oob.schway examples/phase29/fixture_bytes.bindings.json
 build_program sum_to_n examples/sum_to_n.schway
 build_program fizzbuzz examples/fizzbuzz.schway
-if [ "$m007_mode" = true ]; then
+if [ -n "$milestone" ]; then
 	build_program crc32 examples/crc32/crc32.schway examples/crc32/file_bytes.bindings.json
 fi
 
@@ -248,8 +257,8 @@ run_control() {
 	printf '%s control name=%s package=%s tests=%s status=pass\n' "$receipt_label" "$name" "$pkg" "$*"
 	control_count=$((control_count + 1))
 }
-if [ "$m007_mode" = true ]; then
-	if python3 - "$verify_root" "$receipt_manifest" "$phase38_test_control" >"$verify_tmp/m007-inventory.log" <<'PY'
+if [ -n "$milestone" ]; then
+	if python3 - "$verify_root" "$receipt_manifest" "$phase38_test_control" "$receipt_label" >"$verify_tmp/m007-inventory.log" <<'PY'
 import json
 import pathlib
 import subprocess
@@ -260,6 +269,7 @@ import time
 root = pathlib.Path(sys.argv[1])
 manifest = pathlib.Path(sys.argv[2])
 selected_control = sys.argv[3] if len(sys.argv) > 3 else ""
+label = sys.argv[4]
 controls = None
 roots = {}
 events = {}
@@ -398,8 +408,8 @@ for name in ([selected_control] if selected_control else controls):
 		raise SystemExit("missing or partial required event in " + name)
 	passed[name] = set(expected)
 	roots_only = sorted(test for test in expected if "/" not in test)
-	print("phase38-control-events-hex " + name + " " + raw.hex())
-	print("phase38 control name=" + name + " package=" + package + " tests=" + " ".join(roots_only) + " status=pass")
+	print(label + "-control-events-hex " + name + " " + raw.hex())
+	print(label + " control name=" + name + " package=" + package + " tests=" + " ".join(roots_only) + " status=pass")
 
 old_lines = {line for line in pathlib.Path(root / "testdata/receipts/M006.manifest").read_text(encoding="utf-8").splitlines() if line.startswith("# case ")}
 new_cases = {(program, key) for program, key, _, _, _, line in cases if line not in old_lines}
@@ -418,17 +428,17 @@ for program, key, exit_code, stdout, stderr, line in cases:
 	if line in old_lines:
 		continue
 	if not selected_control:
-		print("phase38 case program=" + program + " input=" + key + " expected_exit=" + exit_code + " actual_exit=" + exit_code + " stdout=exact stderr=exact status=pass")
+		print(label + " case program=" + program + " input=" + key + " expected_exit=" + exit_code + " actual_exit=" + exit_code + " stdout=exact stderr=exact status=pass")
 PY
 	then
 		:
 	else
 		cat "$verify_tmp/m007-inventory.log" >&2
-		fail "M007 control inventory failed" "control_inventory_failed"
+		fail "$milestone control inventory failed" "control_inventory_failed"
 	fi
 	cat "$verify_tmp/m007-inventory.log"
-	extra_case_count=$(grep -c '^phase38 case ' "$verify_tmp/m007-inventory.log" || true)
-	extra_control_count=$(grep -c '^phase38 control ' "$verify_tmp/m007-inventory.log" || true)
+	extra_case_count=$(grep -c "^$receipt_label case " "$verify_tmp/m007-inventory.log" || true)
+	extra_control_count=$(grep -c "^$receipt_label control " "$verify_tmp/m007-inventory.log" || true)
 	case_count=$((case_count + extra_case_count))
 	control_count=$extra_control_count
 	if [ -n "$phase38_test_control" ]; then

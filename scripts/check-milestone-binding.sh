@@ -1,5 +1,7 @@
 #!/bin/sh
-# M007 binding checks. Metadata is finite JSON data; this script never evaluates it.
+# M007 and M008 binding checks. Metadata is finite JSON data; this script never
+# evaluates it. Every milestone-specific literal lives in PROFILES, selected by
+# the freeze schema; all other checks are shared.
 set -eu
 root=$(CDPATH= cd "$(dirname "$0")/.." && pwd -P)
 exec python3 - "$root" "$@" <<'PY'
@@ -17,6 +19,49 @@ root = pathlib.Path(sys.argv[1]).resolve()
 args = sys.argv[2:]
 mode = args[0] if args else "usage"
 
+# One profile per freeze schema. "inherited_rows" names the row kinds of the
+# "inherited_source" manifest that the milestone manifest must keep
+# byte-identically and in order. "two_engine" programs need one reached row per
+# engine for each new case; every other new case needs exactly one.
+PROFILES = {
+    "schway.m007-freeze/1": {
+        "prefix": "phase38",
+        "run_schema": "schway.m007-hosted-run/1",
+        "manifest": "testdata/receipts/M007.manifest",
+        "preparation": {
+            "review": ".planning/phases/38-milestone-receipts/38-PRE-FREEZE-REVIEW.md",
+            "security": ".planning/phases/38-milestone-receipts/38-PRE-FREEZE-SECURITY.md",
+            "validation": ".planning/phases/38-milestone-receipts/38-VALIDATION.md",
+            "audit": ".planning/M007-MILESTONE-AUDIT.md",
+        },
+        "dispositions": {"review": "clear", "security": "secured", "validation": "focused", "audit": "EVD-17-pending"},
+        "marker": "phase38-preparation/1",
+        "artifact_prefix": "phase38-receipt-",
+        "two_engine": ("crc32", "crc_low"),
+        "inherited_source": "testdata/receipts/M006.manifest",
+        "inherited_rows": ("# case ",),
+    },
+    "schway.m008-freeze/1": {
+        "prefix": "phase42",
+        "run_schema": "schway.m008-hosted-run/1",
+        "manifest": "testdata/receipts/M008.manifest",
+        "preparation": {
+            "review": ".planning/phases/42-final-source-evidence/42-PRE-FREEZE-REVIEW.md",
+            "security": ".planning/phases/42-final-source-evidence/42-PRE-FREEZE-SECURITY.md",
+            "validation": ".planning/phases/42-final-source-evidence/42-VALIDATION.md",
+            "audit": ".planning/M008-MILESTONE-AUDIT.md",
+        },
+        "dispositions": {"review": "clear", "security": "secured", "validation": "focused", "audit": "EVD-18-pending"},
+        "marker": "phase42-preparation/1",
+        "artifact_prefix": "phase42-receipt-",
+        "two_engine": ("crc32", "crc_low", "longest_line", "wc"),
+        "inherited_source": "testdata/receipts/M007.manifest",
+        "inherited_rows": ("# case ", "# root ", "# event ", "# reached ", "# structured "),
+    },
+}
+# A refusal raised before a freeze schema is read keeps the M007 prefix.
+profile = PROFILES["schway.m007-freeze/1"]
+
 class Refusal(Exception):
     def __init__(self, reason):
         self.reason = reason
@@ -26,7 +71,7 @@ def refuse(reason):
 
 def fail(reason):
     marker = {"run": "binding", "freeze": "freeze-preflight", "final": "final"}.get(mode, mode)
-    print(f"phase38 {marker}: status=fail reason={reason}", file=sys.stderr)
+    print(f"{profile['prefix']} {marker}: status=fail reason={reason}", file=sys.stderr)
     raise SystemExit(1)
 
 def safe_path(value):
@@ -96,16 +141,18 @@ def hex_string(value, size):
     return isinstance(value, str) and re.fullmatch(r"[0-9a-f]{%d}" % size, value) is not None
 
 def freeze_data(path):
+    global profile
     f = load_json(path)
     keys(f, {"schema", "freeze_sha", "codedigest", "manifest", "repository",
              "destination_ref", "workflow_path", "inputs", "preparation", "workspace_config"}, "freeze_schema")
-    if f["schema"] != "schway.m007-freeze/1": refuse("freeze_schema")
+    if type(f["schema"]) is not str or f["schema"] not in PROFILES: refuse("freeze_schema")
+    profile = PROFILES[f["schema"]]
     if not hex_string(f["freeze_sha"], 40) or not hex_string(f["codedigest"], 64): refuse("freeze_identity")
     if f["repository"] != "szTheory/schway" or not isinstance(f["destination_ref"], str) or not f["destination_ref"].startswith("refs/heads/"):
         refuse("freeze_destination")
     if f["workflow_path"] != ".github/workflows/ci.yml": refuse("freeze_workflow")
     keys(f["manifest"], {"path", "sha256"}, "manifest_identity")
-    if f["manifest"]["path"] != "testdata/receipts/M007.manifest" or not hex_string(f["manifest"]["sha256"], 64):
+    if f["manifest"]["path"] != profile["manifest"] or not hex_string(f["manifest"]["sha256"], 64):
         refuse("manifest_identity")
     keys(f["workspace_config"], {"path", "sha256"}, "workspace_config_identity")
     if f["workspace_config"]["path"] != ".planning/config.json" or not hex_string(f["workspace_config"]["sha256"], 64):
@@ -117,14 +164,10 @@ def freeze_data(path):
     prep_keys = {"review", "security", "validation", "audit"}
     if type(f["preparation"]) is not dict or set(f["preparation"]) != prep_keys:
         refuse("preparation_links")
-    prep_paths = {
-        "review": ".planning/phases/38-milestone-receipts/38-PRE-FREEZE-REVIEW.md",
-        "security": ".planning/phases/38-milestone-receipts/38-PRE-FREEZE-SECURITY.md",
-        "validation": ".planning/phases/38-milestone-receipts/38-VALIDATION.md",
-        "audit": ".planning/M007-MILESTONE-AUDIT.md",
-    }
-    dispositions = {"review": "clear", "security": "secured", "validation": "focused", "audit": "EVD-17-pending"}
-    marker_pattern = re.compile(rb"(?m)^<!-- phase38-preparation/1 kind=([a-z]+) source_sha=([0-9a-f]{40}) codedigest=([0-9a-f]{64}) disposition=([A-Za-z0-9-]+) -->$")
+    prep_paths = profile["preparation"]
+    dispositions = profile["dispositions"]
+    marker_open = b"<!-- " + profile["marker"].encode("ascii")
+    marker_pattern = re.compile(rb"(?m)^" + re.escape(marker_open) + rb" kind=([a-z]+) source_sha=([0-9a-f]{40}) codedigest=([0-9a-f]{64}) disposition=([A-Za-z0-9-]+) -->$")
     for kind, record in f["preparation"].items():
         keys(record, {"path", "sha256", "source_sha", "codedigest", "disposition"}, "preparation_link")
         if (record["path"] != prep_paths[kind] or not hex_string(record["sha256"], 64) or
@@ -144,7 +187,7 @@ def freeze_data(path):
             refuse("preparation_record")
         body = data[frontmatter.end():]
         markers = marker_pattern.findall(body)
-        marker_count = data.count(b"<!-- phase38-preparation/")
+        marker_count = data.count(marker_open.rsplit(b"/", 1)[0] + b"/")
         if len(markers) != 1 or marker_count != 1:
             refuse("preparation_record")
         marker_kind, marker_sha, marker_digest, marker_disposition = markers[0]
@@ -199,13 +242,16 @@ def manifest_inventory(path):
         refuse("control_inventory")
     case_keys = {(program, key) for program, key, _ in cases}
     if len(case_keys) != len(cases): refuse("case_inventory")
-    old_data = read_bytes(root / "testdata/receipts/M006.manifest")
-    old_rows = [line for line in old_data.decode("utf-8").splitlines() if line.startswith("# case ")]
-    current_rows = [line for _, _, line in cases]
-    if [line for line in current_rows if line in set(old_rows)] != old_rows:
+    old_data = read_bytes(root / profile["inherited_source"])
+    kinds = profile["inherited_rows"]
+    old_rows = [line for line in old_data.decode("utf-8").splitlines() if line.startswith(kinds)]
+    inherited = set(old_rows)
+    if [line for line in lines if line.startswith(kinds) and line in inherited] != old_rows:
         refuse("inherited_manifest_changed")
     old_keys = set()
     for line in old_rows:
+        if not line.startswith("# case "):
+            continue
         fields = line.split(maxsplit=6)
         if len(fields) != 7: refuse("case_inventory")
         old_keys.add((fields[2], fields[3]))
@@ -233,7 +279,7 @@ def manifest_inventory(path):
         reached_cases.setdefault((program, key), set()).add(test_name)
     for program, key in case_keys - old_keys:
         names = reached_cases.get((program, key), set())
-        if program in ("crc32", "crc_low"):
+        if program in profile["two_engine"]:
             if len(names) != 2 or not any("/interpreter" in name for name in names) or not any("/native" in name for name in names):
                 refuse("reached_inventory")
         elif len(names) != 1:
@@ -266,6 +312,7 @@ def package_import_path(selector):
 
 def validate_control_events(manifest_path, log_data):
     controls, roots, event_sets, cases, reached = manifest_inventory(manifest_path)
+    prefix = re.escape(profile["prefix"])
     event_records = {}
     report_records = {}
     try:
@@ -273,7 +320,7 @@ def validate_control_events(manifest_path, log_data):
     except UnicodeDecodeError:
         refuse("control_event_inventory")
     for line in log_lines:
-        match = re.fullmatch(r"phase38-control-events-hex ([^ ]+) ([0-9a-f]+)", line)
+        match = re.fullmatch(prefix + r"-control-events-hex ([^ ]+) ([0-9a-f]+)", line)
         if match:
             name, encoded = match.groups()
             if name in event_records or len(encoded) > 32 * 1024 * 1024:
@@ -281,7 +328,7 @@ def validate_control_events(manifest_path, log_data):
             try: event_records[name] = bytes.fromhex(encoded)
             except ValueError: refuse("control_event_inventory")
             continue
-        match = re.fullmatch(r"phase38 control name=([^ ]+) package=([^ ]+) tests=(.+) status=pass", line)
+        match = re.fullmatch(prefix + r" control name=([^ ]+) package=([^ ]+) tests=(.+) status=pass", line)
         if match:
             name, package, test_list = match.groups()
             if name in report_records: refuse("control_event_inventory")
@@ -357,7 +404,7 @@ def validate_run(f, run_path, log_args, require_ingest_base=False):
         refuse("run_schema")
     elif "ingest_base_sha" in r and not hex_string(r["ingest_base_sha"], 40):
         refuse("final_ingest_base")
-    if r["schema"] != "schway.m007-hosted-run/1": refuse("run_schema")
+    if r["schema"] != profile["run_schema"]: refuse("run_schema")
     if (r["repository"] != f["repository"] or r["workflow_path"] != f["workflow_path"] or
         r["event"] != "workflow_dispatch" or r["ref"] != f["destination_ref"]): refuse("run_identity")
     if not positive_int(r["run_id"]) or not positive_int(r["attempt"]): refuse("run_identity")
@@ -397,7 +444,7 @@ def validate_run(f, run_path, log_args, require_ingest_base=False):
         try: expiry = datetime.datetime.fromisoformat(a["expires_at"].replace("Z", "+00:00"))
         except (ValueError, AttributeError): refuse("artifact_expiry")
         if expiry.tzinfo is None or expiry <= datetime.datetime.now(datetime.timezone.utc): refuse("artifact_expired")
-        matching = [host for host, os_name in host_os.items() if a["name"] == f"phase38-receipt-{os_name}-{f['freeze_sha']}-{r['run_id']}-{r['attempt']}"]
+        matching = [host for host, os_name in host_os.items() if a["name"] == f"{profile['artifact_prefix']}{os_name}-{f['freeze_sha']}-{r['run_id']}-{r['attempt']}"]
         if len(matching) != 1 or matching[0] in artifacts: refuse("required_artifacts")
         artifacts[matching[0]] = a
     if set(artifacts) != set(host_os): refuse("required_artifacts")
@@ -416,8 +463,9 @@ def validate_run(f, run_path, log_args, require_ingest_base=False):
         data = read_bytes(path)
         if len(data) != item["bytes"] or hashlib.sha256(data).hexdigest() != item["sha256"]:
             refuse("log_bytes_mismatch")
-        if b"phase38 probe result status=pass" in data: refuse("probe_not_full_receipt")
-        identity = re.search(rb"(?m)^phase38 host identity host=([^ ]+) run_id=([0-9]+) attempt=([0-9]+) .* headsha=([^ ]+) codedigest=([^ ]+) tree=([^ ]+)$", data)
+        row_prefix = profile["prefix"].encode("ascii")
+        if row_prefix + b" probe result status=pass" in data: refuse("probe_not_full_receipt")
+        identity = re.search(rb"(?m)^" + re.escape(row_prefix) + rb" host identity host=([^ ]+) run_id=([0-9]+) attempt=([0-9]+) .* headsha=([^ ]+) codedigest=([^ ]+) tree=([^ ]+)$", data)
         if not identity: refuse("host_identity")
         host, log_run_id, log_attempt, head, digest, tree = [x.decode("ascii", "strict") for x in identity.groups()]
         if log_run_id != str(r["run_id"]): refuse("run_identity")
@@ -555,16 +603,16 @@ try:
     if mode == "run" and len(args) == 5:
         freeze = freeze_data(args[1])
         validate_run(freeze, args[2], args[3:5])
-        print("phase38 binding: status=pass")
+        print(f"{profile['prefix']} binding: status=pass")
     elif mode == "freeze" and len(args) == 2:
         freeze = freeze_data(args[1])
         validate_freeze_candidate(freeze)
-        print("phase38 freeze-preflight: status=pass")
+        print(f"{profile['prefix']} freeze-preflight: status=pass")
     elif mode == "final" and len(args) == 5:
         freeze = freeze_data(args[1])
         run = validate_run(freeze, args[2], args[3:5], require_ingest_base=True)
         candidate = validate_final_candidate(freeze, run)
-        print(f"phase38 final: status=pass candidate={candidate}")
+        print(f"{profile['prefix']} final: status=pass candidate={candidate}")
     else:
         refuse("usage")
 except Refusal as exc:

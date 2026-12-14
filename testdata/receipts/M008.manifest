@@ -1,0 +1,1149 @@
+label=phase42
+programs=checksum,adler_low,adler32_cli,adler32_fixture,byte_index_oob,sum_to_n,fizzbuzz,crc32,crc_low,helper_crc_step,helper_importer,helper_inline,wc
+controls=guide,route-audit,codedigest,receipt-rules,crc-public,helper-answers,helper-optimization,public-helper,bitwise-public,bitwise-optimization,bitwise-shift,bitwise-syntax,bitwise-session,crc-physical,phase371-executionpeer,phase371-cgen,phase371-session,m008-wc-public
+# case checksum empty 0 1 -
+# case checksum zero 0 65537 -
+# case checksum wikipedia 0 300286872 -
+# case checksum ff65536 0 2006388466 -
+# case checksum ff65537 65 - FileError.FileTooLarge
+# case checksum missing 65 - FileError.FileUnavailable
+# case checksum directory 65 - FileError.FileUnavailable
+# case adler_low empty 0 1 -
+# case adler_low zero 0 1 -
+# case adler_low wikipedia 0 920 -
+# case adler_low ff65536 0 3826 -
+# case adler_low ff65537 65 - FileError.FileTooLarge
+# case adler_low missing 65 - FileError.FileUnavailable
+# case adler_low directory 65 - FileError.FileUnavailable
+# case adler32_cli 3 0 300286872 -
+# case adler32_cli 10 65 - -
+# case adler32_fixture 0 0 1 -
+# case adler32_fixture 1 0 65537 -
+# case adler32_fixture 2 0 6422626 -
+# case adler32_fixture 3 0 300286872 -
+# case adler32_fixture 4 0 268435457 -
+# case adler32_fixture 5 0 4052720524 -
+# case adler32_fixture 6 0 33620352 -
+# case adler32_fixture 7 0 2170679522 -
+# case adler32_fixture 8 0 2967061426 -
+# case adler32_fixture 9 0 2006388466 -
+# case adler32_fixture 10 65 - -
+# case byte_index_oob 0 65 - schway: byte index out of bounds
+# case byte_index_oob 2 65 - schway: byte index out of bounds
+# case sum_to_n 0 0 0 -
+# case sum_to_n 1 0 1 -
+# case sum_to_n 15 0 120 -
+# case sum_to_n 1000 0 500500 -
+# case sum_to_n 1001 65 - schway app: input exceeds 1000
+# case fizzbuzz 0 0 - -
+# case fizzbuzz 1 0 1 -
+# case fizzbuzz 15 0 @examples/phase27/fizzbuzz-15.out -
+# case fizzbuzz 1000 0 @examples/phase27/fizzbuzz-1000.out -
+# case fizzbuzz 1001 65 - schway app: input exceeds 1000
+# case crc32 empty 0 0 -
+# case crc_low empty 0 0 -
+# case crc32 zero 0 3523407757 -
+# case crc_low zero 0 61325 -
+# case crc32 check 0 3421780262 -
+# case crc_low check 0 14630 -
+# case crc32 highbit-80 0 1069182125 -
+# case crc_low highbit-80 0 27821 -
+# case crc32 highbit-80ff 0 1465410873 -
+# case crc_low highbit-80ff 0 25913 -
+# case crc32 all-bytes-00-ff 0 688229491 -
+# case crc_low all-bytes-00-ff 0 35955 -
+# case crc32 cap-minus-one 0 529201972 -
+# case crc_low cap-minus-one 0 64308 -
+# case crc32 cap 0 3735780942 -
+# case crc_low cap 0 32334 -
+# case crc32 cap-plus-one 65 - FileError.FileTooLarge
+# case crc_low cap-plus-one 65 - FileError.FileTooLarge
+# case crc32 wikipedia 0 2913648686 -
+# case crc_low wikipedia 0 49198 -
+# case crc32 missing 65 - FileError.FileUnavailable
+# case crc_low missing 65 - FileError.FileUnavailable
+# case crc32 directory 65 - FileError.FileUnavailable
+# case crc_low directory 65 - FileError.FileUnavailable
+# case crc32 fifo 65 - FileError.FileUnavailable
+# case crc_low fifo 65 - FileError.FileUnavailable
+# case crc32 device 65 - FileError.FileUnavailable
+# case crc_low device 65 - FileError.FileUnavailable
+# case crc32 unreadable 65 - FileError.FileUnavailable
+# case crc_low unreadable 65 - FileError.FileUnavailable
+# case crc32 input-symlink 0 3421780262 -
+# case crc_low input-symlink 0 14630 -
+# case crc32 opaque-json 0 3421780262 -
+# case crc_low opaque-json 0 14630 -
+# case crc32 opaque-depth 0 3421780262 -
+# case crc_low opaque-depth 0 14630 -
+# case crc32 opaque-separator 0 3421780262 -
+# case crc_low opaque-separator 0 14630 -
+# case crc32 opaque-leading-dash 0 3421780262 -
+# case crc_low opaque-leading-dash 0 14630 -
+# case crc32 opaque-space 0 3421780262 -
+# case crc_low opaque-space 0 14630 -
+# case crc32 opaque-unicode 0 3421780262 -
+# case crc_low opaque-unicode 0 14630 -
+# case crc32 opaque-shell 0 3421780262 -
+# case crc_low opaque-shell 0 14630 -
+# case crc32 empty-token 65 - -
+# case crc_low empty-token 65 - -
+# case crc32 path-4096 65 - FileError.FileUnavailable
+# case crc_low path-4096 65 - FileError.FileUnavailable
+# case crc32 path-4097 65 - schway run: input exceeds 4096 bytes
+# case crc_low path-4097 65 - schway run: input exceeds 4096 bytes
+# case helper_crc_step single-step-odd-one 0 3988292384 -
+# case helper_crc_step single-step-even-two 0 1 -
+# case helper_crc_step single-step-high-even 0 152709948 -
+# case helper_crc_step single-step-high-odd 0 3835865116 -
+# case helper_crc_step single-step-u32-maximum 0 2454158559 -
+# case helper_crc_step local-four-step-loop 0 4046247459 -
+# case helper_importer imported-four-step-loop 0 4046247459 -
+# case helper_inline scalar-pairs-true-branch 0 12 -
+# case helper_inline scalar-pairs-false-branch 0 36 -
+# case helper_inline u64-helper-overflow 65 - schway: U64 addition overflow
+# case helper_inline bool-helper-overflow 65 - schway: U64 addition overflow
+# case helper_inline u64-helper-zero-remainder 65 - schway: U64 remainder by zero
+# case helper_inline bool-helper-zero-remainder 65 - schway: U64 remainder by zero
+# case helper_inline nested-helper-overflow 65 - schway: U64 addition overflow
+# case helper_inline late-loop-helper-overflow 65 - schway: U64 addition overflow
+# reached crc32 empty ./cmd/schway TestPhase37PublicFileMatrix/empty/crc32/native
+# reached crc32 empty ./cmd/schway TestPhase37PublicFileMatrix/empty/crc32/interpreter
+# reached crc_low empty ./cmd/schway TestPhase37PublicFileMatrix/empty/crc_low/native
+# reached crc_low empty ./cmd/schway TestPhase37PublicFileMatrix/empty/crc_low/interpreter
+# reached crc32 zero ./cmd/schway TestPhase37PublicFileMatrix/zero/crc32/native
+# reached crc32 zero ./cmd/schway TestPhase37PublicFileMatrix/zero/crc32/interpreter
+# reached crc_low zero ./cmd/schway TestPhase37PublicFileMatrix/zero/crc_low/native
+# reached crc_low zero ./cmd/schway TestPhase37PublicFileMatrix/zero/crc_low/interpreter
+# reached crc32 check ./cmd/schway TestPhase37PublicFileMatrix/check/crc32/native
+# reached crc32 check ./cmd/schway TestPhase37PublicFileMatrix/check/crc32/interpreter
+# reached crc_low check ./cmd/schway TestPhase37PublicFileMatrix/check/crc_low/native
+# reached crc_low check ./cmd/schway TestPhase37PublicFileMatrix/check/crc_low/interpreter
+# reached crc32 highbit-80 ./cmd/schway TestPhase37PublicFileMatrix/highbit-80/crc32/native
+# reached crc32 highbit-80 ./cmd/schway TestPhase37PublicFileMatrix/highbit-80/crc32/interpreter
+# reached crc_low highbit-80 ./cmd/schway TestPhase37PublicFileMatrix/highbit-80/crc_low/native
+# reached crc_low highbit-80 ./cmd/schway TestPhase37PublicFileMatrix/highbit-80/crc_low/interpreter
+# reached crc32 highbit-80ff ./cmd/schway TestPhase37PublicFileMatrix/highbit-80ff/crc32/native
+# reached crc32 highbit-80ff ./cmd/schway TestPhase37PublicFileMatrix/highbit-80ff/crc32/interpreter
+# reached crc_low highbit-80ff ./cmd/schway TestPhase37PublicFileMatrix/highbit-80ff/crc_low/native
+# reached crc_low highbit-80ff ./cmd/schway TestPhase37PublicFileMatrix/highbit-80ff/crc_low/interpreter
+# reached crc32 all-bytes-00-ff ./cmd/schway TestPhase37PublicFileMatrix/all-bytes-00-ff/crc32/native
+# reached crc32 all-bytes-00-ff ./cmd/schway TestPhase37PublicFileMatrix/all-bytes-00-ff/crc32/interpreter
+# reached crc_low all-bytes-00-ff ./cmd/schway TestPhase37PublicFileMatrix/all-bytes-00-ff/crc_low/native
+# reached crc_low all-bytes-00-ff ./cmd/schway TestPhase37PublicFileMatrix/all-bytes-00-ff/crc_low/interpreter
+# reached crc32 cap-minus-one ./cmd/schway TestPhase37PublicFileMatrix/cap-minus-one/crc32/native
+# reached crc32 cap-minus-one ./cmd/schway TestPhase37PublicFileMatrix/cap-minus-one/crc32/interpreter
+# reached crc_low cap-minus-one ./cmd/schway TestPhase37PublicFileMatrix/cap-minus-one/crc_low/native
+# reached crc_low cap-minus-one ./cmd/schway TestPhase37PublicFileMatrix/cap-minus-one/crc_low/interpreter
+# reached crc32 cap ./cmd/schway TestPhase37PublicFileMatrix/cap/crc32/native
+# reached crc32 cap ./cmd/schway TestPhase37PublicFileMatrix/cap/crc32/interpreter
+# reached crc_low cap ./cmd/schway TestPhase37PublicFileMatrix/cap/crc_low/native
+# reached crc_low cap ./cmd/schway TestPhase37PublicFileMatrix/cap/crc_low/interpreter
+# reached crc32 cap-plus-one ./cmd/schway TestPhase37PublicFileMatrix/cap-plus-one/crc32/native
+# reached crc32 cap-plus-one ./cmd/schway TestPhase37PublicFileMatrix/cap-plus-one/crc32/interpreter
+# reached crc_low cap-plus-one ./cmd/schway TestPhase37PublicFileMatrix/cap-plus-one/crc_low/native
+# reached crc_low cap-plus-one ./cmd/schway TestPhase37PublicFileMatrix/cap-plus-one/crc_low/interpreter
+# reached crc32 wikipedia ./cmd/schway TestPhase37PublicFileMatrix/wikipedia/crc32/native
+# reached crc32 wikipedia ./cmd/schway TestPhase37PublicFileMatrix/wikipedia/crc32/interpreter
+# reached crc_low wikipedia ./cmd/schway TestPhase37PublicFileMatrix/wikipedia/crc_low/native
+# reached crc_low wikipedia ./cmd/schway TestPhase37PublicFileMatrix/wikipedia/crc_low/interpreter
+# reached crc32 missing ./cmd/schway TestPhase37PublicFileMatrix/missing/crc32/native
+# reached crc32 missing ./cmd/schway TestPhase37PublicFileMatrix/missing/crc32/interpreter
+# reached crc_low missing ./cmd/schway TestPhase37PublicFileMatrix/missing/crc_low/native
+# reached crc_low missing ./cmd/schway TestPhase37PublicFileMatrix/missing/crc_low/interpreter
+# reached crc32 directory ./cmd/schway TestPhase37PublicFileMatrix/directory/crc32/native
+# reached crc32 directory ./cmd/schway TestPhase37PublicFileMatrix/directory/crc32/interpreter
+# reached crc_low directory ./cmd/schway TestPhase37PublicFileMatrix/directory/crc_low/native
+# reached crc_low directory ./cmd/schway TestPhase37PublicFileMatrix/directory/crc_low/interpreter
+# reached crc32 fifo ./cmd/schway TestPhase37PublicFileMatrix/fifo/crc32/native
+# reached crc32 fifo ./cmd/schway TestPhase37PublicFileMatrix/fifo/crc32/interpreter
+# reached crc_low fifo ./cmd/schway TestPhase37PublicFileMatrix/fifo/crc_low/native
+# reached crc_low fifo ./cmd/schway TestPhase37PublicFileMatrix/fifo/crc_low/interpreter
+# reached crc32 device ./cmd/schway TestPhase37PublicFileMatrix/device/crc32/native
+# reached crc32 device ./cmd/schway TestPhase37PublicFileMatrix/device/crc32/interpreter
+# reached crc_low device ./cmd/schway TestPhase37PublicFileMatrix/device/crc_low/native
+# reached crc_low device ./cmd/schway TestPhase37PublicFileMatrix/device/crc_low/interpreter
+# reached crc32 unreadable ./cmd/schway TestPhase37PublicFileMatrix/unreadable/crc32/native
+# reached crc32 unreadable ./cmd/schway TestPhase37PublicFileMatrix/unreadable/crc32/interpreter
+# reached crc_low unreadable ./cmd/schway TestPhase37PublicFileMatrix/unreadable/crc_low/native
+# reached crc_low unreadable ./cmd/schway TestPhase37PublicFileMatrix/unreadable/crc_low/interpreter
+# reached crc32 input-symlink ./cmd/schway TestPhase37PublicFileMatrix/input-symlink/crc32/native
+# reached crc32 input-symlink ./cmd/schway TestPhase37PublicFileMatrix/input-symlink/crc32/interpreter
+# reached crc_low input-symlink ./cmd/schway TestPhase37PublicFileMatrix/input-symlink/crc_low/native
+# reached crc_low input-symlink ./cmd/schway TestPhase37PublicFileMatrix/input-symlink/crc_low/interpreter
+# reached crc32 opaque-json ./cmd/schway TestPhase37PublicFileMatrix/opaque-json/crc32/native
+# reached crc32 opaque-json ./cmd/schway TestPhase37PublicFileMatrix/opaque-json/crc32/interpreter
+# reached crc_low opaque-json ./cmd/schway TestPhase37PublicFileMatrix/opaque-json/crc_low/native
+# reached crc_low opaque-json ./cmd/schway TestPhase37PublicFileMatrix/opaque-json/crc_low/interpreter
+# reached crc32 opaque-depth ./cmd/schway TestPhase37PublicFileMatrix/opaque-depth/crc32/native
+# reached crc32 opaque-depth ./cmd/schway TestPhase37PublicFileMatrix/opaque-depth/crc32/interpreter
+# reached crc_low opaque-depth ./cmd/schway TestPhase37PublicFileMatrix/opaque-depth/crc_low/native
+# reached crc_low opaque-depth ./cmd/schway TestPhase37PublicFileMatrix/opaque-depth/crc_low/interpreter
+# reached crc32 opaque-separator ./cmd/schway TestPhase37PublicFileMatrix/opaque-separator/crc32/native
+# reached crc32 opaque-separator ./cmd/schway TestPhase37PublicFileMatrix/opaque-separator/crc32/interpreter
+# reached crc_low opaque-separator ./cmd/schway TestPhase37PublicFileMatrix/opaque-separator/crc_low/native
+# reached crc_low opaque-separator ./cmd/schway TestPhase37PublicFileMatrix/opaque-separator/crc_low/interpreter
+# reached crc32 opaque-leading-dash ./cmd/schway TestPhase37PublicFileMatrix/opaque-leading-dash/crc32/native
+# reached crc32 opaque-leading-dash ./cmd/schway TestPhase37PublicFileMatrix/opaque-leading-dash/crc32/interpreter
+# reached crc_low opaque-leading-dash ./cmd/schway TestPhase37PublicFileMatrix/opaque-leading-dash/crc_low/native
+# reached crc_low opaque-leading-dash ./cmd/schway TestPhase37PublicFileMatrix/opaque-leading-dash/crc_low/interpreter
+# reached crc32 opaque-space ./cmd/schway TestPhase37PublicFileMatrix/opaque-space/crc32/native
+# reached crc32 opaque-space ./cmd/schway TestPhase37PublicFileMatrix/opaque-space/crc32/interpreter
+# reached crc_low opaque-space ./cmd/schway TestPhase37PublicFileMatrix/opaque-space/crc_low/native
+# reached crc_low opaque-space ./cmd/schway TestPhase37PublicFileMatrix/opaque-space/crc_low/interpreter
+# reached crc32 opaque-unicode ./cmd/schway TestPhase37PublicFileMatrix/opaque-unicode/crc32/native
+# reached crc32 opaque-unicode ./cmd/schway TestPhase37PublicFileMatrix/opaque-unicode/crc32/interpreter
+# reached crc_low opaque-unicode ./cmd/schway TestPhase37PublicFileMatrix/opaque-unicode/crc_low/native
+# reached crc_low opaque-unicode ./cmd/schway TestPhase37PublicFileMatrix/opaque-unicode/crc_low/interpreter
+# reached crc32 opaque-shell ./cmd/schway TestPhase37PublicFileMatrix/opaque-shell/crc32/native
+# reached crc32 opaque-shell ./cmd/schway TestPhase37PublicFileMatrix/opaque-shell/crc32/interpreter
+# reached crc_low opaque-shell ./cmd/schway TestPhase37PublicFileMatrix/opaque-shell/crc_low/native
+# reached crc_low opaque-shell ./cmd/schway TestPhase37PublicFileMatrix/opaque-shell/crc_low/interpreter
+# reached crc32 empty-token ./cmd/schway TestPhase37PublicFileMatrix/empty-token/crc32/native
+# reached crc32 empty-token ./cmd/schway TestPhase37PublicFileMatrix/empty-token/crc32/interpreter
+# reached crc_low empty-token ./cmd/schway TestPhase37PublicFileMatrix/empty-token/crc_low/native
+# reached crc_low empty-token ./cmd/schway TestPhase37PublicFileMatrix/empty-token/crc_low/interpreter
+# reached crc32 path-4096 ./cmd/schway TestPhase37PublicFileMatrix/path-4096/crc32/native
+# reached crc32 path-4096 ./cmd/schway TestPhase37PublicFileMatrix/path-4096/crc32/interpreter
+# reached crc_low path-4096 ./cmd/schway TestPhase37PublicFileMatrix/path-4096/crc_low/native
+# reached crc_low path-4096 ./cmd/schway TestPhase37PublicFileMatrix/path-4096/crc_low/interpreter
+# reached crc32 path-4097 ./cmd/schway TestPhase37PublicFileMatrix/path-4097/crc32/native
+# reached crc32 path-4097 ./cmd/schway TestPhase37PublicFileMatrix/path-4097/crc32/interpreter
+# reached crc_low path-4097 ./cmd/schway TestPhase37PublicFileMatrix/path-4097/crc_low/native
+# reached crc_low path-4097 ./cmd/schway TestPhase37PublicFileMatrix/path-4097/crc_low/interpreter
+# structured crc-nul ./cmd/schway TestPhase37PublicFileMatrix/nul-direct-dispatch/crc32/interpreter/direct-public-dispatch TestPhase37PublicFileMatrix/nul-direct-dispatch/crc32/native/direct-public-dispatch TestPhase37PublicFileMatrix/nul-direct-dispatch/crc_low/interpreter/direct-public-dispatch TestPhase37PublicFileMatrix/nul-direct-dispatch/crc_low/native/direct-public-dispatch TestPhase37PublicFileMatrix/nul-direct-dispatch/checksum/interpreter/direct-public-dispatch TestPhase37PublicFileMatrix/nul-direct-dispatch/checksum/native/direct-public-dispatch TestPhase37PublicFileMatrix/nul-direct-dispatch/adler_low/interpreter/direct-public-dispatch TestPhase37PublicFileMatrix/nul-direct-dispatch/adler_low/native/direct-public-dispatch claim=InputContainsNUL
+# reached helper_crc_step single-step-odd-one ./internal/compiler/session TestPhase36HelperAnswersAndDefects/single-step-odd-one
+# reached helper_crc_step single-step-even-two ./internal/compiler/session TestPhase36HelperAnswersAndDefects/single-step-even-two
+# reached helper_crc_step single-step-high-even ./internal/compiler/session TestPhase36HelperAnswersAndDefects/single-step-high-even
+# reached helper_crc_step single-step-high-odd ./internal/compiler/session TestPhase36HelperAnswersAndDefects/single-step-high-odd
+# reached helper_crc_step single-step-u32-maximum ./internal/compiler/session TestPhase36HelperAnswersAndDefects/single-step-u32-maximum
+# reached helper_crc_step local-four-step-loop ./internal/compiler/session TestPhase36HelperAnswersAndDefects/local-four-step-loop
+# reached helper_importer imported-four-step-loop ./internal/compiler/session TestPhase36HelperAnswersAndDefects/imported-four-step-loop
+# reached helper_inline scalar-pairs-true-branch ./internal/compiler/session TestPhase36HelperAnswersAndDefects/scalar-pairs-true-branch
+# reached helper_inline scalar-pairs-false-branch ./internal/compiler/session TestPhase36HelperAnswersAndDefects/scalar-pairs-false-branch
+# reached helper_inline u64-helper-overflow ./internal/compiler/session TestPhase36HelperAnswersAndDefects/u64-helper-overflow
+# reached helper_inline bool-helper-overflow ./internal/compiler/session TestPhase36HelperAnswersAndDefects/bool-helper-overflow
+# reached helper_inline u64-helper-zero-remainder ./internal/compiler/session TestPhase36HelperAnswersAndDefects/u64-helper-zero-remainder
+# reached helper_inline bool-helper-zero-remainder ./internal/compiler/session TestPhase36HelperAnswersAndDefects/bool-helper-zero-remainder
+# reached helper_inline nested-helper-overflow ./internal/compiler/session TestPhase36HelperAnswersAndDefects/nested-helper-overflow
+# reached helper_inline late-loop-helper-overflow ./internal/compiler/session TestPhase36HelperAnswersAndDefects/late-loop-helper-overflow
+# root guide ./cmd/schway ^TestPhase32GuideCleanCheckout$
+# root route-audit ./cmd/schway ^TestPhase32PublicRouteAudit$
+# root codedigest ./internal/compiler/session ^TestPhase32CodeDigest$
+# root receipt-rules ./internal/compiler/session ^TestPhase32ReceiptLivingClaims$
+# root crc-public ./cmd/schway ^(TestPhase37PublicFileMatrix|TestPhase37PublicMatrixDriftControl)$
+# root helper-answers ./internal/compiler/session ^TestPhase36HelperAnswersAndDefects$
+# root helper-optimization ./internal/compiler/session ^TestPhase36HelperOptimizationMatrix$
+# root public-helper ./cmd/schway ^TestPhase36PublicHelperConformance$
+# root bitwise-public ./cmd/schway ^TestPhase35PublicConformanceWitness$
+# root bitwise-optimization ./internal/compiler/session ^TestPhase35BitwiseOptimizationMatrix$
+# root bitwise-shift ./internal/compiler/check ^TestPhase35ShiftAdmission$
+# root bitwise-syntax ./internal/compiler/syntax ^TestPhase35GroupedNegativeShiftAmountRefusal$
+# root bitwise-session ./internal/compiler/session ^TestPhase35EngineWrongAnswerControls$
+# root crc-physical ./internal/compiler/native ^TestPhase37CRC32PhysicalCleanup$
+# root phase371-executionpeer ./internal/compiler/executionpeer ^(TestPhase371LegacyDefectClosesAllActiveFrames|TestPhase371DefectTerminalControls|TestPhase371ForeignFailureOpFailAttribution|TestPhase371ForeignFailureAttributionControls)$
+# root phase371-cgen ./internal/compiler/cgen ^(TestPhase371CountedDefectReasonBytes|TestPhase371NoCallScalarDefectNativeConformance|TestPhase33ScalarExplicitDefectShells)$
+# root phase371-session ./internal/compiler/session ^(TestPhase371DefectReasonUTF8Admission|TestPhase371PreEmitterRouteCensus|TestPhase371CompatibilityAmendmentControls)$
+# event guide TestPhase32GuideCleanCheckout
+# event route-audit TestPhase32PublicRouteAudit
+# event codedigest TestPhase32CodeDigest
+# event codedigest TestPhase32CodeDigest/sh-equals-go
+# event codedigest TestPhase32CodeDigest/subdirectory-equals-root
+# event codedigest TestPhase32CodeDigest/empty-listing-refused
+# event codedigest TestPhase32CodeDigest/armed-code-edit
+# event codedigest TestPhase32CodeDigest/md-edit-ignored
+# event codedigest TestPhase32CodeDigest/planning-edit-ignored
+# event receipt-rules TestPhase32ReceiptLivingClaims
+# event crc-public TestPhase37PublicFileMatrix
+# event crc-public TestPhase37PublicMatrixDriftControl
+# event helper-answers TestPhase36HelperAnswersAndDefects
+# event helper-optimization TestPhase36HelperOptimizationMatrix
+# event public-helper TestPhase36PublicHelperConformance
+# event bitwise-public TestPhase35PublicConformanceWitness
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/xor-distinct
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/xor-distinct/O0
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/xor-distinct/O3
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/xor-distinct/O3-flto
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/xor-equal
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/xor-equal/O0
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/xor-equal/O3
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/xor-equal/O3-flto
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/xor-zero-and-maximum
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/xor-zero-and-maximum/O0
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/xor-zero-and-maximum/O3
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/xor-zero-and-maximum/O3-flto
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/xor-high-bit-and-maximum
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/xor-high-bit-and-maximum/O0
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/xor-high-bit-and-maximum/O3
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/xor-high-bit-and-maximum/O3-flto
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/xor-hex-case-separators-leading-zeroes
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/xor-hex-case-separators-leading-zeroes/O0
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/xor-hex-case-separators-leading-zeroes/O3
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/xor-hex-case-separators-leading-zeroes/O3-flto
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/and-distinct
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/and-distinct/O0
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/and-distinct/O3
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/and-distinct/O3-flto
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/and-equal-maximum
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/and-equal-maximum/O0
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/and-equal-maximum/O3
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/and-equal-maximum/O3-flto
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/and-zero-and-maximum
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/and-zero-and-maximum/O0
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/and-zero-and-maximum/O3
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/and-zero-and-maximum/O3-flto
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/and-high-bit-and-maximum
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/and-high-bit-and-maximum/O0
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/and-high-bit-and-maximum/O3
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/and-high-bit-and-maximum/O3-flto
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/and-hex-leading-zeroes
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/and-hex-leading-zeroes/O0
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/and-hex-leading-zeroes/O3
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/and-hex-leading-zeroes/O3-flto
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/or-distinct
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/or-distinct/O0
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/or-distinct/O3
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/or-distinct/O3-flto
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/or-equal
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/or-equal/O0
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/or-equal/O3
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/or-equal/O3-flto
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/or-zero-and-maximum
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/or-zero-and-maximum/O0
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/or-zero-and-maximum/O3
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/or-zero-and-maximum/O3-flto
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/or-high-bit-and-low-bit
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/or-high-bit-and-low-bit/O0
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/or-high-bit-and-low-bit/O3
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/or-high-bit-and-low-bit/O3-flto
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/or-hex-case-separators-leading-zeroes
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/or-hex-case-separators-leading-zeroes/O0
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/or-hex-case-separators-leading-zeroes/O3
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/or-hex-case-separators-leading-zeroes/O3-flto
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/left-zero-count-maximum
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/left-zero-count-maximum/O0
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/left-zero-count-maximum/O3
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/left-zero-count-maximum/O3-flto
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/left-count-31
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/left-count-31/O0
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/left-count-31/O3
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/left-count-31/O3-flto
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/left-count-32
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/left-count-32/O0
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/left-count-32/O3
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/left-count-32/O3-flto
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/left-count-63
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/left-count-63/O0
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/left-count-63/O3
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/left-count-63/O3-flto
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/left-high-bit-truncates
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/left-high-bit-truncates/O0
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/left-high-bit-truncates/O3
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/left-high-bit-truncates/O3-flto
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/left-maximum-wraps
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/left-maximum-wraps/O0
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/left-maximum-wraps/O3
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/left-maximum-wraps/O3-flto
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/left-maximum-count-63
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/left-maximum-count-63/O0
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/left-maximum-count-63/O3
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/left-maximum-count-63/O3-flto
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/left-hex-amount-and-source
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/left-hex-amount-and-source/O0
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/left-hex-amount-and-source/O3
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/left-hex-amount-and-source/O3-flto
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/right-zero-count-maximum
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/right-zero-count-maximum/O0
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/right-zero-count-maximum/O3
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/right-zero-count-maximum/O3-flto
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/right-count-31-logical
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/right-count-31-logical/O0
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/right-count-31-logical/O3
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/right-count-31-logical/O3-flto
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/right-count-32-logical
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/right-count-32-logical/O0
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/right-count-32-logical/O3
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/right-count-32-logical/O3-flto
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/right-count-63-logical
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/right-count-63-logical/O0
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/right-count-63-logical/O3
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/right-count-63-logical/O3-flto
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/right-high-bit-count-1
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/right-high-bit-count-1/O0
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/right-high-bit-count-1/O3
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/right-high-bit-count-1/O3-flto
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/right-high-bit-count-63
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/right-high-bit-count-63/O0
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/right-high-bit-count-63/O3
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/right-high-bit-count-63/O3-flto
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/right-zero-value
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/right-zero-value/O0
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/right-zero-value/O3
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/right-zero-value/O3-flto
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/right-hex-leading-zeroes
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/right-hex-leading-zeroes/O0
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/right-hex-leading-zeroes/O3
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/right-hex-leading-zeroes/O3-flto
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/locked-association
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/locked-association/O0
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/locked-association/O3
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/locked-association/O3-flto
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/alternate-final-mask-association
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/alternate-final-mask-association/O0
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/alternate-final-mask-association/O3
+# event bitwise-optimization TestPhase35BitwiseOptimizationMatrix/alternate-final-mask-association/O3-flto
+# event bitwise-shift TestPhase35ShiftAdmission
+# event bitwise-syntax TestPhase35GroupedNegativeShiftAmountRefusal
+# event bitwise-session TestPhase35EngineWrongAnswerControls
+# event crc-physical TestPhase37CRC32PhysicalCleanup
+# event phase371-executionpeer TestPhase371LegacyDefectClosesAllActiveFrames
+# event phase371-executionpeer TestPhase371DefectTerminalControls
+# event phase371-executionpeer TestPhase371ForeignFailureOpFailAttribution
+# event phase371-executionpeer TestPhase371ForeignFailureAttributionControls
+# event phase371-cgen TestPhase371CountedDefectReasonBytes
+# event phase371-cgen TestPhase371NoCallScalarDefectNativeConformance
+# event phase371-cgen TestPhase371NoCallScalarDefectNativeConformance/O0
+# event phase371-cgen TestPhase371NoCallScalarDefectNativeConformance/O3
+# event phase371-cgen TestPhase371NoCallScalarDefectNativeConformance/O3-LTO
+# event phase371-cgen TestPhase33ScalarExplicitDefectShells
+# event phase371-session TestPhase371DefectReasonUTF8Admission
+# event phase371-session TestPhase371PreEmitterRouteCensus
+# event phase371-session TestPhase371CompatibilityAmendmentControls
+# event crc-public TestPhase37PublicFileMatrix/empty
+# event crc-public TestPhase37PublicFileMatrix/empty/crc32/interpreter
+# event crc-public TestPhase37PublicFileMatrix/empty/crc32/native
+# event crc-public TestPhase37PublicFileMatrix/empty/crc_low/interpreter
+# event crc-public TestPhase37PublicFileMatrix/empty/crc_low/native
+# event crc-public TestPhase37PublicFileMatrix/empty/checksum/interpreter
+# event crc-public TestPhase37PublicFileMatrix/empty/checksum/native
+# event crc-public TestPhase37PublicFileMatrix/empty/adler_low/interpreter
+# event crc-public TestPhase37PublicFileMatrix/empty/adler_low/native
+# event crc-public TestPhase37PublicFileMatrix/zero
+# event crc-public TestPhase37PublicFileMatrix/zero/crc32/interpreter
+# event crc-public TestPhase37PublicFileMatrix/zero/crc32/native
+# event crc-public TestPhase37PublicFileMatrix/zero/crc_low/interpreter
+# event crc-public TestPhase37PublicFileMatrix/zero/crc_low/native
+# event crc-public TestPhase37PublicFileMatrix/zero/checksum/interpreter
+# event crc-public TestPhase37PublicFileMatrix/zero/checksum/native
+# event crc-public TestPhase37PublicFileMatrix/zero/adler_low/interpreter
+# event crc-public TestPhase37PublicFileMatrix/zero/adler_low/native
+# event crc-public TestPhase37PublicFileMatrix/check
+# event crc-public TestPhase37PublicFileMatrix/check/crc32/interpreter
+# event crc-public TestPhase37PublicFileMatrix/check/crc32/native
+# event crc-public TestPhase37PublicFileMatrix/check/crc_low/interpreter
+# event crc-public TestPhase37PublicFileMatrix/check/crc_low/native
+# event crc-public TestPhase37PublicFileMatrix/check/checksum/interpreter
+# event crc-public TestPhase37PublicFileMatrix/check/checksum/native
+# event crc-public TestPhase37PublicFileMatrix/check/adler_low/interpreter
+# event crc-public TestPhase37PublicFileMatrix/check/adler_low/native
+# event crc-public TestPhase37PublicFileMatrix/highbit-80
+# event crc-public TestPhase37PublicFileMatrix/highbit-80/crc32/interpreter
+# event crc-public TestPhase37PublicFileMatrix/highbit-80/crc32/native
+# event crc-public TestPhase37PublicFileMatrix/highbit-80/crc_low/interpreter
+# event crc-public TestPhase37PublicFileMatrix/highbit-80/crc_low/native
+# event crc-public TestPhase37PublicFileMatrix/highbit-80/checksum/interpreter
+# event crc-public TestPhase37PublicFileMatrix/highbit-80/checksum/native
+# event crc-public TestPhase37PublicFileMatrix/highbit-80/adler_low/interpreter
+# event crc-public TestPhase37PublicFileMatrix/highbit-80/adler_low/native
+# event crc-public TestPhase37PublicFileMatrix/highbit-80ff
+# event crc-public TestPhase37PublicFileMatrix/highbit-80ff/crc32/interpreter
+# event crc-public TestPhase37PublicFileMatrix/highbit-80ff/crc32/native
+# event crc-public TestPhase37PublicFileMatrix/highbit-80ff/crc_low/interpreter
+# event crc-public TestPhase37PublicFileMatrix/highbit-80ff/crc_low/native
+# event crc-public TestPhase37PublicFileMatrix/highbit-80ff/checksum/interpreter
+# event crc-public TestPhase37PublicFileMatrix/highbit-80ff/checksum/native
+# event crc-public TestPhase37PublicFileMatrix/highbit-80ff/adler_low/interpreter
+# event crc-public TestPhase37PublicFileMatrix/highbit-80ff/adler_low/native
+# event crc-public TestPhase37PublicFileMatrix/all-bytes-00-ff
+# event crc-public TestPhase37PublicFileMatrix/all-bytes-00-ff/crc32/interpreter
+# event crc-public TestPhase37PublicFileMatrix/all-bytes-00-ff/crc32/native
+# event crc-public TestPhase37PublicFileMatrix/all-bytes-00-ff/crc_low/interpreter
+# event crc-public TestPhase37PublicFileMatrix/all-bytes-00-ff/crc_low/native
+# event crc-public TestPhase37PublicFileMatrix/all-bytes-00-ff/checksum/interpreter
+# event crc-public TestPhase37PublicFileMatrix/all-bytes-00-ff/checksum/native
+# event crc-public TestPhase37PublicFileMatrix/all-bytes-00-ff/adler_low/interpreter
+# event crc-public TestPhase37PublicFileMatrix/all-bytes-00-ff/adler_low/native
+# event crc-public TestPhase37PublicFileMatrix/cap-minus-one
+# event crc-public TestPhase37PublicFileMatrix/cap-minus-one/crc32/interpreter
+# event crc-public TestPhase37PublicFileMatrix/cap-minus-one/crc32/native
+# event crc-public TestPhase37PublicFileMatrix/cap-minus-one/crc_low/interpreter
+# event crc-public TestPhase37PublicFileMatrix/cap-minus-one/crc_low/native
+# event crc-public TestPhase37PublicFileMatrix/cap-minus-one/checksum/interpreter
+# event crc-public TestPhase37PublicFileMatrix/cap-minus-one/checksum/native
+# event crc-public TestPhase37PublicFileMatrix/cap-minus-one/adler_low/interpreter
+# event crc-public TestPhase37PublicFileMatrix/cap-minus-one/adler_low/native
+# event crc-public TestPhase37PublicFileMatrix/cap
+# event crc-public TestPhase37PublicFileMatrix/cap/crc32/interpreter
+# event crc-public TestPhase37PublicFileMatrix/cap/crc32/native
+# event crc-public TestPhase37PublicFileMatrix/cap/crc_low/interpreter
+# event crc-public TestPhase37PublicFileMatrix/cap/crc_low/native
+# event crc-public TestPhase37PublicFileMatrix/cap/checksum/interpreter
+# event crc-public TestPhase37PublicFileMatrix/cap/checksum/native
+# event crc-public TestPhase37PublicFileMatrix/cap/adler_low/interpreter
+# event crc-public TestPhase37PublicFileMatrix/cap/adler_low/native
+# event crc-public TestPhase37PublicFileMatrix/cap-plus-one
+# event crc-public TestPhase37PublicFileMatrix/cap-plus-one/crc32/interpreter
+# event crc-public TestPhase37PublicFileMatrix/cap-plus-one/crc32/native
+# event crc-public TestPhase37PublicFileMatrix/cap-plus-one/crc_low/interpreter
+# event crc-public TestPhase37PublicFileMatrix/cap-plus-one/crc_low/native
+# event crc-public TestPhase37PublicFileMatrix/cap-plus-one/checksum/interpreter
+# event crc-public TestPhase37PublicFileMatrix/cap-plus-one/checksum/native
+# event crc-public TestPhase37PublicFileMatrix/cap-plus-one/adler_low/interpreter
+# event crc-public TestPhase37PublicFileMatrix/cap-plus-one/adler_low/native
+# event crc-public TestPhase37PublicFileMatrix/wikipedia
+# event crc-public TestPhase37PublicFileMatrix/wikipedia/crc32/interpreter
+# event crc-public TestPhase37PublicFileMatrix/wikipedia/crc32/native
+# event crc-public TestPhase37PublicFileMatrix/wikipedia/crc_low/interpreter
+# event crc-public TestPhase37PublicFileMatrix/wikipedia/crc_low/native
+# event crc-public TestPhase37PublicFileMatrix/wikipedia/checksum/interpreter
+# event crc-public TestPhase37PublicFileMatrix/wikipedia/checksum/native
+# event crc-public TestPhase37PublicFileMatrix/wikipedia/adler_low/interpreter
+# event crc-public TestPhase37PublicFileMatrix/wikipedia/adler_low/native
+# event crc-public TestPhase37PublicFileMatrix/missing
+# event crc-public TestPhase37PublicFileMatrix/missing/crc32/interpreter
+# event crc-public TestPhase37PublicFileMatrix/missing/crc32/native
+# event crc-public TestPhase37PublicFileMatrix/missing/crc_low/interpreter
+# event crc-public TestPhase37PublicFileMatrix/missing/crc_low/native
+# event crc-public TestPhase37PublicFileMatrix/missing/checksum/interpreter
+# event crc-public TestPhase37PublicFileMatrix/missing/checksum/native
+# event crc-public TestPhase37PublicFileMatrix/missing/adler_low/interpreter
+# event crc-public TestPhase37PublicFileMatrix/missing/adler_low/native
+# event crc-public TestPhase37PublicFileMatrix/directory
+# event crc-public TestPhase37PublicFileMatrix/directory/crc32/interpreter
+# event crc-public TestPhase37PublicFileMatrix/directory/crc32/native
+# event crc-public TestPhase37PublicFileMatrix/directory/crc_low/interpreter
+# event crc-public TestPhase37PublicFileMatrix/directory/crc_low/native
+# event crc-public TestPhase37PublicFileMatrix/directory/checksum/interpreter
+# event crc-public TestPhase37PublicFileMatrix/directory/checksum/native
+# event crc-public TestPhase37PublicFileMatrix/directory/adler_low/interpreter
+# event crc-public TestPhase37PublicFileMatrix/directory/adler_low/native
+# event crc-public TestPhase37PublicFileMatrix/fifo
+# event crc-public TestPhase37PublicFileMatrix/fifo/crc32/interpreter
+# event crc-public TestPhase37PublicFileMatrix/fifo/crc32/native
+# event crc-public TestPhase37PublicFileMatrix/fifo/crc_low/interpreter
+# event crc-public TestPhase37PublicFileMatrix/fifo/crc_low/native
+# event crc-public TestPhase37PublicFileMatrix/fifo/checksum/interpreter
+# event crc-public TestPhase37PublicFileMatrix/fifo/checksum/native
+# event crc-public TestPhase37PublicFileMatrix/fifo/adler_low/interpreter
+# event crc-public TestPhase37PublicFileMatrix/fifo/adler_low/native
+# event crc-public TestPhase37PublicFileMatrix/device
+# event crc-public TestPhase37PublicFileMatrix/device/crc32/interpreter
+# event crc-public TestPhase37PublicFileMatrix/device/crc32/native
+# event crc-public TestPhase37PublicFileMatrix/device/crc_low/interpreter
+# event crc-public TestPhase37PublicFileMatrix/device/crc_low/native
+# event crc-public TestPhase37PublicFileMatrix/device/checksum/interpreter
+# event crc-public TestPhase37PublicFileMatrix/device/checksum/native
+# event crc-public TestPhase37PublicFileMatrix/device/adler_low/interpreter
+# event crc-public TestPhase37PublicFileMatrix/device/adler_low/native
+# event crc-public TestPhase37PublicFileMatrix/unreadable
+# event crc-public TestPhase37PublicFileMatrix/unreadable/crc32/interpreter
+# event crc-public TestPhase37PublicFileMatrix/unreadable/crc32/native
+# event crc-public TestPhase37PublicFileMatrix/unreadable/crc_low/interpreter
+# event crc-public TestPhase37PublicFileMatrix/unreadable/crc_low/native
+# event crc-public TestPhase37PublicFileMatrix/unreadable/checksum/interpreter
+# event crc-public TestPhase37PublicFileMatrix/unreadable/checksum/native
+# event crc-public TestPhase37PublicFileMatrix/unreadable/adler_low/interpreter
+# event crc-public TestPhase37PublicFileMatrix/unreadable/adler_low/native
+# event crc-public TestPhase37PublicFileMatrix/input-symlink
+# event crc-public TestPhase37PublicFileMatrix/input-symlink/crc32/interpreter
+# event crc-public TestPhase37PublicFileMatrix/input-symlink/crc32/native
+# event crc-public TestPhase37PublicFileMatrix/input-symlink/crc_low/interpreter
+# event crc-public TestPhase37PublicFileMatrix/input-symlink/crc_low/native
+# event crc-public TestPhase37PublicFileMatrix/input-symlink/checksum/interpreter
+# event crc-public TestPhase37PublicFileMatrix/input-symlink/checksum/native
+# event crc-public TestPhase37PublicFileMatrix/input-symlink/adler_low/interpreter
+# event crc-public TestPhase37PublicFileMatrix/input-symlink/adler_low/native
+# event crc-public TestPhase37PublicFileMatrix/opaque-json
+# event crc-public TestPhase37PublicFileMatrix/opaque-json/crc32/interpreter
+# event crc-public TestPhase37PublicFileMatrix/opaque-json/crc32/native
+# event crc-public TestPhase37PublicFileMatrix/opaque-json/crc_low/interpreter
+# event crc-public TestPhase37PublicFileMatrix/opaque-json/crc_low/native
+# event crc-public TestPhase37PublicFileMatrix/opaque-json/checksum/interpreter
+# event crc-public TestPhase37PublicFileMatrix/opaque-json/checksum/native
+# event crc-public TestPhase37PublicFileMatrix/opaque-json/adler_low/interpreter
+# event crc-public TestPhase37PublicFileMatrix/opaque-json/adler_low/native
+# event crc-public TestPhase37PublicFileMatrix/opaque-depth
+# event crc-public TestPhase37PublicFileMatrix/opaque-depth/crc32/interpreter
+# event crc-public TestPhase37PublicFileMatrix/opaque-depth/crc32/native
+# event crc-public TestPhase37PublicFileMatrix/opaque-depth/crc_low/interpreter
+# event crc-public TestPhase37PublicFileMatrix/opaque-depth/crc_low/native
+# event crc-public TestPhase37PublicFileMatrix/opaque-depth/checksum/interpreter
+# event crc-public TestPhase37PublicFileMatrix/opaque-depth/checksum/native
+# event crc-public TestPhase37PublicFileMatrix/opaque-depth/adler_low/interpreter
+# event crc-public TestPhase37PublicFileMatrix/opaque-depth/adler_low/native
+# event crc-public TestPhase37PublicFileMatrix/opaque-separator
+# event crc-public TestPhase37PublicFileMatrix/opaque-separator/crc32/interpreter
+# event crc-public TestPhase37PublicFileMatrix/opaque-separator/crc32/native
+# event crc-public TestPhase37PublicFileMatrix/opaque-separator/crc_low/interpreter
+# event crc-public TestPhase37PublicFileMatrix/opaque-separator/crc_low/native
+# event crc-public TestPhase37PublicFileMatrix/opaque-separator/checksum/interpreter
+# event crc-public TestPhase37PublicFileMatrix/opaque-separator/checksum/native
+# event crc-public TestPhase37PublicFileMatrix/opaque-separator/adler_low/interpreter
+# event crc-public TestPhase37PublicFileMatrix/opaque-separator/adler_low/native
+# event crc-public TestPhase37PublicFileMatrix/opaque-leading-dash
+# event crc-public TestPhase37PublicFileMatrix/opaque-leading-dash/crc32/interpreter
+# event crc-public TestPhase37PublicFileMatrix/opaque-leading-dash/crc32/native
+# event crc-public TestPhase37PublicFileMatrix/opaque-leading-dash/crc_low/interpreter
+# event crc-public TestPhase37PublicFileMatrix/opaque-leading-dash/crc_low/native
+# event crc-public TestPhase37PublicFileMatrix/opaque-leading-dash/checksum/interpreter
+# event crc-public TestPhase37PublicFileMatrix/opaque-leading-dash/checksum/native
+# event crc-public TestPhase37PublicFileMatrix/opaque-leading-dash/adler_low/interpreter
+# event crc-public TestPhase37PublicFileMatrix/opaque-leading-dash/adler_low/native
+# event crc-public TestPhase37PublicFileMatrix/opaque-space
+# event crc-public TestPhase37PublicFileMatrix/opaque-space/crc32/interpreter
+# event crc-public TestPhase37PublicFileMatrix/opaque-space/crc32/native
+# event crc-public TestPhase37PublicFileMatrix/opaque-space/crc_low/interpreter
+# event crc-public TestPhase37PublicFileMatrix/opaque-space/crc_low/native
+# event crc-public TestPhase37PublicFileMatrix/opaque-space/checksum/interpreter
+# event crc-public TestPhase37PublicFileMatrix/opaque-space/checksum/native
+# event crc-public TestPhase37PublicFileMatrix/opaque-space/adler_low/interpreter
+# event crc-public TestPhase37PublicFileMatrix/opaque-space/adler_low/native
+# event crc-public TestPhase37PublicFileMatrix/opaque-unicode
+# event crc-public TestPhase37PublicFileMatrix/opaque-unicode/crc32/interpreter
+# event crc-public TestPhase37PublicFileMatrix/opaque-unicode/crc32/native
+# event crc-public TestPhase37PublicFileMatrix/opaque-unicode/crc_low/interpreter
+# event crc-public TestPhase37PublicFileMatrix/opaque-unicode/crc_low/native
+# event crc-public TestPhase37PublicFileMatrix/opaque-unicode/checksum/interpreter
+# event crc-public TestPhase37PublicFileMatrix/opaque-unicode/checksum/native
+# event crc-public TestPhase37PublicFileMatrix/opaque-unicode/adler_low/interpreter
+# event crc-public TestPhase37PublicFileMatrix/opaque-unicode/adler_low/native
+# event crc-public TestPhase37PublicFileMatrix/opaque-shell
+# event crc-public TestPhase37PublicFileMatrix/opaque-shell/crc32/interpreter
+# event crc-public TestPhase37PublicFileMatrix/opaque-shell/crc32/native
+# event crc-public TestPhase37PublicFileMatrix/opaque-shell/crc_low/interpreter
+# event crc-public TestPhase37PublicFileMatrix/opaque-shell/crc_low/native
+# event crc-public TestPhase37PublicFileMatrix/opaque-shell/checksum/interpreter
+# event crc-public TestPhase37PublicFileMatrix/opaque-shell/checksum/native
+# event crc-public TestPhase37PublicFileMatrix/opaque-shell/adler_low/interpreter
+# event crc-public TestPhase37PublicFileMatrix/opaque-shell/adler_low/native
+# event crc-public TestPhase37PublicFileMatrix/empty-token
+# event crc-public TestPhase37PublicFileMatrix/empty-token/crc32/interpreter
+# event crc-public TestPhase37PublicFileMatrix/empty-token/crc32/native
+# event crc-public TestPhase37PublicFileMatrix/empty-token/crc_low/interpreter
+# event crc-public TestPhase37PublicFileMatrix/empty-token/crc_low/native
+# event crc-public TestPhase37PublicFileMatrix/empty-token/checksum/interpreter
+# event crc-public TestPhase37PublicFileMatrix/empty-token/checksum/native
+# event crc-public TestPhase37PublicFileMatrix/empty-token/adler_low/interpreter
+# event crc-public TestPhase37PublicFileMatrix/empty-token/adler_low/native
+# event crc-public TestPhase37PublicFileMatrix/path-4096
+# event crc-public TestPhase37PublicFileMatrix/path-4096/crc32/interpreter
+# event crc-public TestPhase37PublicFileMatrix/path-4096/crc32/native
+# event crc-public TestPhase37PublicFileMatrix/path-4096/crc_low/interpreter
+# event crc-public TestPhase37PublicFileMatrix/path-4096/crc_low/native
+# event crc-public TestPhase37PublicFileMatrix/path-4096/checksum/interpreter
+# event crc-public TestPhase37PublicFileMatrix/path-4096/checksum/native
+# event crc-public TestPhase37PublicFileMatrix/path-4096/adler_low/interpreter
+# event crc-public TestPhase37PublicFileMatrix/path-4096/adler_low/native
+# event crc-public TestPhase37PublicFileMatrix/path-4097
+# event crc-public TestPhase37PublicFileMatrix/path-4097/crc32/interpreter
+# event crc-public TestPhase37PublicFileMatrix/path-4097/crc32/native
+# event crc-public TestPhase37PublicFileMatrix/path-4097/crc_low/interpreter
+# event crc-public TestPhase37PublicFileMatrix/path-4097/crc_low/native
+# event crc-public TestPhase37PublicFileMatrix/path-4097/checksum/interpreter
+# event crc-public TestPhase37PublicFileMatrix/path-4097/checksum/native
+# event crc-public TestPhase37PublicFileMatrix/path-4097/adler_low/interpreter
+# event crc-public TestPhase37PublicFileMatrix/path-4097/adler_low/native
+# event crc-public TestPhase37PublicFileMatrix/nul-direct-dispatch
+# event crc-public TestPhase37PublicFileMatrix/nul-direct-dispatch/crc32/interpreter/direct-public-dispatch
+# event crc-public TestPhase37PublicFileMatrix/nul-direct-dispatch/crc32/native/direct-public-dispatch
+# event crc-public TestPhase37PublicFileMatrix/nul-direct-dispatch/crc_low/interpreter/direct-public-dispatch
+# event crc-public TestPhase37PublicFileMatrix/nul-direct-dispatch/crc_low/native/direct-public-dispatch
+# event crc-public TestPhase37PublicFileMatrix/nul-direct-dispatch/checksum/interpreter/direct-public-dispatch
+# event crc-public TestPhase37PublicFileMatrix/nul-direct-dispatch/checksum/native/direct-public-dispatch
+# event crc-public TestPhase37PublicFileMatrix/nul-direct-dispatch/adler_low/interpreter/direct-public-dispatch
+# event crc-public TestPhase37PublicFileMatrix/nul-direct-dispatch/adler_low/native/direct-public-dispatch
+# event crc-public TestPhase37PublicFileMatrix/manifest-controls
+# event crc-public TestPhase37PublicFileMatrix/manifest-controls/missing-manifest
+# event crc-public TestPhase37PublicFileMatrix/manifest-controls/missing-manifest/crc32
+# event crc-public TestPhase37PublicFileMatrix/manifest-controls/missing-manifest/crc_low
+# event crc-public TestPhase37PublicFileMatrix/manifest-controls/missing-manifest/checksum
+# event crc-public TestPhase37PublicFileMatrix/manifest-controls/missing-manifest/adler_low
+# event crc-public TestPhase37PublicFileMatrix/manifest-controls/bad-manifest
+# event crc-public TestPhase37PublicFileMatrix/manifest-controls/bad-manifest/crc32
+# event crc-public TestPhase37PublicFileMatrix/manifest-controls/bad-manifest/crc_low
+# event crc-public TestPhase37PublicFileMatrix/manifest-controls/bad-manifest/checksum
+# event crc-public TestPhase37PublicFileMatrix/manifest-controls/bad-manifest/adler_low
+# event crc-public TestPhase37PublicFileMatrix/isolated-bounded-parallel-pair
+# event crc-public TestPhase37PublicFileMatrix/all-bytes-00-ff/adler_low
+# event crc-public TestPhase37PublicFileMatrix/all-bytes-00-ff/checksum
+# event crc-public TestPhase37PublicFileMatrix/all-bytes-00-ff/crc32
+# event crc-public TestPhase37PublicFileMatrix/all-bytes-00-ff/crc_low
+# event crc-public TestPhase37PublicFileMatrix/cap-minus-one/adler_low
+# event crc-public TestPhase37PublicFileMatrix/cap-minus-one/checksum
+# event crc-public TestPhase37PublicFileMatrix/cap-minus-one/crc32
+# event crc-public TestPhase37PublicFileMatrix/cap-minus-one/crc_low
+# event crc-public TestPhase37PublicFileMatrix/cap-plus-one/adler_low
+# event crc-public TestPhase37PublicFileMatrix/cap-plus-one/checksum
+# event crc-public TestPhase37PublicFileMatrix/cap-plus-one/crc32
+# event crc-public TestPhase37PublicFileMatrix/cap-plus-one/crc_low
+# event crc-public TestPhase37PublicFileMatrix/cap/adler_low
+# event crc-public TestPhase37PublicFileMatrix/cap/checksum
+# event crc-public TestPhase37PublicFileMatrix/cap/crc32
+# event crc-public TestPhase37PublicFileMatrix/cap/crc_low
+# event crc-public TestPhase37PublicFileMatrix/check/adler_low
+# event crc-public TestPhase37PublicFileMatrix/check/checksum
+# event crc-public TestPhase37PublicFileMatrix/check/crc32
+# event crc-public TestPhase37PublicFileMatrix/check/crc_low
+# event crc-public TestPhase37PublicFileMatrix/device/adler_low
+# event crc-public TestPhase37PublicFileMatrix/device/checksum
+# event crc-public TestPhase37PublicFileMatrix/device/crc32
+# event crc-public TestPhase37PublicFileMatrix/device/crc_low
+# event crc-public TestPhase37PublicFileMatrix/directory/adler_low
+# event crc-public TestPhase37PublicFileMatrix/directory/checksum
+# event crc-public TestPhase37PublicFileMatrix/directory/crc32
+# event crc-public TestPhase37PublicFileMatrix/directory/crc_low
+# event crc-public TestPhase37PublicFileMatrix/empty-token/adler_low
+# event crc-public TestPhase37PublicFileMatrix/empty-token/checksum
+# event crc-public TestPhase37PublicFileMatrix/empty-token/crc32
+# event crc-public TestPhase37PublicFileMatrix/empty-token/crc_low
+# event crc-public TestPhase37PublicFileMatrix/empty/adler_low
+# event crc-public TestPhase37PublicFileMatrix/empty/checksum
+# event crc-public TestPhase37PublicFileMatrix/empty/crc32
+# event crc-public TestPhase37PublicFileMatrix/empty/crc_low
+# event crc-public TestPhase37PublicFileMatrix/fifo/adler_low
+# event crc-public TestPhase37PublicFileMatrix/fifo/checksum
+# event crc-public TestPhase37PublicFileMatrix/fifo/crc32
+# event crc-public TestPhase37PublicFileMatrix/fifo/crc_low
+# event crc-public TestPhase37PublicFileMatrix/highbit-80/adler_low
+# event crc-public TestPhase37PublicFileMatrix/highbit-80/checksum
+# event crc-public TestPhase37PublicFileMatrix/highbit-80/crc32
+# event crc-public TestPhase37PublicFileMatrix/highbit-80/crc_low
+# event crc-public TestPhase37PublicFileMatrix/highbit-80ff/adler_low
+# event crc-public TestPhase37PublicFileMatrix/highbit-80ff/checksum
+# event crc-public TestPhase37PublicFileMatrix/highbit-80ff/crc32
+# event crc-public TestPhase37PublicFileMatrix/highbit-80ff/crc_low
+# event crc-public TestPhase37PublicFileMatrix/input-symlink/adler_low
+# event crc-public TestPhase37PublicFileMatrix/input-symlink/checksum
+# event crc-public TestPhase37PublicFileMatrix/input-symlink/crc32
+# event crc-public TestPhase37PublicFileMatrix/input-symlink/crc_low
+# event crc-public TestPhase37PublicFileMatrix/missing/adler_low
+# event crc-public TestPhase37PublicFileMatrix/missing/checksum
+# event crc-public TestPhase37PublicFileMatrix/missing/crc32
+# event crc-public TestPhase37PublicFileMatrix/missing/crc_low
+# event crc-public TestPhase37PublicFileMatrix/opaque-depth/adler_low
+# event crc-public TestPhase37PublicFileMatrix/opaque-depth/checksum
+# event crc-public TestPhase37PublicFileMatrix/opaque-depth/crc32
+# event crc-public TestPhase37PublicFileMatrix/opaque-depth/crc_low
+# event crc-public TestPhase37PublicFileMatrix/opaque-json/adler_low
+# event crc-public TestPhase37PublicFileMatrix/opaque-json/checksum
+# event crc-public TestPhase37PublicFileMatrix/opaque-json/crc32
+# event crc-public TestPhase37PublicFileMatrix/opaque-json/crc_low
+# event crc-public TestPhase37PublicFileMatrix/opaque-leading-dash/adler_low
+# event crc-public TestPhase37PublicFileMatrix/opaque-leading-dash/checksum
+# event crc-public TestPhase37PublicFileMatrix/opaque-leading-dash/crc32
+# event crc-public TestPhase37PublicFileMatrix/opaque-leading-dash/crc_low
+# event crc-public TestPhase37PublicFileMatrix/opaque-separator/adler_low
+# event crc-public TestPhase37PublicFileMatrix/opaque-separator/checksum
+# event crc-public TestPhase37PublicFileMatrix/opaque-separator/crc32
+# event crc-public TestPhase37PublicFileMatrix/opaque-separator/crc_low
+# event crc-public TestPhase37PublicFileMatrix/opaque-shell/adler_low
+# event crc-public TestPhase37PublicFileMatrix/opaque-shell/checksum
+# event crc-public TestPhase37PublicFileMatrix/opaque-shell/crc32
+# event crc-public TestPhase37PublicFileMatrix/opaque-shell/crc_low
+# event crc-public TestPhase37PublicFileMatrix/opaque-space/adler_low
+# event crc-public TestPhase37PublicFileMatrix/opaque-space/checksum
+# event crc-public TestPhase37PublicFileMatrix/opaque-space/crc32
+# event crc-public TestPhase37PublicFileMatrix/opaque-space/crc_low
+# event crc-public TestPhase37PublicFileMatrix/opaque-unicode/adler_low
+# event crc-public TestPhase37PublicFileMatrix/opaque-unicode/checksum
+# event crc-public TestPhase37PublicFileMatrix/opaque-unicode/crc32
+# event crc-public TestPhase37PublicFileMatrix/opaque-unicode/crc_low
+# event crc-public TestPhase37PublicFileMatrix/path-4096/adler_low
+# event crc-public TestPhase37PublicFileMatrix/path-4096/checksum
+# event crc-public TestPhase37PublicFileMatrix/path-4096/crc32
+# event crc-public TestPhase37PublicFileMatrix/path-4096/crc_low
+# event crc-public TestPhase37PublicFileMatrix/path-4097/adler_low
+# event crc-public TestPhase37PublicFileMatrix/path-4097/checksum
+# event crc-public TestPhase37PublicFileMatrix/path-4097/crc32
+# event crc-public TestPhase37PublicFileMatrix/path-4097/crc_low
+# event crc-public TestPhase37PublicFileMatrix/unreadable/adler_low
+# event crc-public TestPhase37PublicFileMatrix/unreadable/checksum
+# event crc-public TestPhase37PublicFileMatrix/unreadable/crc32
+# event crc-public TestPhase37PublicFileMatrix/unreadable/crc_low
+# event crc-public TestPhase37PublicFileMatrix/wikipedia/adler_low
+# event crc-public TestPhase37PublicFileMatrix/wikipedia/checksum
+# event crc-public TestPhase37PublicFileMatrix/wikipedia/crc32
+# event crc-public TestPhase37PublicFileMatrix/wikipedia/crc_low
+# event crc-public TestPhase37PublicFileMatrix/zero/adler_low
+# event crc-public TestPhase37PublicFileMatrix/zero/checksum
+# event crc-public TestPhase37PublicFileMatrix/zero/crc32
+# event crc-public TestPhase37PublicFileMatrix/zero/crc_low
+# event helper-answers TestPhase36HelperAnswersAndDefects/single-step-odd-one
+# event helper-answers TestPhase36HelperAnswersAndDefects/single-step-even-two
+# event helper-answers TestPhase36HelperAnswersAndDefects/single-step-high-even
+# event helper-answers TestPhase36HelperAnswersAndDefects/single-step-high-odd
+# event helper-answers TestPhase36HelperAnswersAndDefects/single-step-u32-maximum
+# event helper-answers TestPhase36HelperAnswersAndDefects/local-four-step-loop
+# event helper-answers TestPhase36HelperAnswersAndDefects/imported-four-step-loop
+# event helper-answers TestPhase36HelperAnswersAndDefects/scalar-pairs-true-branch
+# event helper-answers TestPhase36HelperAnswersAndDefects/scalar-pairs-false-branch
+# event helper-answers TestPhase36HelperAnswersAndDefects/u64-helper-overflow
+# event helper-answers TestPhase36HelperAnswersAndDefects/bool-helper-overflow
+# event helper-answers TestPhase36HelperAnswersAndDefects/u64-helper-zero-remainder
+# event helper-answers TestPhase36HelperAnswersAndDefects/bool-helper-zero-remainder
+# event helper-answers TestPhase36HelperAnswersAndDefects/nested-helper-overflow
+# event helper-answers TestPhase36HelperAnswersAndDefects/late-loop-helper-overflow
+# event helper-optimization TestPhase36HelperOptimizationMatrix/local
+# event helper-optimization TestPhase36HelperOptimizationMatrix/local/O0
+# event helper-optimization TestPhase36HelperOptimizationMatrix/local/O3
+# event helper-optimization TestPhase36HelperOptimizationMatrix/local/O3-LTO
+# event helper-optimization TestPhase36HelperOptimizationMatrix/imported
+# event helper-optimization TestPhase36HelperOptimizationMatrix/imported/O0
+# event helper-optimization TestPhase36HelperOptimizationMatrix/imported/O3
+# event helper-optimization TestPhase36HelperOptimizationMatrix/imported/O3-LTO
+# event helper-optimization TestPhase36HelperOptimizationMatrix/u64-helper-overflow
+# event helper-optimization TestPhase36HelperOptimizationMatrix/u64-helper-overflow/O0
+# event helper-optimization TestPhase36HelperOptimizationMatrix/u64-helper-overflow/O3
+# event helper-optimization TestPhase36HelperOptimizationMatrix/u64-helper-overflow/O3-LTO
+# event helper-optimization TestPhase36HelperOptimizationMatrix/bool-helper-zero-remainder
+# event helper-optimization TestPhase36HelperOptimizationMatrix/bool-helper-zero-remainder/O0
+# event helper-optimization TestPhase36HelperOptimizationMatrix/bool-helper-zero-remainder/O3
+# event helper-optimization TestPhase36HelperOptimizationMatrix/bool-helper-zero-remainder/O3-LTO
+# event public-helper TestPhase36PublicHelperConformance/interpreter
+# event public-helper TestPhase36PublicHelperConformance/native
+# event public-helper TestPhase36PublicHelperConformance/local-u64-entry
+# event public-helper TestPhase36PublicHelperConformance/imported-u64-entry
+# structured public-helper ./cmd/schway TestPhase36PublicHelperConformance/interpreter TestPhase36PublicHelperConformance/native value=1994146192 calls=2 returns=3 resources=0
+# event bitwise-public TestPhase35PublicConformanceWitness/interpreter/locked-264
+# event bitwise-public TestPhase35PublicConformanceWitness/native/locked-264
+# event bitwise-public TestPhase35PublicConformanceWitness/interpreter/alternate-8
+# event bitwise-public TestPhase35PublicConformanceWitness/native/alternate-8
+# structured bitwise-locked ./cmd/schway TestPhase35PublicConformanceWitness/interpreter/locked-264 TestPhase35PublicConformanceWitness/native/locked-264 value=264
+# structured bitwise-alternate ./cmd/schway TestPhase35PublicConformanceWitness/interpreter/alternate-8 TestPhase35PublicConformanceWitness/native/alternate-8 value=8
+# structured bitwise-optimization-locked ./internal/compiler/session TestPhase35BitwiseOptimizationMatrix/locked-association/O0 TestPhase35BitwiseOptimizationMatrix/locked-association/O3 TestPhase35BitwiseOptimizationMatrix/locked-association/O3-flto value=264
+# structured bitwise-optimization-alternate ./internal/compiler/session TestPhase35BitwiseOptimizationMatrix/alternate-final-mask-association/O0 TestPhase35BitwiseOptimizationMatrix/alternate-final-mask-association/O3 TestPhase35BitwiseOptimizationMatrix/alternate-final-mask-association/O3-flto value=8
+# event bitwise-shift TestPhase35ShiftAdmission/name
+# event bitwise-shift TestPhase35ShiftAdmission/computed_group
+# event bitwise-shift TestPhase35ShiftAdmission/decimal_64
+# event bitwise-shift TestPhase35ShiftAdmission/hex_64
+# event bitwise-shift TestPhase35ShiftAdmission/maximum_U64
+# event bitwise-shift TestPhase35ShiftAdmission/overflow
+# event bitwise-shift TestPhase35ShiftAdmission/accepted/decimal_zero
+# event bitwise-shift TestPhase35ShiftAdmission/accepted/decimal_63
+# event bitwise-shift TestPhase35ShiftAdmission/accepted/hex_63
+# event bitwise-syntax TestPhase35GroupedNegativeShiftAmountRefusal/grouped
+# event bitwise-syntax TestPhase35GroupedNegativeShiftAmountRefusal/nested_groups
+# event bitwise-syntax TestPhase35GroupedNegativeShiftAmountRefusal/comments_between_tokens
+# event bitwise-session TestPhase35EngineWrongAnswerControls/xor
+# event bitwise-session TestPhase35EngineWrongAnswerControls/and
+# event bitwise-session TestPhase35EngineWrongAnswerControls/or
+# event bitwise-session TestPhase35EngineWrongAnswerControls/shift_left
+# event bitwise-session TestPhase35EngineWrongAnswerControls/shift_right
+# event crc-physical TestPhase37CRC32PhysicalCleanup/success-and-consumer-release
+# event crc-physical TestPhase37CRC32PhysicalCleanup/stat-error-closes-once
+# event crc-physical TestPhase37CRC32PhysicalCleanup/read-error-frees-and-closes
+# event crc-physical TestPhase37CRC32PhysicalCleanup/success-close-error-frees-buffer
+# event crc-physical TestPhase37CRC32PhysicalCleanup/oversize-precedes-close-error
+# event crc-physical TestPhase37CRC32PhysicalCleanup/eintr-retries-then-consumer-releases
+# event route-audit TestPhase32PublicRouteAudit/programs-line-drift
+# event route-audit TestPhase32PublicRouteAudit/uncovered-route
+# event route-audit TestPhase32PublicRouteAudit/deleted-row
+# event route-audit TestPhase32PublicRouteAudit/stale-row
+# event route-audit TestPhase32PublicRouteAudit/bad-reason
+# event route-audit TestPhase32PublicRouteAudit/unknown-program
+# event route-audit TestPhase32PublicRouteAudit/usage-names-module-aware-set
+# event route-audit TestPhase32PublicRouteAudit/module-classification
+# event route-audit TestPhase32PublicRouteAudit/module-classification/unclassified
+# event route-audit TestPhase32PublicRouteAudit/module-classification/set-drift
+# event route-audit TestPhase32PublicRouteAudit/module-classification/misclassified
+# event route-audit TestPhase32PublicRouteAudit/module-classification/import-seam
+# event route-audit TestPhase32PublicRouteAudit/module-classification/adjacency-no-imports
+# event route-audit TestPhase32PublicRouteAudit/usage-cross-check
+# event receipt-rules TestPhase32ReceiptLivingClaims/real-checkout
+# event receipt-rules TestPhase32ReceiptLivingClaims/real-checkout-drifted-digest
+# event receipt-rules TestPhase32ReceiptLivingClaims/freeze-state-no-receipt-no-marker
+# event receipt-rules TestPhase32ReceiptLivingClaims/bound-marker-without-receipt
+# event receipt-rules TestPhase32ReceiptLivingClaims/reopened-marker-without-receipt
+# event receipt-rules TestPhase32ReceiptLivingClaims/malformed-marker
+# event receipt-rules TestPhase32ReceiptLivingClaims/receipt-without-marker
+# event receipt-rules TestPhase32ReceiptLivingClaims/receipt-with-matching-bound-marker
+# event receipt-rules TestPhase32ReceiptLivingClaims/bound-marker-stale-against-computed
+# event receipt-rules TestPhase32ReceiptLivingClaims/bound-marker-differs-from-receipt
+# event receipt-rules TestPhase32ReceiptLivingClaims/reopened-marker-passes-when-digest-drifted
+# event receipt-rules TestPhase32ReceiptLivingClaims/digest-drift-alone-passes
+# event receipt-rules TestPhase32ReceiptLivingClaims/bulleted-bound-marker-stale
+# event receipt-rules TestPhase32ReceiptLivingClaims/bulleted-malformed-marker
+# event receipt-rules TestPhase32ReceiptLivingClaims/quoted-reopened-marker-ok
+# event receipt-rules TestPhase32ReceiptLivingClaims/duplicate-host-in-receipt
+# event receipt-rules TestPhase32ReceiptLivingClaims/log-sha256-mismatch
+# event receipt-rules TestPhase32ReceiptLivingClaims/log-digest-differs-from-receipt
+# event receipt-rules TestPhase32ReceiptLivingClaims/tree-modified
+# event receipt-rules TestPhase32ReceiptLivingClaims/host-missing
+# event receipt-rules TestPhase32ReceiptLivingClaims/host-result-not-passing
+# event receipt-rules TestPhase32ReceiptLivingClaims/program-missing-fizzbuzz-in-receipt
+# event receipt-rules TestPhase32ReceiptLivingClaims/program-missing-byte-index-oob-in-receipt
+# event receipt-rules TestPhase32ReceiptLivingClaims/program-case-rows-missing-in-log
+# event receipt-rules TestPhase32ReceiptLivingClaims/nonclaim-missing-optimization-matrix
+# event receipt-rules TestPhase32ReceiptLivingClaims/schema-wrong
+# event receipt-rules TestPhase32ReceiptLivingClaims/schema-unknown-field
+# event receipt-rules TestPhase32ReceiptLivingClaims/m007-bound-marker-parses
+# event receipt-rules TestPhase32ReceiptLivingClaims/m007-marker-ignored-by-m006-spec
+# event receipt-rules TestPhase32ReceiptLivingClaims/m007-stale-bound-claim
+# event phase371-executionpeer TestPhase371LegacyDefectClosesAllActiveFrames/legacy-static
+# event phase371-executionpeer TestPhase371LegacyDefectClosesAllActiveFrames/ordinary-nested-return
+# event phase371-executionpeer TestPhase371LegacyDefectClosesAllActiveFrames/dynamic-scalar
+# event phase371-executionpeer TestPhase371ForeignFailureOpFailAttribution/AcquireError.AcquireFailed
+# event phase371-executionpeer TestPhase371ForeignFailureOpFailAttribution/UseError.UnsupportedByte
+# event phase371-executionpeer TestPhase371ForeignFailureAttributionControls/nonexistent-foreign-operation
+# event phase371-executionpeer TestPhase371ForeignFailureAttributionControls/different-foreign-operation
+# event phase371-executionpeer TestPhase371ForeignFailureAttributionControls/wrong-function
+# event phase371-executionpeer TestPhase371ForeignFailureAttributionControls/wrong-invocation
+# event phase371-executionpeer TestPhase371ForeignFailureAttributionControls/wrong-source
+# event phase371-executionpeer TestPhase371ForeignFailureAttributionControls/wrong-target
+# event phase371-executionpeer TestPhase371ForeignFailureAttributionControls/wrong-type
+# event phase371-executionpeer TestPhase371ForeignFailureAttributionControls/failure-from-different-call
+# event phase371-executionpeer TestPhase371ForeignFailureAttributionControls/wrong-foreign-contract
+# event phase371-executionpeer TestPhase371ForeignFailureAttributionControls/wrong-foreign-error-edge
+# event phase371-executionpeer TestPhase371ForeignFailureAttributionControls/wrong-caller-source
+# event phase371-executionpeer TestPhase371ForeignFailureAttributionControls/wrong-caller-target
+# event phase371-executionpeer TestPhase371ForeignFailureAttributionControls/wrong-caller-type
+# event phase371-executionpeer TestPhase371ForeignFailureAttributionControls/wrong-caller-error-target
+# event phase371-executionpeer TestPhase371ForeignFailureAttributionControls/wrong-caller-error-edge
+# event phase371-executionpeer TestPhase371ForeignFailureAttributionControls/wrong-terminal-source
+# event phase371-executionpeer TestPhase371ForeignFailureAttributionControls/wrong-terminal-constructor
+# event phase371-executionpeer TestPhase371ForeignFailureAttributionControls/wrong-terminal-operation
+# event phase371-executionpeer TestPhase371ForeignFailureAttributionControls/wrong-root-kind
+# event phase371-executionpeer TestPhase371ForeignFailureAttributionControls/missing-terminal
+# event phase371-executionpeer TestPhase371ForeignFailureAttributionControls/duplicate-terminal
+# event phase371-executionpeer TestPhase371ForeignFailureAttributionControls/stale-cross-activation-failure
+# event phase371-executionpeer TestPhase371ForeignFailureAttributionControls/clean-return-relabeled-as-failure
+# event phase371-executionpeer TestPhase371ForeignFailureAttributionControls/failure-payload-is-outside-peer-knowledge
+# event phase371-executionpeer TestPhase371DefectTerminalControls/legacy-static
+# event phase371-executionpeer TestPhase371DefectTerminalControls/legacy-static/source
+# event phase371-executionpeer TestPhase371DefectTerminalControls/legacy-static/type
+# event phase371-executionpeer TestPhase371DefectTerminalControls/legacy-static/function
+# event phase371-executionpeer TestPhase371DefectTerminalControls/legacy-static/invocation
+# event phase371-executionpeer TestPhase371DefectTerminalControls/legacy-static/reason
+# event phase371-executionpeer TestPhase371DefectTerminalControls/legacy-static/outcome-kind
+# event phase371-executionpeer TestPhase371DefectTerminalControls/legacy-static/outcome-value
+# event phase371-executionpeer TestPhase371DefectTerminalControls/legacy-static/missing-terminal
+# event phase371-executionpeer TestPhase371DefectTerminalControls/legacy-static/duplicate-terminal
+# event phase371-executionpeer TestPhase371DefectTerminalControls/dynamic-scalar
+# event phase371-executionpeer TestPhase371DefectTerminalControls/dynamic-scalar/source
+# event phase371-executionpeer TestPhase371DefectTerminalControls/dynamic-scalar/type
+# event phase371-executionpeer TestPhase371DefectTerminalControls/dynamic-scalar/function
+# event phase371-executionpeer TestPhase371DefectTerminalControls/dynamic-scalar/invocation
+# event phase371-executionpeer TestPhase371DefectTerminalControls/dynamic-scalar/reason
+# event phase371-executionpeer TestPhase371DefectTerminalControls/dynamic-scalar/outcome-kind
+# event phase371-executionpeer TestPhase371DefectTerminalControls/dynamic-scalar/outcome-value
+# event phase371-executionpeer TestPhase371DefectTerminalControls/dynamic-scalar/missing-terminal
+# event phase371-executionpeer TestPhase371DefectTerminalControls/dynamic-scalar/duplicate-terminal
+# event phase371-session TestPhase371DefectReasonUTF8Admission/source/raw_FF_followed_by_ASCII
+# event phase371-session TestPhase371DefectReasonUTF8Admission/source/invalid_continuation
+# event phase371-session TestPhase371DefectReasonUTF8Admission/source/truncated_sequence
+# event phase371-session TestPhase371DefectReasonUTF8Admission/outside-quote_baseline
+# event phase371-session TestPhase371DefectReasonUTF8Admission/valid/replacement_character_and_non-ASCII
+# event phase371-session TestPhase371DefectReasonUTF8Admission/valid/control_byte
+# event phase371-session TestPhase371DefectReasonUTF8Admission/valid/tab_control
+# event phase371-session TestPhase371DefectReasonUTF8Admission/valid/NUL_followed_by_A
+# event phase371-session TestPhase371DefectReasonUTF8Admission/valid/NUL_followed_by_Z
+# event phase371-session TestPhase371DefectReasonUTF8Admission/valid/literal_backslash-u_spelling
+# event phase371-session TestPhase371DefectReasonUTF8Admission/valid/literal_backslash-x_spelling
+# event phase371-session TestPhase371DefectReasonUTF8Admission/raw-core_boundary
+# event phase371-session TestPhase371DefectReasonUTF8Admission/raw-core_boundary/straight-line
+# event phase371-session TestPhase371DefectReasonUTF8Admission/interpreter_peer_and_native_O0
+# event phase371-session TestPhase371CompatibilityAmendmentControls/missing
+# event phase371-session TestPhase371CompatibilityAmendmentControls/duplicate
+# event phase371-session TestPhase371CompatibilityAmendmentControls/extra
+# event phase371-session TestPhase371CompatibilityAmendmentControls/wrong-path
+# event phase371-session TestPhase371CompatibilityAmendmentControls/wrong-route
+# event phase371-session TestPhase371CompatibilityAmendmentControls/stale-source
+# event phase371-session TestPhase371CompatibilityAmendmentControls/stale-core
+# event phase371-session TestPhase371CompatibilityAmendmentControls/stale-old-c
+# event phase371-session TestPhase371CompatibilityAmendmentControls/wrong-expected-digest
+# event phase371-session TestPhase371CompatibilityAmendmentControls/wrong-anchor
+# event phase371-session TestPhase371CompatibilityAmendmentControls/wrong-offset
+# event phase371-session TestPhase371CompatibilityAmendmentControls/wrong-anchor-count
+# event phase371-session TestPhase371CompatibilityAmendmentControls/wrong-delta
+# event phase371-session TestPhase371CompatibilityAmendmentControls/unrelated-post-bytes
+# event phase371-session TestPhase371CompatibilityAmendmentControls/repeated-anchor
+# event phase371-cgen TestPhase371CountedDefectReasonBytes/static_readonly_counted_storage
+# event phase371-cgen TestPhase371CountedDefectReasonBytes/no_call
+# event phase371-cgen TestPhase371CountedDefectReasonBytes/no_call/ascii
+# event phase371-cgen TestPhase371CountedDefectReasonBytes/no_call/ascii/O0
+# event phase371-cgen TestPhase371CountedDefectReasonBytes/no_call/ascii/O3
+# event phase371-cgen TestPhase371CountedDefectReasonBytes/no_call/ascii/O3-LTO
+# event phase371-cgen TestPhase371CountedDefectReasonBytes/no_call/control_then_hex_digit
+# event phase371-cgen TestPhase371CountedDefectReasonBytes/no_call/control_then_hex_digit/O0
+# event phase371-cgen TestPhase371CountedDefectReasonBytes/no_call/control_then_hex_digit/O3
+# event phase371-cgen TestPhase371CountedDefectReasonBytes/no_call/control_then_hex_digit/O3-LTO
+# event phase371-cgen TestPhase371CountedDefectReasonBytes/no_call/nul_then_a
+# event phase371-cgen TestPhase371CountedDefectReasonBytes/no_call/nul_then_a/O0
+# event phase371-cgen TestPhase371CountedDefectReasonBytes/no_call/nul_then_a/O3
+# event phase371-cgen TestPhase371CountedDefectReasonBytes/no_call/nul_then_a/O3-LTO
+# event phase371-cgen TestPhase371CountedDefectReasonBytes/no_call/nul_then_z
+# event phase371-cgen TestPhase371CountedDefectReasonBytes/no_call/nul_then_z/O0
+# event phase371-cgen TestPhase371CountedDefectReasonBytes/no_call/nul_then_z/O3
+# event phase371-cgen TestPhase371CountedDefectReasonBytes/no_call/nul_then_z/O3-LTO
+# event phase371-cgen TestPhase371CountedDefectReasonBytes/no_call/other_controls
+# event phase371-cgen TestPhase371CountedDefectReasonBytes/no_call/other_controls/O0
+# event phase371-cgen TestPhase371CountedDefectReasonBytes/no_call/non_ascii
+# event phase371-cgen TestPhase371CountedDefectReasonBytes/no_call/non_ascii/O0
+# event phase371-cgen TestPhase371CountedDefectReasonBytes/no_call/replacement_character
+# event phase371-cgen TestPhase371CountedDefectReasonBytes/no_call/replacement_character/O0
+# event phase371-cgen TestPhase371CountedDefectReasonBytes/no_call/literal_backslash_escapes
+# event phase371-cgen TestPhase371CountedDefectReasonBytes/no_call/literal_backslash_escapes/O0
+# event phase371-cgen TestPhase371CountedDefectReasonBytes/dynamic_entry
+# event phase371-cgen TestPhase371CountedDefectReasonBytes/dynamic_entry/ascii
+# event phase371-cgen TestPhase371CountedDefectReasonBytes/dynamic_entry/ascii/O0
+# event phase371-cgen TestPhase371CountedDefectReasonBytes/dynamic_entry/ascii/O3
+# event phase371-cgen TestPhase371CountedDefectReasonBytes/dynamic_entry/ascii/O3-LTO
+# event phase371-cgen TestPhase371CountedDefectReasonBytes/dynamic_entry/control_then_hex_digit
+# event phase371-cgen TestPhase371CountedDefectReasonBytes/dynamic_entry/control_then_hex_digit/O0
+# event phase371-cgen TestPhase371CountedDefectReasonBytes/dynamic_entry/control_then_hex_digit/O3
+# event phase371-cgen TestPhase371CountedDefectReasonBytes/dynamic_entry/control_then_hex_digit/O3-LTO
+# event phase371-cgen TestPhase371CountedDefectReasonBytes/dynamic_entry/nul_then_a
+# event phase371-cgen TestPhase371CountedDefectReasonBytes/dynamic_entry/nul_then_a/O0
+# event phase371-cgen TestPhase371CountedDefectReasonBytes/dynamic_entry/nul_then_a/O3
+# event phase371-cgen TestPhase371CountedDefectReasonBytes/dynamic_entry/nul_then_a/O3-LTO
+# event phase371-cgen TestPhase371CountedDefectReasonBytes/dynamic_entry/nul_then_z
+# event phase371-cgen TestPhase371CountedDefectReasonBytes/dynamic_entry/nul_then_z/O0
+# event phase371-cgen TestPhase371CountedDefectReasonBytes/dynamic_entry/nul_then_z/O3
+# event phase371-cgen TestPhase371CountedDefectReasonBytes/dynamic_entry/nul_then_z/O3-LTO
+# event phase371-cgen TestPhase371CountedDefectReasonBytes/dynamic_entry/other_controls
+# event phase371-cgen TestPhase371CountedDefectReasonBytes/dynamic_entry/other_controls/O0
+# event phase371-cgen TestPhase371CountedDefectReasonBytes/dynamic_entry/non_ascii
+# event phase371-cgen TestPhase371CountedDefectReasonBytes/dynamic_entry/non_ascii/O0
+# event phase371-cgen TestPhase371CountedDefectReasonBytes/dynamic_entry/replacement_character
+# event phase371-cgen TestPhase371CountedDefectReasonBytes/dynamic_entry/replacement_character/O0
+# event phase371-cgen TestPhase371CountedDefectReasonBytes/dynamic_entry/literal_backslash_escapes
+# event phase371-cgen TestPhase371CountedDefectReasonBytes/dynamic_entry/literal_backslash_escapes/O0
+# event phase371-cgen TestPhase371CountedDefectReasonBytes/dynamic_helper
+# event phase371-cgen TestPhase371CountedDefectReasonBytes/dynamic_helper/ascii
+# event phase371-cgen TestPhase371CountedDefectReasonBytes/dynamic_helper/ascii/O0
+# event phase371-cgen TestPhase371CountedDefectReasonBytes/dynamic_helper/ascii/O3
+# event phase371-cgen TestPhase371CountedDefectReasonBytes/dynamic_helper/ascii/O3-LTO
+# event phase371-cgen TestPhase371CountedDefectReasonBytes/dynamic_helper/control_then_hex_digit
+# event phase371-cgen TestPhase371CountedDefectReasonBytes/dynamic_helper/control_then_hex_digit/O0
+# event phase371-cgen TestPhase371CountedDefectReasonBytes/dynamic_helper/control_then_hex_digit/O3
+# event phase371-cgen TestPhase371CountedDefectReasonBytes/dynamic_helper/control_then_hex_digit/O3-LTO
+# event phase371-cgen TestPhase371CountedDefectReasonBytes/dynamic_helper/nul_then_a
+# event phase371-cgen TestPhase371CountedDefectReasonBytes/dynamic_helper/nul_then_a/O0
+# event phase371-cgen TestPhase371CountedDefectReasonBytes/dynamic_helper/nul_then_a/O3
+# event phase371-cgen TestPhase371CountedDefectReasonBytes/dynamic_helper/nul_then_a/O3-LTO
+# event phase371-cgen TestPhase371CountedDefectReasonBytes/dynamic_helper/nul_then_z
+# event phase371-cgen TestPhase371CountedDefectReasonBytes/dynamic_helper/nul_then_z/O0
+# event phase371-cgen TestPhase371CountedDefectReasonBytes/dynamic_helper/nul_then_z/O3
+# event phase371-cgen TestPhase371CountedDefectReasonBytes/dynamic_helper/nul_then_z/O3-LTO
+# event phase371-cgen TestPhase371CountedDefectReasonBytes/dynamic_helper/other_controls
+# event phase371-cgen TestPhase371CountedDefectReasonBytes/dynamic_helper/other_controls/O0
+# event phase371-cgen TestPhase371CountedDefectReasonBytes/dynamic_helper/non_ascii
+# event phase371-cgen TestPhase371CountedDefectReasonBytes/dynamic_helper/non_ascii/O0
+# event phase371-cgen TestPhase371CountedDefectReasonBytes/dynamic_helper/replacement_character
+# event phase371-cgen TestPhase371CountedDefectReasonBytes/dynamic_helper/replacement_character/O0
+# event phase371-cgen TestPhase371CountedDefectReasonBytes/dynamic_helper/literal_backslash_escapes
+# event phase371-cgen TestPhase371CountedDefectReasonBytes/dynamic_helper/literal_backslash_escapes/O0
+# event phase371-cgen TestPhase33ScalarExplicitDefectShells/entry
+# event phase371-cgen TestPhase33ScalarExplicitDefectShells/entry/native
+# event phase371-cgen TestPhase33ScalarExplicitDefectShells/entry/native/O0
+# event phase371-cgen TestPhase33ScalarExplicitDefectShells/entry/native/O3
+# event phase371-cgen TestPhase33ScalarExplicitDefectShells/entry/native/O3-LTO
+# event phase371-cgen TestPhase33ScalarExplicitDefectShells/entry/application
+# event phase371-cgen TestPhase33ScalarExplicitDefectShells/helper
+# event phase371-cgen TestPhase33ScalarExplicitDefectShells/helper/native
+# event phase371-cgen TestPhase33ScalarExplicitDefectShells/helper/native/O0
+# event phase371-cgen TestPhase33ScalarExplicitDefectShells/helper/native/O3
+# event phase371-cgen TestPhase33ScalarExplicitDefectShells/helper/native/O3-LTO
+# event phase371-cgen TestPhase33ScalarExplicitDefectShells/helper/application
+# structured helper-optimization ./internal/compiler/session TestPhase36HelperOptimizationMatrix/local/O0 TestPhase36HelperOptimizationMatrix/local/O3 TestPhase36HelperOptimizationMatrix/local/O3-LTO TestPhase36HelperOptimizationMatrix/imported/O0 TestPhase36HelperOptimizationMatrix/imported/O3 TestPhase36HelperOptimizationMatrix/imported/O3-LTO
+# structured bitwise-shift ./internal/compiler/check TestPhase35ShiftAdmission/name TestPhase35ShiftAdmission/computed_group TestPhase35ShiftAdmission/decimal_64 TestPhase35ShiftAdmission/hex_64 TestPhase35ShiftAdmission/maximum_U64 TestPhase35ShiftAdmission/overflow TestPhase35ShiftAdmission/accepted/decimal_zero TestPhase35ShiftAdmission/accepted/decimal_63 TestPhase35ShiftAdmission/accepted/hex_63
+# structured bitwise-refusal ./internal/compiler/syntax TestPhase35GroupedNegativeShiftAmountRefusal/grouped TestPhase35GroupedNegativeShiftAmountRefusal/nested_groups TestPhase35GroupedNegativeShiftAmountRefusal/comments_between_tokens
+# structured bitwise-engine-control ./internal/compiler/session TestPhase35EngineWrongAnswerControls/xor TestPhase35EngineWrongAnswerControls/and TestPhase35EngineWrongAnswerControls/or TestPhase35EngineWrongAnswerControls/shift_left TestPhase35EngineWrongAnswerControls/shift_right
+# root m008-wc-public ./cmd/schway ^(TestPhase41WCIndependentByteAnswers)$
+# event m008-wc-public TestPhase41WCIndependentByteAnswers
+# event m008-wc-public TestPhase41WCIndependentByteAnswers/empty/interpreter
+# event m008-wc-public TestPhase41WCIndependentByteAnswers/empty/native
+# event m008-wc-public TestPhase41WCIndependentByteAnswers/one-byte/interpreter
+# event m008-wc-public TestPhase41WCIndependentByteAnswers/one-byte/native
+# event m008-wc-public TestPhase41WCIndependentByteAnswers/lf-only/interpreter
+# event m008-wc-public TestPhase41WCIndependentByteAnswers/lf-only/native
+# event m008-wc-public TestPhase41WCIndependentByteAnswers/ascii-separator-09/interpreter
+# event m008-wc-public TestPhase41WCIndependentByteAnswers/ascii-separator-09/native
+# event m008-wc-public TestPhase41WCIndependentByteAnswers/ascii-separator-10/interpreter
+# event m008-wc-public TestPhase41WCIndependentByteAnswers/ascii-separator-10/native
+# event m008-wc-public TestPhase41WCIndependentByteAnswers/ascii-separator-11/interpreter
+# event m008-wc-public TestPhase41WCIndependentByteAnswers/ascii-separator-11/native
+# event m008-wc-public TestPhase41WCIndependentByteAnswers/ascii-separator-12/interpreter
+# event m008-wc-public TestPhase41WCIndependentByteAnswers/ascii-separator-12/native
+# event m008-wc-public TestPhase41WCIndependentByteAnswers/ascii-separator-13/interpreter
+# event m008-wc-public TestPhase41WCIndependentByteAnswers/ascii-separator-13/native
+# event m008-wc-public TestPhase41WCIndependentByteAnswers/ascii-separator-32/interpreter
+# event m008-wc-public TestPhase41WCIndependentByteAnswers/ascii-separator-32/native
+# event m008-wc-public TestPhase41WCIndependentByteAnswers/adjacent-whitespace-09-10-11-12-13-32/interpreter
+# event m008-wc-public TestPhase41WCIndependentByteAnswers/adjacent-whitespace-09-10-11-12-13-32/native
+# event m008-wc-public TestPhase41WCIndependentByteAnswers/final-unterminated-word/interpreter
+# event m008-wc-public TestPhase41WCIndependentByteAnswers/final-unterminated-word/native
+# event m008-wc-public TestPhase41WCIndependentByteAnswers/crlf-lines/interpreter
+# event m008-wc-public TestPhase41WCIndependentByteAnswers/crlf-lines/native
+# event m008-wc-public TestPhase41WCIndependentByteAnswers/nul-bytes/interpreter
+# event m008-wc-public TestPhase41WCIndependentByteAnswers/nul-bytes/native
+# event m008-wc-public TestPhase41WCIndependentByteAnswers/non-ascii-bytes/interpreter
+# event m008-wc-public TestPhase41WCIndependentByteAnswers/non-ascii-bytes/native
+# event m008-wc-public TestPhase41WCIndependentByteAnswers/maximum-lf-bytes/interpreter
+# event m008-wc-public TestPhase41WCIndependentByteAnswers/maximum-lf-bytes/native
+# event m008-wc-public TestPhase41WCIndependentByteAnswers/maximum-non-whitespace-bytes/interpreter
+# event m008-wc-public TestPhase41WCIndependentByteAnswers/maximum-non-whitespace-bytes/native
+# event m008-wc-public TestPhase41WCIndependentByteAnswers/maximum-adjacent-pairs/interpreter
+# event m008-wc-public TestPhase41WCIndependentByteAnswers/maximum-adjacent-pairs/native
+# event m008-wc-public TestPhase41WCIndependentByteAnswers/maximum-minus-one/interpreter
+# event m008-wc-public TestPhase41WCIndependentByteAnswers/maximum-minus-one/native
+# event m008-wc-public TestPhase41WCIndependentByteAnswers/maximum-plus-one/interpreter
+# event m008-wc-public TestPhase41WCIndependentByteAnswers/maximum-plus-one/native
+# case wc empty 0 @testdata/phase42/wc-empty.out -
+# case wc one-byte 0 @testdata/phase42/wc-one-byte.out -
+# case wc lf-only 0 @testdata/phase42/wc-lf-only.out -
+# case wc ascii-separator-09 0 @testdata/phase42/wc-ascii-separator-09.out -
+# case wc ascii-separator-10 0 @testdata/phase42/wc-ascii-separator-10.out -
+# case wc ascii-separator-11 0 @testdata/phase42/wc-ascii-separator-11.out -
+# case wc ascii-separator-12 0 @testdata/phase42/wc-ascii-separator-12.out -
+# case wc ascii-separator-13 0 @testdata/phase42/wc-ascii-separator-13.out -
+# case wc ascii-separator-32 0 @testdata/phase42/wc-ascii-separator-32.out -
+# case wc adjacent-whitespace-09-10-11-12-13-32 0 @testdata/phase42/wc-adjacent-whitespace-09-10-11-12-13-32.out -
+# case wc final-unterminated-word 0 @testdata/phase42/wc-final-unterminated-word.out -
+# case wc crlf-lines 0 @testdata/phase42/wc-crlf-lines.out -
+# case wc nul-bytes 0 @testdata/phase42/wc-nul-bytes.out -
+# case wc non-ascii-bytes 0 @testdata/phase42/wc-non-ascii-bytes.out -
+# case wc maximum-lf-bytes 0 @testdata/phase42/wc-maximum-lf-bytes.out -
+# case wc maximum-non-whitespace-bytes 0 @testdata/phase42/wc-maximum-non-whitespace-bytes.out -
+# case wc maximum-adjacent-pairs 0 @testdata/phase42/wc-maximum-adjacent-pairs.out -
+# case wc maximum-minus-one 0 @testdata/phase42/wc-maximum-minus-one.out -
+# case wc maximum-plus-one 65 - FileError.FileTooLarge
+# reached wc empty ./cmd/schway TestPhase41WCIndependentByteAnswers/empty/interpreter
+# reached wc empty ./cmd/schway TestPhase41WCIndependentByteAnswers/empty/native
+# reached wc one-byte ./cmd/schway TestPhase41WCIndependentByteAnswers/one-byte/interpreter
+# reached wc one-byte ./cmd/schway TestPhase41WCIndependentByteAnswers/one-byte/native
+# reached wc lf-only ./cmd/schway TestPhase41WCIndependentByteAnswers/lf-only/interpreter
+# reached wc lf-only ./cmd/schway TestPhase41WCIndependentByteAnswers/lf-only/native
+# reached wc ascii-separator-09 ./cmd/schway TestPhase41WCIndependentByteAnswers/ascii-separator-09/interpreter
+# reached wc ascii-separator-09 ./cmd/schway TestPhase41WCIndependentByteAnswers/ascii-separator-09/native
+# reached wc ascii-separator-10 ./cmd/schway TestPhase41WCIndependentByteAnswers/ascii-separator-10/interpreter
+# reached wc ascii-separator-10 ./cmd/schway TestPhase41WCIndependentByteAnswers/ascii-separator-10/native
+# reached wc ascii-separator-11 ./cmd/schway TestPhase41WCIndependentByteAnswers/ascii-separator-11/interpreter
+# reached wc ascii-separator-11 ./cmd/schway TestPhase41WCIndependentByteAnswers/ascii-separator-11/native
+# reached wc ascii-separator-12 ./cmd/schway TestPhase41WCIndependentByteAnswers/ascii-separator-12/interpreter
+# reached wc ascii-separator-12 ./cmd/schway TestPhase41WCIndependentByteAnswers/ascii-separator-12/native
+# reached wc ascii-separator-13 ./cmd/schway TestPhase41WCIndependentByteAnswers/ascii-separator-13/interpreter
+# reached wc ascii-separator-13 ./cmd/schway TestPhase41WCIndependentByteAnswers/ascii-separator-13/native
+# reached wc ascii-separator-32 ./cmd/schway TestPhase41WCIndependentByteAnswers/ascii-separator-32/interpreter
+# reached wc ascii-separator-32 ./cmd/schway TestPhase41WCIndependentByteAnswers/ascii-separator-32/native
+# reached wc adjacent-whitespace-09-10-11-12-13-32 ./cmd/schway TestPhase41WCIndependentByteAnswers/adjacent-whitespace-09-10-11-12-13-32/interpreter
+# reached wc adjacent-whitespace-09-10-11-12-13-32 ./cmd/schway TestPhase41WCIndependentByteAnswers/adjacent-whitespace-09-10-11-12-13-32/native
+# reached wc final-unterminated-word ./cmd/schway TestPhase41WCIndependentByteAnswers/final-unterminated-word/interpreter
+# reached wc final-unterminated-word ./cmd/schway TestPhase41WCIndependentByteAnswers/final-unterminated-word/native
+# reached wc crlf-lines ./cmd/schway TestPhase41WCIndependentByteAnswers/crlf-lines/interpreter
+# reached wc crlf-lines ./cmd/schway TestPhase41WCIndependentByteAnswers/crlf-lines/native
+# reached wc nul-bytes ./cmd/schway TestPhase41WCIndependentByteAnswers/nul-bytes/interpreter
+# reached wc nul-bytes ./cmd/schway TestPhase41WCIndependentByteAnswers/nul-bytes/native
+# reached wc non-ascii-bytes ./cmd/schway TestPhase41WCIndependentByteAnswers/non-ascii-bytes/interpreter
+# reached wc non-ascii-bytes ./cmd/schway TestPhase41WCIndependentByteAnswers/non-ascii-bytes/native
+# reached wc maximum-lf-bytes ./cmd/schway TestPhase41WCIndependentByteAnswers/maximum-lf-bytes/interpreter
+# reached wc maximum-lf-bytes ./cmd/schway TestPhase41WCIndependentByteAnswers/maximum-lf-bytes/native
+# reached wc maximum-non-whitespace-bytes ./cmd/schway TestPhase41WCIndependentByteAnswers/maximum-non-whitespace-bytes/interpreter
+# reached wc maximum-non-whitespace-bytes ./cmd/schway TestPhase41WCIndependentByteAnswers/maximum-non-whitespace-bytes/native
+# reached wc maximum-adjacent-pairs ./cmd/schway TestPhase41WCIndependentByteAnswers/maximum-adjacent-pairs/interpreter
+# reached wc maximum-adjacent-pairs ./cmd/schway TestPhase41WCIndependentByteAnswers/maximum-adjacent-pairs/native
+# reached wc maximum-minus-one ./cmd/schway TestPhase41WCIndependentByteAnswers/maximum-minus-one/interpreter
+# reached wc maximum-minus-one ./cmd/schway TestPhase41WCIndependentByteAnswers/maximum-minus-one/native
+# reached wc maximum-plus-one ./cmd/schway TestPhase41WCIndependentByteAnswers/maximum-plus-one/interpreter
+# reached wc maximum-plus-one ./cmd/schway TestPhase41WCIndependentByteAnswers/maximum-plus-one/native
