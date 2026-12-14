@@ -1295,7 +1295,7 @@ still has. Grade requirements against the tree, not the wiring diagram.
 Last session: 2026-12-14T21:43:53.023Z
 Stopped at: Completed 42-01-PLAN.md
 Resume file: none
-Next action: execute plan 42-02 (/gsd-execute-phase 42). Hosted CI dispatch needs the user.
+Next action: plan 42-02 Task 1 is done (frozen at 5401bc3a; see 42-FREEZE.json and 42-PUSH-SCOPE.md). Do not freeze again. Task 2 waits for the developer to push that SHA and dispatch CI; then run Task 3. Do not change .planning/config.json before then.
 
 Routing resolution — 2026-10-10 (historical; superseded by the M006 line above): the Phase 27 routing notes below describe M005 and are complete.
 Routing resolution — 2026-10-03 (current): Phase 27 has eight of ten plans
