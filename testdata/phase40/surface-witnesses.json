@@ -344,7 +344,7 @@
       "expected_status": "pass",
       "expected_form": "PathToken -> U64 main { acquire FileBytes; borrow ByteView; imported scan(ByteView) -> record; project record.field; release; return U64 }",
       "expected_constraints": [
-        "Only the root PathToken -> U64 main entry may use this exact checked owner route: acquire one FileBytes, borrow one ByteView, call one explicitly imported unary ByteView -> flat record function, perform one named U64 projection, release after the final ByteView read, then return the projected U64 or one local U64 -> U64 tail result.",
+        "Only the root PathToken -> U64 main entry may use this exact checked owner route: acquire one FileBytes, borrow one ByteView, call one unary ByteView -> flat all-U64 record function whose record type is imported from a library module, perform one named U64 projection, release after the final ByteView read, then return the projected U64 or one local U64 -> U64 tail result.",
         "The current U64 stdout behavior remains the ordinary decimal value followed by one newline.",
         "Unit file output is described by the separate unit_file_output_route; product parameters, product loop carries and general owner/scalar interleaving remain refused.",
         "This source-level by-value path makes no external ABI or separate-compilation promise."
@@ -365,7 +365,7 @@
       "expected_status": "pass",
       "expected_form": "PathToken -> U64 main { acquire FileBytes; borrow ByteView; imported scan(ByteView) -> record; project record.field; release; return U64 }",
       "expected_constraints": [
-        "Only the root PathToken -> U64 main entry may use this exact checked owner route: acquire one FileBytes, borrow one ByteView, call one explicitly imported unary ByteView -> flat record function, perform one named U64 projection, release after the final ByteView read, then return the projected U64 or one local U64 -> U64 tail result.",
+        "Only the root PathToken -> U64 main entry may use this exact checked owner route: acquire one FileBytes, borrow one ByteView, call one unary ByteView -> flat all-U64 record function whose record type is imported from a library module, perform one named U64 projection, release after the final ByteView read, then return the projected U64 or one local U64 -> U64 tail result.",
         "The current U64 stdout behavior remains the ordinary decimal value followed by one newline.",
         "Unit file output is described by the separate unit_file_output_route; product parameters, product loop carries and general owner/scalar interleaving remain refused.",
         "This source-level by-value path makes no external ABI or separate-compilation promise."

@@ -48,7 +48,7 @@ expected: Confirm the current boundary disclaimer is sufficient or specify the r
 result: pass
 source: human
 decision: "Accept all five (Recommended)" (user, 2026-12-14, answering a question that listed all five boundaries)
-evidence: Disclaimer present and now pinned with an armed control by cmd/schway/main_phase41_claims_test.go#TestPhase41WCCompatibilityDisclaimer; no compatibility claim found elsewhere.
+evidence: Disclaimer present and pinned by cmd/schway/main_phase41_claims_test.go#TestPhase41WCCompatibilityDisclaimer; no compatibility claim found elsewhere. An armed control cited earlier was removed in ac8df308 because it could not fail.
 
 Reason for human review: The README explicitly disclaims POSIX, Unicode and locale compatibility, but the PLAN prohibition is marked unresolved and has no verification tier/descriptor; it cannot be silently cleared.
 

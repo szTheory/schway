@@ -16,7 +16,28 @@
       "reason": "APP-18 adds a file-owner Unit entry; re-bind the two earlier Unit positives to the widened constraint."
     }
   ],
-  "limits": [],
+  "replaces_limits": ["product.charged_work"],
+  "limits": [
+    {
+      "id": "product.charged_work",
+      "category": "independent peer bound",
+      "scope": "one independent product peer",
+      "unit": "cell visits",
+      "value": 262160,
+      "meaning": "Each peer meters raw product cells, index construction, semantic references and operands under min(4*C+16,262160), where C is that peer's raw product-cell count plus one cell per function, block, edge and operation.",
+      "routes": [
+        "app verify",
+        "build",
+        "check",
+        "debug-map",
+        "interface core",
+        "interface export",
+        "query",
+        "run",
+        "verify"
+      ]
+    }
+  ],
   "witnesses": [
     {
       "id": "m008-unit-scalar-return",
@@ -63,7 +84,7 @@
       "expected_status": "pass",
       "expected_form": "PathToken -> Unit main { acquire FileBytes; borrow ByteView; call imported unary flat U64 record; project required U64 locals; release; write*; return Unit }",
       "expected_constraints": [
-        "Only the root PathToken -> Unit main entry may acquire one bounded FileBytes owner, borrow its ByteView, and call one explicitly imported unary ByteView -> flat all-U64 record function.",
+        "Only the root PathToken -> Unit main entry may acquire one bounded FileBytes owner, borrow its ByteView, and call one unary ByteView -> flat all-U64 record function whose record type is imported from a library module.",
         "The imported record type must be explicitly named from its defining module; projected fields must bind U64 locals.",
         "Helper functions retain existing scalar loops and branches; the entry body itself cannot loop or branch.",
         "Release follows the last ByteView read and precedes the first output write.",
@@ -89,7 +110,7 @@
       "expected_status": "pass",
       "expected_form": "PathToken -> Unit main { acquire FileBytes; borrow ByteView; call imported unary flat U64 record; project required U64 locals; release; write*; return Unit }",
       "expected_constraints": [
-        "Only the root PathToken -> Unit main entry may acquire one bounded FileBytes owner, borrow its ByteView, and call one explicitly imported unary ByteView -> flat all-U64 record function.",
+        "Only the root PathToken -> Unit main entry may acquire one bounded FileBytes owner, borrow its ByteView, and call one unary ByteView -> flat all-U64 record function whose record type is imported from a library module.",
         "The imported record type must be explicitly named from its defining module; projected fields must bind U64 locals.",
         "Helper functions retain existing scalar loops and branches; the entry body itself cannot loop or branch.",
         "Release follows the last ByteView read and precedes the first output write.",

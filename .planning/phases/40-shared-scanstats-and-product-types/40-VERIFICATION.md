@@ -207,8 +207,8 @@ All 16 plan-declared artifact entries pass `verify.artifacts` (exist and are sub
 
 | Check | Result |
 |---|---|
-| `go test -run '^(TestPhase40\|TestAllOperationKinds\|TestPhase35CoreShape)'` over 13 packages | All `ok`, 99 top-level passes, no failures or skips |
-| `go test -run '^TestPhase39'` over session, native, cmd/schway | All `ok` |
+| Go tests with `-run '^(TestPhase40\|TestAllOperationKinds\|TestPhase35CoreShape)'` over 13 packages | All `ok`, 99 top-level passes, no failures or skips |
+| Go tests with `-run '^TestPhase39'` over session, native, cmd/schway | All `ok` |
 | Focused surface and ledger selection over session, surfacemanifest, syntax, core | All `ok` |
 | CLI runs, mutation and refusal probes | As listed above |
 

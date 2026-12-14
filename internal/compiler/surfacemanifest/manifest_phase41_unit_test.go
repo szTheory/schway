@@ -21,7 +21,7 @@ func phase41UnitOwnerRouteSurfaceIssues(manifest Manifest) []string {
 	}
 	for _, required := range []string{
 		"Only the root PathToken -> Unit main entry may acquire one bounded FileBytes owner",
-		"call one explicitly imported unary ByteView -> flat all-U64 record function",
+		"call one unary ByteView -> flat all-U64 record function whose record type is imported from a library module",
 		"The imported record type must be explicitly named from its defining module",
 		"projected fields must bind U64 locals",
 		"Helper functions retain existing scalar loops and branches; the entry body itself cannot loop or branch",
