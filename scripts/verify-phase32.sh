@@ -9,6 +9,12 @@
 # The revision in every row is the codedigest (scripts/codedigest.sh), not a
 # commit: headsha is recorded for traceability only.
 #
+# Under --milestone, the rows for cases newer than M006 run no binary here: each
+# is derived from the passing test events that its "# reached " rows name, one
+# event being enough for this script. The gate output is therefore not
+# sufficient without scripts/check-milestone-binding.sh, which for M008 requires
+# both engines and the subject inventory control.
+#
 # D-09a non-claim: case rows are taken at the default build only. The -O0, -O3
 # and -O3+LTO matrix is bound by the hosted go test lanes
 # (TestPhase29AdlerBothEngines, TestPhase29OOBApplicationLanes) in the same
