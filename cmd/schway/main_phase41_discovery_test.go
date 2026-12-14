@@ -46,7 +46,7 @@ func TestPhase41InstalledUnitSurface(t *testing.T) {
 	routeFound := false
 	for _, route := range manifest.Restrictions {
 		if route.ID == "unit_file_output_route" {
-			routeFound = route.Syntax == "PathToken -> Unit main { acquire FileBytes; borrow ByteView; call imported unary flat U64 record; project required U64 locals; release; write*; return Unit }"
+			routeFound = route.Syntax == "PathToken -> Unit main { acquire FileBytes; borrow ByteView; call unary function returning an imported flat U64 record; project required U64 locals; release; write*; return Unit }"
 			if !routeFound {
 				t.Fatalf("installed Unit route syntax is stale: %q", route.Syntax)
 			}
