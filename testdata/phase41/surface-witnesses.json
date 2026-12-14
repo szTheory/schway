@@ -1,0 +1,308 @@
+{
+  "schema": "phase41.surface-witnesses/1",
+  "boundary": "Additive M008 Phase 41 full-source witnesses for the closed PathToken -> Unit explicit-output route (APP-18, APP-19, DX-26; 41-CONTEXT D-03..D-05 and D-10). Earlier witness bytes are not rewritten. Refusals are single mutations of an admitted program; release order, output bytes and failure outcomes are owned by the Phase 41 behaviour tests.",
+  "supersedes": [
+    {
+      "facet": "type:unit",
+      "prior_witness_ids": [
+        "unit-scalar-return",
+        "unit-foreign-release"
+      ],
+      "replacement_witness_ids": [
+        "m008-unit-scalar-return",
+        "m008-unit-foreign-release",
+        "m008-unit-file-route"
+      ],
+      "reason": "APP-18 adds a file-owner Unit entry; re-bind the two earlier Unit positives to the widened constraint."
+    }
+  ],
+  "limits": [],
+  "witnesses": [
+    {
+      "id": "m008-unit-scalar-return",
+      "facet": "type:unit",
+      "context": "scalar no-result function return",
+      "source_path": "examples/fizzbuzz.schway",
+      "exercise": "fn main(n: U64) -> Unit",
+      "expected_status": "pass",
+      "expected_form": "Unit",
+      "expected_constraints": [
+        "Unit functions have no value result tail except the specialized file-owner route, where explicit writes are the only output and Unit adds no implicit value serialization or trailing newline."
+      ]
+    },
+    {
+      "id": "m008-unit-foreign-release",
+      "facet": "type:unit",
+      "context": "foreign release result",
+      "source_path": "examples/phase24/transfer.schway",
+      "exercise": "fn schway_file_byte_release(owner: FileByteOwner) -> Unit",
+      "expected_status": "pass",
+      "expected_form": "Unit",
+      "expected_constraints": [
+        "Unit functions have no value result tail except the specialized file-owner route, where explicit writes are the only output and Unit adds no implicit value serialization or trailing newline."
+      ]
+    },
+    {
+      "id": "m008-unit-file-route",
+      "facet": "type:unit",
+      "context": "specialized file-owner Unit output route",
+      "source_path": "examples/longest_line/wc.schway",
+      "exercise": "fn main(path: PathToken) -> Unit",
+      "expected_status": "pass",
+      "expected_form": "Unit",
+      "expected_constraints": [
+        "Unit functions have no value result tail except the specialized file-owner route, where explicit writes are the only output and Unit adds no implicit value serialization or trailing newline."
+      ]
+    },
+    {
+      "id": "m008-unit-route-wc",
+      "facet": "restriction:unit_file_output_route",
+      "context": "specialized file-owner Unit output route",
+      "source_path": "examples/longest_line/wc.schway",
+      "exercise": "write_u64(lines)",
+      "expected_status": "pass",
+      "expected_form": "PathToken -> Unit main { acquire FileBytes; borrow ByteView; call imported unary flat U64 record; project required U64 locals; release; write*; return Unit }",
+      "expected_constraints": [
+        "Only the root PathToken -> Unit main entry may acquire one bounded FileBytes owner, borrow its ByteView, and call one explicitly imported unary ByteView -> flat all-U64 record function.",
+        "The imported record type must be explicitly named from its defining module; projected fields must bind U64 locals.",
+        "Helper functions retain existing scalar loops and branches; the entry body itself cannot loop or branch.",
+        "Release follows the last ByteView read and precedes the first output write.",
+        "Only explicit write_text literal, write_u64 bound-local and write_newline operations contribute output.",
+        "Unit adds no implicit value serialization or trailing newline.",
+        "Extra foreign or scalar calls, owner-live output, post-release ByteView use, authority-bearing results and nested/resource products remain refused staging limits.",
+        "The checked FileBytes binding chooses its input cap; this route does not make that cap universal.",
+        "Application output uses the current 65,536-byte bound."
+      ]
+    },
+    {
+      "id": "m008-unit-route-zero-writes",
+      "facet": "restriction:unit_file_output_route",
+      "context": "specialized file-owner Unit output route",
+      "source": "module m008.owner_route\n\nimport lib.scan {\n  type ScanStats\n  fn scan\n}\n\nexport {\n  fn main\n}\n\nforeign C {\n  fn schway_file_bytes_acquire(path: PathToken) -> FileBytes {\n    unwind: forbidden\n    nonlocal_exit: forbidden\n    mode: \"acquire\"\n    abi: schway_file_bytes_acquire_fn\n    allocator: \"libc_malloc\"\n    release: \"schway_file_bytes_release\"\n    fails: FileError\n  }\n\n  fn schway_file_bytes_view(owner: FileBytes) -> ByteView {\n    unwind: forbidden\n    nonlocal_exit: forbidden\n    mode: \"borrow\"\n    abi: schway_file_bytes_view_fn\n  }\n\n  fn schway_file_bytes_release(owner: FileBytes) -> Unit {\n    unwind: forbidden\n    nonlocal_exit: forbidden\n    mode: \"consume\"\n    abi: schway_file_bytes_release_fn\n    allocator: \"libc_malloc\"\n  }\n}\n\ndata FileError =\n  | FileTooLarge\n  | FileUnavailable\n  | AllocFailed\n\nfn main(path: PathToken) -> Unit {\n  let owner = try schway_file_bytes_acquire(path)\n  let view = schway_file_bytes_view(owner)\n  let stats = scan(view)\n  let lines = stats.lines\n}\n",
+      "files": [
+        {
+          "path": "lib/scan.schway",
+          "source": "module lib.scan\n\nexport {\n  type ScanStats\n  fn scan\n}\n\nrecord ScanStats {\n  lines: U64\n  words: U64\n  bytes: U64\n  longest_line_bytes: U64\n}\n\nfn scan(bytes: ByteView) -> ScanStats {\n  var index = 0\n  let length = byte_len(bytes)\n  var current = 0\n  var maximum = 0\n  var lines = 0\n  var words = 0\n  var in_word = 0\n  while index < length {\n    let current_byte = byte_at(bytes, index)\n    if current_byte == 10 {\n      lines = lines + 1\n      let retained_at_delimiter = maximum\n      if maximum < current {\n        maximum = current\n      } else {\n        maximum = retained_at_delimiter\n      }\n      current = 0\n      in_word = 0\n    } else {\n      current = current + 1\n      if current_byte < 9 {\n        let retained_words_below_nine = words\n        if in_word < 1 {\n          words = words + 1\n        } else {\n          words = retained_words_below_nine\n        }\n        in_word = 1\n      } else {\n        if current_byte < 14 {\n          in_word = 0\n        } else {\n          if current_byte == 32 {\n            in_word = 0\n          } else {\n            let retained_words_outside_ascii_whitespace = words\n            if in_word < 1 {\n              words = words + 1\n            } else {\n              words = retained_words_outside_ascii_whitespace\n            }\n            in_word = 1\n          }\n        }\n      }\n    }\n    index = index + 1\n  }\n  let retained_after_loop = maximum\n  if maximum < current {\n    maximum = current\n  } else {\n    maximum = retained_after_loop\n  }\n  let stats = ScanStats {\n    lines: lines\n    words: words\n    bytes: length\n    longest_line_bytes: maximum\n  }\n  stats\n}\n"
+        }
+      ],
+      "exercise": "let lines = stats.lines",
+      "expected_status": "pass",
+      "expected_form": "PathToken -> Unit main { acquire FileBytes; borrow ByteView; call imported unary flat U64 record; project required U64 locals; release; write*; return Unit }",
+      "expected_constraints": [
+        "Only the root PathToken -> Unit main entry may acquire one bounded FileBytes owner, borrow its ByteView, and call one explicitly imported unary ByteView -> flat all-U64 record function.",
+        "The imported record type must be explicitly named from its defining module; projected fields must bind U64 locals.",
+        "Helper functions retain existing scalar loops and branches; the entry body itself cannot loop or branch.",
+        "Release follows the last ByteView read and precedes the first output write.",
+        "Only explicit write_text literal, write_u64 bound-local and write_newline operations contribute output.",
+        "Unit adds no implicit value serialization or trailing newline.",
+        "Extra foreign or scalar calls, owner-live output, post-release ByteView use, authority-bearing results and nested/resource products remain refused staging limits.",
+        "The checked FileBytes binding chooses its input cap; this route does not make that cap universal.",
+        "Application output uses the current 65,536-byte bound."
+      ]
+    },
+    {
+      "id": "m008-refuse-unit-value-tail",
+      "facet": "probe:m008-unit-value-tail",
+      "source": "module m008.owner_route\n\nimport lib.scan {\n  type ScanStats\n  fn scan\n}\n\nexport {\n  fn main\n}\n\nforeign C {\n  fn schway_file_bytes_acquire(path: PathToken) -> FileBytes {\n    unwind: forbidden\n    nonlocal_exit: forbidden\n    mode: \"acquire\"\n    abi: schway_file_bytes_acquire_fn\n    allocator: \"libc_malloc\"\n    release: \"schway_file_bytes_release\"\n    fails: FileError\n  }\n\n  fn schway_file_bytes_view(owner: FileBytes) -> ByteView {\n    unwind: forbidden\n    nonlocal_exit: forbidden\n    mode: \"borrow\"\n    abi: schway_file_bytes_view_fn\n  }\n\n  fn schway_file_bytes_release(owner: FileBytes) -> Unit {\n    unwind: forbidden\n    nonlocal_exit: forbidden\n    mode: \"consume\"\n    abi: schway_file_bytes_release_fn\n    allocator: \"libc_malloc\"\n  }\n}\n\ndata FileError =\n  | FileTooLarge\n  | FileUnavailable\n  | AllocFailed\n\nfn main(path: PathToken) -> Unit {\n  let owner = try schway_file_bytes_acquire(path)\n  let view = schway_file_bytes_view(owner)\n  let stats = scan(view)\n  let lines = stats.lines\n  write_u64(lines)\n  lines\n}\n",
+      "files": [
+        {
+          "path": "lib/scan.schway",
+          "source": "module lib.scan\n\nexport {\n  type ScanStats\n  fn scan\n}\n\nrecord ScanStats {\n  lines: U64\n  words: U64\n  bytes: U64\n  longest_line_bytes: U64\n}\n\nfn scan(bytes: ByteView) -> ScanStats {\n  var index = 0\n  let length = byte_len(bytes)\n  var current = 0\n  var maximum = 0\n  var lines = 0\n  var words = 0\n  var in_word = 0\n  while index < length {\n    let current_byte = byte_at(bytes, index)\n    if current_byte == 10 {\n      lines = lines + 1\n      let retained_at_delimiter = maximum\n      if maximum < current {\n        maximum = current\n      } else {\n        maximum = retained_at_delimiter\n      }\n      current = 0\n      in_word = 0\n    } else {\n      current = current + 1\n      if current_byte < 9 {\n        let retained_words_below_nine = words\n        if in_word < 1 {\n          words = words + 1\n        } else {\n          words = retained_words_below_nine\n        }\n        in_word = 1\n      } else {\n        if current_byte < 14 {\n          in_word = 0\n        } else {\n          if current_byte == 32 {\n            in_word = 0\n          } else {\n            let retained_words_outside_ascii_whitespace = words\n            if in_word < 1 {\n              words = words + 1\n            } else {\n              words = retained_words_outside_ascii_whitespace\n            }\n            in_word = 1\n          }\n        }\n      }\n    }\n    index = index + 1\n  }\n  let retained_after_loop = maximum\n  if maximum < current {\n    maximum = current\n  } else {\n    maximum = retained_after_loop\n  }\n  let stats = ScanStats {\n    lines: lines\n    words: words\n    bytes: length\n    longest_line_bytes: maximum\n  }\n  stats\n}\n"
+        }
+      ],
+      "exercise": "write_u64(lines)\n  lines",
+      "expected_status": "invalid",
+      "expected_code": "syntax.expected_rbrace"
+    },
+    {
+      "id": "m008-refuse-unit-owner-result",
+      "facet": "probe:m008-unit-owner-result",
+      "source": "module m008.owner_route\n\nimport lib.scan {\n  type ScanStats\n  fn scan\n}\n\nexport {\n  fn main\n}\n\nforeign C {\n  fn schway_file_bytes_acquire(path: PathToken) -> FileBytes {\n    unwind: forbidden\n    nonlocal_exit: forbidden\n    mode: \"acquire\"\n    abi: schway_file_bytes_acquire_fn\n    allocator: \"libc_malloc\"\n    release: \"schway_file_bytes_release\"\n    fails: FileError\n  }\n\n  fn schway_file_bytes_view(owner: FileBytes) -> ByteView {\n    unwind: forbidden\n    nonlocal_exit: forbidden\n    mode: \"borrow\"\n    abi: schway_file_bytes_view_fn\n  }\n\n  fn schway_file_bytes_release(owner: FileBytes) -> Unit {\n    unwind: forbidden\n    nonlocal_exit: forbidden\n    mode: \"consume\"\n    abi: schway_file_bytes_release_fn\n    allocator: \"libc_malloc\"\n  }\n}\n\ndata FileError =\n  | FileTooLarge\n  | FileUnavailable\n  | AllocFailed\n\nfn main(path: PathToken) -> Unit {\n  let owner = try schway_file_bytes_acquire(path)\n  let view = schway_file_bytes_view(owner)\n  let stats = scan(view)\n  let lines = stats.lines\n  write_u64(lines)\n  owner\n}\n",
+      "files": [
+        {
+          "path": "lib/scan.schway",
+          "source": "module lib.scan\n\nexport {\n  type ScanStats\n  fn scan\n}\n\nrecord ScanStats {\n  lines: U64\n  words: U64\n  bytes: U64\n  longest_line_bytes: U64\n}\n\nfn scan(bytes: ByteView) -> ScanStats {\n  var index = 0\n  let length = byte_len(bytes)\n  var current = 0\n  var maximum = 0\n  var lines = 0\n  var words = 0\n  var in_word = 0\n  while index < length {\n    let current_byte = byte_at(bytes, index)\n    if current_byte == 10 {\n      lines = lines + 1\n      let retained_at_delimiter = maximum\n      if maximum < current {\n        maximum = current\n      } else {\n        maximum = retained_at_delimiter\n      }\n      current = 0\n      in_word = 0\n    } else {\n      current = current + 1\n      if current_byte < 9 {\n        let retained_words_below_nine = words\n        if in_word < 1 {\n          words = words + 1\n        } else {\n          words = retained_words_below_nine\n        }\n        in_word = 1\n      } else {\n        if current_byte < 14 {\n          in_word = 0\n        } else {\n          if current_byte == 32 {\n            in_word = 0\n          } else {\n            let retained_words_outside_ascii_whitespace = words\n            if in_word < 1 {\n              words = words + 1\n            } else {\n              words = retained_words_outside_ascii_whitespace\n            }\n            in_word = 1\n          }\n        }\n      }\n    }\n    index = index + 1\n  }\n  let retained_after_loop = maximum\n  if maximum < current {\n    maximum = current\n  } else {\n    maximum = retained_after_loop\n  }\n  let stats = ScanStats {\n    lines: lines\n    words: words\n    bytes: length\n    longest_line_bytes: maximum\n  }\n  stats\n}\n"
+        }
+      ],
+      "exercise": "\n  owner\n",
+      "expected_status": "invalid",
+      "expected_code": "syntax.expected_rbrace"
+    },
+    {
+      "id": "m008-refuse-unit-extra-scalar-call",
+      "facet": "probe:m008-unit-scalar-call",
+      "source": "module m008.owner_route\n\nimport lib.scan {\n  type ScanStats\n  fn scan\n}\n\nexport {\n  fn main\n}\n\nforeign C {\n  fn schway_file_bytes_acquire(path: PathToken) -> FileBytes {\n    unwind: forbidden\n    nonlocal_exit: forbidden\n    mode: \"acquire\"\n    abi: schway_file_bytes_acquire_fn\n    allocator: \"libc_malloc\"\n    release: \"schway_file_bytes_release\"\n    fails: FileError\n  }\n\n  fn schway_file_bytes_view(owner: FileBytes) -> ByteView {\n    unwind: forbidden\n    nonlocal_exit: forbidden\n    mode: \"borrow\"\n    abi: schway_file_bytes_view_fn\n  }\n\n  fn schway_file_bytes_release(owner: FileBytes) -> Unit {\n    unwind: forbidden\n    nonlocal_exit: forbidden\n    mode: \"consume\"\n    abi: schway_file_bytes_release_fn\n    allocator: \"libc_malloc\"\n  }\n}\n\ndata FileError =\n  | FileTooLarge\n  | FileUnavailable\n  | AllocFailed\n\nfn bump(n: U64) -> U64 {\n  let r = n + 1\n  r\n}\nfn main(path: PathToken) -> Unit {\n  let owner = try schway_file_bytes_acquire(path)\n  let view = schway_file_bytes_view(owner)\n  let stats = scan(view)\n  let lines = stats.lines\n  let out = bump(lines)\n  write_u64(out)\n}\n",
+      "files": [
+        {
+          "path": "lib/scan.schway",
+          "source": "module lib.scan\n\nexport {\n  type ScanStats\n  fn scan\n}\n\nrecord ScanStats {\n  lines: U64\n  words: U64\n  bytes: U64\n  longest_line_bytes: U64\n}\n\nfn scan(bytes: ByteView) -> ScanStats {\n  var index = 0\n  let length = byte_len(bytes)\n  var current = 0\n  var maximum = 0\n  var lines = 0\n  var words = 0\n  var in_word = 0\n  while index < length {\n    let current_byte = byte_at(bytes, index)\n    if current_byte == 10 {\n      lines = lines + 1\n      let retained_at_delimiter = maximum\n      if maximum < current {\n        maximum = current\n      } else {\n        maximum = retained_at_delimiter\n      }\n      current = 0\n      in_word = 0\n    } else {\n      current = current + 1\n      if current_byte < 9 {\n        let retained_words_below_nine = words\n        if in_word < 1 {\n          words = words + 1\n        } else {\n          words = retained_words_below_nine\n        }\n        in_word = 1\n      } else {\n        if current_byte < 14 {\n          in_word = 0\n        } else {\n          if current_byte == 32 {\n            in_word = 0\n          } else {\n            let retained_words_outside_ascii_whitespace = words\n            if in_word < 1 {\n              words = words + 1\n            } else {\n              words = retained_words_outside_ascii_whitespace\n            }\n            in_word = 1\n          }\n        }\n      }\n    }\n    index = index + 1\n  }\n  let retained_after_loop = maximum\n  if maximum < current {\n    maximum = current\n  } else {\n    maximum = retained_after_loop\n  }\n  let stats = ScanStats {\n    lines: lines\n    words: words\n    bytes: length\n    longest_line_bytes: maximum\n  }\n  stats\n}\n"
+        }
+      ],
+      "exercise": "bump(lines)",
+      "expected_status": "invalid",
+      "expected_code": "check.file_bytes_owner_product_projection"
+    },
+    {
+      "id": "m008-refuse-unit-extra-product-call",
+      "facet": "probe:m008-unit-second-scan",
+      "source": "module m008.owner_route\n\nimport lib.scan {\n  type ScanStats\n  fn scan\n}\n\nexport {\n  fn main\n}\n\nforeign C {\n  fn schway_file_bytes_acquire(path: PathToken) -> FileBytes {\n    unwind: forbidden\n    nonlocal_exit: forbidden\n    mode: \"acquire\"\n    abi: schway_file_bytes_acquire_fn\n    allocator: \"libc_malloc\"\n    release: \"schway_file_bytes_release\"\n    fails: FileError\n  }\n\n  fn schway_file_bytes_view(owner: FileBytes) -> ByteView {\n    unwind: forbidden\n    nonlocal_exit: forbidden\n    mode: \"borrow\"\n    abi: schway_file_bytes_view_fn\n  }\n\n  fn schway_file_bytes_release(owner: FileBytes) -> Unit {\n    unwind: forbidden\n    nonlocal_exit: forbidden\n    mode: \"consume\"\n    abi: schway_file_bytes_release_fn\n    allocator: \"libc_malloc\"\n  }\n}\n\ndata FileError =\n  | FileTooLarge\n  | FileUnavailable\n  | AllocFailed\n\nfn main(path: PathToken) -> Unit {\n  let owner = try schway_file_bytes_acquire(path)\n  let view = schway_file_bytes_view(owner)\n  let stats = scan(view)\n  let other = scan(view)\n  let lines = stats.lines\n  write_u64(lines)\n}\n",
+      "files": [
+        {
+          "path": "lib/scan.schway",
+          "source": "module lib.scan\n\nexport {\n  type ScanStats\n  fn scan\n}\n\nrecord ScanStats {\n  lines: U64\n  words: U64\n  bytes: U64\n  longest_line_bytes: U64\n}\n\nfn scan(bytes: ByteView) -> ScanStats {\n  var index = 0\n  let length = byte_len(bytes)\n  var current = 0\n  var maximum = 0\n  var lines = 0\n  var words = 0\n  var in_word = 0\n  while index < length {\n    let current_byte = byte_at(bytes, index)\n    if current_byte == 10 {\n      lines = lines + 1\n      let retained_at_delimiter = maximum\n      if maximum < current {\n        maximum = current\n      } else {\n        maximum = retained_at_delimiter\n      }\n      current = 0\n      in_word = 0\n    } else {\n      current = current + 1\n      if current_byte < 9 {\n        let retained_words_below_nine = words\n        if in_word < 1 {\n          words = words + 1\n        } else {\n          words = retained_words_below_nine\n        }\n        in_word = 1\n      } else {\n        if current_byte < 14 {\n          in_word = 0\n        } else {\n          if current_byte == 32 {\n            in_word = 0\n          } else {\n            let retained_words_outside_ascii_whitespace = words\n            if in_word < 1 {\n              words = words + 1\n            } else {\n              words = retained_words_outside_ascii_whitespace\n            }\n            in_word = 1\n          }\n        }\n      }\n    }\n    index = index + 1\n  }\n  let retained_after_loop = maximum\n  if maximum < current {\n    maximum = current\n  } else {\n    maximum = retained_after_loop\n  }\n  let stats = ScanStats {\n    lines: lines\n    words: words\n    bytes: length\n    longest_line_bytes: maximum\n  }\n  stats\n}\n"
+        }
+      ],
+      "exercise": "let other = scan(view)",
+      "expected_status": "invalid",
+      "expected_code": "check.file_bytes_owner_shape_unsupported"
+    },
+    {
+      "id": "m008-refuse-unit-extra-foreign-call",
+      "facet": "probe:m008-unit-second-foreign",
+      "source": "module m008.owner_route\n\nimport lib.scan {\n  type ScanStats\n  fn scan\n}\n\nexport {\n  fn main\n}\n\nforeign C {\n  fn schway_file_bytes_acquire(path: PathToken) -> FileBytes {\n    unwind: forbidden\n    nonlocal_exit: forbidden\n    mode: \"acquire\"\n    abi: schway_file_bytes_acquire_fn\n    allocator: \"libc_malloc\"\n    release: \"schway_file_bytes_release\"\n    fails: FileError\n  }\n\n  fn schway_file_bytes_view(owner: FileBytes) -> ByteView {\n    unwind: forbidden\n    nonlocal_exit: forbidden\n    mode: \"borrow\"\n    abi: schway_file_bytes_view_fn\n  }\n\n  fn schway_file_bytes_release(owner: FileBytes) -> Unit {\n    unwind: forbidden\n    nonlocal_exit: forbidden\n    mode: \"consume\"\n    abi: schway_file_bytes_release_fn\n    allocator: \"libc_malloc\"\n  }\n}\n\ndata FileError =\n  | FileTooLarge\n  | FileUnavailable\n  | AllocFailed\n\nfn main(path: PathToken) -> Unit {\n  let owner = try schway_file_bytes_acquire(path)\n  let view = schway_file_bytes_view(owner)\n  let stats = scan(view)\n  let second = schway_file_bytes_view(owner)\n  let lines = stats.lines\n  write_u64(lines)\n}\n",
+      "files": [
+        {
+          "path": "lib/scan.schway",
+          "source": "module lib.scan\n\nexport {\n  type ScanStats\n  fn scan\n}\n\nrecord ScanStats {\n  lines: U64\n  words: U64\n  bytes: U64\n  longest_line_bytes: U64\n}\n\nfn scan(bytes: ByteView) -> ScanStats {\n  var index = 0\n  let length = byte_len(bytes)\n  var current = 0\n  var maximum = 0\n  var lines = 0\n  var words = 0\n  var in_word = 0\n  while index < length {\n    let current_byte = byte_at(bytes, index)\n    if current_byte == 10 {\n      lines = lines + 1\n      let retained_at_delimiter = maximum\n      if maximum < current {\n        maximum = current\n      } else {\n        maximum = retained_at_delimiter\n      }\n      current = 0\n      in_word = 0\n    } else {\n      current = current + 1\n      if current_byte < 9 {\n        let retained_words_below_nine = words\n        if in_word < 1 {\n          words = words + 1\n        } else {\n          words = retained_words_below_nine\n        }\n        in_word = 1\n      } else {\n        if current_byte < 14 {\n          in_word = 0\n        } else {\n          if current_byte == 32 {\n            in_word = 0\n          } else {\n            let retained_words_outside_ascii_whitespace = words\n            if in_word < 1 {\n              words = words + 1\n            } else {\n              words = retained_words_outside_ascii_whitespace\n            }\n            in_word = 1\n          }\n        }\n      }\n    }\n    index = index + 1\n  }\n  let retained_after_loop = maximum\n  if maximum < current {\n    maximum = current\n  } else {\n    maximum = retained_after_loop\n  }\n  let stats = ScanStats {\n    lines: lines\n    words: words\n    bytes: length\n    longest_line_bytes: maximum\n  }\n  stats\n}\n"
+        }
+      ],
+      "exercise": "let second = schway_file_bytes_view(owner)",
+      "expected_status": "invalid",
+      "expected_code": "check.file_bytes_owner_shape_unsupported"
+    },
+    {
+      "id": "m008-refuse-unit-owner-live-output",
+      "facet": "probe:m008-unit-owner-live-output",
+      "source": "module m008.owner_route\n\nimport lib.scan {\n  type ScanStats\n  fn scan\n}\n\nexport {\n  fn main\n}\n\nforeign C {\n  fn schway_file_bytes_acquire(path: PathToken) -> FileBytes {\n    unwind: forbidden\n    nonlocal_exit: forbidden\n    mode: \"acquire\"\n    abi: schway_file_bytes_acquire_fn\n    allocator: \"libc_malloc\"\n    release: \"schway_file_bytes_release\"\n    fails: FileError\n  }\n\n  fn schway_file_bytes_view(owner: FileBytes) -> ByteView {\n    unwind: forbidden\n    nonlocal_exit: forbidden\n    mode: \"borrow\"\n    abi: schway_file_bytes_view_fn\n  }\n\n  fn schway_file_bytes_release(owner: FileBytes) -> Unit {\n    unwind: forbidden\n    nonlocal_exit: forbidden\n    mode: \"consume\"\n    abi: schway_file_bytes_release_fn\n    allocator: \"libc_malloc\"\n  }\n}\n\ndata FileError =\n  | FileTooLarge\n  | FileUnavailable\n  | AllocFailed\n\nfn main(path: PathToken) -> Unit {\n  let owner = try schway_file_bytes_acquire(path)\n  let view = schway_file_bytes_view(owner)\n  write_newline()\n  let stats = scan(view)\n  let lines = stats.lines\n  write_u64(lines)\n}\n",
+      "files": [
+        {
+          "path": "lib/scan.schway",
+          "source": "module lib.scan\n\nexport {\n  type ScanStats\n  fn scan\n}\n\nrecord ScanStats {\n  lines: U64\n  words: U64\n  bytes: U64\n  longest_line_bytes: U64\n}\n\nfn scan(bytes: ByteView) -> ScanStats {\n  var index = 0\n  let length = byte_len(bytes)\n  var current = 0\n  var maximum = 0\n  var lines = 0\n  var words = 0\n  var in_word = 0\n  while index < length {\n    let current_byte = byte_at(bytes, index)\n    if current_byte == 10 {\n      lines = lines + 1\n      let retained_at_delimiter = maximum\n      if maximum < current {\n        maximum = current\n      } else {\n        maximum = retained_at_delimiter\n      }\n      current = 0\n      in_word = 0\n    } else {\n      current = current + 1\n      if current_byte < 9 {\n        let retained_words_below_nine = words\n        if in_word < 1 {\n          words = words + 1\n        } else {\n          words = retained_words_below_nine\n        }\n        in_word = 1\n      } else {\n        if current_byte < 14 {\n          in_word = 0\n        } else {\n          if current_byte == 32 {\n            in_word = 0\n          } else {\n            let retained_words_outside_ascii_whitespace = words\n            if in_word < 1 {\n              words = words + 1\n            } else {\n              words = retained_words_outside_ascii_whitespace\n            }\n            in_word = 1\n          }\n        }\n      }\n    }\n    index = index + 1\n  }\n  let retained_after_loop = maximum\n  if maximum < current {\n    maximum = current\n  } else {\n    maximum = retained_after_loop\n  }\n  let stats = ScanStats {\n    lines: lines\n    words: words\n    bytes: length\n    longest_line_bytes: maximum\n  }\n  stats\n}\n"
+        }
+      ],
+      "exercise": "write_newline()\n  let stats",
+      "expected_status": "invalid",
+      "expected_code": "syntax.expected_rbrace"
+    },
+    {
+      "id": "m008-refuse-unit-post-release-view",
+      "facet": "probe:m008-unit-post-release-view",
+      "source": "module m008.owner_route\n\nimport lib.scan {\n  type ScanStats\n  fn scan\n}\n\nexport {\n  fn main\n}\n\nforeign C {\n  fn schway_file_bytes_acquire(path: PathToken) -> FileBytes {\n    unwind: forbidden\n    nonlocal_exit: forbidden\n    mode: \"acquire\"\n    abi: schway_file_bytes_acquire_fn\n    allocator: \"libc_malloc\"\n    release: \"schway_file_bytes_release\"\n    fails: FileError\n  }\n\n  fn schway_file_bytes_view(owner: FileBytes) -> ByteView {\n    unwind: forbidden\n    nonlocal_exit: forbidden\n    mode: \"borrow\"\n    abi: schway_file_bytes_view_fn\n  }\n\n  fn schway_file_bytes_release(owner: FileBytes) -> Unit {\n    unwind: forbidden\n    nonlocal_exit: forbidden\n    mode: \"consume\"\n    abi: schway_file_bytes_release_fn\n    allocator: \"libc_malloc\"\n  }\n}\n\ndata FileError =\n  | FileTooLarge\n  | FileUnavailable\n  | AllocFailed\n\nfn main(path: PathToken) -> Unit {\n  let owner = try schway_file_bytes_acquire(path)\n  let view = schway_file_bytes_view(owner)\n  let stats = scan(view)\n  let lines = stats.lines\n  write_u64(lines)\n  let n = byte_len(view)\n  write_u64(n)\n}\n",
+      "files": [
+        {
+          "path": "lib/scan.schway",
+          "source": "module lib.scan\n\nexport {\n  type ScanStats\n  fn scan\n}\n\nrecord ScanStats {\n  lines: U64\n  words: U64\n  bytes: U64\n  longest_line_bytes: U64\n}\n\nfn scan(bytes: ByteView) -> ScanStats {\n  var index = 0\n  let length = byte_len(bytes)\n  var current = 0\n  var maximum = 0\n  var lines = 0\n  var words = 0\n  var in_word = 0\n  while index < length {\n    let current_byte = byte_at(bytes, index)\n    if current_byte == 10 {\n      lines = lines + 1\n      let retained_at_delimiter = maximum\n      if maximum < current {\n        maximum = current\n      } else {\n        maximum = retained_at_delimiter\n      }\n      current = 0\n      in_word = 0\n    } else {\n      current = current + 1\n      if current_byte < 9 {\n        let retained_words_below_nine = words\n        if in_word < 1 {\n          words = words + 1\n        } else {\n          words = retained_words_below_nine\n        }\n        in_word = 1\n      } else {\n        if current_byte < 14 {\n          in_word = 0\n        } else {\n          if current_byte == 32 {\n            in_word = 0\n          } else {\n            let retained_words_outside_ascii_whitespace = words\n            if in_word < 1 {\n              words = words + 1\n            } else {\n              words = retained_words_outside_ascii_whitespace\n            }\n            in_word = 1\n          }\n        }\n      }\n    }\n    index = index + 1\n  }\n  let retained_after_loop = maximum\n  if maximum < current {\n    maximum = current\n  } else {\n    maximum = retained_after_loop\n  }\n  let stats = ScanStats {\n    lines: lines\n    words: words\n    bytes: length\n    longest_line_bytes: maximum\n  }\n  stats\n}\n"
+        }
+      ],
+      "exercise": "let n = byte_len(view)",
+      "expected_status": "invalid",
+      "expected_code": "syntax.expected_rbrace"
+    },
+    {
+      "id": "m008-refuse-unit-literal-write",
+      "facet": "probe:m008-unit-literal-write",
+      "source": "module m008.owner_route\n\nimport lib.scan {\n  type ScanStats\n  fn scan\n}\n\nexport {\n  fn main\n}\n\nforeign C {\n  fn schway_file_bytes_acquire(path: PathToken) -> FileBytes {\n    unwind: forbidden\n    nonlocal_exit: forbidden\n    mode: \"acquire\"\n    abi: schway_file_bytes_acquire_fn\n    allocator: \"libc_malloc\"\n    release: \"schway_file_bytes_release\"\n    fails: FileError\n  }\n\n  fn schway_file_bytes_view(owner: FileBytes) -> ByteView {\n    unwind: forbidden\n    nonlocal_exit: forbidden\n    mode: \"borrow\"\n    abi: schway_file_bytes_view_fn\n  }\n\n  fn schway_file_bytes_release(owner: FileBytes) -> Unit {\n    unwind: forbidden\n    nonlocal_exit: forbidden\n    mode: \"consume\"\n    abi: schway_file_bytes_release_fn\n    allocator: \"libc_malloc\"\n  }\n}\n\ndata FileError =\n  | FileTooLarge\n  | FileUnavailable\n  | AllocFailed\n\nfn main(path: PathToken) -> Unit {\n  let owner = try schway_file_bytes_acquire(path)\n  let view = schway_file_bytes_view(owner)\n  let stats = scan(view)\n  let lines = stats.lines\n  write_u64(7)\n}\n",
+      "files": [
+        {
+          "path": "lib/scan.schway",
+          "source": "module lib.scan\n\nexport {\n  type ScanStats\n  fn scan\n}\n\nrecord ScanStats {\n  lines: U64\n  words: U64\n  bytes: U64\n  longest_line_bytes: U64\n}\n\nfn scan(bytes: ByteView) -> ScanStats {\n  var index = 0\n  let length = byte_len(bytes)\n  var current = 0\n  var maximum = 0\n  var lines = 0\n  var words = 0\n  var in_word = 0\n  while index < length {\n    let current_byte = byte_at(bytes, index)\n    if current_byte == 10 {\n      lines = lines + 1\n      let retained_at_delimiter = maximum\n      if maximum < current {\n        maximum = current\n      } else {\n        maximum = retained_at_delimiter\n      }\n      current = 0\n      in_word = 0\n    } else {\n      current = current + 1\n      if current_byte < 9 {\n        let retained_words_below_nine = words\n        if in_word < 1 {\n          words = words + 1\n        } else {\n          words = retained_words_below_nine\n        }\n        in_word = 1\n      } else {\n        if current_byte < 14 {\n          in_word = 0\n        } else {\n          if current_byte == 32 {\n            in_word = 0\n          } else {\n            let retained_words_outside_ascii_whitespace = words\n            if in_word < 1 {\n              words = words + 1\n            } else {\n              words = retained_words_outside_ascii_whitespace\n            }\n            in_word = 1\n          }\n        }\n      }\n    }\n    index = index + 1\n  }\n  let retained_after_loop = maximum\n  if maximum < current {\n    maximum = current\n  } else {\n    maximum = retained_after_loop\n  }\n  let stats = ScanStats {\n    lines: lines\n    words: words\n    bytes: length\n    longest_line_bytes: maximum\n  }\n  stats\n}\n"
+        }
+      ],
+      "exercise": "write_u64(7)",
+      "expected_status": "invalid",
+      "expected_code": "check.file_bytes_owner_shape_unsupported"
+    },
+    {
+      "id": "m008-refuse-unit-entry-loop",
+      "facet": "probe:m008-unit-entry-loop",
+      "source": "module m008.owner_route\n\nimport lib.scan {\n  type ScanStats\n  fn scan\n}\n\nexport {\n  fn main\n}\n\nforeign C {\n  fn schway_file_bytes_acquire(path: PathToken) -> FileBytes {\n    unwind: forbidden\n    nonlocal_exit: forbidden\n    mode: \"acquire\"\n    abi: schway_file_bytes_acquire_fn\n    allocator: \"libc_malloc\"\n    release: \"schway_file_bytes_release\"\n    fails: FileError\n  }\n\n  fn schway_file_bytes_view(owner: FileBytes) -> ByteView {\n    unwind: forbidden\n    nonlocal_exit: forbidden\n    mode: \"borrow\"\n    abi: schway_file_bytes_view_fn\n  }\n\n  fn schway_file_bytes_release(owner: FileBytes) -> Unit {\n    unwind: forbidden\n    nonlocal_exit: forbidden\n    mode: \"consume\"\n    abi: schway_file_bytes_release_fn\n    allocator: \"libc_malloc\"\n  }\n}\n\ndata FileError =\n  | FileTooLarge\n  | FileUnavailable\n  | AllocFailed\n\nfn main(path: PathToken) -> Unit {\n  let owner = try schway_file_bytes_acquire(path)\n  let view = schway_file_bytes_view(owner)\n  let stats = scan(view)\n  let lines = stats.lines\n  while lines < 3 {\n    write_newline()\n  }\n}\n",
+      "files": [
+        {
+          "path": "lib/scan.schway",
+          "source": "module lib.scan\n\nexport {\n  type ScanStats\n  fn scan\n}\n\nrecord ScanStats {\n  lines: U64\n  words: U64\n  bytes: U64\n  longest_line_bytes: U64\n}\n\nfn scan(bytes: ByteView) -> ScanStats {\n  var index = 0\n  let length = byte_len(bytes)\n  var current = 0\n  var maximum = 0\n  var lines = 0\n  var words = 0\n  var in_word = 0\n  while index < length {\n    let current_byte = byte_at(bytes, index)\n    if current_byte == 10 {\n      lines = lines + 1\n      let retained_at_delimiter = maximum\n      if maximum < current {\n        maximum = current\n      } else {\n        maximum = retained_at_delimiter\n      }\n      current = 0\n      in_word = 0\n    } else {\n      current = current + 1\n      if current_byte < 9 {\n        let retained_words_below_nine = words\n        if in_word < 1 {\n          words = words + 1\n        } else {\n          words = retained_words_below_nine\n        }\n        in_word = 1\n      } else {\n        if current_byte < 14 {\n          in_word = 0\n        } else {\n          if current_byte == 32 {\n            in_word = 0\n          } else {\n            let retained_words_outside_ascii_whitespace = words\n            if in_word < 1 {\n              words = words + 1\n            } else {\n              words = retained_words_outside_ascii_whitespace\n            }\n            in_word = 1\n          }\n        }\n      }\n    }\n    index = index + 1\n  }\n  let retained_after_loop = maximum\n  if maximum < current {\n    maximum = current\n  } else {\n    maximum = retained_after_loop\n  }\n  let stats = ScanStats {\n    lines: lines\n    words: words\n    bytes: length\n    longest_line_bytes: maximum\n  }\n  stats\n}\n"
+        }
+      ],
+      "exercise": "while lines < 3",
+      "expected_status": "invalid",
+      "expected_code": "check.file_bytes_owner_shape_unsupported"
+    },
+    {
+      "id": "m008-refuse-unit-entry-branch",
+      "facet": "probe:m008-unit-entry-branch",
+      "source": "module m008.owner_route\n\nimport lib.scan {\n  type ScanStats\n  fn scan\n}\n\nexport {\n  fn main\n}\n\nforeign C {\n  fn schway_file_bytes_acquire(path: PathToken) -> FileBytes {\n    unwind: forbidden\n    nonlocal_exit: forbidden\n    mode: \"acquire\"\n    abi: schway_file_bytes_acquire_fn\n    allocator: \"libc_malloc\"\n    release: \"schway_file_bytes_release\"\n    fails: FileError\n  }\n\n  fn schway_file_bytes_view(owner: FileBytes) -> ByteView {\n    unwind: forbidden\n    nonlocal_exit: forbidden\n    mode: \"borrow\"\n    abi: schway_file_bytes_view_fn\n  }\n\n  fn schway_file_bytes_release(owner: FileBytes) -> Unit {\n    unwind: forbidden\n    nonlocal_exit: forbidden\n    mode: \"consume\"\n    abi: schway_file_bytes_release_fn\n    allocator: \"libc_malloc\"\n  }\n}\n\ndata FileError =\n  | FileTooLarge\n  | FileUnavailable\n  | AllocFailed\n\nfn main(path: PathToken) -> Unit {\n  let owner = try schway_file_bytes_acquire(path)\n  let view = schway_file_bytes_view(owner)\n  let stats = scan(view)\n  let lines = stats.lines\n  if lines < 3 {\n    write_newline()\n  } else {\n    write_newline()\n  }\n}\n",
+      "files": [
+        {
+          "path": "lib/scan.schway",
+          "source": "module lib.scan\n\nexport {\n  type ScanStats\n  fn scan\n}\n\nrecord ScanStats {\n  lines: U64\n  words: U64\n  bytes: U64\n  longest_line_bytes: U64\n}\n\nfn scan(bytes: ByteView) -> ScanStats {\n  var index = 0\n  let length = byte_len(bytes)\n  var current = 0\n  var maximum = 0\n  var lines = 0\n  var words = 0\n  var in_word = 0\n  while index < length {\n    let current_byte = byte_at(bytes, index)\n    if current_byte == 10 {\n      lines = lines + 1\n      let retained_at_delimiter = maximum\n      if maximum < current {\n        maximum = current\n      } else {\n        maximum = retained_at_delimiter\n      }\n      current = 0\n      in_word = 0\n    } else {\n      current = current + 1\n      if current_byte < 9 {\n        let retained_words_below_nine = words\n        if in_word < 1 {\n          words = words + 1\n        } else {\n          words = retained_words_below_nine\n        }\n        in_word = 1\n      } else {\n        if current_byte < 14 {\n          in_word = 0\n        } else {\n          if current_byte == 32 {\n            in_word = 0\n          } else {\n            let retained_words_outside_ascii_whitespace = words\n            if in_word < 1 {\n              words = words + 1\n            } else {\n              words = retained_words_outside_ascii_whitespace\n            }\n            in_word = 1\n          }\n        }\n      }\n    }\n    index = index + 1\n  }\n  let retained_after_loop = maximum\n  if maximum < current {\n    maximum = current\n  } else {\n    maximum = retained_after_loop\n  }\n  let stats = ScanStats {\n    lines: lines\n    words: words\n    bytes: length\n    longest_line_bytes: maximum\n  }\n  stats\n}\n"
+        }
+      ],
+      "exercise": "if lines < 3",
+      "expected_status": "invalid",
+      "expected_code": "check.file_bytes_owner_shape_unsupported"
+    },
+    {
+      "id": "m008-refuse-unit-missing-type-import",
+      "facet": "probe:m008-unit-missing-type",
+      "source": "module m008.owner_route\n\nimport lib.scan {\n  fn scan\n}\n\nexport {\n  fn main\n}\n\nforeign C {\n  fn schway_file_bytes_acquire(path: PathToken) -> FileBytes {\n    unwind: forbidden\n    nonlocal_exit: forbidden\n    mode: \"acquire\"\n    abi: schway_file_bytes_acquire_fn\n    allocator: \"libc_malloc\"\n    release: \"schway_file_bytes_release\"\n    fails: FileError\n  }\n\n  fn schway_file_bytes_view(owner: FileBytes) -> ByteView {\n    unwind: forbidden\n    nonlocal_exit: forbidden\n    mode: \"borrow\"\n    abi: schway_file_bytes_view_fn\n  }\n\n  fn schway_file_bytes_release(owner: FileBytes) -> Unit {\n    unwind: forbidden\n    nonlocal_exit: forbidden\n    mode: \"consume\"\n    abi: schway_file_bytes_release_fn\n    allocator: \"libc_malloc\"\n  }\n}\n\ndata FileError =\n  | FileTooLarge\n  | FileUnavailable\n  | AllocFailed\n\nfn main(path: PathToken) -> Unit {\n  let owner = try schway_file_bytes_acquire(path)\n  let view = schway_file_bytes_view(owner)\n  let stats = scan(view)\n  let lines = stats.lines\n  write_u64(lines)\n}\n",
+      "files": [
+        {
+          "path": "lib/scan.schway",
+          "source": "module lib.scan\n\nexport {\n  type ScanStats\n  fn scan\n}\n\nrecord ScanStats {\n  lines: U64\n  words: U64\n  bytes: U64\n  longest_line_bytes: U64\n}\n\nfn scan(bytes: ByteView) -> ScanStats {\n  var index = 0\n  let length = byte_len(bytes)\n  var current = 0\n  var maximum = 0\n  var lines = 0\n  var words = 0\n  var in_word = 0\n  while index < length {\n    let current_byte = byte_at(bytes, index)\n    if current_byte == 10 {\n      lines = lines + 1\n      let retained_at_delimiter = maximum\n      if maximum < current {\n        maximum = current\n      } else {\n        maximum = retained_at_delimiter\n      }\n      current = 0\n      in_word = 0\n    } else {\n      current = current + 1\n      if current_byte < 9 {\n        let retained_words_below_nine = words\n        if in_word < 1 {\n          words = words + 1\n        } else {\n          words = retained_words_below_nine\n        }\n        in_word = 1\n      } else {\n        if current_byte < 14 {\n          in_word = 0\n        } else {\n          if current_byte == 32 {\n            in_word = 0\n          } else {\n            let retained_words_outside_ascii_whitespace = words\n            if in_word < 1 {\n              words = words + 1\n            } else {\n              words = retained_words_outside_ascii_whitespace\n            }\n            in_word = 1\n          }\n        }\n      }\n    }\n    index = index + 1\n  }\n  let retained_after_loop = maximum\n  if maximum < current {\n    maximum = current\n  } else {\n    maximum = retained_after_loop\n  }\n  let stats = ScanStats {\n    lines: lines\n    words: words\n    bytes: length\n    longest_line_bytes: maximum\n  }\n  stats\n}\n"
+        }
+      ],
+      "exercise": "fn scan",
+      "expected_status": "invalid",
+      "expected_code": "module.product_type_import"
+    },
+    {
+      "id": "m008-refuse-unit-local-scan",
+      "facet": "probe:m008-unit-local-scan",
+      "source": "module m008.owner_route\n\nexport {\n  fn main\n}\n\nforeign C {\n  fn schway_file_bytes_acquire(path: PathToken) -> FileBytes {\n    unwind: forbidden\n    nonlocal_exit: forbidden\n    mode: \"acquire\"\n    abi: schway_file_bytes_acquire_fn\n    allocator: \"libc_malloc\"\n    release: \"schway_file_bytes_release\"\n    fails: FileError\n  }\n\n  fn schway_file_bytes_view(owner: FileBytes) -> ByteView {\n    unwind: forbidden\n    nonlocal_exit: forbidden\n    mode: \"borrow\"\n    abi: schway_file_bytes_view_fn\n  }\n\n  fn schway_file_bytes_release(owner: FileBytes) -> Unit {\n    unwind: forbidden\n    nonlocal_exit: forbidden\n    mode: \"consume\"\n    abi: schway_file_bytes_release_fn\n    allocator: \"libc_malloc\"\n  }\n}\n\ndata FileError =\n  | FileTooLarge\n  | FileUnavailable\n  | AllocFailed\n\nrecord ScanStats {\n  lines: U64\n  words: U64\n  bytes: U64\n  longest_line_bytes: U64\n}\n\nfn scan(bytes: ByteView) -> ScanStats {\n  var index = 0\n  let length = byte_len(bytes)\n  var current = 0\n  var maximum = 0\n  var lines = 0\n  var words = 0\n  var in_word = 0\n  while index < length {\n    let current_byte = byte_at(bytes, index)\n    if current_byte == 10 {\n      lines = lines + 1\n      let retained_at_delimiter = maximum\n      if maximum < current {\n        maximum = current\n      } else {\n        maximum = retained_at_delimiter\n      }\n      current = 0\n      in_word = 0\n    } else {\n      current = current + 1\n      if current_byte < 9 {\n        let retained_words_below_nine = words\n        if in_word < 1 {\n          words = words + 1\n        } else {\n          words = retained_words_below_nine\n        }\n        in_word = 1\n      } else {\n        if current_byte < 14 {\n          in_word = 0\n        } else {\n          if current_byte == 32 {\n            in_word = 0\n          } else {\n            let retained_words_outside_ascii_whitespace = words\n            if in_word < 1 {\n              words = words + 1\n            } else {\n              words = retained_words_outside_ascii_whitespace\n            }\n            in_word = 1\n          }\n        }\n      }\n    }\n    index = index + 1\n  }\n  let retained_after_loop = maximum\n  if maximum < current {\n    maximum = current\n  } else {\n    maximum = retained_after_loop\n  }\n  let stats = ScanStats {\n    lines: lines\n    words: words\n    bytes: length\n    longest_line_bytes: maximum\n  }\n  stats\n}\n\nfn main(path: PathToken) -> Unit {\n  let owner = try schway_file_bytes_acquire(path)\n  let view = schway_file_bytes_view(owner)\n  let stats = scan(view)\n  let lines = stats.lines\n  write_u64(lines)\n}\n",
+      "exercise": "record ScanStats",
+      "expected_status": "invalid",
+      "expected_code": "core.file_bytes_owner_lifecycle"
+    },
+    {
+      "id": "m008-refuse-unit-resource-product",
+      "facet": "probe:m008-unit-resource-product",
+      "source": "module m008.owner_route\n\nimport lib.scan {\n  type ScanStats\n  fn scan\n}\n\nexport {\n  fn main\n}\n\nforeign C {\n  fn schway_file_bytes_acquire(path: PathToken) -> FileBytes {\n    unwind: forbidden\n    nonlocal_exit: forbidden\n    mode: \"acquire\"\n    abi: schway_file_bytes_acquire_fn\n    allocator: \"libc_malloc\"\n    release: \"schway_file_bytes_release\"\n    fails: FileError\n  }\n\n  fn schway_file_bytes_view(owner: FileBytes) -> ByteView {\n    unwind: forbidden\n    nonlocal_exit: forbidden\n    mode: \"borrow\"\n    abi: schway_file_bytes_view_fn\n  }\n\n  fn schway_file_bytes_release(owner: FileBytes) -> Unit {\n    unwind: forbidden\n    nonlocal_exit: forbidden\n    mode: \"consume\"\n    abi: schway_file_bytes_release_fn\n    allocator: \"libc_malloc\"\n  }\n}\n\ndata FileError =\n  | FileTooLarge\n  | FileUnavailable\n  | AllocFailed\n\nfn main(path: PathToken) -> Unit {\n  let owner = try schway_file_bytes_acquire(path)\n  let view = schway_file_bytes_view(owner)\n  let stats = scan(view)\n  let lines = stats.lines\n  write_u64(lines)\n}\n",
+      "files": [
+        {
+          "path": "lib/scan.schway",
+          "source": "module lib.scan\n\nexport {\n  type ScanStats\n  fn scan\n}\n\nrecord ScanStats {\n  lines: ByteView\n  words: U64\n  bytes: U64\n  longest_line_bytes: U64\n}\n\nfn scan(bytes: ByteView) -> ScanStats {\n  var index = 0\n  let length = byte_len(bytes)\n  var current = 0\n  var maximum = 0\n  var lines = 0\n  var words = 0\n  var in_word = 0\n  while index < length {\n    let current_byte = byte_at(bytes, index)\n    if current_byte == 10 {\n      lines = lines + 1\n      let retained_at_delimiter = maximum\n      if maximum < current {\n        maximum = current\n      } else {\n        maximum = retained_at_delimiter\n      }\n      current = 0\n      in_word = 0\n    } else {\n      current = current + 1\n      if current_byte < 9 {\n        let retained_words_below_nine = words\n        if in_word < 1 {\n          words = words + 1\n        } else {\n          words = retained_words_below_nine\n        }\n        in_word = 1\n      } else {\n        if current_byte < 14 {\n          in_word = 0\n        } else {\n          if current_byte == 32 {\n            in_word = 0\n          } else {\n            let retained_words_outside_ascii_whitespace = words\n            if in_word < 1 {\n              words = words + 1\n            } else {\n              words = retained_words_outside_ascii_whitespace\n            }\n            in_word = 1\n          }\n        }\n      }\n    }\n    index = index + 1\n  }\n  let retained_after_loop = maximum\n  if maximum < current {\n    maximum = current\n  } else {\n    maximum = retained_after_loop\n  }\n  let stats = ScanStats {\n    lines: lines\n    words: words\n    bytes: length\n    longest_line_bytes: maximum\n  }\n  stats\n}\n"
+        }
+      ],
+      "exercise": "write_u64(lines)",
+      "expected_status": "invalid",
+      "expected_code": "check.product_field_type_unsupported"
+    },
+    {
+      "id": "m008-refuse-unit-helper-output",
+      "facet": "probe:m008-unit-helper-output",
+      "source": "module m008.owner_route\n\nimport lib.scan {\n  type ScanStats\n  fn scan\n}\n\nexport {\n  fn main\n}\n\nforeign C {\n  fn schway_file_bytes_acquire(path: PathToken) -> FileBytes {\n    unwind: forbidden\n    nonlocal_exit: forbidden\n    mode: \"acquire\"\n    abi: schway_file_bytes_acquire_fn\n    allocator: \"libc_malloc\"\n    release: \"schway_file_bytes_release\"\n    fails: FileError\n  }\n\n  fn schway_file_bytes_view(owner: FileBytes) -> ByteView {\n    unwind: forbidden\n    nonlocal_exit: forbidden\n    mode: \"borrow\"\n    abi: schway_file_bytes_view_fn\n  }\n\n  fn schway_file_bytes_release(owner: FileBytes) -> Unit {\n    unwind: forbidden\n    nonlocal_exit: forbidden\n    mode: \"consume\"\n    abi: schway_file_bytes_release_fn\n    allocator: \"libc_malloc\"\n  }\n}\n\ndata FileError =\n  | FileTooLarge\n  | FileUnavailable\n  | AllocFailed\n\nfn main(path: PathToken) -> Unit {\n  let owner = try schway_file_bytes_acquire(path)\n  let view = schway_file_bytes_view(owner)\n  let stats = scan(view)\n  let lines = stats.lines\n  write_u64(lines)\n}\n",
+      "files": [
+        {
+          "path": "lib/scan.schway",
+          "source": "module lib.scan\n\nexport {\n  type ScanStats\n  fn scan\n}\n\nrecord ScanStats {\n  lines: U64\n  words: U64\n  bytes: U64\n  longest_line_bytes: U64\n}\n\nfn scan(bytes: ByteView) -> ScanStats {\n  var index = 0\n  let length = byte_len(bytes)\n  var current = 0\n  var maximum = 0\n  var lines = 0\n  var words = 0\n  var in_word = 0\n  while index < length {\n    let current_byte = byte_at(bytes, index)\n    if current_byte == 10 {\n      lines = lines + 1\n      let retained_at_delimiter = maximum\n      if maximum < current {\n        maximum = current\n      } else {\n        maximum = retained_at_delimiter\n      }\n      current = 0\n      in_word = 0\n    } else {\n      current = current + 1\n      if current_byte < 9 {\n        let retained_words_below_nine = words\n        if in_word < 1 {\n          words = words + 1\n        } else {\n          words = retained_words_below_nine\n        }\n        in_word = 1\n      } else {\n        if current_byte < 14 {\n          in_word = 0\n        } else {\n          if current_byte == 32 {\n            in_word = 0\n          } else {\n            let retained_words_outside_ascii_whitespace = words\n            if in_word < 1 {\n              words = words + 1\n            } else {\n              words = retained_words_outside_ascii_whitespace\n            }\n            in_word = 1\n          }\n        }\n      }\n    }\n    index = index + 1\n  }\n  write_newline()\n  let retained_after_loop = maximum\n  if maximum < current {\n    maximum = current\n  } else {\n    maximum = retained_after_loop\n  }\n  let stats = ScanStats {\n    lines: lines\n    words: words\n    bytes: length\n    longest_line_bytes: maximum\n  }\n  stats\n}\n"
+        }
+      ],
+      "exercise": "write_u64(lines)",
+      "expected_status": "invalid",
+      "expected_code": "check.file_bytes_owner_effect_closure"
+    },
+    {
+      "id": "m008-refuse-unit-nonmain",
+      "facet": "probe:m008-unit-nonmain",
+      "source": "module m008.owner_route\n\nimport lib.scan {\n  type ScanStats\n  fn scan\n}\n\nexport {\n  fn main\n}\n\nforeign C {\n  fn schway_file_bytes_acquire(path: PathToken) -> FileBytes {\n    unwind: forbidden\n    nonlocal_exit: forbidden\n    mode: \"acquire\"\n    abi: schway_file_bytes_acquire_fn\n    allocator: \"libc_malloc\"\n    release: \"schway_file_bytes_release\"\n    fails: FileError\n  }\n\n  fn schway_file_bytes_view(owner: FileBytes) -> ByteView {\n    unwind: forbidden\n    nonlocal_exit: forbidden\n    mode: \"borrow\"\n    abi: schway_file_bytes_view_fn\n  }\n\n  fn schway_file_bytes_release(owner: FileBytes) -> Unit {\n    unwind: forbidden\n    nonlocal_exit: forbidden\n    mode: \"consume\"\n    abi: schway_file_bytes_release_fn\n    allocator: \"libc_malloc\"\n  }\n}\n\ndata FileError =\n  | FileTooLarge\n  | FileUnavailable\n  | AllocFailed\n\nfn other(path: PathToken) -> Unit {\n  let owner = try schway_file_bytes_acquire(path)\n  let view = schway_file_bytes_view(owner)\n  let stats = scan(view)\n  let lines = stats.lines\n  write_u64(lines)\n}\nfn main(n: U64) -> U64 {\n  n\n}\n",
+      "files": [
+        {
+          "path": "lib/scan.schway",
+          "source": "module lib.scan\n\nexport {\n  type ScanStats\n  fn scan\n}\n\nrecord ScanStats {\n  lines: U64\n  words: U64\n  bytes: U64\n  longest_line_bytes: U64\n}\n\nfn scan(bytes: ByteView) -> ScanStats {\n  var index = 0\n  let length = byte_len(bytes)\n  var current = 0\n  var maximum = 0\n  var lines = 0\n  var words = 0\n  var in_word = 0\n  while index < length {\n    let current_byte = byte_at(bytes, index)\n    if current_byte == 10 {\n      lines = lines + 1\n      let retained_at_delimiter = maximum\n      if maximum < current {\n        maximum = current\n      } else {\n        maximum = retained_at_delimiter\n      }\n      current = 0\n      in_word = 0\n    } else {\n      current = current + 1\n      if current_byte < 9 {\n        let retained_words_below_nine = words\n        if in_word < 1 {\n          words = words + 1\n        } else {\n          words = retained_words_below_nine\n        }\n        in_word = 1\n      } else {\n        if current_byte < 14 {\n          in_word = 0\n        } else {\n          if current_byte == 32 {\n            in_word = 0\n          } else {\n            let retained_words_outside_ascii_whitespace = words\n            if in_word < 1 {\n              words = words + 1\n            } else {\n              words = retained_words_outside_ascii_whitespace\n            }\n            in_word = 1\n          }\n        }\n      }\n    }\n    index = index + 1\n  }\n  let retained_after_loop = maximum\n  if maximum < current {\n    maximum = current\n  } else {\n    maximum = retained_after_loop\n  }\n  let stats = ScanStats {\n    lines: lines\n    words: words\n    bytes: length\n    longest_line_bytes: maximum\n  }\n  stats\n}\n"
+        }
+      ],
+      "exercise": "fn other(path: PathToken) -> Unit",
+      "expected_status": "invalid",
+      "expected_code": "check.file_bytes_owner_shape_unsupported"
+    }
+  ]
+}

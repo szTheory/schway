@@ -1,0 +1,509 @@
+{
+  "schema": "phase40.surface-census/1",
+  "boundary": "Additive M008 source-branch rows for the product and Unit-route parser producers, composed with the frozen Phase 34/35/36 rows. Covers only the listed file/function/branch sites; checker route matchers are outside this finite census and are exercised by the source witnesses.",
+  "files": [
+    "internal/compiler/syntax/parser.go",
+    "internal/compiler/syntax/lexer.go",
+    "internal/compiler/check/check.go",
+    "internal/compiler/check/scalar.go",
+    "internal/compiler/ability/ability.go",
+    "internal/compiler/check/check_modules_routes.go",
+    "internal/compiler/surface/refusals.go"
+  ],
+  "supersedes": [
+    {
+      "facet": "statement:match",
+      "prior_branch_keys": [
+        "internal/compiler/syntax/parser.go|linearBody|if-condition|allowTerminalMatch && p.peek().Kind == TokenMatch"
+      ],
+      "replacement_branch_keys": [
+        "internal/compiler/syntax/parser.go|linearBodyMode|if-condition|allowTerminalMatch && p.peek().Kind == TokenMatch"
+      ],
+      "reason": "linearBody now delegates to linearBodyMode; the same condition and witness move with it."
+    },
+    {
+      "facet": "statement:borrow",
+      "prior_branch_keys": [
+        "internal/compiler/syntax/parser.go|linearBody|if-condition|p.accept(TokenBorrow)"
+      ],
+      "replacement_branch_keys": [
+        "internal/compiler/syntax/parser.go|linearBodyMode|if-condition|p.accept(TokenBorrow)"
+      ],
+      "reason": "linearBody now delegates to linearBodyMode; the same condition and witness move with it."
+    },
+    {
+      "facet": "statement:borrow_mut",
+      "prior_branch_keys": [
+        "internal/compiler/syntax/parser.go|linearBody|if-condition|p.accept(TokenMut)"
+      ],
+      "replacement_branch_keys": [
+        "internal/compiler/syntax/parser.go|linearBodyMode|if-condition|p.accept(TokenMut)"
+      ],
+      "reason": "linearBody now delegates to linearBodyMode; the same condition and witness move with it."
+    },
+    {
+      "facet": "statement:take",
+      "prior_branch_keys": [
+        "internal/compiler/syntax/parser.go|linearBody|if-condition|p.accept(TokenTake)"
+      ],
+      "replacement_branch_keys": [
+        "internal/compiler/syntax/parser.go|linearBodyMode|if-condition|p.accept(TokenTake)"
+      ],
+      "reason": "linearBody now delegates to linearBodyMode; the same condition and witness move with it."
+    },
+    {
+      "facet": "statement:discard_because",
+      "prior_branch_keys": [
+        "internal/compiler/syntax/parser.go|linearBody|if-condition|p.peek().Kind == TokenDiscard"
+      ],
+      "replacement_branch_keys": [
+        "internal/compiler/syntax/parser.go|linearBodyMode|if-condition|p.peek().Kind == TokenDiscard"
+      ],
+      "reason": "linearBody now delegates to linearBodyMode; the same condition and witness move with it."
+    },
+    {
+      "facet": "statement:try",
+      "prior_branch_keys": [
+        "internal/compiler/syntax/parser.go|linearBody|if-condition|p.peek().Kind == TokenTry"
+      ],
+      "replacement_branch_keys": [
+        "internal/compiler/syntax/parser.go|linearBodyMode|if-condition|p.peek().Kind == TokenTry"
+      ],
+      "reason": "linearBody now delegates to linearBodyMode; the same condition and witness move with it."
+    },
+    {
+      "facet": "type:unit",
+      "prior_branch_keys": [
+        "internal/compiler/ability/ability.go|deriveAt|shape.Constructor|Unit"
+      ],
+      "replacement_branch_keys": [
+        "internal/compiler/ability/ability.go|deriveAt|shape.Constructor|Unit"
+      ],
+      "reason": "The row's Phase 34 witness links are superseded by the M008 type:unit witnesses."
+    },
+    {
+      "facet": "statement:let",
+      "prior_branch_keys": [
+        "internal/compiler/check/scalar.go|lower|statement.Kind|let"
+      ],
+      "replacement_branch_keys": [
+        "internal/compiler/check/scalar.go|lower|statement.Kind|let"
+      ],
+      "reason": "The row's Phase 34 witness links are superseded by the M008 statement:let witnesses."
+    },
+    {
+      "facet": "statement:let",
+      "prior_branch_keys": [
+        "internal/compiler/syntax/parser.go|scalarStatements|start.Kind|TokenLet"
+      ],
+      "replacement_branch_keys": [
+        "internal/compiler/syntax/parser.go|scalarStatements|start.Kind|TokenLet"
+      ],
+      "reason": "The row's Phase 34 witness links are superseded by the M008 statement:let witnesses."
+    }
+  ],
+  "branches": [
+    {
+      "file": "internal/compiler/syntax/parser.go",
+      "function": "linearBodyMode",
+      "selector": "if-condition",
+      "values": [
+        "allowTerminalMatch && p.peek().Kind == TokenMatch"
+      ],
+      "facet": "statement:match",
+      "disposition": "admitted-with-context",
+      "witness_ids": [
+        "match-linear-branches"
+      ],
+      "reason": "M008 moved this unchanged branch into linearBodyMode. A complete ownership branch source reaches terminal match parsing with loans and owner transfer in its arms."
+    },
+    {
+      "file": "internal/compiler/syntax/parser.go",
+      "function": "linearBodyMode",
+      "selector": "if-condition",
+      "values": [
+        "p.accept(TokenBorrow)"
+      ],
+      "facet": "statement:borrow",
+      "disposition": "admitted-with-context",
+      "witness_ids": [
+        "borrow-linear"
+      ],
+      "reason": "M008 moved this unchanged branch into linearBodyMode. The complete transfer program checks a shared borrow and its later use/discharge."
+    },
+    {
+      "file": "internal/compiler/syntax/parser.go",
+      "function": "linearBodyMode",
+      "selector": "if-condition",
+      "values": [
+        "p.accept(TokenMut)"
+      ],
+      "facet": "statement:borrow_mut",
+      "disposition": "admitted-with-context",
+      "witness_ids": [
+        "borrow-mut-linear"
+      ],
+      "reason": "M008 moved this unchanged branch into linearBodyMode. The complete transfer program checks an exclusive borrow and its later use/discharge."
+    },
+    {
+      "file": "internal/compiler/syntax/parser.go",
+      "function": "linearBodyMode",
+      "selector": "if-condition",
+      "values": [
+        "p.accept(TokenTake)"
+      ],
+      "facet": "statement:take",
+      "disposition": "admitted-with-context",
+      "witness_ids": [
+        "take-transfer"
+      ],
+      "reason": "M008 moved this unchanged branch into linearBodyMode. The complete ownership transfer program exercises take on a live owner."
+    },
+    {
+      "file": "internal/compiler/syntax/parser.go",
+      "function": "linearBodyMode",
+      "selector": "if-condition",
+      "values": [
+        "p.peek().Kind == TokenDiscard"
+      ],
+      "facet": "statement:discard_because",
+      "disposition": "admitted-with-context",
+      "witness_ids": [
+        "discard-fallible-resource"
+      ],
+      "reason": "M008 moved this unchanged branch into linearBodyMode. The complete foreign/resource source exercises discard with its declared fallible contract."
+    },
+    {
+      "file": "internal/compiler/syntax/parser.go",
+      "function": "linearBodyMode",
+      "selector": "if-condition",
+      "values": [
+        "p.peek().Kind == TokenTry"
+      ],
+      "facet": "statement:try",
+      "disposition": "admitted-with-context",
+      "witness_ids": [
+        "try-foreign-adapter"
+      ],
+      "reason": "M008 moved this unchanged branch into linearBodyMode. The complete foreign adapter source exercises try with the declared failure alternative."
+    },
+    {
+      "file": "internal/compiler/ability/ability.go",
+      "function": "deriveAt",
+      "selector": "shape.Constructor",
+      "values": [
+        "Unit"
+      ],
+      "facet": "type:unit",
+      "disposition": "admitted-with-context",
+      "witness_ids": [
+        "m008-unit-scalar-return",
+        "m008-unit-foreign-release",
+        "m008-unit-file-route"
+      ],
+      "reason": "The unchanged branch is re-linked to the M008 witnesses that replace its earlier ones. Complete output and foreign-adapter programs check both Unit result contexts."
+    },
+    {
+      "file": "internal/compiler/check/scalar.go",
+      "function": "lower",
+      "selector": "statement.Kind",
+      "values": [
+        "let"
+      ],
+      "facet": "statement:let",
+      "disposition": "admitted-with-context",
+      "witness_ids": [
+        "m008-let-scalar-local",
+        "m008-let-linear-call",
+        "m008-let-record-value"
+      ],
+      "reason": "The unchanged branch is re-linked to the M008 witnesses that replace its earlier ones. Complete scalar and linear examples check both local initialization and the admitted call binding context."
+    },
+    {
+      "file": "internal/compiler/syntax/parser.go",
+      "function": "scalarStatements",
+      "selector": "start.Kind",
+      "values": [
+        "TokenLet"
+      ],
+      "facet": "statement:let",
+      "disposition": "admitted-with-context",
+      "witness_ids": [
+        "m008-let-scalar-local",
+        "m008-let-linear-call",
+        "m008-let-record-value"
+      ],
+      "reason": "The unchanged branch is re-linked to the M008 witnesses that replace its earlier ones. The parser branch is grounded in complete checked scalar and linear binding contexts."
+    },
+    {
+      "file": "internal/compiler/surface/refusals.go",
+      "function": "refusal-catalog",
+      "selector": "code-literal",
+      "values": [
+        "surface.unsupported_product_form"
+      ],
+      "facet": "refusal:surface.unsupported_product_form",
+      "disposition": "refusal",
+      "witness_ids": [
+        "m008-refuse-product-copy",
+        "m008-refuse-product-equality",
+        "m008-refuse-product-parameter"
+      ],
+      "reason": "DX-25 catalog entry, pinned by complete refusing programs."
+    },
+    {
+      "file": "internal/compiler/syntax/parser.go",
+      "function": "surface-refusal-emitter",
+      "selector": "code-literal",
+      "values": [
+        "surface.unsupported_product_form"
+      ],
+      "facet": "refusal:surface.unsupported_product_form",
+      "disposition": "refusal",
+      "witness_ids": [
+        "m008-refuse-product-loop-carry",
+        "m008-refuse-product-chained-projection"
+      ],
+      "reason": "The parser emits the product-form refusal for unadmitted neighbours."
+    },
+    {
+      "file": "internal/compiler/syntax/parser.go",
+      "function": "linearBodyMode",
+      "selector": "if-condition",
+      "values": [
+        "p.peek().Kind == TokenIdentifier && p.peek().Text == \"copy\" && p.peekNonTrivia(1).Kind == TokenIdentifier"
+      ],
+      "facet": "refusal:surface.unsupported_product_form",
+      "disposition": "refusal",
+      "witness_ids": [
+        "m008-refuse-product-copy"
+      ],
+      "reason": "Explicit product copy has no consumer (D-06)."
+    },
+    {
+      "file": "internal/compiler/syntax/parser.go",
+      "function": "linearBodyMode",
+      "selector": "if-condition",
+      "values": [
+        "p.peek().Kind == TokenIdentifier && p.peek().Text == \"byte_len\" && p.peekNonTrivia(1).Kind == TokenLParen"
+      ],
+      "facet": "builtin:byte_len",
+      "disposition": "admitted-with-context",
+      "witness_ids": [
+        "m008-byte-len-product-scanner"
+      ],
+      "reason": "byte_len in the product scanner composition."
+    },
+    {
+      "file": "internal/compiler/syntax/parser.go",
+      "function": "linearBodyMode",
+      "selector": "if-condition",
+      "values": [
+        "p.peek().Kind == TokenIdentifier && p.peekNonTrivia(1).Kind == TokenLBrace"
+      ],
+      "facet": "restriction:local_record_values",
+      "disposition": "admitted-with-context",
+      "witness_ids": [
+        "m008-local-record-reordered"
+      ],
+      "reason": "Complete named-field construction."
+    },
+    {
+      "file": "internal/compiler/syntax/parser.go",
+      "function": "linearBodyMode",
+      "selector": "if-condition",
+      "values": [
+        "p.peek().Kind == TokenDot"
+      ],
+      "facet": "refusal:surface.unsupported_product_form",
+      "disposition": "refusal",
+      "witness_ids": [
+        "m008-refuse-product-spread"
+      ],
+      "reason": "Spread construction is refused (D-05)."
+    },
+    {
+      "file": "internal/compiler/syntax/parser.go",
+      "function": "linearBodyMode",
+      "selector": "if-condition",
+      "values": [
+        "!p.accept(TokenColon)"
+      ],
+      "facet": "refusal:surface.unsupported_product_form",
+      "disposition": "refusal",
+      "witness_ids": [
+        "m008-refuse-product-shorthand"
+      ],
+      "reason": "Shorthand construction is refused (D-05)."
+    },
+    {
+      "file": "internal/compiler/syntax/parser.go",
+      "function": "linearBodyMode",
+      "selector": "if-condition",
+      "values": [
+        "p.peek().Kind != TokenIdentifier || p.peekNonTrivia(1).Kind == TokenLBrace"
+      ],
+      "facet": "probe:m008-literal-field-value",
+      "disposition": "refusal",
+      "witness_ids": [
+        "m008-refuse-literal-field-value"
+      ],
+      "reason": "Literal and nested constructor values are refused with the bound-local example."
+    },
+    {
+      "file": "internal/compiler/syntax/parser.go",
+      "function": "linearBodyMode",
+      "selector": "if-condition",
+      "values": [
+        "suffixPrecedence > 0 || p.peek().Kind == TokenEqual || p.peek().Kind == TokenDot"
+      ],
+      "facet": "refusal:surface.unsupported_product_form",
+      "disposition": "refusal",
+      "witness_ids": [
+        "m008-refuse-product-expression-suffix"
+      ],
+      "reason": "Expression-valued fields are refused (D-05)."
+    },
+    {
+      "file": "internal/compiler/syntax/parser.go",
+      "function": "linearBodyMode",
+      "selector": "if-condition",
+      "values": [
+        "p.peek().Kind == TokenEqualEqual"
+      ],
+      "facet": "refusal:surface.unsupported_product_form",
+      "disposition": "refusal",
+      "witness_ids": [
+        "m008-refuse-product-equality"
+      ],
+      "reason": "Product equality is refused (D-06)."
+    },
+    {
+      "file": "internal/compiler/syntax/parser.go",
+      "function": "linearBodyMode",
+      "selector": "if-condition",
+      "values": [
+        "p.accept(TokenDot)"
+      ],
+      "facet": "type:u64_record",
+      "disposition": "admitted-with-context",
+      "witness_ids": [
+        "m008-record-projection"
+      ],
+      "reason": "Named field projection into a local."
+    },
+    {
+      "file": "internal/compiler/syntax/parser.go",
+      "function": "linearBodyMode",
+      "selector": "if-condition",
+      "values": [
+        "allowUnitWrites && p.isWriteCallStart(p.peek())"
+      ],
+      "facet": "restriction:unit_file_output_route",
+      "disposition": "admitted-with-context",
+      "witness_ids": [
+        "m008-unit-route-wc"
+      ],
+      "reason": "Trailing explicit writes of the Unit file route."
+    },
+    {
+      "file": "internal/compiler/syntax/parser.go",
+      "function": "linearBodyMode",
+      "selector": "if-condition",
+      "values": [
+        "allowUnitWrites && p.atAny(TokenIf, TokenWhile)"
+      ],
+      "facet": "probe:m008-unit-entry-loop|probe:m008-unit-entry-branch",
+      "disposition": "refusal",
+      "witness_ids": [
+        "m008-refuse-unit-entry-loop",
+        "m008-refuse-unit-entry-branch"
+      ],
+      "reason": "Entry control flow is retained only so the checker can refuse it."
+    },
+    {
+      "file": "internal/compiler/syntax/parser.go",
+      "function": "linearBodyMode",
+      "selector": "if-condition",
+      "values": [
+        "allowUnitWrites && p.peek().Kind == TokenRBrace"
+      ],
+      "facet": "restriction:unit_file_output_route",
+      "disposition": "admitted-with-context",
+      "witness_ids": [
+        "m008-unit-route-zero-writes"
+      ],
+      "reason": "The route admits zero writes (D-03)."
+    },
+    {
+      "file": "internal/compiler/syntax/parser.go",
+      "function": "funcDecl",
+      "selector": "if-condition",
+      "values": [
+        "p.scalarBodyStart(parameterType, returnType) && p.productScalarTailStart()"
+      ],
+      "facet": "restriction:shared_scan_result",
+      "disposition": "admitted-with-context",
+      "witness_ids": [
+        "m008-shared-scan-consumer"
+      ],
+      "reason": "The scan shape: scalar loop followed by one record construction."
+    },
+    {
+      "file": "internal/compiler/syntax/parser.go",
+      "function": "funcDecl",
+      "selector": "if-condition",
+      "values": [
+        "p.scalarBodyStart(parameterType, returnType) && !p.productBodyStart()"
+      ],
+      "facet": "type:u64_record",
+      "disposition": "admitted-with-context",
+      "witness_ids": [
+        "m008-record-construct"
+      ],
+      "reason": "Product bodies are diverted from the scalar grammar."
+    },
+    {
+      "file": "internal/compiler/syntax/parser.go",
+      "function": "funcDecl",
+      "selector": "if-condition",
+      "values": [
+        "parameterType.Constructor == \"PathToken\" && returnType.Constructor == \"Unit\" && p.fileBytesUnitBodyStart()"
+      ],
+      "facet": "restriction:unit_file_output_route",
+      "disposition": "admitted-with-context",
+      "witness_ids": [
+        "m008-unit-route-wc"
+      ],
+      "reason": "Selects the Unit file-route body composition."
+    },
+    {
+      "file": "internal/compiler/syntax/parser.go",
+      "function": "recordDecl",
+      "selector": "if-condition",
+      "values": [
+        "len(decl.Fields) >= MaxProductFields"
+      ],
+      "facet": "probe:m008-record-fields-65",
+      "disposition": "refusal",
+      "witness_ids": [
+        "m008-refuse-record-fields-65"
+      ],
+      "reason": "The 64-field source bound."
+    },
+    {
+      "file": "internal/compiler/syntax/parser.go",
+      "function": "recordDecl",
+      "selector": "if-condition",
+      "values": [
+        "len(decl.Fields) == 0"
+      ],
+      "facet": "probe:m008-record-fields-zero",
+      "disposition": "refusal",
+      "witness_ids": [
+        "m008-refuse-record-fields-zero"
+      ],
+      "reason": "A record needs at least one field."
+    }
+  ]
+}

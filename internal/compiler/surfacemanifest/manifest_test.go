@@ -376,6 +376,14 @@ func TestPhase34SurfaceLimits(t *testing.T) {
 		"parser.tokens":               {"authoring parse bound", "one source file", "tokens", 131072, nil},
 		"parser.type_depth":           {"authoring type bound", "one nested type expression", "levels", 64, nil},
 		"parser.type_nodes":           {"authoring type bound", "one source file", "nodes", 4096, nil},
+		// M008 product bounds (40-01-PLAN D-15). The field and per-file cell
+		// bounds are parser guards, so they apply on every parser route.
+		"product.fields_per_record":   {"product value bound", "one local record declaration", "fields", 64, nil},
+		"product.source_cells":        {"product AST bound", "one source file", "cells", 16384, nil},
+		"product.merged_source_cells": {"merged product AST bound", "one loaded multi-module program", "cells", 65536, []string{"app verify", "build", "check", "debug-map", "run"}},
+		"product.raw_cells":           {"independent peer bound", "one raw core program", "cells", 65536, []string{"app verify", "build", "check", "debug-map", "interface core", "interface export", "query", "run", "verify"}},
+		"product.metadata_bytes":      {"independent peer bound", "one raw core program", "bytes", 4194304, []string{"app verify", "build", "check", "debug-map", "interface core", "interface export", "query", "run", "verify"}},
+		"product.charged_work":        {"independent peer bound", "one independent product peer", "cell visits", 262160, []string{"app verify", "build", "check", "debug-map", "interface core", "interface export", "query", "run", "verify"}},
 		"scalar.analysis_work":        {"deterministic scalar analysis", "one scalar CFG function", "work units", 65536, []string{"app verify", "build", "check", "debug-map", "evidence", "evidence --validate", "explain", "interface core", "interface export", "query", "run", "verify"}},
 	}
 	if len(manifest.Limits) != len(want) {

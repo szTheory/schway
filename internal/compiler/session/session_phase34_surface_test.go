@@ -310,7 +310,87 @@ func phase34ReadSurfaceWitnesses(t *testing.T) phase34SurfaceWitnessDocument {
 		seenPhase37Limits[limit.ID] = true
 		document.Limits = append(document.Limits, limit)
 	}
+	for _, phase := range []string{"phase40", "phase41"} {
+		phase34ComposeM008Witnesses(t, &document, phase)
+	}
 	return document
+}
+
+// phase34ComposeM008Witnesses layers one additive M008 witness document over the
+// earlier composition. Earlier fixtures are not rewritten: a facet whose
+// published constraint changed is re-bound through an exact supersession.
+func phase34ComposeM008Witnesses(t *testing.T, document *phase34SurfaceWitnessDocument, phase string) {
+	t.Helper()
+	data, err := os.ReadFile(testsupport.ProjectPath("testdata", phase, "surface-witnesses.json"))
+	if err != nil {
+		t.Fatalf("read additive %s surface witnesses: %v", phase, err)
+	}
+	var additions phase34SurfaceWitnessDocument
+	if err := json.Unmarshal(data, &additions); err != nil {
+		t.Fatalf("decode additive %s surface witnesses: %v", phase, err)
+	}
+	if additions.Schema != phase+".surface-witnesses/1" || additions.Boundary == "" || len(additions.Witnesses) == 0 {
+		t.Fatalf("invalid %s witness header: schema=%q boundary=%q witnesses=%d", phase, additions.Schema, additions.Boundary, len(additions.Witnesses))
+	}
+	added := map[string]phase34SurfaceWitness{}
+	for _, witness := range additions.Witnesses {
+		if _, duplicate := added[witness.ID]; witness.ID == "" || duplicate {
+			t.Fatalf("%s has a duplicate or empty witness ID %q", phase, witness.ID)
+		}
+		added[witness.ID] = witness
+	}
+	for _, replacement := range additions.Supersedes {
+		if replacement.Facet == "" || replacement.Reason == "" || len(replacement.PriorWitnessIDs) == 0 || len(replacement.ReplacementWitnessIDs) == 0 {
+			t.Fatalf("%s has an incomplete scoped witness supersession: %+v", phase, replacement)
+		}
+		prior := map[string]bool{}
+		for _, id := range replacement.PriorWitnessIDs {
+			prior[id] = true
+		}
+		found := map[string]bool{}
+		retained := document.Witnesses[:0]
+		for _, witness := range document.Witnesses {
+			if prior[witness.ID] {
+				if witness.Facet != replacement.Facet {
+					t.Fatalf("%s supersession %s targets prior witness %s on facet %s", phase, replacement.Facet, witness.ID, witness.Facet)
+				}
+				found[witness.ID] = true
+				continue
+			}
+			retained = append(retained, witness)
+		}
+		if len(found) != len(prior) {
+			t.Fatalf("%s supersession %s did not name every existing witness: found=%v prior=%v", phase, replacement.Facet, found, prior)
+		}
+		for _, id := range replacement.ReplacementWitnessIDs {
+			if added[id].Facet != replacement.Facet {
+				t.Fatalf("%s supersession %s replacement witness %s is absent or belongs to another facet", phase, replacement.Facet, id)
+			}
+		}
+		document.Witnesses = retained
+	}
+	seenWitnesses := map[string]bool{}
+	for _, witness := range document.Witnesses {
+		seenWitnesses[witness.ID] = true
+	}
+	for _, witness := range additions.Witnesses {
+		if seenWitnesses[witness.ID] {
+			t.Fatalf("%s witness ID %q collides with an earlier witness", phase, witness.ID)
+		}
+		document.Witnesses = append(document.Witnesses, witness)
+	}
+	seenLimits := map[string]bool{}
+	for _, limit := range document.Limits {
+		seenLimits[limit.ID] = true
+	}
+	for _, limit := range additions.Limits {
+		if limit.ID == "" || seenLimits[limit.ID] {
+			t.Fatalf("%s has a duplicate or empty additive surface limit ID %q", phase, limit.ID)
+		}
+		seenLimits[limit.ID] = true
+		document.Limits = append(document.Limits, limit)
+	}
+	document.Supersedes = append(document.Supersedes, additions.Supersedes...)
 }
 
 func phase34CheckSurfaceWitness(t *testing.T, witness phase34SurfaceWitness) (string, string, string) {
@@ -738,6 +818,7 @@ func TestPhase34SurfaceManifestControls(t *testing.T) {
 		"surface.unsupported_logical_not",
 		"surface.unsupported_logical_or",
 		"surface.unsupported_parameter_arity",
+		"surface.unsupported_product_form",
 		"surface.unsupported_subtraction",
 	}
 	for _, code := range refusalCodes {
@@ -752,6 +833,30 @@ func TestPhase34SurfaceManifestControls(t *testing.T) {
 			assert("change refusal hint "+code, "hint_changed", "refusal:"+code, phase34FullSurfaceProblems(mutated, document, observed))
 		}
 	}
+
+	for _, id := range []string{"local_record_values", "product_type_imports", "product_owner_route", "shared_scan_result", "unit_file_output_route"} {
+		mutated := phase34CopyManifest(t, manifest)
+		mutated.Restrictions = phase34FilterEntries(mutated.Restrictions, id)
+		assert("remove M008 admission "+id, "missing_admission", "restriction:"+id, phase34FullSurfaceProblems(mutated, document, observed))
+
+		widened := phase34CopyManifest(t, manifest)
+		for index := range widened.Restrictions {
+			if widened.Restrictions[index].ID == id {
+				widened.Restrictions[index].Constraints = append(widened.Restrictions[index].Constraints, "Invented wider admission.")
+			}
+		}
+		assert("widen M008 restriction "+id, "constraint_changed", "restriction:"+id, phase34FullSurfaceProblems(widened, document, observed))
+	}
+
+	for _, id := range []string{"product.fields_per_record", "product.source_cells", "product.merged_source_cells", "product.raw_cells", "product.metadata_bytes", "product.charged_work"} {
+		mutated := phase34CopyManifest(t, manifest)
+		phase34EditLimit(mutated.Limits, id, func(limit *surfacemanifest.Limit) { limit.Value++ })
+		assert("change product limit "+id, "constraint_changed", "limit:"+id, phase34ManifestContractProblems(mutated, document))
+	}
+
+	withoutProductBranch := census
+	withoutProductBranch.Branches = filterSurfaceCensusBranches(census.Branches, "internal/compiler/syntax/parser.go", "linearBodyMode", "p.accept(TokenDot)")
+	assert("omit the product projection branch", "unaccounted_source_branch", "internal/compiler/syntax/parser.go|linearBodyMode|if-condition|p.accept(TokenDot)", phase34CensusProblems(withoutProductBranch, nil, document.Witnesses))
 
 	wrongByteAtArity := phase34CopyManifest(t, manifest)
 	phase34SetBuiltinArity(wrongByteAtArity.Builtins, "byte_at", 1)
@@ -984,7 +1089,74 @@ func phase34ReadCensus(t *testing.T) phase34CensusDocument {
 		document.Branches = retained
 	}
 	document.Branches = append(document.Branches, phase36.Branches...)
+	document.Branches = phase34ComposeM008Census(t, document.Branches)
 	return document
+}
+
+// phase34ComposeM008Census applies the additive M008 rows under the same exact
+// supersession rule Phase 36 uses: a moved branch names its prior key, and the
+// replacement must keep the facet.
+func phase34ComposeM008Census(t *testing.T, branches []phase34CensusBranch) []phase34CensusBranch {
+	t.Helper()
+	data, err := os.ReadFile(testsupport.ProjectPath("testdata", "phase40", "surface-census.json"))
+	if err != nil {
+		t.Fatalf("read additive M008 source census: %v", err)
+	}
+	var additions phase36SurfaceCensusDocument
+	if err := json.Unmarshal(data, &additions); err != nil {
+		t.Fatalf("decode additive M008 source census: %v", err)
+	}
+	if additions.Schema != "phase40.surface-census/1" || additions.Boundary == "" || len(additions.Branches) == 0 {
+		t.Fatalf("invalid M008 census header: schema=%q boundary=%q branches=%d", additions.Schema, additions.Boundary, len(additions.Branches))
+	}
+	if !samePhase34Strings(additions.Files, phase34SurfaceCensusFiles) {
+		t.Fatalf("M008 census file boundary = %v, want exactly %v", additions.Files, phase34SurfaceCensusFiles)
+	}
+	keyOf := func(branch phase34CensusBranch) string {
+		return phase34RawCensusKey(phase34RawCensusBranch{File: branch.File, Function: branch.Function, Selector: branch.Selector, Values: branch.Values})
+	}
+	seenSuperseded := map[string]bool{}
+	for _, supersession := range additions.Supersedes {
+		if supersession.Facet == "" || supersession.Reason == "" || len(supersession.PriorBranchKeys) == 0 || len(supersession.ReplacementBranchKeys) == 0 {
+			t.Fatalf("M008 has an incomplete exact census supersession: %+v", supersession)
+		}
+		priorKeys := map[string]bool{}
+		for _, key := range supersession.PriorBranchKeys {
+			if key == "" || priorKeys[key] || seenSuperseded[key] {
+				t.Fatalf("M008 census supersession duplicates prior branch key %q", key)
+			}
+			priorKeys[key] = true
+			seenSuperseded[key] = true
+		}
+		found := map[string]bool{}
+		retained := branches[:0]
+		for _, branch := range branches {
+			if key := keyOf(branch); priorKeys[key] {
+				if branch.Facet != supersession.Facet {
+					t.Fatalf("M008 census supersession %s targets prior branch %s on facet %s", supersession.Facet, key, branch.Facet)
+				}
+				found[key] = true
+				continue
+			}
+			retained = append(retained, branch)
+		}
+		if len(found) != len(priorKeys) {
+			t.Fatalf("M008 census supersession %s did not name every existing branch: found=%v prior=%v", supersession.Facet, found, priorKeys)
+		}
+		for _, key := range supersession.ReplacementBranchKeys {
+			foundReplacement := false
+			for _, branch := range additions.Branches {
+				if keyOf(branch) == key && branch.Facet == supersession.Facet {
+					foundReplacement = true
+				}
+			}
+			if !foundReplacement {
+				t.Fatalf("M008 census supersession %s replacement branch %s is absent or has another facet", supersession.Facet, key)
+			}
+		}
+		branches = retained
+	}
+	return append(branches, additions.Branches...)
 }
 
 func phase34GoExprLabel(expression ast.Node) string {
@@ -1095,6 +1267,7 @@ func phase34CollectCensusBranchesNoFatal(overrides map[string]string) []phase34R
 		"internal/compiler/syntax/parser.go": {
 			"scalarBinaryOperator": true, "scalarBinaryExpr": true, "consumeUnsupportedBinaryOperator": true,
 			"consumeUnsupportedLogicalNot": true, "scalarStatements": true, "scalarExprAtom": true, "linearBody": true,
+			"linearBodyMode": true, "funcDecl": true, "recordDecl": true,
 			"refuseExtraDeclarationParameter": true, "scalarOperatorAt": true, "discardScalarBinaryExpr": true, "nestedScalarExpr": true,
 			"scalarCall": true, "scalarCallHasOneArgument": true, "scalarLetStart": true,
 		},
@@ -1218,12 +1391,16 @@ func validPhase34Disposition(value string) bool {
 
 func phase34RelevantCensusCondition(function, condition string) bool {
 	markers := map[string][]string{
-		"scalarBinaryExpr":                 {"operator.Text == \"<<\""},
-		"scalarOperatorAt":                 {"TokenRAngle"},
-		"discardScalarBinaryExpr":          {"operator.Text == \"<<\""},
-		"nestedScalarExpr":                 {"expressionDepth"},
-		"validNumericLiteral":              {"len(text)", "digits ==", "value =="},
-		"linearBody":                       {"TokenDiscard", "TokenTry", "TokenTake", "TokenBorrow", "TokenMut", "TokenMatch"},
+		"scalarBinaryExpr":        {"operator.Text == \"<<\""},
+		"scalarOperatorAt":        {"TokenRAngle"},
+		"discardScalarBinaryExpr": {"operator.Text == \"<<\""},
+		"nestedScalarExpr":        {"expressionDepth"},
+		"validNumericLiteral":     {"len(text)", "digits ==", "value =="},
+		"linearBody":              {"TokenDiscard", "TokenTry", "TokenTake", "TokenBorrow", "TokenMut", "TokenMatch"},
+		"linearBodyMode": {"TokenDiscard", "TokenTry", "TokenTake", "TokenBorrow", "TokenMut", "TokenMatch",
+			`"copy"`, `"byte_len"`, "TokenLBrace", "TokenDot", "TokenColon", "TokenEqualEqual", "suffixPrecedence", "allowUnitWrites"},
+		"funcDecl":                         {"productScalarTailStart", "productBodyStart", "fileBytesUnitBodyStart"},
+		"recordDecl":                       {"MaxProductFields", "len(decl.Fields) == 0"},
 		"refuseExtraDeclarationParameter":  {"TokenComma"},
 		"consumeUnsupportedBinaryOperator": {"TokenUnknown", "TokenPipe"},
 		"resolveCallBinding":               {"len(binding.RHS.Arguments)"},

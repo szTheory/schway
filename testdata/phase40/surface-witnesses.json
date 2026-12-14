@@ -1,0 +1,688 @@
+{
+  "schema": "phase40.surface-witnesses/1",
+  "boundary": "Additive M008 Phase 40 full-source witnesses for flat U64 records, explicit product type imports, the specialized U64 owner route and the shared scan (REC-01, REC-02, MOD-08, APP-17, MOD-09, DX-25; 40-CONTEXT D-01..D-13 and D-15 budgets). Earlier witness bytes are not rewritten. Positive and refusing rows are finite examples checked by the public check route; runtime values, release order and stdout are owned by the Phase 40 behaviour tests.",
+  "supersedes": [
+    {
+      "facet": "statement:let",
+      "prior_witness_ids": [
+        "let-scalar-local",
+        "let-linear-call"
+      ],
+      "replacement_witness_ids": [
+        "m008-let-scalar-local",
+        "m008-let-linear-call",
+        "m008-let-record-value"
+      ],
+      "reason": "REC-01 and 40-CONTEXT D-05/D-06 add local record values to let; re-bind the two earlier positives to the widened constraint."
+    }
+  ],
+  "limits": [
+    {
+      "id": "product.fields_per_record",
+      "category": "product value bound",
+      "scope": "one local record declaration",
+      "unit": "fields",
+      "value": 64,
+      "meaning": "A local record must have at least one and at most 64 named U64 fields.",
+      "routes": [
+        "app verify",
+        "build",
+        "check",
+        "debug-map",
+        "evidence",
+        "evidence --validate",
+        "explain",
+        "format",
+        "interface core",
+        "interface export",
+        "query",
+        "run",
+        "verify"
+      ]
+    },
+    {
+      "id": "product.source_cells",
+      "category": "product AST bound",
+      "scope": "one source file",
+      "unit": "cells",
+      "value": 16384,
+      "meaning": "Counts each record header, field, constructor header and entry, and projection selector before AST retention.",
+      "routes": [
+        "app verify",
+        "build",
+        "check",
+        "debug-map",
+        "evidence",
+        "evidence --validate",
+        "explain",
+        "format",
+        "interface core",
+        "interface export",
+        "query",
+        "run",
+        "verify"
+      ]
+    },
+    {
+      "id": "product.merged_source_cells",
+      "category": "merged product AST bound",
+      "scope": "one loaded multi-module program",
+      "unit": "cells",
+      "value": 65536,
+      "meaning": "Aggregates record headers, fields, constructor entries and projection selectors across the entry and imported source files.",
+      "routes": [
+        "app verify",
+        "build",
+        "check",
+        "debug-map",
+        "run"
+      ]
+    },
+    {
+      "id": "product.raw_cells",
+      "category": "independent peer bound",
+      "scope": "one raw core program",
+      "unit": "cells",
+      "value": 65536,
+      "meaning": "Counts product declarations, references and operation fields before clone, indexing, replay or serialization.",
+      "routes": [
+        "app verify",
+        "build",
+        "check",
+        "debug-map",
+        "interface core",
+        "interface export",
+        "query",
+        "run",
+        "verify"
+      ]
+    },
+    {
+      "id": "product.metadata_bytes",
+      "category": "independent peer bound",
+      "scope": "one raw core program",
+      "unit": "bytes",
+      "value": 4194304,
+      "meaning": "Caps UTF-8 bytes in product identities, names and label references before clone or hashing.",
+      "routes": [
+        "app verify",
+        "build",
+        "check",
+        "debug-map",
+        "interface core",
+        "interface export",
+        "query",
+        "run",
+        "verify"
+      ]
+    },
+    {
+      "id": "product.charged_work",
+      "category": "independent peer bound",
+      "scope": "one independent product peer",
+      "unit": "cell visits",
+      "value": 262160,
+      "meaning": "Each peer meters its own raw product cells, bounded index construction, semantic references, and product operands under min(4*C+16,262160), where C is that peer's raw product-cell count.",
+      "routes": [
+        "app verify",
+        "build",
+        "check",
+        "debug-map",
+        "interface core",
+        "interface export",
+        "query",
+        "run",
+        "verify"
+      ]
+    }
+  ],
+  "witnesses": [
+    {
+      "id": "m008-record-construct",
+      "facet": "type:u64_record",
+      "context": "local named-field construction",
+      "source": "module m008.records\nexport {\n  fn main\n}\nrecord Pair {\n  left: U64\n  right: U64\n}\nfn main(input: U64) -> U64 {\n  let pair = Pair {\n    left: input\n    right: input\n  }\n  let answer = pair.left\n  answer\n}\n",
+      "exercise": "right: input",
+      "expected_status": "pass",
+      "expected_form": "record Name { field: U64 }",
+      "expected_constraints": [
+        "All fields are explicitly initialized and every field has type U64; fields may be written in any order for complete construction and projection.",
+        "No per-field privacy modifier is introduced.",
+        "Record identity is nominal and derives from the defining module and declaration name."
+      ]
+    },
+    {
+      "id": "m008-record-return",
+      "facet": "type:u64_record",
+      "context": "by-value local return",
+      "source": "module m008.records\nexport {\n  fn main\n}\nrecord Pair {\n  left: U64\n  right: U64\n}\nfn main(input: U64) -> Pair {\n  let pair = Pair {\n    left: input\n    right: input\n  }\n  pair\n}\n",
+      "exercise": "-> Pair",
+      "expected_status": "pass",
+      "expected_form": "record Name { field: U64 }",
+      "expected_constraints": [
+        "All fields are explicitly initialized and every field has type U64; fields may be written in any order for complete construction and projection.",
+        "No per-field privacy modifier is introduced.",
+        "Record identity is nominal and derives from the defining module and declaration name."
+      ]
+    },
+    {
+      "id": "m008-record-projection",
+      "facet": "type:u64_record",
+      "context": "local field projection",
+      "source": "module m008.records\nexport {\n  fn main\n}\nrecord Pair {\n  left: U64\n  right: U64\n}\nfn main(input: U64) -> U64 {\n  let pair = Pair {\n    left: input\n    right: input\n  }\n  let answer = pair.right\n  answer\n}\n",
+      "exercise": "let answer = pair.right",
+      "expected_status": "pass",
+      "expected_form": "record Name { field: U64 }",
+      "expected_constraints": [
+        "All fields are explicitly initialized and every field has type U64; fields may be written in any order for complete construction and projection.",
+        "No per-field privacy modifier is introduced.",
+        "Record identity is nominal and derives from the defining module and declaration name."
+      ]
+    },
+    {
+      "id": "m008-record-imported",
+      "facet": "type:u64_record",
+      "context": "explicitly imported product types",
+      "source": "module m008.consumer\nimport lib.pair {\n  type Pair\n  fn make\n}\nexport {\n  fn main\n}\nfn main(input: U64) -> U64 {\n  let pair = make(input)\n  let answer = pair.right\n  answer\n}\n",
+      "files": [
+        {
+          "path": "lib/pair.schway",
+          "source": "module lib.pair\nexport {\n  type Pair\n  fn make\n}\nrecord Pair {\n  left: U64\n  right: U64\n}\nfn make(n: U64) -> Pair {\n  let pair = Pair {\n    left: n\n    right: n\n  }\n  pair\n}\n"
+        }
+      ],
+      "exercise": "type Pair",
+      "expected_status": "pass",
+      "expected_form": "record Name { field: U64 }",
+      "expected_constraints": [
+        "All fields are explicitly initialized and every field has type U64; fields may be written in any order for complete construction and projection.",
+        "No per-field privacy modifier is introduced.",
+        "Record identity is nominal and derives from the defining module and declaration name."
+      ]
+    },
+    {
+      "id": "m008-byte-view-product-scanner",
+      "facet": "type:byte_view",
+      "context": "specialized flat-product scanner parameter",
+      "source_path": "examples/longest_line/lib/scan.schway",
+      "exercise": "fn scan(bytes: ByteView) -> ScanStats",
+      "expected_status": "pass",
+      "expected_form": "ByteView",
+      "expected_constraints": [
+        "Read-only borrowed view; cannot be copied, shared, sent or returned."
+      ]
+    },
+    {
+      "id": "m008-byte-len-product-scanner",
+      "facet": "builtin:byte_len",
+      "context": "specialized flat-product scanner",
+      "source_path": "examples/longest_line/lib/scan.schway",
+      "exercise": "byte_len(bytes)",
+      "expected_status": "pass",
+      "expected_arity": 1,
+      "expected_inputs": [
+        "ByteView"
+      ],
+      "expected_result": "U64",
+      "expected_constraints": [
+        "Reads only the bound ByteView parameter."
+      ]
+    },
+    {
+      "id": "m008-let-scalar-local",
+      "facet": "statement:let",
+      "context": "scalar locals",
+      "source_path": "examples/sum_to_n.schway",
+      "exercise": "let snapshot = i",
+      "expected_status": "pass",
+      "expected_form": "let name = expression",
+      "expected_constraints": [
+        "Initializer, type and ownership rules are context-specific.",
+        "A local record value snapshots every named U64 field from an already-bound local."
+      ]
+    },
+    {
+      "id": "m008-let-linear-call",
+      "facet": "statement:let",
+      "context": "linear bindings and admitted calls",
+      "source_path": "testdata/phase07/call_basic.schway",
+      "exercise": "let result = identity(value)",
+      "expected_status": "pass",
+      "expected_form": "let name = expression",
+      "expected_constraints": [
+        "Initializer, type and ownership rules are context-specific.",
+        "A local record value snapshots every named U64 field from an already-bound local."
+      ]
+    },
+    {
+      "id": "m008-let-record-value",
+      "facet": "statement:let",
+      "context": "local record values",
+      "source": "module m008.records\nexport {\n  fn main\n}\nrecord Pair {\n  left: U64\n  right: U64\n}\nfn main(input: U64) -> U64 {\n  var current = input\n  let pair = Pair {\n    left: current\n    right: current\n  }\n  current = 9\n  let answer = pair.left\n  answer\n}\n",
+      "exercise": "let pair = Pair",
+      "expected_status": "pass",
+      "expected_form": "let name = expression",
+      "expected_constraints": [
+        "Initializer, type and ownership rules are context-specific.",
+        "A local record value snapshots every named U64 field from an already-bound local."
+      ]
+    },
+    {
+      "id": "m008-local-record-reordered",
+      "facet": "restriction:local_record_values",
+      "context": "linear local binding and complete result value",
+      "source": "module m008.records\nexport {\n  fn main\n}\nrecord Pair {\n  left: U64\n  right: U64\n}\nfn main(input: U64) -> U64 {\n  let pair = Pair {\n    right: input\n    left: input\n  }\n  let answer = pair.left\n  answer\n}\n",
+      "exercise": "right: input\n    left: input",
+      "expected_status": "pass",
+      "expected_form": "let name = Name { field: bound_u64 }",
+      "expected_constraints": [
+        "Complete initialization is required for every declared field.",
+        "Construction accepts already-bound U64 locals in any source order and stores them in declaration-order fields.",
+        "Only a local named record can be returned by value and projected through a local binding; product parameters remain refused."
+      ]
+    },
+    {
+      "id": "m008-local-record-result",
+      "facet": "restriction:local_record_values",
+      "context": "linear local binding and complete result value",
+      "source": "module m008.records\nexport {\n  fn main\n}\nrecord Pair {\n  left: U64\n  right: U64\n}\nfn main(input: U64) -> Pair {\n  let pair = Pair {\n    left: input\n    right: input\n  }\n  pair\n}\n",
+      "exercise": "-> Pair",
+      "expected_status": "pass",
+      "expected_form": "let name = Name { field: bound_u64 }",
+      "expected_constraints": [
+        "Complete initialization is required for every declared field.",
+        "Construction accepts already-bound U64 locals in any source order and stores them in declaration-order fields.",
+        "Only a local named record can be returned by value and projected through a local binding; product parameters remain refused."
+      ]
+    },
+    {
+      "id": "m008-type-import-explicit",
+      "facet": "restriction:product_type_imports",
+      "context": "explicit product type import",
+      "source": "module m008.consumer\nimport lib.pair {\n  type Pair\n  fn make\n}\nexport {\n  fn main\n}\nfn main(input: U64) -> U64 {\n  let pair = make(input)\n  let answer = pair.right\n  answer\n}\n",
+      "files": [
+        {
+          "path": "lib/pair.schway",
+          "source": "module lib.pair\nexport {\n  type Pair\n  fn make\n}\nrecord Pair {\n  left: U64\n  right: U64\n}\nfn make(n: U64) -> Pair {\n  let pair = Pair {\n    left: n\n    right: n\n  }\n  pair\n}\n"
+        }
+      ],
+      "exercise": "type Pair\n  fn make",
+      "expected_status": "pass",
+      "expected_form": "import module { type Name fn name }",
+      "expected_constraints": [
+        "Type and function items are imported independently. An inferred result still requires an explicit import of its defining type.",
+        "Imported fields are visible for complete construction and projection; imported types cannot be re-exported.",
+        "This source-level by-value path makes no external ABI or separate-compilation promise."
+      ]
+    },
+    {
+      "id": "m008-type-import-type-only",
+      "facet": "restriction:product_type_imports",
+      "context": "module type import",
+      "source": "module m008.consumer\nimport lib.pair {\n  type Pair\n}\nexport {\n  fn main\n}\nfn main(input: U64) -> U64 {\n  let pair = Pair {\n    right: input\n    left: input\n  }\n  let answer = pair.left\n  answer\n}\n",
+      "files": [
+        {
+          "path": "lib/pair.schway",
+          "source": "module lib.pair\nexport {\n  type Pair\n  fn make\n}\nrecord Pair {\n  left: U64\n  right: U64\n}\nfn make(n: U64) -> Pair {\n  let pair = Pair {\n    left: n\n    right: n\n  }\n  pair\n}\n"
+        }
+      ],
+      "exercise": "import lib.pair {\n  type Pair\n}",
+      "expected_status": "pass",
+      "expected_form": "import module { type Name fn name }",
+      "expected_constraints": [
+        "Type and function items are imported independently. An inferred result still requires an explicit import of its defining type.",
+        "Imported fields are visible for complete construction and projection; imported types cannot be re-exported.",
+        "This source-level by-value path makes no external ABI or separate-compilation promise."
+      ]
+    },
+    {
+      "id": "m008-u64-owner-route",
+      "facet": "restriction:product_owner_route",
+      "context": "specialized file-owner route",
+      "source_path": "examples/longest_line/longest_line.schway",
+      "exercise": "let result = stats.longest_line_bytes",
+      "expected_status": "pass",
+      "expected_form": "PathToken -> U64 main { acquire FileBytes; borrow ByteView; imported scan(ByteView) -> record; project record.field; release; return U64 }",
+      "expected_constraints": [
+        "Only the root PathToken -> U64 main entry may use this exact checked owner route: acquire one FileBytes, borrow one ByteView, call one explicitly imported unary ByteView -> flat record function, perform one named U64 projection, release after the final ByteView read, then return the projected U64 or one local U64 -> U64 tail result.",
+        "The current U64 stdout behavior remains the ordinary decimal value followed by one newline.",
+        "Unit file output is described by the separate unit_file_output_route; product parameters, product loop carries and general owner/scalar interleaving remain refused.",
+        "This source-level by-value path makes no external ABI or separate-compilation promise."
+      ]
+    },
+    {
+      "id": "m008-u64-owner-route-local-tail",
+      "facet": "restriction:product_owner_route",
+      "context": "specialized file-owner route",
+      "source": "module m008.owner_route\n\nimport lib.scan {\n  type ScanStats\n  fn scan\n}\n\nexport {\n  fn main\n}\n\nforeign C {\n  fn schway_file_bytes_acquire(path: PathToken) -> FileBytes {\n    unwind: forbidden\n    nonlocal_exit: forbidden\n    mode: \"acquire\"\n    abi: schway_file_bytes_acquire_fn\n    allocator: \"libc_malloc\"\n    release: \"schway_file_bytes_release\"\n    fails: FileError\n  }\n\n  fn schway_file_bytes_view(owner: FileBytes) -> ByteView {\n    unwind: forbidden\n    nonlocal_exit: forbidden\n    mode: \"borrow\"\n    abi: schway_file_bytes_view_fn\n  }\n\n  fn schway_file_bytes_release(owner: FileBytes) -> Unit {\n    unwind: forbidden\n    nonlocal_exit: forbidden\n    mode: \"consume\"\n    abi: schway_file_bytes_release_fn\n    allocator: \"libc_malloc\"\n  }\n}\n\ndata FileError =\n  | FileTooLarge\n  | FileUnavailable\n  | AllocFailed\n\nfn bump(n: U64) -> U64 {\n  let r = n + 1\n  r\n}\nfn main(path: PathToken) -> U64 {\n  let owner = try schway_file_bytes_acquire(path)\n  let view = schway_file_bytes_view(owner)\n  let stats = scan(view)\n  let result = stats.longest_line_bytes\n  let out = bump(result)\n  out\n}\n",
+      "files": [
+        {
+          "path": "lib/scan.schway",
+          "source": "module lib.scan\n\nexport {\n  type ScanStats\n  fn scan\n}\n\nrecord ScanStats {\n  lines: U64\n  words: U64\n  bytes: U64\n  longest_line_bytes: U64\n}\n\nfn scan(bytes: ByteView) -> ScanStats {\n  var index = 0\n  let length = byte_len(bytes)\n  var current = 0\n  var maximum = 0\n  var lines = 0\n  var words = 0\n  var in_word = 0\n  while index < length {\n    let current_byte = byte_at(bytes, index)\n    if current_byte == 10 {\n      lines = lines + 1\n      let retained_at_delimiter = maximum\n      if maximum < current {\n        maximum = current\n      } else {\n        maximum = retained_at_delimiter\n      }\n      current = 0\n      in_word = 0\n    } else {\n      current = current + 1\n      if current_byte < 9 {\n        let retained_words_below_nine = words\n        if in_word < 1 {\n          words = words + 1\n        } else {\n          words = retained_words_below_nine\n        }\n        in_word = 1\n      } else {\n        if current_byte < 14 {\n          in_word = 0\n        } else {\n          if current_byte == 32 {\n            in_word = 0\n          } else {\n            let retained_words_outside_ascii_whitespace = words\n            if in_word < 1 {\n              words = words + 1\n            } else {\n              words = retained_words_outside_ascii_whitespace\n            }\n            in_word = 1\n          }\n        }\n      }\n    }\n    index = index + 1\n  }\n  let retained_after_loop = maximum\n  if maximum < current {\n    maximum = current\n  } else {\n    maximum = retained_after_loop\n  }\n  let stats = ScanStats {\n    lines: lines\n    words: words\n    bytes: length\n    longest_line_bytes: maximum\n  }\n  stats\n}\n"
+        }
+      ],
+      "exercise": "let out = bump(result)",
+      "expected_status": "pass",
+      "expected_form": "PathToken -> U64 main { acquire FileBytes; borrow ByteView; imported scan(ByteView) -> record; project record.field; release; return U64 }",
+      "expected_constraints": [
+        "Only the root PathToken -> U64 main entry may use this exact checked owner route: acquire one FileBytes, borrow one ByteView, call one explicitly imported unary ByteView -> flat record function, perform one named U64 projection, release after the final ByteView read, then return the projected U64 or one local U64 -> U64 tail result.",
+        "The current U64 stdout behavior remains the ordinary decimal value followed by one newline.",
+        "Unit file output is described by the separate unit_file_output_route; product parameters, product loop carries and general owner/scalar interleaving remain refused.",
+        "This source-level by-value path makes no external ABI or separate-compilation promise."
+      ]
+    },
+    {
+      "id": "m008-shared-scan-consumer",
+      "facet": "restriction:shared_scan_result",
+      "context": "imported lib.scan consumer",
+      "source": "module lib.longest_line\n\nimport lib.scan {\n  type ScanStats\n  fn scan\n}\n\nexport {\n  fn longest_line\n  fn main\n}\n\nfn longest_line(bytes: ByteView) -> U64 {\n  let stats = scan(bytes)\n  let result = stats.longest_line_bytes\n  result\n}\n\nfn main(n: U64) -> U64 {\n  let result = n\n  result\n}\n",
+      "files": [
+        {
+          "path": "lib/scan.schway",
+          "source": "module lib.scan\n\nexport {\n  type ScanStats\n  fn scan\n}\n\nrecord ScanStats {\n  lines: U64\n  words: U64\n  bytes: U64\n  longest_line_bytes: U64\n}\n\nfn scan(bytes: ByteView) -> ScanStats {\n  var index = 0\n  let length = byte_len(bytes)\n  var current = 0\n  var maximum = 0\n  var lines = 0\n  var words = 0\n  var in_word = 0\n  while index < length {\n    let current_byte = byte_at(bytes, index)\n    if current_byte == 10 {\n      lines = lines + 1\n      let retained_at_delimiter = maximum\n      if maximum < current {\n        maximum = current\n      } else {\n        maximum = retained_at_delimiter\n      }\n      current = 0\n      in_word = 0\n    } else {\n      current = current + 1\n      if current_byte < 9 {\n        let retained_words_below_nine = words\n        if in_word < 1 {\n          words = words + 1\n        } else {\n          words = retained_words_below_nine\n        }\n        in_word = 1\n      } else {\n        if current_byte < 14 {\n          in_word = 0\n        } else {\n          if current_byte == 32 {\n            in_word = 0\n          } else {\n            let retained_words_outside_ascii_whitespace = words\n            if in_word < 1 {\n              words = words + 1\n            } else {\n              words = retained_words_outside_ascii_whitespace\n            }\n            in_word = 1\n          }\n        }\n      }\n    }\n    index = index + 1\n  }\n  let retained_after_loop = maximum\n  if maximum < current {\n    maximum = current\n  } else {\n    maximum = retained_after_loop\n  }\n  let stats = ScanStats {\n    lines: lines\n    words: words\n    bytes: length\n    longest_line_bytes: maximum\n  }\n  stats\n}\n"
+        }
+      ],
+      "exercise": "let stats = scan(bytes)",
+      "expected_status": "pass",
+      "expected_form": "fn scan(ByteView) -> ScanStats",
+      "expected_constraints": [
+        "One scalar loop reads each byte once; the complete ScanStats product is constructed after the loop from already-bound U64 counters.",
+        "The lines field counts LF bytes; words count nonempty runs outside ASCII bytes 9–13 and 32; bytes count every raw byte; longest_line_bytes excludes LF and includes the final unterminated suffix."
+      ]
+    },
+    {
+      "id": "m008-shared-scan-owner-route",
+      "facet": "restriction:shared_scan_result",
+      "context": "specialized file-owner route",
+      "source_path": "examples/longest_line/longest_line.schway",
+      "exercise": "let stats = scan(view)",
+      "expected_status": "pass",
+      "expected_form": "fn scan(ByteView) -> ScanStats",
+      "expected_constraints": [
+        "One scalar loop reads each byte once; the complete ScanStats product is constructed after the loop from already-bound U64 counters.",
+        "The lines field counts LF bytes; words count nonempty runs outside ASCII bytes 9–13 and 32; bytes count every raw byte; longest_line_bytes excludes LF and includes the final unterminated suffix."
+      ]
+    },
+    {
+      "id": "m008-refuse-product-copy",
+      "facet": "refusal:surface.unsupported_product_form",
+      "source": "module m008.records\nexport {\n  fn main\n}\nrecord Pair {\n  left: U64\n  right: U64\n}\nfn main(input: U64) -> U64 {\n  let pair = Pair {\n    left: input\n    right: input\n  }\n  let other = copy pair\n  let answer = other.left\n  answer\n}\n",
+      "exercise": "copy pair",
+      "expected_status": "invalid",
+      "expected_code": "surface.unsupported_product_form",
+      "expected_hint": "Use a fully initialized local U64 record with named fields bound to U64 locals; product parameters, nested/resource fields and general record expressions are not admitted.",
+      "expected_form": "unsupported product form"
+    },
+    {
+      "id": "m008-refuse-product-equality",
+      "facet": "refusal:surface.unsupported_product_form",
+      "source": "module m008.records\nexport {\n  fn main\n}\nrecord Pair {\n  left: U64\n  right: U64\n}\nfn main(input: U64) -> U64 {\n  let pair = Pair {\n    left: input\n    right: input\n  }\n  let other = pair == pair\n  input\n}\n",
+      "exercise": "pair == pair",
+      "expected_status": "invalid",
+      "expected_code": "surface.unsupported_product_form",
+      "expected_hint": "Use a fully initialized local U64 record with named fields bound to U64 locals; product parameters, nested/resource fields and general record expressions are not admitted.",
+      "expected_form": "unsupported product form"
+    },
+    {
+      "id": "m008-refuse-product-chained-projection",
+      "facet": "refusal:surface.unsupported_product_form",
+      "source": "module m008.records\nexport {\n  fn main\n}\nrecord Pair {\n  left: U64\n  right: U64\n}\nfn main(input: U64) -> U64 {\n  let pair = Pair {\n    left: input\n    right: input\n  }\n  let answer = pair.left.right\n  answer\n}\n",
+      "exercise": "pair.left.right",
+      "expected_status": "invalid",
+      "expected_code": "surface.unsupported_product_form",
+      "expected_hint": "Use a fully initialized local U64 record with named fields bound to U64 locals; product parameters, nested/resource fields and general record expressions are not admitted.",
+      "expected_form": "unsupported product form"
+    },
+    {
+      "id": "m008-refuse-product-shorthand",
+      "facet": "refusal:surface.unsupported_product_form",
+      "source": "module m008.records\nexport {\n  fn main\n}\nrecord Pair {\n  left: U64\n  right: U64\n}\nfn main(input: U64) -> U64 {\n  let left = input\n  let pair = Pair {\n    left\n    right: left\n  }\n  let answer = pair.left\n  answer\n}\n",
+      "exercise": "    left\n",
+      "expected_status": "invalid",
+      "expected_code": "surface.unsupported_product_form",
+      "expected_hint": "Use a fully initialized local U64 record with named fields bound to U64 locals; product parameters, nested/resource fields and general record expressions are not admitted.",
+      "expected_form": "unsupported product form"
+    },
+    {
+      "id": "m008-refuse-product-spread",
+      "facet": "refusal:surface.unsupported_product_form",
+      "source": "module m008.records\nexport {\n  fn main\n}\nrecord Pair {\n  left: U64\n  right: U64\n}\nfn main(input: U64) -> U64 {\n  let pair = Pair {\n    left: input\n    right: input\n  }\n  let other = Pair {\n    ..pair\n  }\n  let answer = other.left\n  answer\n}\n",
+      "exercise": "..pair",
+      "expected_status": "invalid",
+      "expected_code": "surface.unsupported_product_form",
+      "expected_hint": "Use a fully initialized local U64 record with named fields bound to U64 locals; product parameters, nested/resource fields and general record expressions are not admitted.",
+      "expected_form": "unsupported product form"
+    },
+    {
+      "id": "m008-refuse-product-expression-suffix",
+      "facet": "refusal:surface.unsupported_product_form",
+      "source": "module m008.records\nexport {\n  fn main\n}\nrecord Pair {\n  left: U64\n  right: U64\n}\nfn main(input: U64) -> U64 {\n  let pair = Pair {\n    left: input\n    right: input + 1\n  }\n  let answer = pair.left\n  answer\n}\n",
+      "exercise": "right: input + 1",
+      "expected_status": "invalid",
+      "expected_code": "surface.unsupported_product_form",
+      "expected_hint": "Use a fully initialized local U64 record with named fields bound to U64 locals; product parameters, nested/resource fields and general record expressions are not admitted.",
+      "expected_form": "unsupported product form"
+    },
+    {
+      "id": "m008-refuse-product-parameter",
+      "facet": "refusal:surface.unsupported_product_form",
+      "source": "module m008.records\nexport {\n  fn main\n}\nrecord Pair {\n  left: U64\n  right: U64\n}\nfn main(input: Pair) -> U64 {\n  let answer = input.left\n  answer\n}\n",
+      "exercise": "input: Pair",
+      "expected_status": "invalid",
+      "expected_code": "surface.unsupported_product_form",
+      "expected_hint": "Use a fully initialized local U64 record with named fields bound to U64 locals; product parameters, nested/resource fields and general record expressions are not admitted.",
+      "expected_form": "unsupported product form"
+    },
+    {
+      "id": "m008-refuse-product-loop-carry",
+      "facet": "refusal:surface.unsupported_product_form",
+      "source": "module m008.records\nexport {\n  fn main\n}\nrecord Pair {\n  left: U64\n  right: U64\n}\nfn main(input: U64) -> U64 {\n  var i = 0\n  while i < input {\n    let pair = Pair {\n      left: i\n      right: i\n    }\n    i = i + 1\n  }\n  i\n}\n",
+      "exercise": "while i < input",
+      "expected_status": "invalid",
+      "expected_code": "surface.unsupported_product_form",
+      "expected_hint": "Use a fully initialized local U64 record with named fields bound to U64 locals; product parameters, nested/resource fields and general record expressions are not admitted.",
+      "expected_form": "unsupported product form"
+    },
+    {
+      "id": "m008-refuse-literal-field-value",
+      "facet": "probe:m008-literal-field-value",
+      "source": "module m008.records\nexport {\n  fn main\n}\nrecord Pair {\n  left: U64\n  right: U64\n}\nfn main(input: U64) -> U64 {\n  let pair = Pair {\n    left: input\n    right: 7\n  }\n  let answer = pair.left\n  answer\n}\n",
+      "exercise": "right: 7",
+      "expected_status": "invalid",
+      "expected_code": "surface.unsupported_product_form",
+      "expected_hint": "Use bound U64 locals. Example: record Count { value: U64 } let value = 7 let count = Count { value: value }"
+    },
+    {
+      "id": "m008-refuse-missing-field",
+      "facet": "probe:m008-missing-field",
+      "source": "module m008.records\nexport {\n  fn main\n}\nrecord Pair {\n  left: U64\n  right: U64\n}\nfn main(input: U64) -> U64 {\n  let pair = Pair {\n    left: input\n  }\n  let answer = pair.left\n  answer\n}\n",
+      "exercise": "left: input",
+      "expected_status": "invalid",
+      "expected_code": "check.product_missing_fields"
+    },
+    {
+      "id": "m008-refuse-duplicate-field",
+      "facet": "probe:m008-duplicate-field",
+      "source": "module m008.records\nexport {\n  fn main\n}\nrecord Pair {\n  left: U64\n  right: U64\n}\nfn main(input: U64) -> U64 {\n  let pair = Pair {\n    right: input\n    left: input\n    left: input\n  }\n  let answer = pair.left\n  answer\n}\n",
+      "exercise": "left: input\n    left: input",
+      "expected_status": "invalid",
+      "expected_code": "check.product_duplicate_field"
+    },
+    {
+      "id": "m008-refuse-unknown-field",
+      "facet": "probe:m008-unknown-field",
+      "source": "module m008.records\nexport {\n  fn main\n}\nrecord Pair {\n  left: U64\n  right: U64\n}\nfn main(input: U64) -> U64 {\n  let pair = Pair {\n    left: input\n    right: input\n    other: input\n  }\n  let answer = pair.left\n  answer\n}\n",
+      "exercise": "other: input",
+      "expected_status": "invalid",
+      "expected_code": "check.product_unknown_field"
+    },
+    {
+      "id": "m008-refuse-unknown-projection",
+      "facet": "probe:m008-unknown-projection",
+      "source": "module m008.records\nexport {\n  fn main\n}\nrecord Pair {\n  left: U64\n  right: U64\n}\nfn main(input: U64) -> U64 {\n  let pair = Pair {\n    left: input\n    right: input\n  }\n  let answer = pair.other\n  answer\n}\n",
+      "exercise": "pair.other",
+      "expected_status": "invalid",
+      "expected_code": "check.product_projection"
+    },
+    {
+      "id": "m008-refuse-nested-field",
+      "facet": "probe:m008-nested-field",
+      "source": "module m008.records\nexport {\n  fn main\n}\nrecord Pair {\n  left: U64\n  right: U64\n}\nrecord Outer {\n  inner: Pair\n}\nfn main(input: U64) -> U64 {\n  input\n}\n",
+      "exercise": "inner: Pair",
+      "expected_status": "invalid",
+      "expected_code": "check.product_field_type_unsupported"
+    },
+    {
+      "id": "m008-refuse-resource-field",
+      "facet": "probe:m008-resource-field",
+      "source": "module m008.records\nexport {\n  fn main\n}\nrecord Held {\n  owner: Buffer\n}\nfn main(input: U64) -> U64 {\n  input\n}\n",
+      "exercise": "owner: Buffer",
+      "expected_status": "invalid",
+      "expected_code": "check.product_field_type_unsupported"
+    },
+    {
+      "id": "m008-refuse-private-field-modifier",
+      "facet": "probe:m008-private-field",
+      "source": "module m008.records\nexport {\n  fn main\n}\nrecord Hidden {\n  private left: U64\n}\nfn main(input: U64) -> U64 {\n  input\n}\n",
+      "exercise": "private left: U64",
+      "expected_status": "invalid",
+      "expected_code": "syntax.expected_colon"
+    },
+    {
+      "id": "m008-refuse-nominal-mismatch",
+      "facet": "probe:m008-nominal-mismatch",
+      "source": "module m008.records\nexport {\n  fn main\n}\nrecord Pair {\n  left: U64\n  right: U64\n}\nrecord Other {\n  left: U64\n  right: U64\n}\nfn main(input: U64) -> Other {\n  let pair = Pair {\n    left: input\n    right: input\n  }\n  pair\n}\n",
+      "exercise": "-> Other",
+      "expected_status": "invalid",
+      "expected_code": "type.return_mismatch"
+    },
+    {
+      "id": "m008-refuse-imported-identity-mismatch",
+      "facet": "probe:m008-import-identity",
+      "source": "module m008.consumer\nimport lib.pair {\n  type Pair\n}\nimport lib.other {\n  fn build\n}\nexport {\n  fn main\n}\nfn main(input: U64) -> Pair {\n  let pair = build(input)\n  pair\n}\n",
+      "files": [
+        {
+          "path": "lib/pair.schway",
+          "source": "module lib.pair\nexport {\n  type Pair\n  fn make\n}\nrecord Pair {\n  left: U64\n  right: U64\n}\nfn make(n: U64) -> Pair {\n  let pair = Pair {\n    left: n\n    right: n\n  }\n  pair\n}\n"
+        },
+        {
+          "path": "lib/other.schway",
+          "source": "module lib.other\nexport {\n  type Pair\n  fn build\n}\nrecord Pair {\n  left: U64\n  right: U64\n}\nfn build(n: U64) -> Pair {\n  let pair = Pair {\n    left: n\n    right: n\n  }\n  pair\n}\n"
+        }
+      ],
+      "exercise": "fn build",
+      "expected_status": "invalid",
+      "expected_code": "module.product_type_identity"
+    },
+    {
+      "id": "m008-refuse-missing-type-import",
+      "facet": "probe:m008-missing-type-import",
+      "source": "module m008.consumer\nimport lib.pair {\n  fn make\n}\nexport {\n  fn main\n}\nfn main(input: U64) -> U64 {\n  let pair = make(input)\n  let answer = pair.right\n  answer\n}\n",
+      "files": [
+        {
+          "path": "lib/pair.schway",
+          "source": "module lib.pair\nexport {\n  type Pair\n  fn make\n}\nrecord Pair {\n  left: U64\n  right: U64\n}\nfn make(n: U64) -> Pair {\n  let pair = Pair {\n    left: n\n    right: n\n  }\n  pair\n}\n"
+        }
+      ],
+      "exercise": "fn make",
+      "expected_status": "invalid",
+      "expected_code": "module.product_type_import"
+    },
+    {
+      "id": "m008-refuse-type-reexport",
+      "facet": "probe:m008-type-reexport",
+      "source": "module m008.consumer\nimport lib.pair {\n  type Pair\n}\nexport {\n  type Pair\n  fn main\n}\nfn main(input: U64) -> U64 {\n  let pair = Pair {\n    right: input\n    left: input\n  }\n  let answer = pair.left\n  answer\n}\n",
+      "files": [
+        {
+          "path": "lib/pair.schway",
+          "source": "module lib.pair\nexport {\n  type Pair\n  fn make\n}\nrecord Pair {\n  left: U64\n  right: U64\n}\nfn make(n: U64) -> Pair {\n  let pair = Pair {\n    left: n\n    right: n\n  }\n  pair\n}\n"
+        }
+      ],
+      "exercise": "export {\n  type Pair",
+      "expected_status": "invalid",
+      "expected_code": "module.product_type_import"
+    },
+    {
+      "id": "m008-refuse-second-projection",
+      "facet": "probe:m008-owner-two-projections",
+      "source": "module m008.owner_route\n\nimport lib.scan {\n  type ScanStats\n  fn scan\n}\n\nexport {\n  fn main\n}\n\nforeign C {\n  fn schway_file_bytes_acquire(path: PathToken) -> FileBytes {\n    unwind: forbidden\n    nonlocal_exit: forbidden\n    mode: \"acquire\"\n    abi: schway_file_bytes_acquire_fn\n    allocator: \"libc_malloc\"\n    release: \"schway_file_bytes_release\"\n    fails: FileError\n  }\n\n  fn schway_file_bytes_view(owner: FileBytes) -> ByteView {\n    unwind: forbidden\n    nonlocal_exit: forbidden\n    mode: \"borrow\"\n    abi: schway_file_bytes_view_fn\n  }\n\n  fn schway_file_bytes_release(owner: FileBytes) -> Unit {\n    unwind: forbidden\n    nonlocal_exit: forbidden\n    mode: \"consume\"\n    abi: schway_file_bytes_release_fn\n    allocator: \"libc_malloc\"\n  }\n}\n\ndata FileError =\n  | FileTooLarge\n  | FileUnavailable\n  | AllocFailed\n\nfn main(path: PathToken) -> U64 {\n  let owner = try schway_file_bytes_acquire(path)\n  let view = schway_file_bytes_view(owner)\n  let stats = scan(view)\n  let lines = stats.lines\n  let result = stats.longest_line_bytes\n  result\n}\n",
+      "files": [
+        {
+          "path": "lib/scan.schway",
+          "source": "module lib.scan\n\nexport {\n  type ScanStats\n  fn scan\n}\n\nrecord ScanStats {\n  lines: U64\n  words: U64\n  bytes: U64\n  longest_line_bytes: U64\n}\n\nfn scan(bytes: ByteView) -> ScanStats {\n  var index = 0\n  let length = byte_len(bytes)\n  var current = 0\n  var maximum = 0\n  var lines = 0\n  var words = 0\n  var in_word = 0\n  while index < length {\n    let current_byte = byte_at(bytes, index)\n    if current_byte == 10 {\n      lines = lines + 1\n      let retained_at_delimiter = maximum\n      if maximum < current {\n        maximum = current\n      } else {\n        maximum = retained_at_delimiter\n      }\n      current = 0\n      in_word = 0\n    } else {\n      current = current + 1\n      if current_byte < 9 {\n        let retained_words_below_nine = words\n        if in_word < 1 {\n          words = words + 1\n        } else {\n          words = retained_words_below_nine\n        }\n        in_word = 1\n      } else {\n        if current_byte < 14 {\n          in_word = 0\n        } else {\n          if current_byte == 32 {\n            in_word = 0\n          } else {\n            let retained_words_outside_ascii_whitespace = words\n            if in_word < 1 {\n              words = words + 1\n            } else {\n              words = retained_words_outside_ascii_whitespace\n            }\n            in_word = 1\n          }\n        }\n      }\n    }\n    index = index + 1\n  }\n  let retained_after_loop = maximum\n  if maximum < current {\n    maximum = current\n  } else {\n    maximum = retained_after_loop\n  }\n  let stats = ScanStats {\n    lines: lines\n    words: words\n    bytes: length\n    longest_line_bytes: maximum\n  }\n  stats\n}\n"
+        }
+      ],
+      "exercise": "let lines = stats.lines",
+      "expected_status": "invalid",
+      "expected_code": "check.file_bytes_owner_shape_unsupported"
+    },
+    {
+      "id": "m008-refuse-second-tail-call",
+      "facet": "probe:m008-owner-two-tails",
+      "source": "module m008.owner_route\n\nimport lib.scan {\n  type ScanStats\n  fn scan\n}\n\nexport {\n  fn main\n}\n\nforeign C {\n  fn schway_file_bytes_acquire(path: PathToken) -> FileBytes {\n    unwind: forbidden\n    nonlocal_exit: forbidden\n    mode: \"acquire\"\n    abi: schway_file_bytes_acquire_fn\n    allocator: \"libc_malloc\"\n    release: \"schway_file_bytes_release\"\n    fails: FileError\n  }\n\n  fn schway_file_bytes_view(owner: FileBytes) -> ByteView {\n    unwind: forbidden\n    nonlocal_exit: forbidden\n    mode: \"borrow\"\n    abi: schway_file_bytes_view_fn\n  }\n\n  fn schway_file_bytes_release(owner: FileBytes) -> Unit {\n    unwind: forbidden\n    nonlocal_exit: forbidden\n    mode: \"consume\"\n    abi: schway_file_bytes_release_fn\n    allocator: \"libc_malloc\"\n  }\n}\n\ndata FileError =\n  | FileTooLarge\n  | FileUnavailable\n  | AllocFailed\n\nfn bump(n: U64) -> U64 {\n  let r = n + 1\n  r\n}\nfn main(path: PathToken) -> U64 {\n  let owner = try schway_file_bytes_acquire(path)\n  let view = schway_file_bytes_view(owner)\n  let stats = scan(view)\n  let result = stats.longest_line_bytes\n  let out = bump(result)\n  let again = bump(out)\n  again\n}\n",
+      "files": [
+        {
+          "path": "lib/scan.schway",
+          "source": "module lib.scan\n\nexport {\n  type ScanStats\n  fn scan\n}\n\nrecord ScanStats {\n  lines: U64\n  words: U64\n  bytes: U64\n  longest_line_bytes: U64\n}\n\nfn scan(bytes: ByteView) -> ScanStats {\n  var index = 0\n  let length = byte_len(bytes)\n  var current = 0\n  var maximum = 0\n  var lines = 0\n  var words = 0\n  var in_word = 0\n  while index < length {\n    let current_byte = byte_at(bytes, index)\n    if current_byte == 10 {\n      lines = lines + 1\n      let retained_at_delimiter = maximum\n      if maximum < current {\n        maximum = current\n      } else {\n        maximum = retained_at_delimiter\n      }\n      current = 0\n      in_word = 0\n    } else {\n      current = current + 1\n      if current_byte < 9 {\n        let retained_words_below_nine = words\n        if in_word < 1 {\n          words = words + 1\n        } else {\n          words = retained_words_below_nine\n        }\n        in_word = 1\n      } else {\n        if current_byte < 14 {\n          in_word = 0\n        } else {\n          if current_byte == 32 {\n            in_word = 0\n          } else {\n            let retained_words_outside_ascii_whitespace = words\n            if in_word < 1 {\n              words = words + 1\n            } else {\n              words = retained_words_outside_ascii_whitespace\n            }\n            in_word = 1\n          }\n        }\n      }\n    }\n    index = index + 1\n  }\n  let retained_after_loop = maximum\n  if maximum < current {\n    maximum = current\n  } else {\n    maximum = retained_after_loop\n  }\n  let stats = ScanStats {\n    lines: lines\n    words: words\n    bytes: length\n    longest_line_bytes: maximum\n  }\n  stats\n}\n"
+        }
+      ],
+      "exercise": "bump(out)",
+      "expected_status": "invalid",
+      "expected_code": "check.file_bytes_owner_shape_unsupported"
+    },
+    {
+      "id": "m008-refuse-imported-tail",
+      "facet": "probe:m008-owner-imported-tail",
+      "source": "module m008.owner_route\n\nimport lib.scan {\n  type ScanStats\n  fn scan\n}\nimport lib.bump {\n  fn bump\n}\n\nexport {\n  fn main\n}\n\nforeign C {\n  fn schway_file_bytes_acquire(path: PathToken) -> FileBytes {\n    unwind: forbidden\n    nonlocal_exit: forbidden\n    mode: \"acquire\"\n    abi: schway_file_bytes_acquire_fn\n    allocator: \"libc_malloc\"\n    release: \"schway_file_bytes_release\"\n    fails: FileError\n  }\n\n  fn schway_file_bytes_view(owner: FileBytes) -> ByteView {\n    unwind: forbidden\n    nonlocal_exit: forbidden\n    mode: \"borrow\"\n    abi: schway_file_bytes_view_fn\n  }\n\n  fn schway_file_bytes_release(owner: FileBytes) -> Unit {\n    unwind: forbidden\n    nonlocal_exit: forbidden\n    mode: \"consume\"\n    abi: schway_file_bytes_release_fn\n    allocator: \"libc_malloc\"\n  }\n}\n\ndata FileError =\n  | FileTooLarge\n  | FileUnavailable\n  | AllocFailed\n\nfn main(path: PathToken) -> U64 {\n  let owner = try schway_file_bytes_acquire(path)\n  let view = schway_file_bytes_view(owner)\n  let stats = scan(view)\n  let result = stats.longest_line_bytes\n  let out = bump(result)\n  out\n}\n",
+      "files": [
+        {
+          "path": "lib/scan.schway",
+          "source": "module lib.scan\n\nexport {\n  type ScanStats\n  fn scan\n}\n\nrecord ScanStats {\n  lines: U64\n  words: U64\n  bytes: U64\n  longest_line_bytes: U64\n}\n\nfn scan(bytes: ByteView) -> ScanStats {\n  var index = 0\n  let length = byte_len(bytes)\n  var current = 0\n  var maximum = 0\n  var lines = 0\n  var words = 0\n  var in_word = 0\n  while index < length {\n    let current_byte = byte_at(bytes, index)\n    if current_byte == 10 {\n      lines = lines + 1\n      let retained_at_delimiter = maximum\n      if maximum < current {\n        maximum = current\n      } else {\n        maximum = retained_at_delimiter\n      }\n      current = 0\n      in_word = 0\n    } else {\n      current = current + 1\n      if current_byte < 9 {\n        let retained_words_below_nine = words\n        if in_word < 1 {\n          words = words + 1\n        } else {\n          words = retained_words_below_nine\n        }\n        in_word = 1\n      } else {\n        if current_byte < 14 {\n          in_word = 0\n        } else {\n          if current_byte == 32 {\n            in_word = 0\n          } else {\n            let retained_words_outside_ascii_whitespace = words\n            if in_word < 1 {\n              words = words + 1\n            } else {\n              words = retained_words_outside_ascii_whitespace\n            }\n            in_word = 1\n          }\n        }\n      }\n    }\n    index = index + 1\n  }\n  let retained_after_loop = maximum\n  if maximum < current {\n    maximum = current\n  } else {\n    maximum = retained_after_loop\n  }\n  let stats = ScanStats {\n    lines: lines\n    words: words\n    bytes: length\n    longest_line_bytes: maximum\n  }\n  stats\n}\n"
+        },
+        {
+          "path": "lib/bump.schway",
+          "source": "module lib.bump\nexport {\n  fn bump\n}\nfn bump(n: U64) -> U64 {\n  let r = n + 1\n  r\n}\n"
+        }
+      ],
+      "exercise": "import lib.bump",
+      "expected_status": "invalid",
+      "expected_code": "check.file_bytes_owner_shape_unsupported"
+    },
+    {
+      "id": "m008-refuse-nonmain-owner-route",
+      "facet": "probe:m008-owner-nonmain",
+      "source": "module m008.owner_route\n\nimport lib.scan {\n  type ScanStats\n  fn scan\n}\n\nexport {\n  fn main\n}\n\nforeign C {\n  fn schway_file_bytes_acquire(path: PathToken) -> FileBytes {\n    unwind: forbidden\n    nonlocal_exit: forbidden\n    mode: \"acquire\"\n    abi: schway_file_bytes_acquire_fn\n    allocator: \"libc_malloc\"\n    release: \"schway_file_bytes_release\"\n    fails: FileError\n  }\n\n  fn schway_file_bytes_view(owner: FileBytes) -> ByteView {\n    unwind: forbidden\n    nonlocal_exit: forbidden\n    mode: \"borrow\"\n    abi: schway_file_bytes_view_fn\n  }\n\n  fn schway_file_bytes_release(owner: FileBytes) -> Unit {\n    unwind: forbidden\n    nonlocal_exit: forbidden\n    mode: \"consume\"\n    abi: schway_file_bytes_release_fn\n    allocator: \"libc_malloc\"\n  }\n}\n\ndata FileError =\n  | FileTooLarge\n  | FileUnavailable\n  | AllocFailed\n\nfn other(path: PathToken) -> U64 {\n  let owner = try schway_file_bytes_acquire(path)\n  let view = schway_file_bytes_view(owner)\n  let stats = scan(view)\n  let result = stats.longest_line_bytes\n  result\n}\nfn main(n: U64) -> U64 {\n  n\n}\n",
+      "files": [
+        {
+          "path": "lib/scan.schway",
+          "source": "module lib.scan\n\nexport {\n  type ScanStats\n  fn scan\n}\n\nrecord ScanStats {\n  lines: U64\n  words: U64\n  bytes: U64\n  longest_line_bytes: U64\n}\n\nfn scan(bytes: ByteView) -> ScanStats {\n  var index = 0\n  let length = byte_len(bytes)\n  var current = 0\n  var maximum = 0\n  var lines = 0\n  var words = 0\n  var in_word = 0\n  while index < length {\n    let current_byte = byte_at(bytes, index)\n    if current_byte == 10 {\n      lines = lines + 1\n      let retained_at_delimiter = maximum\n      if maximum < current {\n        maximum = current\n      } else {\n        maximum = retained_at_delimiter\n      }\n      current = 0\n      in_word = 0\n    } else {\n      current = current + 1\n      if current_byte < 9 {\n        let retained_words_below_nine = words\n        if in_word < 1 {\n          words = words + 1\n        } else {\n          words = retained_words_below_nine\n        }\n        in_word = 1\n      } else {\n        if current_byte < 14 {\n          in_word = 0\n        } else {\n          if current_byte == 32 {\n            in_word = 0\n          } else {\n            let retained_words_outside_ascii_whitespace = words\n            if in_word < 1 {\n              words = words + 1\n            } else {\n              words = retained_words_outside_ascii_whitespace\n            }\n            in_word = 1\n          }\n        }\n      }\n    }\n    index = index + 1\n  }\n  let retained_after_loop = maximum\n  if maximum < current {\n    maximum = current\n  } else {\n    maximum = retained_after_loop\n  }\n  let stats = ScanStats {\n    lines: lines\n    words: words\n    bytes: length\n    longest_line_bytes: maximum\n  }\n  stats\n}\n"
+        }
+      ],
+      "exercise": "fn other(path: PathToken) -> U64",
+      "expected_status": "invalid",
+      "expected_code": "check.file_bytes_owner_shape_unsupported"
+    },
+    {
+      "id": "m008-record-fields-64",
+      "facet": "probe:m008-record-fields-64",
+      "source": "module m008.records\nexport {\n  fn main\n}\nrecord Wide {\n  f0: U64\n  f1: U64\n  f2: U64\n  f3: U64\n  f4: U64\n  f5: U64\n  f6: U64\n  f7: U64\n  f8: U64\n  f9: U64\n  f10: U64\n  f11: U64\n  f12: U64\n  f13: U64\n  f14: U64\n  f15: U64\n  f16: U64\n  f17: U64\n  f18: U64\n  f19: U64\n  f20: U64\n  f21: U64\n  f22: U64\n  f23: U64\n  f24: U64\n  f25: U64\n  f26: U64\n  f27: U64\n  f28: U64\n  f29: U64\n  f30: U64\n  f31: U64\n  f32: U64\n  f33: U64\n  f34: U64\n  f35: U64\n  f36: U64\n  f37: U64\n  f38: U64\n  f39: U64\n  f40: U64\n  f41: U64\n  f42: U64\n  f43: U64\n  f44: U64\n  f45: U64\n  f46: U64\n  f47: U64\n  f48: U64\n  f49: U64\n  f50: U64\n  f51: U64\n  f52: U64\n  f53: U64\n  f54: U64\n  f55: U64\n  f56: U64\n  f57: U64\n  f58: U64\n  f59: U64\n  f60: U64\n  f61: U64\n  f62: U64\n  f63: U64\n}\nfn main(input: U64) -> U64 {\n  input\n}\n",
+      "exercise": "f63: U64",
+      "expected_status": "pass"
+    },
+    {
+      "id": "m008-refuse-record-fields-65",
+      "facet": "probe:m008-record-fields-65",
+      "source": "module m008.records\nexport {\n  fn main\n}\nrecord Wide {\n  f0: U64\n  f1: U64\n  f2: U64\n  f3: U64\n  f4: U64\n  f5: U64\n  f6: U64\n  f7: U64\n  f8: U64\n  f9: U64\n  f10: U64\n  f11: U64\n  f12: U64\n  f13: U64\n  f14: U64\n  f15: U64\n  f16: U64\n  f17: U64\n  f18: U64\n  f19: U64\n  f20: U64\n  f21: U64\n  f22: U64\n  f23: U64\n  f24: U64\n  f25: U64\n  f26: U64\n  f27: U64\n  f28: U64\n  f29: U64\n  f30: U64\n  f31: U64\n  f32: U64\n  f33: U64\n  f34: U64\n  f35: U64\n  f36: U64\n  f37: U64\n  f38: U64\n  f39: U64\n  f40: U64\n  f41: U64\n  f42: U64\n  f43: U64\n  f44: U64\n  f45: U64\n  f46: U64\n  f47: U64\n  f48: U64\n  f49: U64\n  f50: U64\n  f51: U64\n  f52: U64\n  f53: U64\n  f54: U64\n  f55: U64\n  f56: U64\n  f57: U64\n  f58: U64\n  f59: U64\n  f60: U64\n  f61: U64\n  f62: U64\n  f63: U64\n  f64: U64\n}\nfn main(input: U64) -> U64 {\n  input\n}\n",
+      "exercise": "f64: U64",
+      "expected_status": "invalid",
+      "expected_code": "check.product_limit"
+    },
+    {
+      "id": "m008-refuse-record-fields-zero",
+      "facet": "probe:m008-record-fields-zero",
+      "source": "module m008.records\nexport {\n  fn main\n}\nrecord Empty {\n}\nfn main(input: U64) -> U64 {\n  input\n}\n",
+      "exercise": "record Empty",
+      "expected_status": "invalid",
+      "expected_code": "check.product_identity"
+    }
+  ]
+}

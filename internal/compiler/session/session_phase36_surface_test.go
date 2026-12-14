@@ -119,10 +119,10 @@ func TestPhase36SurfaceManifestCallCensus(t *testing.T) {
 	}
 	phase36Census := phase36ReadSurfaceCensus(t)
 	wantSupersessions := map[string]bool{
-		"type:bool|internal/compiler/ability/ability.go|deriveAt|shape.Constructor|Bool|internal/compiler/ability/ability.go|deriveAt|shape.Constructor|Bool": true,
-		"restriction:scalar_expression_grouping|internal/compiler/syntax/parser.go|scalarExprAtom|leftToken.Kind|TokenLParen|internal/compiler/syntax/parser.go|scalarExprAtom|leftToken.Kind|TokenLParen": true,
+		"type:bool|internal/compiler/ability/ability.go|deriveAt|shape.Constructor|Bool|internal/compiler/ability/ability.go|deriveAt|shape.Constructor|Bool":                                                                                                                                                                                                                                                               true,
+		"restriction:scalar_expression_grouping|internal/compiler/syntax/parser.go|scalarExprAtom|leftToken.Kind|TokenLParen|internal/compiler/syntax/parser.go|scalarExprAtom|leftToken.Kind|TokenLParen":                                                                                                                                                                                                                  true,
 		"call:ordinary|internal/compiler/check/check.go|resolveCallBinding|diagnostic-code|check.call_arity_unsupported,internal/compiler/check/check.go|resolveCallBinding|if-condition|len(binding.RHS.Arguments) != 1|internal/compiler/check/check.go|resolveCallBinding|diagnostic-code|check.call_arity_unsupported,internal/compiler/check/check.go|resolveCallBinding|if-condition|len(binding.RHS.Arguments) != 1": true,
-		"refusal:surface.unsupported_expression_depth|internal/compiler/syntax/parser.go|nestedScalarExpr|if-condition|p.expressionDepth >= MaxExpressionDepth|internal/compiler/syntax/parser.go|nestedScalarExpr|if-condition|p.expressionDepth >= MaxExpressionDepth": true,
+		"refusal:surface.unsupported_expression_depth|internal/compiler/syntax/parser.go|nestedScalarExpr|if-condition|p.expressionDepth >= MaxExpressionDepth|internal/compiler/syntax/parser.go|nestedScalarExpr|if-condition|p.expressionDepth >= MaxExpressionDepth":                                                                                                                                                    true,
 	}
 	for _, row := range phase36Census.Supersedes {
 		key := row.Facet + "|" + strings.Join(row.PriorBranchKeys, ",") + "|" + strings.Join(row.ReplacementBranchKeys, ",")
@@ -308,7 +308,11 @@ func TestPhase36SurfaceLimitConsumers(t *testing.T) {
 			continue
 		}
 		data, err := os.ReadFile(testsupport.ProjectPath(filepath.FromSlash(parts[0])))
-		if err != nil || !strings.Contains(string(data), parts[1]) {
+		// Compare with runs of whitespace collapsed: gofmt realigns a constant
+		// block when a neighbour with a longer name joins it. The trailing
+		// space keeps the literal value from matching a longer one.
+		normalized := strings.Join(strings.Fields(string(data)), " ") + " "
+		if err != nil || !strings.Contains(normalized, strings.Join(strings.Fields(parts[1]), " ")+" ") {
 			t.Errorf("limit context %s source witness %q is absent (read error %v)", row.ID, row.Source, err)
 		}
 		delete(want, row.ID)
@@ -333,7 +337,8 @@ func TestPhase36SurfaceLimitConsumers(t *testing.T) {
 	if len(routes) != 13 {
 		t.Fatalf("64-level source expression parser routes = %v, want all 13 registered routes", routes)
 	}
-	expected := map[string][]string{"parser.expression_depth": routes}
+	// The per-file product cell bound is a parser guard too.
+	expected := map[string][]string{"parser.expression_depth": routes, "product.source_cells": routes}
 	if problems := phase34LimitConsumerProblems(surfacemanifest.Current(), expected); len(problems) != 0 {
 		t.Fatalf("64-level source expression routes differ from the independent consumer census: %v", problems)
 	}
