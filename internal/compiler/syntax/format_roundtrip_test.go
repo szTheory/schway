@@ -13,6 +13,7 @@ import (
 func TestFormatPreservesParsedSource(t *testing.T) {
 	root := filepath.Join("..", "..", "..")
 	sources := map[string][]byte{
+		"body-one-line":    []byte("module a.b\nexport {}\nrecord Pair { left: U64 right: U64 }\nfn main(input: U64) -> U64 { var a = input var b = 0 b = a a = b let p = Pair { left: a right: b } let l = p.left let r = p.right let q = Pair { left: l right: r } let out = q.left out }\n"),
 		"record-two-field": []byte("module a.b\nexport {}\nrecord Pair { left: U64\nright: U64 }\n"),
 		"record-comments":  []byte("module a.b\nexport {}\nrecord Pair {\n  // lead\n  left: U64 // trailing\n  // own line\n  right: U64\n}\n"),
 	}
@@ -38,10 +39,47 @@ func TestFormatPreservesParsedSource(t *testing.T) {
 		}
 		return out.String()
 	}
-	for _, name := range []string{"record-two-field", "record-comments"} {
+	for name := range sources {
+		if !strings.HasPrefix(name, "record-") && !strings.HasPrefix(name, "body-") {
+			continue
+		}
 		if problems := Parse(sources[name]).Diagnostics; len(problems) != 0 {
 			t.Fatalf("fixture %s does not parse: %v", name, problems)
 		}
+	}
+	// Parsing does not depend on line breaks, so formatting must not either:
+	// collapse each clean source and require the same result.
+	collapsedSources := map[string][]byte{}
+	for name, source := range sources {
+		parsed := Parse(source)
+		if len(parsed.Diagnostics) != 0 {
+			continue
+		}
+		var out bytes.Buffer
+		for _, token := range parsed.Tree.Tokens {
+			switch token.Kind {
+			case TokenEOF, TokenWhitespace:
+			case TokenComment:
+				out.WriteString(strings.TrimRight(token.Text, " \t\r\n") + "\n")
+			default:
+				out.WriteString(token.Text)
+				out.WriteByte(' ')
+			}
+		}
+		collapsed := out.Bytes()
+		// Adjacent operator characters must stay adjacent.
+		for _, pair := range [][2]string{{"< <", "<<"}, {"> >", ">>"}, {"| |", "||"}} {
+			collapsed = bytes.ReplaceAll(collapsed, []byte(pair[0]), []byte(pair[1]))
+		}
+		if len(Parse(collapsed).Diagnostics) == 0 {
+			collapsedSources[name+" (collapsed)"] = collapsed
+		}
+	}
+	if len(collapsedSources) < 100 {
+		t.Fatalf("only %d sources were checked collapsed", len(collapsedSources))
+	}
+	for name, source := range collapsedSources {
+		sources[name] = source
 	}
 	clean := 0
 	for name, source := range sources {
@@ -65,6 +103,10 @@ func TestFormatPreservesParsedSource(t *testing.T) {
 	}
 	if clean < 100 {
 		t.Fatalf("only %d clean sources were checked", clean)
+	}
+	generic := []byte("module a.b\nexport {}\nrecord Pair { left: Box<Box<U64>> right: U64 }\n")
+	if got, want := string(Format(Parse(generic).Tree)), "record Pair {\n  left: Box<Box<U64>>\n  right: U64\n}\n"; !strings.HasSuffix(got, want) {
+		t.Errorf("generic field layout = %q, want suffix %q", got, want)
 	}
 	want := "record Pair {\n  // lead\n  left: U64 // trailing\n  // own line\n  right: U64\n}\n"
 	if got := string(Format(Parse(sources["record-comments"]).Tree)); !strings.HasSuffix(got, want) {

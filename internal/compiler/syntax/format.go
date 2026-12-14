@@ -52,25 +52,30 @@ func Format(tree Tree) []byte {
 			next = after
 			index++
 		}
-		if token.Kind == TokenIdentifier && next.Kind == TokenEqual && index > 0 && f.lineOpen && f.insideFunctionBody() {
-			previous := tokens[index-1]
-			if previous.Span.End <= token.Span.Start && bytes.Contains(tree.Source[previous.Span.End:token.Span.Start], []byte("\n")) {
-				f.newline()
-			}
-		}
-		// D-10: a bare result identifier on its own source line after a var-body
-		// statement (ending in an identifier, number or call paren) must stay on
-		// its own line; match arms keep their existing layout.
-		if token.Kind == TokenIdentifier && index > 0 && f.lineOpen && f.insideFunctionBody() && f.context() != "match" {
-			previous := tokens[index-1]
-			if (previous.Kind == TokenIdentifier || previous.Kind == TokenNumber || previous.Kind == TokenRParen) &&
-				previous.Span.End <= token.Span.Start && bytes.Contains(tree.Source[previous.Span.End:token.Span.Start], []byte("\n")) {
+		// A statement, a constructor field or a body's bare result starts its own
+		// line however the source was broken: two adjacent identifiers or numbers
+		// must never be joined. Match arms keep their existing layout.
+		if token.Kind == TokenIdentifier && index > 0 && f.lineOpen && f.insideFunctionBody() && endsExpression(tokens[index-1]) {
+			assignment := next.Kind == TokenEqual
+			field := next.Kind == TokenColon && f.context() == "product"
+			// D-10: a bare result identifier after a var-body statement.
+			if assignment || field || f.context() != "match" {
 				f.newline()
 			}
 		}
 		f.token(token, next)
 	}
 	return append(bytes.TrimRight([]byte(f.out.String()), " \t\r\n"), '\n')
+}
+
+// endsExpression reports a token that can be the last one of a value.
+func endsExpression(token Token) bool {
+	switch token.Kind {
+	case TokenIdentifier, TokenNumber, TokenRParen, TokenString:
+		return true
+	default:
+		return false
+	}
 }
 
 // isBinaryOperatorToken reports the infix operators a `let` value may chain.
@@ -471,6 +476,9 @@ func (f *formatter) token(token Token, next Token) {
 			f.out.WriteByte('>')
 		}
 		f.lineOpen = true
+		if f.context() == "record" && nextKind == TokenIdentifier {
+			f.newline() // a generic field type ended
+		}
 	case TokenComma:
 		f.trimSpace()
 		f.out.WriteString(", ")
