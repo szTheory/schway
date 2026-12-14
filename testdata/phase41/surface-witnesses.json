@@ -1,6 +1,6 @@
 {
   "schema": "phase41.surface-witnesses/1",
-  "boundary": "Additive M008 Phase 41 full-source witnesses for the closed PathToken -> Unit explicit-output route (APP-18, APP-19, DX-26; 41-CONTEXT D-03..D-05 and D-10). Earlier witness bytes are not rewritten. Refusals are single mutations of an admitted program. The owner-live-output, post-release-view, value-tail and owner-result rows are grammar-ordering refusals pinned by line, not ownership proofs (TestPhase41UnitFileOwnerRoute owns those). The extra-scalar-call and local-scan rows pin diagnostics that 41-UAT.md records as misleading; release order, output bytes and failure outcomes are owned by the Phase 41 behaviour tests.",
+  "boundary": "Additive M008 Phase 41 full-source witnesses for the closed PathToken -> Unit explicit-output route (APP-18, APP-19, DX-26; 41-CONTEXT D-03..D-05 and D-10). Earlier witness bytes are not rewritten. Refusals are single mutations of an admitted program. The owner-live-output, post-release-view, value-tail and owner-result rows are grammar-ordering refusals pinned by line, not ownership proofs (TestPhase41UnitFileOwnerRoute owns those). The extra-scalar-call and local-scan rows pin their messages; release order, output bytes and failure outcomes are owned by the Phase 41 behaviour tests.",
   "supersedes": [
     {
       "facet": "type:unit",
@@ -113,6 +113,7 @@
       "exercise": "write_u64(lines)\n  lines",
       "expected_status": "invalid",
       "expected_code": "syntax.expected_rbrace",
+      "expected_hint": "for now only writes may follow the first write: move bindings above it and remove any result value",
       "expected_line": "lines"
     },
     {
@@ -128,6 +129,7 @@
       "exercise": "\n  owner\n",
       "expected_status": "invalid",
       "expected_code": "syntax.expected_rbrace",
+      "expected_hint": "for now only writes may follow the first write: move bindings above it and remove any result value",
       "expected_line": "owner"
     },
     {
@@ -142,7 +144,8 @@
       ],
       "exercise": "bump(lines)",
       "expected_status": "invalid",
-      "expected_code": "check.file_bytes_owner_product_projection"
+      "expected_code": "check.file_bytes_owner_product_projection",
+      "expected_hint": "for now only projections of declared U64 fields, each at most once, may follow the file route consumer call"
     },
     {
       "id": "m008-refuse-unit-extra-product-call",
@@ -156,7 +159,8 @@
       ],
       "exercise": "let other = scan(view)",
       "expected_status": "invalid",
-      "expected_code": "check.file_bytes_owner_shape_unsupported"
+      "expected_code": "check.file_bytes_owner_shape_unsupported",
+      "expected_hint": "for now the Unit file route admits only acquire, view, one consumer call, its projections, then writes"
     },
     {
       "id": "m008-refuse-unit-extra-foreign-call",
@@ -170,7 +174,8 @@
       ],
       "exercise": "let second = schway_file_bytes_view(owner)",
       "expected_status": "invalid",
-      "expected_code": "check.file_bytes_owner_shape_unsupported"
+      "expected_code": "check.file_bytes_owner_shape_unsupported",
+      "expected_hint": "for now the Unit file route admits only acquire, view, one consumer call, its projections, then writes"
     },
     {
       "id": "m008-refuse-unit-owner-live-output",
@@ -185,6 +190,7 @@
       "exercise": "write_newline()\n  let stats",
       "expected_status": "invalid",
       "expected_code": "syntax.expected_rbrace",
+      "expected_hint": "for now only writes may follow the first write: move bindings above it and remove any result value",
       "expected_line": "let stats = scan(view)"
     },
     {
@@ -200,6 +206,7 @@
       "exercise": "let n = byte_len(view)",
       "expected_status": "invalid",
       "expected_code": "syntax.expected_rbrace",
+      "expected_hint": "for now only writes may follow the first write: move bindings above it and remove any result value",
       "expected_line": "let n = byte_len(view)"
     },
     {

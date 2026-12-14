@@ -214,12 +214,14 @@ bytes `[1057:1062]`:
                  ^~~~~
 ```
 
-After the consumer call, each binding must project a declared field once.
+After the consumer call, a binding may only project a declared `U64` field.
+At least one projection is required, and each field appears at most once.
 Minimal correction: remove the extra call and write the projected value.
 Accepted correction: `check pass`.
 
 These diagnostics describe current checker staging limits. A helper may loop
 where the helper route admits it; entry control flow and extra entry calls stay
-refused in this route. The checker requires explicit type import, flat `U64`
-fields, one projection per field, and explicit writes after generated release.
+refused in this route. The consumer's record must be imported and flat `U64`.
+The route needs at least one `U64` field projection, each field at most once,
+and explicit writes after generated release.
 It does not promise cleanup on arbitrary abort-like defects.

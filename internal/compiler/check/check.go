@@ -510,6 +510,13 @@ func Program(program ast.Program) Result {
 			if len(function.Body.Linear.Statements) > 0 {
 				// Structured scalar routing owns the narrow unused-Byte bridge;
 				// bodies without statements continue through the legacy binding path below.
+				if isEntryMain(function) && function.Parameter.Type.Constructor == "PathToken" && function.ReturnType.Constructor == "Unit" && fileBytesEntryCandidate(function) {
+					// No projection reaches this branch, so the scalar path already
+					// refuses these; name the file route rule instead.
+					result.Diagnostics = append(result.Diagnostics, stampUnit(diagnostic.Error("check.file_bytes_owner_product_projection", function.Body.Linear.Statements[0].Span,
+						"the Unit file route needs a projected U64 field: add `let n = result.field` after the consumer call, before writing"), function.Module))
+					continue
+				}
 				checked, diagnostics, work := checkScalarFunction(functionID, function, calleeContracts)
 				result.Work += work
 				result.Diagnostics = append(result.Diagnostics, diagnostics...)
@@ -5752,7 +5759,7 @@ func checkFileBytesUnitEntry(functionID string, function ast.FuncDecl, symbols m
 			if binding.RHS.Kind == "project_product" && binding.RHS.ProjectionFieldSpan.End > binding.RHS.ProjectionFieldSpan.Start {
 				span = binding.RHS.ProjectionFieldSpan
 			}
-			return refuse("check.file_bytes_owner_product_projection", "each declared U64 product field must be projected once from the consumer result", span)
+			return refuse("check.file_bytes_owner_product_projection", "for now only projections of declared U64 fields, each at most once, may follow the file route consumer call", span)
 		}
 		projected[binding.RHS.ProjectionField] = true
 	}
@@ -5969,7 +5976,11 @@ func checkFileBytesProductEntry(functionID string, function ast.FuncDecl, symbol
 	}
 	const shapeMessage = "the file bytes product owner route is limited to acquire, view, one imported ByteView-to-product call, one named U64 projection, release, and an optional local U64 tail"
 	if !isEntryMain(function) || function.Parameter.Type.Constructor != "PathToken" || function.ReturnType.Constructor != "U64" || (len(body.Bindings) != 4 && len(body.Bindings) != 5) || body.Result != body.Bindings[len(body.Bindings)-1].Name {
-		return refuse("check.file_bytes_owner_shape_unsupported", shapeMessage, body.Span)
+		message := shapeMessage
+		if function.ReturnType.Constructor == "Unit" {
+			message = "for now the Unit file route admits only acquire, view, one consumer call, its projections, then writes"
+		}
+		return refuse("check.file_bytes_owner_shape_unsupported", message, body.Span)
 	}
 	acquireBinding, viewBinding, callBinding, projectionBinding := body.Bindings[0], body.Bindings[1], body.Bindings[2], body.Bindings[3]
 	if len(acquireBinding.RHS.Arguments) != 1 || acquireBinding.RHS.Arguments[0] != function.Parameter.Name ||

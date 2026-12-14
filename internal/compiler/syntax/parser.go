@@ -699,8 +699,28 @@ func (p *parser) fileBytesUnitBodyStart() bool {
 	}
 }
 
+// fileBytesUnitBody names the route rule when anything but a write follows the
+// first write. Recovery mirrors expect, leaving the closing brace to funcDecl.
 func (p *parser) fileBytesUnitBody() ast.LinearBody {
-	return p.linearBodyMode(false, true)
+	body := p.linearBodyMode(false, true)
+	if len(body.Statements) == 0 {
+		return body
+	}
+	switch body.Statements[0].Kind {
+	case "write_text", "write_u64", "write_newline":
+	default:
+		return body
+	}
+	next := p.peek()
+	if next.Kind == TokenRBrace || isCallerOwnedBoundary(next.Kind) {
+		return body
+	}
+	p.problem("syntax.expected_rbrace", next, "for now only writes may follow the first write: move bindings above it and remove any result value")
+	p.recoverDelimited(TokenRBrace, TokenData, TokenFn, TokenForeign, TokenImport, TokenEOF)
+	if stop := p.peek(); stop.Kind != TokenRBrace && isCallerOwnedBoundary(stop.Kind) {
+		p.claimRecoveryBoundary(stop)
+	}
+	return body
 }
 
 // productScalarTailStart selects only the composition added for Phase 40:
