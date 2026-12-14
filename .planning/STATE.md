@@ -4,17 +4,17 @@ milestone: M008
 milestone_name: Composable Byte Scans and File Utilities
 current_phase: 41
 current_phase_name: Explicit file output and wc
-status: paused
-stopped_at: Session resumed, proceeding to resume
-last_updated: "2026-12-14T19:00:01.541Z"
+status: verifying
+stopped_at: Completed 41-05-PLAN.md
+last_updated: "2026-12-14T20:15:28.628Z"
 last_activity: 2026-10-20
 last_activity_desc: Phase 41 execution started
-state_head: 84ffefc805156702b50221143f40442ce294dcbf
+state_head: 83687e412bbb23b45be95f7f9d23a5b6dca44883
 progress:
   total_phases: 4
   completed_phases: 2
-  total_plans: 11
-  completed_plans: 11
+  total_plans: 12
+  completed_plans: 12
   percent: 50
 ---
 
@@ -125,8 +125,8 @@ plans.
 ## Current Position
 
 Phase: 41 (Explicit file output and wc) — EXECUTING
-Plan: 4 of 4
-Status: Paused
+Plan: 5 of 5
+Status: Phase complete — ready for verification
 Last activity: 2026-10-20 — Phase 41 execution started
 
 ## M008 activation — 2026-10-19
@@ -672,6 +672,7 @@ subset alone.
 | Phase 41 P41-02 | 46 min | 3 tasks | 26 files |
 | Phase 41 P03 | 41min | 3 tasks | 15 files |
 | Phase 41 P04 | 21m | 3 tasks | 16 files |
+| Phase 41 P05 | 5 min | 3 tasks | 11 files |
 
 ## Accumulated Context
 
@@ -1003,6 +1004,7 @@ decision history; they no longer describe current status.
 - [Phase 41]: Locatable diagnostics pair the offending form or field with a minimal correction accepted by the checker.
 - [Phase 41]: The clean-checkout guide uses the shared bindings manifest, ignored .schway outputs, and independent tuples for both utilities on both engines.
 - [Phase 41]: Preserve the approved D-07 signal observations without changing production signal policy.
+- [Phase 41]: [41-05] File-route consumers need an imported record type, not an imported consumer function; diagnostics and surface text now say so
 
 ### Pending Todos
 
@@ -1286,8 +1288,8 @@ still has. Grade requirements against the tree, not the wiring diagram.
 
 ## Session Continuity
 
-Last session: 2026-12-14T19:00:00.686Z
-Stopped at: Session resumed, proceeding to resume
+Last session: 2026-12-14T20:15:28.215Z
+Stopped at: Completed 41-05-PLAN.md
 Resume file: .planning/phases/41-explicit-file-output-and-wc/.continue-here.md
 Next action: Resume with $gsd-resume-work, then $gsd-verify-work 41 for the five pending claim/scope reviews. All four plans and twelve implementation tasks are committed; canonical verification is human_needed. Do not replay Phase 41 plans, infer review acceptance from D-07 approval, or start Phase 42 before the phase gate passes.
 
