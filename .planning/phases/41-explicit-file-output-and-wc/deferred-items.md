@@ -28,3 +28,17 @@ Every program below is refused. Only the message is wrong or weak.
 - A `main` returning `FileBytes` or `ByteView` gets the U64 record route message.
 - A stray `let` before acquire is reported at the `path` parameter with advice
   about record construction.
+
+## Accepted limits, 2026-12-14 (pre-freeze review)
+
+Accepted by szTheory before the M008 freeze. No code change is planned in M008.
+
+- Three refused programs report an unhelpful message: `write_u64(stats.lines)`
+  says "expected `)`"; a write in a `U64` entry, and in an entry returning
+  `ScanStats`, say "expected `}`".
+- Native `longest_line` uses the implicit `U64` output and does not check that
+  write. It can exit 0 after stdout refused the bytes, where the interpreter
+  exits 3 and native `wc` reports the failure. Follow-up belongs to the next
+  milestone.
+- With `--evidence=events`, a missing input exits 125, the capture wrapper
+  status, and not 65.
