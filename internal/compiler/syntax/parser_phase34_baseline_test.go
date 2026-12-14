@@ -20,7 +20,7 @@ const (
 	phase34DraftSchema         = "phase34.reconstructed-drafts/1"
 	phase34DraftBaselineID     = "phase34.draft-baseline/1"
 	phase34DraftProvenance     = "reconstructed-2026-10-13"
-	phase34DraftBaselineSHA256 = "6607c9b5e3657c0e65ba6e46d16a1dc281153994f27ca1ab8c645f9e935b8fae"
+	phase34DraftBaselineSHA256 = "113b8de9dd38f9332ca8a6bf19e4e328f1d52cf61a961ba507afd29493ca7a37"
 )
 
 var phase34DraftIDs = []string{

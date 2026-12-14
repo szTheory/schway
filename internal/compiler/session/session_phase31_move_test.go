@@ -21,7 +21,7 @@ import (
 const phase31LibrarySHA256 = "317ac13972a53eccd04a7ab84cc914aff755e77b881db6fcaf77fa5240ebcb4b"
 
 const (
-	phase31LibrarySuccessorRevision = "83c01058d2a09dc331231d54a54cd075c89081ef^"
+	phase31LibrarySuccessorRevision = "669ec2722cc27e256cf37912d1f96deebf79ed6b^"
 	phase31LibrarySuccessorSHA256   = "16490db4e53cb9db287727a8e5918745aa412659e799dd2fd53b38805bb3bef1"
 )
 

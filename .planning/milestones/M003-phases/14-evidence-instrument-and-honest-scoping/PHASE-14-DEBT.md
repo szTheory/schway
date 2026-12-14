@@ -1922,7 +1922,7 @@ command: go test ./internal/compiler/session -run '^TestPhase20ChecksumFrontier$
 classification: R2
 verdict: superseded
 superseding-phase: P32
-superseding-commit: 75d4d21b
+superseding-commit: 4fd745a8
 covering-command: go test ./internal/compiler/session -run '^TestPhase32ChecksumFrontierRetired$' -count=1
 ```
 
@@ -1943,7 +1943,7 @@ command: go test ./internal/compiler/session -run '^TestPhase20ChecksumFrontier$
 classification: R2
 verdict: superseded
 superseding-phase: P32
-superseding-commit: 75d4d21b
+superseding-commit: 4fd745a8
 covering-command: go test ./internal/compiler/session -run '^TestPhase32ChecksumFrontierRetired$' -count=1
 ```
 

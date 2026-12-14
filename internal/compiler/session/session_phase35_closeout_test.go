@@ -264,7 +264,7 @@ func phase35EvidenceProblems(evidence string, index *testIndex) []string {
 		}
 	}
 	for _, required := range []string{
-		"Fresh task selectors ran from checkout HEAD `26380801`",
+		"Fresh task selectors ran from checkout HEAD `634a98f9`",
 		"O0/O3/O3-LTO and UBSan were not rerun for this plan.",
 		"Phase 38 hosted binding remains pending.",
 		"executionpeer supplies causal admission evidence only; it does not prove numeric answers.",
@@ -346,7 +346,7 @@ func TestPhase35EvidenceGrounding(t *testing.T) {
 	}{
 		{"unknown-test", "TestPhase35ExistingAdlerAnswers", "TestPhase35GhostAnswers"},
 		{"unsupported-kind", "Coverage kind: `unit`", "Coverage kind: `checksum`"},
-		{"stale-revision", "checkout HEAD `26380801`", "checkout HEAD `64dfec6f`"},
+		{"stale-revision", "checkout HEAD `634a98f9`", "checkout HEAD `435c880d`"},
 		{"missing-lane", "O0/O3/O3-LTO and UBSan were not rerun for this plan.", "All optimization and sanitizer lanes passed in this plan."},
 		{"causal-as-numeric", "it does not prove numeric answers", "it proves numeric answers"},
 	}

@@ -3,7 +3,7 @@
   "date": "2026-10-14",
   "historical": {
     "fixture": "numeric-policy-baseline.json",
-    "revision": "c4a2eec1ab47a6e5eabc7ff7ff9093e21854aa4b",
+    "revision": "e7baaa5e94cfc4934583953a0cbc97a74f7a0080",
     "nested_index": [
       { "depth": 63, "parse": "admitted", "check": "admitted", "emit": "emitted" },
       { "depth": 64, "parse": "admitted", "check": "admitted", "emit": "emitted" },

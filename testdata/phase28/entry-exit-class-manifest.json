@@ -1,6 +1,6 @@
 {
   "schema": "phase28.entry-exit-class-manifest/1",
-  "revision": "c2a6f719ec4b823b330781949b7d37682ef0f9c2",
+  "revision": "e27e7b2e0d58028c0048d152876723d0c0142997",
   "entries": [
     {
       "path": "examples/checksum.schway",

@@ -400,7 +400,7 @@ func phase35AssertNumericDelta(t *testing.T) {
 	if err := json.Unmarshal(contents, &delta); err != nil {
 		t.Fatalf("decode numeric resource delta: %v", err)
 	}
-	if delta.Schema != "phase35.numeric-delta/1" || delta.Date != "2026-10-14" || delta.Historical.Fixture != "numeric-policy-baseline.json" || delta.Historical.Revision != "c4a2eec1ab47a6e5eabc7ff7ff9093e21854aa4b" {
+	if delta.Schema != "phase35.numeric-delta/1" || delta.Date != "2026-10-14" || delta.Historical.Fixture != "numeric-policy-baseline.json" || delta.Historical.Revision != "e7baaa5e94cfc4934583953a0cbc97a74f7a0080" {
 		t.Fatalf("invalid historical resource delta header: %+v", delta)
 	}
 	wantDepths := []int{63, 64, 65, 128}

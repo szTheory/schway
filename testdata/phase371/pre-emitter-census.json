@@ -1,6 +1,6 @@
 {
   "schema": "phase371.pre-emitter-census/1",
-  "captured_revision": "87bf44ec8db223b850e304776a705314088b559e",
+  "captured_revision": "5a9560785ebfc0b650a76c39d1dd957182ee5961",
   "captured_files": [
     {
       "path": "internal/compiler/cgen/cgen_program.go",
@@ -35,16 +35,16 @@
   "corpora": [
     {
       "name": "phase34",
-      "revision": "0a3cdc1f8903d6cff82c97c2f986cbdd11fa0168",
+      "revision": "6e6ec460c57d3fc8feaa96c102b4e8c2eb82911f",
       "path": "testdata/phase34/prechange-corpus.json",
-      "sha256": "903010268526ce71dab023e562714a5a8e18329a4d91adca9678e5d64d50042f",
+      "sha256": "fa9047871fa4a868dd6da4159e5564fab55a8c4d48c6c72e28aa13445bda5c0a",
       "rows": 162
     },
     {
       "name": "phase36",
-      "revision": "bf986b6515417acefa662e7c3541b8ef85bad523",
+      "revision": "d2c920f282655c70118b240069a36fbc0fab36b3",
       "path": "testdata/phase36/prechange-corpus.json",
-      "sha256": "b9db7faa10bae93e741f2b24e602a9eda3eb393ed38efb0df6364a9ef9873001",
+      "sha256": "66b60cd72accee1739ee3c0439e5680ccab92a4226d708c80ad3097dd454885f",
       "rows": 163
     }
   ],

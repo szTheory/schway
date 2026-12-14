@@ -128,7 +128,7 @@ func testFreezeGatePlan03(t *testing.T) {
 		}
 	})
 	t.Run("m006-real-repo", func(t *testing.T) {
-		shas := []string{"0aac0a7b4801292b3f54f7ef57ed5fb83374c08e", "9f8f878fc5328f953eac6ed04a716478ae986fab", "31d71e9428eeb3aa89cd376b2a6fd5047bb4e69d", "7ab2f48e28f2401f0545e9c414c496795651090b"}
+		shas := []string{"aaad59fea6be035a32383c520b00a9b1c40d63aa", "f78802b1056af1030dba01f580052cce971a0efa", "938236ad35919ecc2f00742985f26d0f6f018884", "483fc5f1059e92ce9a5f2c6adcb16de597ca8777"}
 		for _, sha := range shas {
 			result, err := testsupport.RunCLIErr(context.Background(), "git", nil, "-C", root, "cat-file", "-e", sha+"^{commit}")
 			if err != nil || result.Exit != 0 {

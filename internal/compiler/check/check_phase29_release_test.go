@@ -280,7 +280,7 @@ func phase29LoopRow(row string) func(f *core.Function) {
 
 // TestPhase29OwnerLoopBlockRefused pins owner release and owner move placed in a
 // loop-body block closed by an OpBranch back edge (D-22, BYTE-03). planBaseCode is
-// the first code characterized at PLAN_BASE 677e04b in a scratch worktree through
+// the first code characterized at PLAN_BASE 5a9f391 in a scratch worktree through
 // the only check entry that existed there, loanLivenessFixpoint over
 // cfgBlocksForFunction; headCode is the first code of checkFixtureOwnerPostAssembly
 // at HEAD. R1 releases the owner before the view's last read, so no PLAN_BASE code

@@ -143,8 +143,8 @@ func phase34AssertFrozenRecoveryInputs(t *testing.T) {
 	t.Helper()
 	want := map[string]string{
 		"testdata/phase34/drafts.json":         "8774033822c9f47db8236d00a347e7e176a9524437314c182be8555f16a1b9df",
-		"testdata/phase34/draft-baseline.json": "6607c9b5e3657c0e65ba6e46d16a1dc281153994f27ca1ab8c645f9e935b8fae",
-		"testdata/phase34/draft-after.json":    "1e11ff4a8af6cc03c5d6e3200d0cdf9ef7dad41ee28e6a6fcd3aa2362b272bf3",
+		"testdata/phase34/draft-baseline.json": "113b8de9dd38f9332ca8a6bf19e4e328f1d52cf61a961ba507afd29493ca7a37",
+		"testdata/phase34/draft-after.json":    "7b5fb09e48b563737826e4e95dc52c2e872be8c46afb683cbd470ace762ad072",
 		"testdata/phase34/compat-deltas.json":  "356d6f087023b46542636bfa244266afe1fbcd73cdb89120cc3d33802f558011",
 	}
 	for path, digestWant := range want {

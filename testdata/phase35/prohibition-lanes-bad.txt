@@ -3,7 +3,7 @@ Known-bad prohibition fixture: intentionally false evidence claim.
 # Phase 35 plan 08 evidence — 2026-10-14
 
 This receipt separates source inspection, newly executed local selectors, and
-historical records. Fresh task selectors ran from checkout HEAD `26380801` on
+historical records. Fresh task selectors ran from checkout HEAD `634a98f9` on
 macOS/arm64 with Go 1.24.0 and Apple Clang 21.0.1. Task 3's evidence and
 compatibility artifacts were working-tree inputs based on that HEAD during its
 focused selector; its task commit carries those exact files.
@@ -106,7 +106,7 @@ package-wide or project-wide suite.
 
 ## Historical receipts and limits
 
-Phase 35-07's historical receipt at `64dfec6f` records **33 fixture rows** at
+Phase 35-07's historical receipt at `435c880d` records **33 fixture rows** at
 O0/O3/O3-LTO and **all 16 shift rows** under UBSan. Those rows were not rerun
 for this plan and are not fresh Task 3 or hosted evidence. All optimization and sanitizer lanes passed in this plan. Phase 38 hosted binding remains pending.
 The earlier Phase 35-05 `executionpeer` test validates causal event admission

@@ -177,7 +177,7 @@ func phase29LoopRow(row string) func(f *core.Function) {
 
 // TestPhase29OwnerLoopBlockRefused pins owner release and owner move placed in a
 // loop-body block closed by an OpBranch back edge (D-22, BYTE-03). planBaseCode is
-// the first code characterized at PLAN_BASE 677e04b in a scratch worktree through
+// the first code characterized at PLAN_BASE 5a9f391 in a scratch worktree through
 // corevalidate.Validate; headCode is the first code at HEAD. Every row is refused
 // by the Phase 26 scalar back-edge authority law, which runs before the replay, so
 // the D-22 law is not reached and no row needs an amendment (D-24 did not

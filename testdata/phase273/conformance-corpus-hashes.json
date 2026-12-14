@@ -1,6 +1,6 @@
 {
   "schema": "phase273.conformance-corpus-hashes/1",
-  "revision": "578c7dc97bfd4973cc012fa46d9fda8cea901bc7",
+  "revision": "30a67fc1e4490925a4ad5000139dc36d211443f5",
   "entries": [
     {
       "path": "examples/fizzbuzz.schway",

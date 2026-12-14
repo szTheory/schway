@@ -786,7 +786,7 @@ func phase35ContainsString(values []string, wanted string) bool {
 	return false
 }
 
-// Phase 40 (40-CONTEXT D-01, REC-01, DX-25; commit a53363a9) admitted the
+// Phase 40 (40-CONTEXT D-01, REC-01, DX-25; commit d8912279) admitted the
 // `record` declaration, so the recovery diagnostic for an unexpected top-level
 // token now names it. Only that message changes, and only for these unchanged
 // invalid sources; code, span, emit reason and refusal stay frozen. The frozen

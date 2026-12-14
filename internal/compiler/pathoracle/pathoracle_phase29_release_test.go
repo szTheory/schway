@@ -105,7 +105,7 @@ func phase29RenumberLoopOps(f *core.Function) {
 // TestPhase29OwnerLoopBlockRefused pins owner release placed in a loop-body block
 // closed by an OpBranch back edge (D-22, BYTE-03); moves are not a pathoracle law,
 // so there is no M1 row here. planBaseCode is the first code characterized at
-// PLAN_BASE 677e04b in a scratch worktree through ValidateFixtureOwnerPaths;
+// PLAN_BASE 5a9f391 in a scratch worktree through ValidateFixtureOwnerPaths;
 // headCode is the first code at HEAD. R1 releases the owner before the view's last
 // read: PLAN_BASE named only the closed shape, so the D-22 law now fires first and
 // the row carries amendment D-22. R2 keeps the existing closed-shape code (D-24 did

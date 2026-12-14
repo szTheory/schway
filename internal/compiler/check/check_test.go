@@ -6030,7 +6030,7 @@ func TestPhase272BranchFreeBodyReturnBlockSplit(t *testing.T) {
 			if function.Name != "main" || function.Linear == nil {
 				continue
 			}
-			// Measured at PLAN_BASE 8fb8dcd (pre-fix producer, check/scalar.go unchanged).
+			// Measured at PLAN_BASE f15154d (pre-fix producer, check/scalar.go unchanged).
 			const wantBlocks, wantEdges = 7, 7
 			if len(function.Linear.Blocks) != wantBlocks || len(function.Linear.Edges) != wantEdges {
 				t.Fatalf("sum_to_n main blocks=%d edges=%d, want %d and %d", len(function.Linear.Blocks), len(function.Linear.Edges), wantBlocks, wantEdges)

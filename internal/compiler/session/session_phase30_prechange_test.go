@@ -44,7 +44,7 @@ const (
 	phase30DiagnosticFieldSet         = 2
 	phase30ControlNativeCSuccessorSHA = "ffdaaf82e1fcd0137bd677f36085305c6c5f9049649f6c3345107ce72fd286a8"
 	phase30Phase371LedgerSHA          = "2dd098ee0038f120d0670c3dd059b589834d610ebbc8f02b42f645e032235c78"
-	phase30Phase371CensusSHA          = "518f32d2fcab58fce5719baf5d7248e3f032d48afc212bb535a463aa1a9c5f27"
+	phase30Phase371CensusSHA          = "17438a045828d5a045a21a8b4cb21495ffe2caef1f7bdb10b8ba0f25cdbae10b"
 )
 
 // phase30PreChangeMinCorpus is the entry count observed when the golden was

@@ -1,6 +1,6 @@
 {
   "schema": "phase272.accepted-corpus-hashes/1",
-  "revision": "9459f37eab4d87115db791556e91905c0671f4f8",
+  "revision": "91cba8a47ccc6d41a7d8d0bbc145f8f9b0d13c69",
   "entries": [
     {
       "path": "examples/fizzbuzz.schway",
