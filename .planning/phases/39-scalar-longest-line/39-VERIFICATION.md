@@ -1,156 +1,148 @@
 ---
 phase: 39-scalar-longest-line
-verified: 2026-10-20T16:49:16Z
+verified: 2026-12-14T19:45:20Z
 status: passed
-score: 9/9 must-haves verified
+score: 10/10 must-haves verified
 covered_files:
-  - .planning/phases/39-scalar-longest-line/39-01-PLAN.md
-  - .planning/phases/39-scalar-longest-line/39-01-SUMMARY.md
-  - .planning/phases/39-scalar-longest-line/39-02-PLAN.md
-  - .planning/phases/39-scalar-longest-line/39-02-SUMMARY.md
-  - .planning/phases/39-scalar-longest-line/39-ACCEPTANCE.json
-  - .planning/phases/39-scalar-longest-line/evidence/final-acceptance.jsonl
-  - .planning/phases/39-scalar-longest-line/evidence/regression.jsonl
-  - .planning/phases/40-shared-scanstats-and-product-types/40-REVIEW.md
-  - .planning/phases/40-shared-scanstats-and-product-types/40-SECURITY.md
-  - .planning/phases/40-shared-scanstats-and-product-types/40-TRANSITION.md
-  - .planning/phases/40-shared-scanstats-and-product-types/40-UAT.md
-  - .planning/phases/40-shared-scanstats-and-product-types/evidence/40-FINAL-LOCAL-ACCEPTANCE.json
-  - .planning/phases/40-shared-scanstats-and-product-types/evidence/diagnostic-g40-1-final-checks.json
-  - .planning/phases/40-shared-scanstats-and-product-types/evidence/diagnostic-g40-1-final-checks.jsonl
-  - .planning/phases/40-shared-scanstats-and-product-types/evidence/final-current-selector.json
-  - .planning/phases/40-shared-scanstats-and-product-types/evidence/final-current.jsonl
-  - .planning/phases/40-shared-scanstats-and-product-types/evidence/phase39-verification-before-successor-refresh.md
-  - cmd/schway/main_phase39_longest_line_test.go
-  - cmd/schway/main_phase40_longest_line_test.go
-  - examples/longest_line/adapter.c
-  - examples/longest_line/adapter.h
-  - examples/longest_line/file_bytes.bindings.json
-  - examples/longest_line/lib/longest_line.schway
-  - examples/longest_line/lib/scan.schway
-  - examples/longest_line/longest_line.schway
-  - internal/compiler/native/native_phase39_longest_line_test.go
-  - internal/compiler/session/session_phase39_fixture_ledger_test.go
-  - internal/compiler/session/session_phase39_longest_line_test.go
-  - internal/compiler/session/session_phase40_fixture_ledger_test.go
-  - testdata/phase39/new-fixture-ledger.json
-  - testdata/phase40/new-fixture-ledger.json
-covered_digest: "v3:sha256:d81d7502adaed9986ce37505ecc0e23194b7d40079f59d75531132d6f3297ec9"
+  - ".planning/phases/39-scalar-longest-line/39-01-PLAN.md"
+  - ".planning/phases/39-scalar-longest-line/39-01-SUMMARY.md"
+  - ".planning/phases/39-scalar-longest-line/39-02-PLAN.md"
+  - ".planning/phases/39-scalar-longest-line/39-02-SUMMARY.md"
+  - "cmd/schway/main_phase39_longest_line_test.go"
+  - "examples/longest_line/adapter.c"
+  - "examples/longest_line/adapter.h"
+  - "examples/longest_line/file_bytes.bindings.json"
+  - "examples/longest_line/lib/longest_line.schway"
+  - "examples/longest_line/lib/scan.schway"
+  - "examples/longest_line/longest_line.schway"
+  - "internal/compiler/native/native_phase39_longest_line_test.go"
+  - "internal/compiler/session/session_phase39_fixture_ledger_test.go"
+  - "internal/compiler/session/session_phase39_longest_line_test.go"
+  - "testdata/phase39/new-fixture-ledger.json"
+  - "testdata/phase40/new-fixture-ledger.json"
+covered_digest: "v4:sha256:007fe71309d11910929d4b391d574cb38700ccf86b273bf5bdd9ebcc97524519"
 behavior_unverified: 0
 overrides_applied: 0
+re_verification:
+  previous_status: passed
+  previous_score: 9/9
+  gaps_closed: []
+  gaps_remaining: []
+  regressions: []
 ---
 
-# Phase 39: Scalar longest_line — Verification Report
+# Phase 39: Scalar longest_line Verification Report
 
-**Phase Goal:** A developer can run longest_line PATH and obtain the exact maximum byte length between LF delimiters on both public engines without introducing product or new output semantics.
-**Verified:** 2026-10-20T16:49:16Z
+**Phase Goal:** A developer can run `longest_line PATH` and obtain the exact maximum byte length between LF delimiters on both public engines without introducing product or new output semantics.
+**Verified:** 2026-12-14T19:45:20Z, source commit ac8df308, macOS arm64
 **Status:** passed
-**Re-verification:** No — the prior report had no gaps; this dated refresh records the current successor's human UAT closeout without rerunning Phase 39.
-
-## Successor Amendment and Evidence Scope
-
-Phase 39 was accepted at source commit 85c3af5e3b02c747d24573ca8061747a6b67f9d5. That source has the original two-file scalar shape: the entry imports and calls the unary helper, and lib.longest_line contains the LF scan. Phase 39 introduced no product syntax, compiler widening, or new output semantics. Its acceptance record remains historical evidence for that source and is not being recaptured.
-
-Phase 40 Plan 40-04 explicitly authorized the later product and shared-scan change. The current entry imports ScanStats and scan from lib.scan, calls the shared scanner, projects longest_line_bytes, and returns U64 through the existing file-owner route. The old unary helper now delegates to scan and projects the same field. The Phase 40 successor ledger contains exactly those two replaced source files and the one new scanner file, with predecessor and current hashes matching the working tree. This is an authorized later change, not a Phase 39 regression. The Phase 39 public byte, file-error, and cleanup contract is checked against the current successor; the original scalar strategy is treated as historical.
-
-The former Phase 39 verification had status passed and no gaps, but its file and source checks described the pre-successor implementation. Its exact bytes are preserved at .planning/phases/40-shared-scanstats-and-product-types/evidence/phase39-verification-before-successor-refresh.md with SHA-256 62d5363046f40c05acc095df0299e45c25edc959e1e74a5429d63125687b834a.
-
-This dated refresh checks the current authorized successor after Plan 40-05's diagnostic-only changes. The source-hashed `diagnostic-g40-1-final-checks.json` receipt records nine current Phase 39 package/root pairs alongside eight diagnostic and compatibility pairs. Its raw JSONL hash is `4692c12a238df4ef71bef0a233b12d07eda33ab7d468722ff5bcf91f6ee6f6a6`; all 17 pairs passed, with 160 passing test events and no failures or skips. The nine Phase 39 roots cover both public engines, public file outcomes and mutations, physical cleanup, independent answers, binding identity, and both frozen-ledger controls. This refresh did not rerun the earlier 106-root/908-event Phase 40 selection; that receipt remains historical at source head `9d73c4d9`. The Phase 39 acceptance record, raw ledger, and M007 evidence bytes remain unchanged.
-
-Phase 40's actual UAT Test 2 later passed at `2026-10-20T16:46:50Z` after the user clarified that `7` is a valid U64 but direct constructor operands remain under a temporary identifier-only grammar restriction. The linked UAT and transition amendment record assisted approval, not an unassisted readability study. This closes the successor's human checkpoint only; it adds no Phase 39 test result. The separate closeout's two focused CLI roots passed with 12 events, while neither the 17-root receipt above nor the historical 106-root receipt was rerun in that closeout.
+**Re-verification:** Full re-check of a stale report. The previous report had no gaps. Its evidence was Phase 40 receipts; this one rests on checks run now.
 
 ## Goal Achievement
 
 ### Observable Truths
 
+Truths 1-3 are the ROADMAP success criteria. Truths 4-10 are added by the plan frontmatter.
+
 | # | Truth | Status | Evidence |
 |---|---|---|---|
-| 1 | Both public engines produce the independently expected longest-line decimal plus LF for empty, LF-only, CRLF, NUL-containing, high-byte, and final-unterminated inputs; LF is excluded and CR counts as a byte. | ✓ VERIFIED | Current-source TestPhase39LongestLinePublicFileMatrix ran both engines for its literal vectors. TestPhase39LongestLinePublicFileRunTracer also exercises the real file entry on both engines. Both roots passed in the Phase 40 current-source receipt. |
-| 2 | A 65,536-byte file succeeds; 65,537-byte, missing, unreadable, and directory cases retain their exact public exit/stdout/stderr outcomes, with no acquisition-failure stdout, path disclosure, or leaked acquired owner. | ✓ VERIFIED | TestPhase39FileRunOutcomes checks fixed public tuples on both engines, including a real unreadable regular file. TestPhase39LongestLinePhysicalCleanup observes actual allocation/free/close counters and fault paths. Both roots passed on current source. |
-| 3 | Independent expected answers and reached wrong-delimiter and dropped-final-suffix controls distinguish correct output from engine agreement. | ✓ VERIFIED | TestPhase39LongestLinePublicMutationControls runs both public engines against faithful source and both reached mutants. TestPhase39LongestLineAnswersAndDefects provides separate helper evidence. Current roots passed; Phase 40 also has public successor mutation controls. |
-| 4 | Injected native read and allocation failures preserve their typed FileError output, exit 65, and empty stdout. | ✓ VERIFIED | The current physical cleanup test executes read-EIO and malloc-null subjects against private adapter copies and checks exact outcomes and physical counters. Its current-source root passed. |
-| 5 | Longest-line counts remain exact U64 values in the admitted range, including 0, 1, 65,535, and 65,536, with no floating-point conversion or rounding. | ✓ VERIFIED | The source uses U64 byte length and scalar counters; the current public literal/boundary roots assert exact decimal strings, and native physical tests exercise the maximum accepted file. Phase 40's independent current-source metric matrix also checks the longest_line_bytes projection on both engines. |
-| 6 | A reached 65,537-byte short-read mutant cannot satisfy the faithful refusal and physical-read assertions. | ✓ VERIFIED | TestPhase39LongestLinePhysicalCleanup runs the short-read mutant and checks that its truncated success/read count differs from the faithful FileTooLarge refusal. The current-source root passed. |
-| 7 | The example keeps the established FileBytes adapter, header, and binding manifest bytes and guards their identity. | ✓ VERIFIED | The three current example binding files compare byte-for-byte with the CRC32 versions. TestPhase39LongestLineBindingIdentity passed in the current-source receipt. |
-| 8 | At Phase 39 acceptance, the runnable utility used the existing unary scalar route without product or compiler widening; subsequent widening is owned by Phase 40. | ✓ VERIFIED | The accepted source at 85c3af5e has the original entry-to-helper call and scalar helper loop. The Phase 39 acceptance metadata binds that source. Phase 40 Plan 40-04 and its transition document the later, explicitly authorized successor. |
-| 9 | Phase 39's two source additions remain admitted by its exact historical ledger, while Phase 40 admits only the exact three-source successor closure and preserves frozen historical inputs. | ✓ VERIFIED | TestPhase39FixtureLedgerAdmissions and TestPhase39FixtureLedgerControls pass against the retained Phase 39 ledger. Phase 40's two independent ledger consumers pass their exact successor admissions and controls. The current three source hashes match testdata/phase40/new-fixture-ledger.json; the accepted Phase 39 ledger and acceptance bytes remain unchanged. |
+| 1 | Both public engines print the expected decimal plus LF for empty, LF-only, CRLF, NUL, high-byte and unterminated inputs; LF is excluded and CR counts. | VERIFIED | `TestPhase39LongestLinePublicFileMatrix` and `PublicFileRunTracer` pass. Independently of the repo tests, 50 inputs (hand cases plus seeded random bytes up to 65,536) on a freshly built CLI, both engines, matched `max(len(x) for x in data.split(b"\n"))`: 100 runs, 0 mismatches. |
+| 2 | 65,536 bytes runs; 65,537, missing and unreadable give the exact FileError tuples, with no stdout or path disclosure, and the acquired owner is discharged once. | VERIFIED | `TestPhase39FileRunOutcomes` (both engines, real mode-000 file) and `TestPhase39LongestLinePhysicalCleanup` pass. A direct CLI run gave status 65, empty stdout and the expected FileError line for over-cap, missing, directory and /dev/null on both routes. |
+| 3 | Independent answers and reached wrong-delimiter and final-suffix controls catch wrong implementations on both engines. | VERIFIED | `TestPhase39LongestLinePublicMutationControls` passes: unique anchors, faithful baseline first, four mutant subjects run cleanly and differ from 4. |
+| 4 | Injected read and allocation faults give exit 65, empty stdout and the typed FileError line. | VERIFIED | `read-eio` and `malloc-null` subjects ran and passed. |
+| 5 | Frees and closes are observed physically on success, cap-plus-one and faults, with no double free and a reached cleanup mutant. | VERIFIED | The native observer compares exact counters. The `missing-free-mutant` subject reaches the typed refusal with 0 frees. |
+| 6 | A reached short-read mutant cannot satisfy the faithful refusal and physical-read assertions. | VERIFIED | `short-read-mutant` returns success 65536 after 65,536 bytes read, against the faithful refusal after 65,537. |
+| 7 | Counts are exact U64 integers over [0, 65536]. | VERIFIED | Literal assertions for 0, 1, 65,535 and 65,536 on both engines; the source uses only U64 scalars. |
+| 8 | Adapter, header and binding manifest equal the CRC32 bytes, with a checked identity guard. | VERIFIED | `cmp` on all three is identical; `TestPhase39LongestLineBindingIdentity` passes. |
+| 9 | Phase 39 itself added no product, compiler or output semantics, and admitted its two sources to the live census. | VERIFIED | `git diff 73bf15e1..85c3af5e -- internal cmd ':!*_test.go'` is empty. The source at 85c3af5e is the two-file scalar form. Phase 28/30 manifest tests, their inertness controls and `TestLanguageMaturityCountsAreCurrent` pass now. |
+| 10 | The two additions are hash-bound in a closed ledger, with historical ledger bytes unchanged and later changes admitted separately. | VERIFIED | `TestPhase39FixtureLedger{Admissions,Controls}` pass in both package contexts. `testdata/phase39` is unchanged since 85c3af5e. The three current hashes match `testdata/phase40/new-fixture-ledger.json`. |
 
-**Score:** 9/9 truths verified (0 present, behavior-unverified).
+**Score:** 10/10 truths verified (0 present, behavior-unverified).
 
-## Required Artifacts
+### Effect of Phases 40 and 41
 
-| Artifact | Expected | Status | Details |
+- The running `longest_line.schway` now calls `scan(view)` and projects `stats.longest_line_bytes`. It no longer calls the unary helper. APP-17 explicitly requires this route, so it is not a regression.
+- `lib/longest_line.schway` now delegates to `scan`. No shipped entry imports it.
+- The original APP-15 composition still works at HEAD. I put the 85c3af5e entry over the current library files in a scratch copy, and both engines printed 4 for `ab\nxyzw\n`.
+- Output is still the U64 decimal plus LF. `wc.schway` is a Phase 41 sibling and does not change the `longest_line` result.
+
+### Required Artifacts
+
+`verify.artifacts` passed 4/4 for each plan.
+
+| Artifact | Status | Details |
+|---|---|---|
+| `examples/longest_line/longest_line.schway` | VERIFIED | Acquire, borrow, scan, project, return U64. |
+| `examples/longest_line/lib/longest_line.schway` | VERIFIED (compatibility helper) | Delegates to `scan`; exercised by the helper answer test, not by the shipped entry. |
+| `examples/longest_line/lib/scan.schway` | VERIFIED | One byte loop with final-suffix update. |
+| `cmd/schway/main_phase39_longest_line_test.go` | VERIFIED | Four roots pass. |
+| `internal/compiler/session/session_phase39_longest_line_test.go` | VERIFIED | Helper answers and binding identity pass. |
+| `internal/compiler/native/native_phase39_longest_line_test.go` | VERIFIED | Six physical subjects pass. |
+| `testdata/phase39/new-fixture-ledger.json` and ledger tests | VERIFIED | Admission and controls pass. |
+
+### Key Link Verification
+
+`verify.key-links` reported 0/7 ("Target not referenced in source"). Its literal path matching does not resolve `testsupport.ProjectPath` calls, module imports or manifest-relative names, so I traced each link by hand.
+
+| From | To | Status | Details |
 |---|---|---|---|
-| examples/longest_line/lib/longest_line.schway | Phase 39 exported unary byte helper | ✓ VERIFIED | Present and substantive as the compatibility helper; it calls lib.scan and projects longest_line_bytes. Its former loop is historical Phase 39 source. |
-| examples/longest_line/longest_line.schway | Bounded file entry returning U64 | ✓ VERIFIED | Acquires and borrows through the existing binding, calls scan, projects a U64, and returns it through the existing checked cleanup route. |
-| examples/longest_line/lib/scan.schway | Authorized Phase 40 source successor | ✓ VERIFIED | One scalar byte loop reads ByteView data; it updates the four metrics and constructs ScanStats after the loop. |
-| cmd/schway/main_phase39_longest_line_test.go | Current public behavior, literal answers, mutations, and file outcomes | ✓ VERIFIED | Present, substantive, wired to the public source-file command; current named roots pass. |
-| internal/compiler/session/session_phase39_longest_line_test.go | Helper answers and binding identity | ✓ VERIFIED | Present; answers are fixed literals and source/binding checks are explicit. |
-| internal/compiler/native/native_phase39_longest_line_test.go | Physical allocation, free, close, and fault controls | ✓ VERIFIED | Present; exercises the actual current source closure in private copies and checks physical receipts. |
-| testdata/phase39/new-fixture-ledger.json | Original two Phase 39 source admissions | ✓ VERIFIED | Historical ledger retained; current Phase 39 ledger roots pass. |
-| testdata/phase40/new-fixture-ledger.json | Exact authorized successor admission | ✓ VERIFIED | Exactly three rows: two replaced sources and the new scan source; all current SHA-256 values match. |
-| examples/longest_line/adapter.c, adapter.h, file_bytes.bindings.json | Existing bounded FileBytes authority | ✓ VERIFIED | All three files match the CRC32 copies byte-for-byte. |
+| entry | `lib.longest_line` (planned) | SUPERSEDED | Replaced by the entry to `lib.scan` link, which is WIRED (APP-17). |
+| Phase 39 CLI test | entry source and binding | WIRED | `phase39RunFixture` builds both paths and runs the public commands. |
+| binding manifest | `adapter.c`, `adapter.h` | WIRED | Manifest names both; native build succeeded. |
+| native test | `phase31_observer.c` | WIRED | Copied, instrumented and added to the private manifest; receipts parsed. |
+| Phase 39 ledger | Phase 34 and Phase 36 consumers | WIRED | Admission and control roots pass in both. |
 
-## Key Link Verification
+### Data-Flow Trace (Level 4)
 
-The generic verify.key-links query returned “Target not referenced in source” for each Phase 39 plan link. Direct tracing confirms that its literal path matcher does not resolve Go ProjectPath helpers or runner argument construction, and the original entry-to-helper link has been intentionally replaced by the Phase 40 link below. The implementation links were checked against the source and named current-source tests.
-
-| From | To | Via | Status | Details |
-|---|---|---|---|---|
-| examples/longest_line/longest_line.schway | examples/longest_line/lib/scan.schway | Explicit import, scan(view), projection, U64 return | WIRED | Direct source import/call/projection; public tracer and matrix roots pass on both engines. |
-| examples/longest_line/lib/longest_line.schway | examples/longest_line/lib/scan.schway | Compatibility helper delegates and projects | WIRED | The helper contains no second scan; its fixed-answer helper root passes. |
-| cmd/schway/main_phase39_longest_line_test.go | examples/longest_line/longest_line.schway | ProjectPath source selection and public run harness | WIRED | The test builds the example path and invokes the public interpreter/native runner; tracer, matrix, mutation, and file-outcome roots pass. |
-| examples/longest_line/file_bytes.bindings.json | examples/longest_line/adapter.c and adapter.h | Binding source/header/symbol contract | WIRED | Current files are byte-identical to the established CRC32 binding; identity test passes. |
-| testdata/phase40/new-fixture-ledger.json | Phase34 and Phase36 inventory consumers | Exact predecessor/successor validation | WIRED | Independent consumers verify the fixed three-row closure and reject ledger defects; both admission and control roots pass. |
-
-## Data-Flow Trace (Level 4)
-
-| Artifact | Data | Source | Produces real data | Status |
-|---|---|---|---|---|
-| examples/longest_line/longest_line.schway | longest_line_bytes | PathToken → FileBytes acquire → borrowed ByteView → lib.scan byte_len/byte_at loop → ScanStats projection → U64 output | Yes; the current public engines run against actual fixture files and the matrix checks literal results. | ✓ FLOWING |
-
-There is no static result or host-side counting fallback. The current entry returns the scan projection, and the existing CLI route supplies the decimal-plus-LF output contract.
-
-## Behavioral Spot-Checks
-
-| Behavior | Evidence command/receipt | Result | Status |
+| Artifact | Data | Source | Status |
 |---|---|---|---|
-| Current Phase 39 public and physical behaviors | Phase 40 `evidence/diagnostic-g40-1-final-checks.json` and its raw JSONL | Nine exact Phase 39 package/root pairs passed: `TestPhase39FileRunOutcomes`, `TestPhase39LongestLinePublicFileMatrix`, `TestPhase39LongestLinePublicFileRunTracer`, `TestPhase39LongestLinePublicMutationControls`, `TestPhase39LongestLinePhysicalCleanup`, `TestPhase39FixtureLedgerAdmissions`, `TestPhase39FixtureLedgerControls`, `TestPhase39LongestLineAnswersAndDefects`, and `TestPhase39LongestLineBindingIdentity`. The whole bounded receipt contains 17 pairs and 160 passing test events across six packages, with zero failures or skips. | ✓ PASS |
-| Historical broad Phase 40 selection containing Phase 39 roots | Phase 40 `evidence/40-FINAL-LOCAL-ACCEPTANCE.json` | 106 package/root pairs and 908 passing names across 13 packages at source head `9d73c4d9b3e36bd170a8655d76c9c2a7ac79d342`; retained as historical evidence and not rerun for this refresh. | HISTORICAL — not rerun |
-| Historical build receipt | `GOCACHE=/tmp/ai-lang-verification-gocache go build ./...` in the 106-root acceptance receipt | Exit 0 at the recorded historical source. No current full-build result is inferred from that receipt. | HISTORICAL — not rerun |
+| entry | `longest_line_bytes` | PATH, bounded acquire, ByteView, `scan` loop, projection, U64 output | FLOWING; random-input differential against an independent answer agreed. |
 
-These are bounded local macOS arm64 results. The fresh nine-root Phase 39 receipt verifies the current successor's focused public and physical contracts; the broader 106-root selection and build remain at their recorded source. No full suite, race suite, Linux or hosted run, latency distribution, or human-readability claim is made. The historical Phase 39 acceptance record's 139 runs refer only to its original source snapshot, not the current successor.
+### Behavioral Spot-Checks
 
-## Probe Execution
+| Check | Result |
+|---|---|
+| `go test ./cmd/schway -run '^TestPhase39'` | PASS, no skips |
+| `go test ./internal/compiler/native -run '^TestPhase39LongestLinePhysicalCleanup$'` | PASS, no skips |
+| `go test ./internal/compiler/session` with the Phase 39 roots, Phase 28/30 manifest roots and the maturity census root | PASS, no skips |
+| Phase 40/41 fixture-ledger roots; the five `TestPhase37FileReader*` roots in `interp` | PASS |
+| Fresh CLI build, 50-input differential on both engines, refusal probes | 0 mismatches; exact tuples |
 
-Not applicable. Phase 39 is a source utility phase and declares no probe script.
+No full or race suite, Linux host or hosted run was executed here.
 
-## Requirements Coverage
+### Probe Execution
 
-| Requirement | Source Plan | Description | Status | Evidence |
-|---|---|---|---|---|
-| APP-15 | 39-01, 39-02 | Scalar longest-line behavior with independent byte answers and reached semantic controls | SATISFIED | Current source and public literal/mutation roots pass on both engines. |
-| APP-16 | 39-01, 39-02 | Exact bounded file outcomes, path privacy, and exactly-once acquired-owner discharge | SATISFIED | Current public error tuples and physical observer roots pass. |
+Not applicable; the phase declares no probe script.
 
-No additional REQUIREMENTS.md items are assigned to Phase 39 outside these two plan IDs.
+### Requirements Coverage
 
-## Anti-Patterns Found
+| Requirement | Source Plan | Status | Evidence |
+|---|---|---|---|
+| APP-15 | 39-01, 39-02 | SATISFIED | Truths 1, 3, 9. The running program reaches it through the APP-17 successor route. |
+| APP-16 | 39-01, 39-02 | SATISFIED | Truths 2, 4-7. |
 
-| File | Line | Pattern | Severity | Impact |
-|---|---|---|---|---|
-| — | — | None in the three Schway source files. Array literals reported by the broad pattern check occur in test fixtures and case tables. | — | No placeholder, empty implementation, or debt marker affects user-visible behavior. |
+REQUIREMENTS.md maps only APP-15 and APP-16 to Phase 39; none is orphaned.
 
-Phase 39's security report records seven planned threats closed and zero open; its code review was clean for its original 14-file scope. The Phase 40 successor security re-audit records 17/17 declared threats closed, and the current 64-file Phase 40 review is clean after its two checker fixes. The security auditor verified supplied closure logs without rerunning tests; runtime evidence is reported separately above.
+### Anti-Patterns Found
 
-## Human Verification Required
+No TBD, FIXME, XXX, TODO, HACK, PLACEHOLDER or `t.Skip` in the Phase 39 tests or the longest_line example files.
 
-None. The goal is a deterministic command-line byte contract with current named tests exercising both engines and physical cleanup.
+| Severity | Note |
+|---|---|
+| Info | The `drop-final-suffix` mutant inverts the final comparison rather than deleting the update. On `x\nlast` the effect is the same (result 1). |
+| Info | No committed test runs an entry that imports `lib.longest_line` through to `lib.scan`; it was checked by hand above. |
+| Info | Interpreter file-descriptor closing is established by `filebytes_reader.go` (one close on each path after open) and the Phase 37 reader tests, not by a longest_line physical receipt. |
+| Info | `deferred-items.md` still records an open `.planning/WINDOWS.md` bookkeeping mismatch. It does not affect the goal. |
 
-## Gaps Summary
+### Human Verification Required
 
-No Phase 39 goal or APP-15/APP-16 requirement is missing. The current public contract works through the Phase 40-authorized shared product scan; Phase 39's original scalar shape and no-widening boundary remain supported by its accepted source snapshot and preserved acceptance record. Cross-host and broader suite claims remain outside this verification's evidence.
+None. The goal is a deterministic command-line byte contract.
+
+### Gaps Summary
+
+None. The phase goal holds at ac8df308. Concurrent file mutation and cleanup under cancellation or abrupt exit remain outside the phase's claims.
 
 ---
 
-_Verified: 2026-10-20T16:49:16Z_
-_Verifier: the agent (gsd-verifier)_
+_Verified: 2026-12-14T19:45:20Z_
+_Verifier: Claude (gsd-verifier)_
