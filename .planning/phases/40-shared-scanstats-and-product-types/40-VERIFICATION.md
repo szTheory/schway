@@ -1,6 +1,6 @@
 ---
 phase: 40-shared-scanstats-and-product-types
-verified: 2026-12-14T20:27:21Z
+verified: 2026-12-14T22:24:30Z
 status: passed
 score: 41/41 must-haves verified
 covered_files:
@@ -72,8 +72,10 @@ covered_files:
   - internal/compiler/native/bindings.go
   - internal/compiler/native/bindings_test.go
   - internal/compiler/native/native.go
+  - internal/compiler/native/native_app_test.go
   - internal/compiler/native/native_phase39_longest_line_test.go
   - internal/compiler/native/native_phase40_product_test.go
+  - internal/compiler/native/native_phase41_unit_test.go
   - internal/compiler/originvalidate/export_test.go
   - internal/compiler/originvalidate/originvalidate.go
   - internal/compiler/originvalidate/originvalidate_phase40_closure_test.go
@@ -99,6 +101,7 @@ covered_files:
   - internal/compiler/surfacemanifest/manifest_phase41_unit_test.go
   - internal/compiler/surfacemanifest/manifest_test.go
   - internal/compiler/syntax/format.go
+  - internal/compiler/syntax/format_roundtrip_test.go
   - internal/compiler/syntax/lexer.go
   - internal/compiler/syntax/parser.go
   - internal/compiler/syntax/parser_phase34_refusal_test.go
@@ -108,13 +111,14 @@ covered_files:
   - testdata/phase40/new-fixture-ledger.json
   - testdata/phase40/surface-witnesses.json
   - testdata/phase41/surface-witnesses.json
-covered_digest: "v4:sha256:398c133f75374b9c3ebac3a71a5151715cb540b05baf386f2f54e7a69a780ac0"
+covered_digest: "v4:sha256:a1568963be0262cb0127f2a9a2f4301dd251bf5b0df8c69da79dcaa78f924510"
 behavior_unverified: 0
 overrides_applied: 0
 re_verification:
   previous_status: passed
   previous_score: 41/41
-  gaps_closed: []
+  gaps_closed:
+    - "Advisory W7: a match following a statement now starts its own line (04fb66a2)."
   gaps_remaining: []
   regressions: []
 decision_coverage:
@@ -126,155 +130,117 @@ decision_coverage:
 # Phase 40: Shared ScanStats and Product Types Verification Report
 
 **Phase Goal:** A developer can import one source scan returning complete immutable U64 metrics and run `longest_line` by projecting that result through the bounded file-owner route.
-**Verified:** 2026-12-14T20:27:21Z at `bea0d448` (go1.24.0 darwin/arm64)
-**Status:** passed, with four warnings on diagnostics and manifest wording
-**Re-verification:** No gap closure. The previous report (41/41 at `ac8df308`) went stale when plan 41-05 and its review fixes changed checker refusals, parser recovery, manifest wording and witnesses. The diff `ac8df308..bea0d448` was read for those files; the Phase 40 and 39 test roots, public-engine runs and refusal probes were run again. Evidence for unchanged source is carried forward.
+**Verified:** 2026-12-14T22:24:30Z, on the tree at `04fb66a2`.
+**Status:** passed
+**Re-verification:** Yes, after `04fb66a2` (`format.go` and its round-trip test). Earlier in the day `5e3022ae` closed the one-line formatting gap (previously 40/41).
 
 ## Goal Achievement
 
-The goal holds in the current source. Both public engines print the expected longest-line value, `longest_line.schway` imports `ScanStats` and `scan` and projects `longest_line_bytes`, and editing the shared scan changes the consumer's answer.
+The goal, the four roadmap criteria and all 41 must-haves hold. Both formatter defects of the joined-token class are closed.
+
+### Closed gap
+
+- One-line constructors, a collapsed `ScanStats` literal, one-line assignments and `Box<Box<U64>>right` now format to parseable output. `evidence` accepts the one-line constructor program, gives the same ID after formatting, and `--validate` passes.
+- The extended `TestFormatPreservesParsedSource` passes now and fails against the parents of `5e3022ae` and `04fb66a2`, so it detects both defects.
+- W7: the reproduction now formats to source that checks, and `evidence` accepts the original.
+- All tracked `.schway` files format identically across both commits.
+
+### Attempts to break it
+
+| Probe (current CLI) | Result |
+|---|---|
+| Every tracked `.schway` source and the hand-written programs as written, on one line, and one token per line (540 variants) | Token stream kept, output parses, idempotent |
+| A comment inserted at each token boundary of the hand-written programs and `lib/scan.schway` (1,273 variants) | Same, no failure |
+| Before `04fb66a2`: comments at each boundary of the smaller tracked sources (11,838 variants) | No failure; not repeated |
+| `match` after a write-free assignment chain, after a projection, and with block arms | Parses, idempotent |
+| Collapsed imported `longest_line` modules, formatted, then run | Interpreter and native print 7, as the originals do |
 
 ### Roadmap success criteria
 
 | # | Criterion | Status | Evidence |
 |---|---|---|---|
-| SC1 | One unary `scan(ByteView) -> ScanStats` computes four metrics in one pass, scalar loop state, product built after the loop; both engines agree. | VERIFIED | `lib/scan.schway` read: one `while`, one `byte_at` site, constructor after the loop. `TestPhase40ProductLiteralFields` and `ScanMetricMutationControls` pass. Through `wc`, four fresh inputs matched host `LC_ALL=C wc`. |
-| SC2 | `longest_line PATH` runs on both engines via the imported type and function; a scan change reaches it without copying the algorithm. | VERIFIED | Fresh CLI runs, interpreter and native: empty 0, LF-only 0, CR/NUL mix 5, unterminated suffix 14, 65,536 bytes 65536; 65,537 bytes and a missing file exit 65 with the FileError line and empty stdout. Changing `longest_line_bytes: maximum` to `words` in a scratch copy printed 2 instead of 14 on both engines. |
-| SC3 | Malformed, forged, hidden, mismatched, authority-bearing, nested and loop-carried product facts are refused by the peers. | VERIFIED | Phase 40 roots pass in all six peers. Fresh CLI probes refused hidden type export, result type not imported, unknown, duplicate, missing, nested and ByteView fields, product parameter and product loop carry. The owner routes now also refuse an entry-local consumer record at `check` (`check.file_bytes_owner_product_route`); the peers already refused it later. |
-| SC4 | Locatable actionable diagnostics, truthful installed surface manifest, swapped-field, wrong-count and drift controls. | VERIFIED (warnings) | Diagnostic, manifest, drift and mutation roots pass; CLI names record and field and marks the offending span. Installed `surface --json` states the imported-record rule and the current work formula. See W1 to W4. |
+| SC1 | One unary `scan(ByteView) -> ScanStats` computes four metrics in one pass; both engines agree. | VERIFIED | `lib/scan.schway` read: one `while`, one `byte_at` site, constructor after the loop; Phase 40 roots pass. |
+| SC2 | `longest_line PATH` runs on both engines via the imported type and function. | VERIFIED | Fresh runs on a CR/NUL input, both engines; Phase 39 and 40 roots pass. |
+| SC3 | Malformed, forged, hidden, mismatched, authority-bearing, nested and loop-carried product facts are refused. | VERIFIED | Phase 40 roots pass in all six peers. |
+| SC4 | Actionable diagnostics, truthful surface manifest, drift controls. | VERIFIED (warnings) | Diagnostic, manifest, drift and mutation roots pass. |
 
 ### Plan truths
 
-| # | Plan truth | Status | Evidence |
-|---|---|---|---|
-| 1 | 01: nominal immutable U64 record, any label order, snapshot of bound `let`/`var`. | VERIFIED | `ProductRuntimeValue` (includes `var` mutated after construction), checker and C17 mapping roots. |
-| 2 | 01: checker, raw-core, origin refuse malformed/authority products; path, interpreter, emitter derive mapping. | VERIFIED | Per-peer roots pass; product preflight still called in every peer. |
-| 3 | 01: bounded diagnostics, offending spans, missing-field order, parser gate, exact claims. | VERIFIED (W1, W2) | Checker diagnostic matrix and surface roots pass. |
-| 4 | 01: 1 and 64 fields admitted, 0 and 65 refused; cell, type-node, raw and work limits. | VERIFIED | Boundary roots pass. |
-| 5 | 01: old schemas, legacy JSON and archive bytes preserved; new operations at every site. | VERIFIED | `ProductSchemaCompatibility`, operation-kind registry and `Phase35CoreShape` pass. |
-| 6 | 01: equal-shaped records distinct; duplicate labels refused. | VERIFIED | Checker identity and duplicate controls. |
-| 7 | 01: empty records refused; one-field works. | VERIFIED | Parser and checker roots. |
-| 8 | 01: any field order; formatter and diagnostic order stable. | VERIFIED | Syntax and checker roots. |
-| 9 | 01: exact limits pass, plus one refused before clone or traversal. | VERIFIED | Closure and preflight roots. |
-| 10 | 01: U64 min/max preserved, max+1 refused. | VERIFIED | Checker `U64-zero`, `U64-max`, `U64-max-plus-one`. |
-| 11 | 01: diagnostic 20/21 truncation and nonempty anchors. | VERIFIED | Diagnostic roots. |
-| 12 | 01: Unicode/CRLF rendering changes no semantic identity. | VERIFIED | Location-invariance subjects. |
-| 13 | 02: MOD-08 unclassified probe stays flagged. | VERIFIED | Still flagged in the plan; no test credit is claimed for it. |
-| 14 | 02: explicit export and import of both type and function. | VERIFIED | Example modules; CLI refusals for a hidden type and an unimported result type. |
-| 15 | 02: exported fields usable; same shape in two modules stays distinct. | VERIFIED | `ImportedProductTracer`, `ProductTypeImportIdentityAndMergedLimits`. |
-| 16 | 02: peers reject forged identity and import facts. | VERIFIED | Raw and origin imported-identity roots, runtime wrong-module subjects. |
-| 17 | 02: import diagnostics use item spans and canonical order. | VERIFIED | Modload roots; CLI marks the `type Count` item. |
-| 18 | 02: merged limits and digest invalidation; old bytes unchanged. | VERIFIED | Modload budget, `ImportDigestControls` and ledger roots. |
-| 19 | 03: acquire, view, scan, project, release, return U64. | VERIFIED | Example source; `ProductOwnerTracer`; CLI runs. |
-| 20 | 03: six peers admit the route and reject forged facts, early or double release, borrow escape. | VERIFIED | Owner-route controls per peer. |
-| 21 | 03: 65,536 cap and FileError laws; free and close exactly once. | VERIFIED | Phase 39 cleanup and outcome roots and Phase 40 native owner cleanup pass. |
-| 22 | 03: C17 by-value at O0, O3, O3-LTO. | VERIFIED | Native lowering roots pass. |
-| 23 | 03: surface names the route; neighbours stay refused. | VERIFIED | The "Unit remains refused" clause was superseded by Phase 41 (APP-18), which admits it as a separate route. Product parameters, loop carries and interleaving are still refused. |
-| 24 | 03: invocation-local owners; concurrent runs release once each. | VERIFIED | `concurrent-independent-file-runs` passes and counts one release per run. |
-| 25 | 04: byte contract of the one-pass scan. | VERIFIED | Literal vectors and fresh `wc` comparison. |
-| 26 | 04: scan exports type and function, builds product after the loop. | VERIFIED | Source and `SharedScanSourceIdentity`. |
-| 27 | 04: `longest_line` imports, projects, releases, returns on both engines. | VERIFIED | SC2. |
-| 28 | 04: independent tuples, reached mutants, optimization runs, physical cleanup. | VERIFIED | Session, CLI and native roots pass. |
-| 29 | 04: installed JSON surface exact, diagnostics stable. | VERIFIED (W4) | Surface roots pass with the re-bound Phase 40 witnesses; installed JSON read from the built CLI. |
-| 30 | 04: earlier behaviour and historical ledger bytes preserved. | VERIFIED | Phase 39 and 40 ledger admissions and controls pass. |
-| 31 | 04: delimiter, suffix and cap boundary vectors. | VERIFIED | Literal fields and public matrix. |
-| 32 | 04: CR, NUL, non-ASCII count as bytes. | VERIFIED | Literal fields; CR/NUL CLI case. |
-| 33 | 05: unknown field diagnostics name record and field, bounded context. | VERIFIED | `record "Count" has no field "typo"; ... (fields: value)`. |
-| 34 | 05: literal constructor operand refused with a bound-local example. | VERIFIED | CLI output matches the pinned message. |
-| 35 | 05: short samples keep source and caret aligned at width 80. | VERIFIED | `ProductDiagnosticReviewEvidence` passes. |
-| 36 | 05: guidance adds no repair authority, widens nothing. | VERIFIED | Diagnostic roots assert empty repairs. |
-| 37 | 05: plan left human acceptance pending and made no Phase 41 transition. | VERIFIED | Historical at plan execution; `40-UAT.md` Test 2 later records the user's acceptance. |
+Truth 01-8 ("fields may be supplied in any order; formatter/comment order and deterministic diagnostic order remain stable") was rechecked in full: VERIFIED. The other 40 had regression checks: their test roots pass and the only compiler changes since the 41/41 report are `format.go` and `native.go`.
+
+| Plan | Truths | Status |
+|---|---|---|
+| 40-01 | 1 to 12 (nominal U64 record, peer refusals, diagnostics, limits, schema preservation, formatter stability) | VERIFIED |
+| 40-02 | 13 to 18 (export/import identity; the MOD-08 unclassified probe stays flagged) | VERIFIED |
+| 40-03 | 19 to 24 (owner route, release once, C17 by value; the "Unit remains refused" clause was superseded by Phase 41) | VERIFIED |
+| 40-04 | 25 to 32 (byte contract, shared scan, both engines, surface) | VERIFIED |
+| 40-05 | 33 to 37 (diagnostic guidance; human acceptance is recorded in `40-UAT.md`) | VERIFIED |
 
 **Score:** 41/41 (0 present but behaviour-unverified)
 
-The previous deferred item, `wc` consuming the same scan, is now delivered: `examples/longest_line/wc.schway` imports `lib.scan`.
+## Artifacts, Links and Data Flow
 
-## Required Artifacts
-
-All 16 plan-declared artifact entries (re-run) pass `verify.artifacts` (exist and are substantive). Wiring was checked by use, below.
-
-## Key Link Verification
-
-`verify.key-links` reports 0 of 16 links, all "Target not referenced in source". The links are semantic (caller and data flow, or deliberately independent peers), which the text heuristic cannot see. Manual check:
-
-| Link | Status | Evidence |
-|---|---|---|
-| parser to checker to core to peers | WIRED | Real source runs on both engines; refusals surface through `schway check`. |
-| modload merge to checker to raw validator | WIRED | Imported product runs; hidden and unimported type refused. |
-| `longest_line.schway` and helper to `lib/scan.schway` | WIRED | Mutating the scan changed the answer. |
-| emitter to native tests | WIRED | Generated C is compiled and executed. |
-| originvalidate and pathoracle | Independent peers | No call edge by design. |
-| ledger to Phase 34/36 consumers | WIRED | Ledger roots pass. |
-| diagnostics to CLI and saved Glow evidence | WIRED | CLI diagnostic roots pass. |
-
-## Data-Flow Trace
-
-| Value | Source | Status |
-|---|---|---|
-| `stats.longest_line_bytes` | Byte loop over the acquired file view, then constructor, then projection | FLOWING |
+All 16 plan-declared artifacts pass `verify.artifacts`. `verify.key-links` still reports 0 of 16: the links are semantic (caller and data flow, or deliberately independent peers), which the text heuristic cannot see. They are WIRED by use: real source runs through parser, checker, core, modload and both engines. `stats.longest_line_bytes` flows from the byte loop over the file view to the printed result.
 
 ## Behavioral Spot-Checks and Tests
 
+All runs used `GOCACHE=/tmp/ai-lang-verification-gocache`. After `04fb66a2` only the first row and the `syntax`, `session` and `cmd/schway` Phase 40 roots were rerun; the other rows are from `a3740236`.
+
 | Check | Result |
 |---|---|
-| `go test ./internal/compiler/syntax ./internal/compiler/check ./internal/compiler/core ./internal/compiler/corevalidate ./internal/compiler/originvalidate ./internal/compiler/pathoracle ./internal/compiler/interp ./internal/compiler/cgen ./internal/compiler/modload ./internal/compiler/native ./internal/compiler/surfacemanifest ./internal/compiler/session ./cmd/schway -run '^TestPhase40\|^TestAllOperationKinds\|^TestPhase35CoreShape' -count=1` | 13 packages `ok`, 99 top-level passes, no failures or skips |
-| `go test ./internal/compiler/session ./internal/compiler/native ./cmd/schway -run '^TestPhase39' -count=1` | All `ok` |
-| `go test ./cmd/schway ./internal/compiler/surfacemanifest ./internal/compiler/session -run 'TestPhase41UnitRouteNeighbor\|TestPhase41InstalledUnitSurface\|TestPhase41Unit\|SurfaceManifest\|Manifest\|Phase34\|Ledger' -count=1` | All `ok` |
-| `go test ./internal/compiler/session -run 'Groundedness\|ValidationLifecycle' -count=1` | `ok` with this report in place |
-| CLI: `longest_line` and `wc`, interpreter and native, eight inputs | Engines agree; `wc` equals host `LC_ALL=C wc`; over-cap and missing exit 65 |
-| CLI: scan mutation and refusal probes | As listed above |
+| `go test ./internal/compiler/syntax -count=1` | `ok` |
+| `go test ./internal/compiler/syntax ./internal/compiler/session ./cmd/schway -run '^TestPhase40' -count=1` | All `ok` |
+| `go test ./internal/compiler/syntax ./internal/compiler/check ./internal/compiler/core ./internal/compiler/corevalidate ./internal/compiler/originvalidate ./internal/compiler/pathoracle ./internal/compiler/interp ./internal/compiler/cgen ./internal/compiler/modload ./internal/compiler/native ./internal/compiler/surfacemanifest ./internal/compiler/session ./cmd/schway -run '^TestPhase40\|^TestAllOperationKinds\|^TestPhase35CoreShape' -count=1` | All 13 packages `ok` |
+| `go test ./internal/compiler/session ./internal/compiler/native ./cmd/schway -run '^TestPhase39\|^TestPhase41Unit' -count=1` | All `ok` |
+| `go test ./cmd/schway ./internal/compiler/surfacemanifest ./internal/compiler/session -run 'TestPhase41\|SurfaceManifest\|Manifest\|Phase34\|Ledger' -count=1` | All `ok` |
+| `go test ./internal/compiler/native -run '^TestPhase27ApplicationReturnShapeCoupling$' -count=1` | `ok` (covers the `0c95dd61` change) |
 
-Not run here: `go test ./...`, whole-package sweeps of session or cmd/schway, `-race`, hosted matrix.
-
-**Probes:** none declared and none under `scripts/*/tests/probe-*.sh`.
-
-## Test Quality Audit
-
-No skipped Phase 40 subjects. The two Phase 40 manifest assertions and surface witnesses changed by 41-05 were re-bound to the new wording, not weakened (the work-formula check gained a clause). Expected metrics are literal values, and the `wc` comparison used the host tool as an independent source. No circular or existence-only proof found for any phase requirement. One limit: neighbouring-form tests pin particular spellings, so other spellings can fall through (W2).
+Not run: `go test ./...`, whole-package sweeps of session or cmd/schway, `-race`, hosted matrix. No probes are declared.
 
 ## Requirements Coverage
 
-| Requirement | Plans | Status | Evidence |
-|---|---|---|---|
-| REC-01 | 01, 03, 04 | SATISFIED | Construction, return, projection on both engines. |
-| REC-02 | 01, 02, 03, 04, 05 | SATISFIED | Closed admission and forged-fact controls in independent peers. |
-| MOD-08 | 02, 04 | SATISFIED | Explicit export/import, nominal identity, digest controls; unclassified probe stays flagged. |
-| APP-17 | 03, 04 | SATISFIED | Running owner route, release once. |
-| MOD-09 | 04 | SATISFIED | One scan consumed by `longest_line` and now `wc`. |
-| DX-25 | 01, 02, 03, 04, 05 | SATISFIED with warnings | See below. |
+| Requirement | Plans | Status |
+|---|---|---|
+| REC-01 | 01, 03, 04 | SATISFIED |
+| REC-02 | 01 to 05 | SATISFIED |
+| MOD-08 | 02, 04 | SATISFIED (unclassified probe stays flagged) |
+| APP-17 | 03, 04 | SATISFIED |
+| MOD-09 | 04 | SATISFIED |
+| DX-25 | 01 to 05 | SATISFIED with warnings |
 
-All six IDs appear in PLAN frontmatter and in REQUIREMENTS.md as Phase 40; no orphaned ID.
-
-### Decision Coverage
-
-All trackable CONTEXT.md decisions are honored by shipped artifacts (16/16).
+No orphaned ID. The 16 trackable CONTEXT.md decisions are honored.
 
 ## Warnings (not blocking)
 
-All four were probed with a CLI built from `bea0d448`. W1 to W3 are unchanged from the previous report.
-
 | # | Finding | Impact |
 |---|---|---|
-| W1 | In a function that builds a product, reassigning an immutable `let` (`let a = input` then `a = input`) reports `surface.unsupported_product_form` instead of `ownership.scalar_assignment`. | Correct refusal and span, misleading cause. Without a product the same source reports `ownership.scalar_assignment`. |
-| W2 | Some neighbouring spellings get generic errors instead of an absent-form explanation: `c.value = input` (expected `}`), `private value: U64` (expected `:`), `value: U64 = 0` (expected identifier), `Count(input)` (unresolved call). | Refused safely, but not the actionable wording DX-25 asks for on these spellings. |
-| W3 | A function that builds a product (without a preceding loop) cannot also do arithmetic; `let s = r + 1` or `a = a + 1` reports only "expected `identifier`". | The staging limit follows D-06; the message does not explain it. |
-| W4 | The U64 owner-route shape message is longer than the 120-column crop: a second projection prints "... one ByteView call returning an imported record, one n...". | The rule is cut off before the projection limit it is reporting. The earlier message was also over the crop, so this is not a regression. |
+| W1 | Reassigning an immutable `let` in a product-building function reports `surface.unsupported_product_form`, not `ownership.scalar_assignment`. | Misleading cause. Carried; not re-run. |
+| W2 | Some neighbouring spellings, such as `c.value = input`, get generic errors. | Not actionable. Carried; not re-run. |
+| W3 | A product-building function cannot also do arithmetic after the product; the message does not say why. | Carried; not re-run. |
+| W4 | The owner-route shape message is longer than the 120-column crop. | Carried; not re-run. |
+| W6 | `format --check` reports the tracked `longest_line.schway`, `wc.schway` and `lib/scan.schway` as non-canonical. | Example sources are not in canonical form; output parses. |
+| W8 | A scalar-loop product tail in a function with a `U64` parameter is refused as "constructor is missing declared fields" plus "must name an already-bound local", though both hold in the source. `ByteView` parameters work. | Fail-closed, within the bounded route, misleading text. Same at `bea0d448`. |
+| W9 | A match arm with a payload value formats as `Box(v) => Box` / `(v) Nil => Nil`. | Poor layout only; output parses. Same at `bea0d448`. |
 
-The previous W4 (stale `product.charged_work` manifest formula) is fixed: the installed text now counts raw product cells plus one cell per function, block, edge and operation.
+W5 (`5e3022ae`) and W7 (`04fb66a2`) are closed.
 
 ## Anti-Patterns
 
-No TBD, FIXME or XXX blocker found in the phase's source.
+No TBD, FIXME or XXX added by `5e3022ae` or `04fb66a2`.
+
+## Advisory (New Scope, Unevidenced)
+
+None.
 
 ## Human Verification Required
 
-None. `40-UAT.md` is complete (assisted acceptance of the diagnostic recheck, Test 2) and was not edited. The accepted projection and constructor messages are unchanged in this diff and reproduced from the current CLI. The new file-route messages are pinned by Phase 41 tests.
+None. `40-UAT.md` is complete and was not edited.
 
 ## Gaps Summary
 
-No gap blocks the phase goal. The four warnings are diagnostic and wording polish.
+No gaps. No overrides exist or were added. The remaining warnings do not block.
 
 ---
 
-_Verified: 2026-12-14T20:27:21Z_
+_Verified: 2026-12-14T22:24:30Z_
 _Verifier: Claude (gsd-verifier)_
