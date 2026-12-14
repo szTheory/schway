@@ -8,6 +8,7 @@ import (
 	"maps"
 	"os"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"sort"
 	"strings"
@@ -435,8 +436,66 @@ func TestPhase42BindingControls(t *testing.T) {
 	})
 }
 
-// phase42WorkflowProblems reports missing M008 producer, upload and full-suite
-// timeout wiring.
+// The blocks below are compared whole, so an added key or command (if:,
+// continue-on-error:, set +o pipefail) is a difference, not an unseen extra.
+const (
+	phase42ChecksHeader = `  checks:
+    name: checks (${{ matrix.os }})
+    if: ${{ github.event_name != 'workflow_dispatch' || (!inputs.record_validation_corpus && !inputs.phase26_focused) }}
+    runs-on: ${{ matrix.os }}
+    env:
+      SCHWAY_REQUIRE_NATIVE: "1"
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    steps:
+`
+	// The next step's first line ends the block, closing the race step.
+	phase42FullSuiteSteps = `
+      - run: go test ./...
+        env: {GOFLAGS: -timeout=20m}
+      - run: go test -race -timeout=20m ./...
+      - name: spike 008 strict budget
+`
+	phase42AggregateHeader = `  evidence-aggregate:
+    name: current evidence aggregate (${{ matrix.os }})
+    if: ${{ github.event_name != 'workflow_dispatch' || (!inputs.record_validation_corpus && !inputs.phase26_focused) }}
+    runs-on: ${{ matrix.os }}
+    env:
+      SCHWAY_REQUIRE_NATIVE: "1"
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    steps:
+`
+	phase42ProducerStep = `      - name: scripts/verify-phase32.sh M008
+        shell: bash
+        env:
+          PHASE42_RUN_ID: ${{ github.run_id }}
+          PHASE42_RUN_ATTEMPT: ${{ github.run_attempt }}
+        run: |
+          set -o pipefail
+          mkdir -p "$RUNNER_TEMP/phase42"
+          sh scripts/verify-phase32.sh --milestone M008 2>&1 | tee "$RUNNER_TEMP/phase42/receipt-${{ matrix.os }}-${{ github.run_id }}-${{ github.run_attempt }}.log"
+`
+	phase42UploadStep = `      - name: Upload M008 host receipt
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase42-receipt-${{ matrix.os }}-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/phase42/receipt-${{ matrix.os }}-${{ github.run_id }}-${{ github.run_attempt }}.log
+          if-no-files-found: error
+          retention-days: 14
+`
+)
+
+// A job key may also follow the step list, where the header cannot show it.
+var phase42JobKey = regexp.MustCompile(`(?m)^    [^ #\n]`)
+
+// phase42WorkflowProblems reports M008 producer, upload and full-suite wiring
+// that differs from what the receipt needs.
 func phase42WorkflowProblems(workflow string) []string {
 	start := strings.Index(workflow, "\n  evidence-aggregate:\n")
 	end := strings.Index(workflow, "\n  phase26-focused:\n")
@@ -445,52 +504,41 @@ func phase42WorkflowProblems(workflow string) []string {
 		return []string{"job boundaries not found"}
 	}
 	var problems []string
-	if !strings.Contains(workflow[checks:start], "\n      - run: go test ./...\n        env: {GOFLAGS: -timeout=20m}\n") {
-		problems = append(problems, "full-suite step lacks its 20 minute per-package timeout")
+	header := func(name, job, want string) {
+		rest, ok := strings.CutPrefix(job, want)
+		if !ok {
+			problems = append(problems, name+" job header differs from its expected block")
+		} else if phase42JobKey.MatchString(rest) {
+			problems = append(problems, name+" job sets a key after its steps")
+		}
+	}
+	header("checks", workflow[checks+1:start+1], phase42ChecksHeader)
+	header("evidence-aggregate", workflow[start+1:end+1], phase42AggregateHeader)
+	if !strings.Contains(workflow[checks:start], phase42FullSuiteSteps) {
+		problems = append(problems, "full-suite steps differ from their expected block")
 	}
 	job := workflow[start:end]
-	block := func(name string) (string, int) {
+	block := func(name, want string) int {
 		at := strings.Index(job, "\n      - name: "+name+"\n")
 		if at < 0 {
 			problems = append(problems, "step not found: "+name)
-			return "", at
+			return at
 		}
 		step := job[at+1:]
 		if next := strings.Index(step[1:], "\n      - "); next >= 0 {
 			step = step[:next+1]
 		}
-		return step + "\n", at
+		if step+"\n" != want {
+			problems = append(problems, "step differs from its expected block: "+name)
+		}
+		return at
 	}
 	previous := strings.Index(job, "- name: Upload M007 host receipt")
-	producer, producerAt := block("scripts/verify-phase32.sh M008")
-	upload, uploadAt := block("Upload M008 host receipt")
+	producerAt := block("scripts/verify-phase32.sh M008", phase42ProducerStep)
+	uploadAt := block("Upload M008 host receipt", phase42UploadStep)
 	following := strings.Index(job, "- name: scripts/verify-phase24.sh")
 	if previous < 0 || producerAt < previous || uploadAt < producerAt || following < uploadAt {
 		problems = append(problems, "M008 steps must follow the M007 upload, produce then upload, before the Phase 24 gate")
-	}
-	for _, want := range []string{
-		"        shell: bash\n",
-		"          PHASE42_RUN_ID: ${{ github.run_id }}\n",
-		"          PHASE42_RUN_ATTEMPT: ${{ github.run_attempt }}\n",
-		"          set -o pipefail\n",
-		"          mkdir -p \"$RUNNER_TEMP/phase42\"\n",
-		"          sh scripts/verify-phase32.sh --milestone M008 2>&1 | tee \"$RUNNER_TEMP/phase42/receipt-${{ matrix.os }}-${{ github.run_id }}-${{ github.run_attempt }}.log\"\n",
-	} {
-		if !strings.Contains(producer, want) {
-			problems = append(problems, "M008 producer step lacks "+strings.TrimSpace(want))
-		}
-	}
-	for _, want := range []string{
-		"        if: ${{ always() }}\n",
-		"        uses: actions/upload-artifact@v4\n",
-		"          name: phase42-receipt-${{ matrix.os }}-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}\n",
-		"          path: ${{ runner.temp }}/phase42/receipt-${{ matrix.os }}-${{ github.run_id }}-${{ github.run_attempt }}.log\n",
-		"          if-no-files-found: error\n",
-		"          retention-days: 14\n",
-	} {
-		if !strings.Contains(upload, want) {
-			problems = append(problems, "M008 upload step lacks "+strings.TrimSpace(want))
-		}
 	}
 	return problems
 }
@@ -500,15 +548,36 @@ func TestPhase42WorkflowControls(t *testing.T) {
 	if problems := phase42WorkflowProblems(workflow); len(problems) != 0 {
 		t.Fatalf("M008 CI wiring problems: %v", problems)
 	}
-	for _, tc := range []struct{ name, anchor, want string }{
-		{"producer-step", "      - name: scripts/verify-phase32.sh M008\n", "step not found: scripts/verify-phase32.sh M008"},
-		{"producer-pipefail", "          mkdir -p \"$RUNNER_TEMP/phase42\"\n", "M008 producer step lacks mkdir"},
-		{"upload-step", "      - name: Upload M008 host receipt\n", "step not found: Upload M008 host receipt"},
-		{"upload-name", "          name: phase42-receipt-${{ matrix.os }}-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}\n", "M008 upload step lacks name:"},
-		{"full-suite-timeout", "        env: {GOFLAGS: -timeout=20m}\n", "full-suite step lacks"},
+	const (
+		producerName = "      - name: scripts/verify-phase32.sh M008\n"
+		uploadName   = "      - name: Upload M008 host receipt\n"
+		pipefail     = "          set -o pipefail\n          mkdir -p \"$RUNNER_TEMP/phase42\"\n"
+		uploadRef    = "          name: phase42-receipt-${{ matrix.os }}-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}\n"
+		raceStep     = "      - run: go test -race -timeout=20m ./...\n"
+		skip         = "        if: ${{ false }}\n"
+		tolerate     = "        continue-on-error: true\n"
+		producerDiff = "step differs from its expected block: scripts/verify-phase32.sh M008"
+		suiteDiff    = "full-suite steps differ"
+	)
+	aggregate := "  evidence-aggregate:\n"
+	checks := "  checks:\n"
+	for _, tc := range []struct{ name, anchor, replacement, want string }{
+		{"producer-step", producerName, "", "step not found: scripts/verify-phase32.sh M008"},
+		{"producer-skipped", producerName, producerName + skip, producerDiff},
+		{"producer-tolerated", producerName, producerName + tolerate, producerDiff},
+		{"producer-pipefail", pipefail, "          mkdir -p \"$RUNNER_TEMP/phase42\"\n", producerDiff},
+		{"producer-pipefail-undone", pipefail, pipefail + "          set +o pipefail\n", producerDiff},
+		{"upload-step", uploadName, "", "step not found: Upload M008 host receipt"},
+		{"upload-name", uploadRef, "", "step differs from its expected block: Upload M008 host receipt"},
+		{"aggregate-tolerated", aggregate, aggregate + "    continue-on-error: true\n", "evidence-aggregate job header differs"},
+		{"aggregate-tolerated-after-steps", "\n  phase26-focused:\n", "    continue-on-error: true\n\n  phase26-focused:\n", "evidence-aggregate job sets a key after its steps"},
+		{"checks-tolerated", checks, checks + "    continue-on-error: true\n", "checks job header differs"},
+		{"full-suite-timeout", "        env: {GOFLAGS: -timeout=20m}\n", "", suiteDiff},
+		{"full-suite-tolerated", "      - run: go test ./...\n", "      - run: go test ./...\n" + tolerate, suiteDiff},
+		{"race-suite-tolerated", raceStep, raceStep + tolerate, suiteDiff},
 	} {
 		t.Run("armed-"+tc.name, func(t *testing.T) {
-			mutated := strings.Replace(workflow, tc.anchor, "", 1)
+			mutated := strings.Replace(workflow, tc.anchor, tc.replacement, 1)
 			if mutated == workflow {
 				t.Fatal("control did not mutate the workflow")
 			}
