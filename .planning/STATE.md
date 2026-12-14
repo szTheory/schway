@@ -4,17 +4,17 @@ milestone: M008
 milestone_name: Composable Byte Scans and File Utilities
 current_phase: 42
 current_phase_name: Final-source evidence
-status: planning
-stopped_at: Phase 41 complete, ready to plan Phase 42
-last_updated: "2026-12-14T20:33:12.341Z"
+status: executing
+stopped_at: Completed 42-01-PLAN.md
+last_updated: "2026-12-14T21:44:05.768Z"
 last_activity: 2026-12-14
 last_activity_desc: Phase 41 complete, transitioned to Phase 42
-state_head: 9bbd7554c0a97f3fd105e1a27cd7754ceb19a710
+state_head: 5676e6e1e98b7cb77381600de8be3d42cffa6851
 progress:
   total_phases: 4
   completed_phases: 3
-  total_plans: 12
-  completed_plans: 12
+  total_plans: 14
+  completed_plans: 13
   percent: 75
 ---
 
@@ -125,8 +125,8 @@ plans.
 ## Current Position
 
 Phase: 42 — Final-source evidence
-Plan: Not started
-Status: Ready to plan
+Plan: 2 of 2
+Status: Ready to execute
 Last activity: 2026-12-14 — Phase 41 complete, transitioned to Phase 42
 
 ## M008 activation — 2026-10-19
@@ -674,6 +674,7 @@ subset alone.
 | Phase 41 P03 | 41min | 3 tasks | 15 files |
 | Phase 41 P04 | 21m | 3 tasks | 16 files |
 | Phase 41 P05 | 5 min | 3 tasks | 11 files |
+| Phase 42 P01 | 28min | 3 tasks | 24 files |
 
 ## Accumulated Context
 
@@ -1006,6 +1007,8 @@ decision history; they no longer describe current status.
 - [Phase 41]: The clean-checkout guide uses the shared bindings manifest, ignored .schway outputs, and independent tuples for both utilities on both engines.
 - [Phase 41]: Preserve the approved D-07 signal observations without changing production signal policy.
 - [Phase 41]: [41-05] File-route consumers need an imported record type, not an imported consumer function; diagnostics and surface text now say so
+- [Phase 42]: The M008 binder profile is selected by freeze schema; cross-profile inputs are refused and inherited M007 manifest rows must stay byte-identical.
+- [Phase 42]: 42-VALIDATION.md stays in-progress rather than draft until the 42-02 freeze, because the lifecycle guard refuses draft validation records.
 
 ### Pending Todos
 
@@ -1289,10 +1292,10 @@ still has. Grade requirements against the tree, not the wiring diagram.
 
 ## Session Continuity
 
-Last session: 2026-12-14T20:15:28.215Z
-Stopped at: Phase 41 complete, ready to plan Phase 42
+Last session: 2026-12-14T21:43:53.023Z
+Stopped at: Completed 42-01-PLAN.md
 Resume file: none
-Next action: re-verify Phases 39-41 against the 41-05 source, then discuss and plan Phase 42 (/gsd-autonomous --from 42). Hosted CI dispatch needs the user.
+Next action: execute plan 42-02 (/gsd-execute-phase 42). Hosted CI dispatch needs the user.
 
 Routing resolution — 2026-10-10 (historical; superseded by the M006 line above): the Phase 27 routing notes below describe M005 and are complete.
 Routing resolution — 2026-10-03 (current): Phase 27 has eight of ten plans
