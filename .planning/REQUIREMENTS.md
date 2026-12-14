@@ -20,7 +20,7 @@ Both utilities accept at most 65,536 bytes through their file binding. This cap 
 
 ## M008 Requirements
 
-Phases 39 and 40 are complete. Phase 41 implementation and local checks are recorded below; its canonical phase verdict owns closeout. EVD-18 remains Phase 42 work. IDs continue after M007 APP-14, MOD-07, DX-24 and EVD-17; REC is new.
+Phases 39 and 40 are complete. Phase 41 is complete; its verification report owns the verdict. EVD-18 remains Phase 42 work. IDs continue after M007 APP-14, MOD-07, DX-24 and EVD-17; REC is new.
 
 ### Scalar runnable utility
 
@@ -85,7 +85,7 @@ Historical M007 prose predicting arity-N is superseded only for these consumers 
 
 **Kickoff evidence status (historical):** Research and proposal validation were not M008 runtime execution; no runtime receipt was claimed at kickoff.
 
-**Current evidence — 2026-10-20:** Phase39 and Phase40 are complete with their eight requirements checked above. Phase40 has current canonical verification and actual assisted diagnostic approval; its source-hashed local receipts retain their exact scopes. Phase41 implementation passed 12 targeted groups / 23 package receipts / 632 test-subtest executions after audit repairs; its canonical goal verdict is pending. Phase42 final-source evidence remains pending. No final M008 hosted result, independent readability study or cold/warm latency distribution is claimed.
+**Current evidence — 2026-10-20:** Phase39 and Phase40 are complete with their eight requirements checked above. Phase40 has current canonical verification and actual assisted diagnostic approval; its source-hashed local receipts retain their exact scopes. Phase41 implementation passed 12 targeted groups / 23 package receipts / 632 test-subtest executions after audit repairs. **Update 2026-12-14:** Phase41 verification passed with one accepted diagnostic limit. Phase42 final-source evidence remains pending. No final M008 hosted result, independent readability study or cold/warm latency distribution is claimed.
 
 ## Future requirements ownership
 
