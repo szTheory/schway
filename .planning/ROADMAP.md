@@ -155,7 +155,14 @@ Plans:
 2. One accepted final-source attempt has the required macOS and Ubuntu full/race and evidence aggregate successes for M008 and inherited pinned programs; retained receipt bytes and source/fixture identity validate through the existing freeze/receipt machinery. A failed or partial attempt cannot pass by mixing receipts. (EVD-18)
 3. Closeout clearly distinguishes source inspection, actual executed results and historical M007 evidence, records residual limitations and reports no unmeasured readability or feedback-latency improvement. (EVD-18)
 
-**Plans:** TBD; target allocation 2, subject to accepted evidence scope and planning review.
+**Plans:** 2 plans
+
+Plans:
+**Wave 1**
+- [ ] 42-01-PLAN.md — M008 manifest, driver and binder profile, CI steps and timeout, independent inventory controls, two-platform rehearsal.
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [ ] 42-02-PLAN.md — Milestone audit and freeze, developer-only push and dispatch checkpoint, receipt ingest, binding and closeout.
 
 **Owner / next action:** Existing evidence/receipt owner builds the M008 manifest using existing tooling, validates inventory cheaply, completes audit closure and prepares the concrete final-source remote checkpoint. Final remote actions still require their applicable exact authorization.
 
