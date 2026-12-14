@@ -381,6 +381,17 @@ func TestPhase42BindingControls(t *testing.T) {
 		{"removed-inherited-reached-row", "inherited_manifest_changed", func(t *testing.T) []byte {
 			return phase42WithoutLine(t, m008, "# reached crc32 empty ./cmd/schway TestPhase37PublicFileMatrix/empty/crc32/native")
 		}},
+		{"removed-inherited-event-row", "inherited_manifest_changed", func(t *testing.T) []byte {
+			return phase42WithoutLine(t, m008, "# event crc-public TestPhase37PublicFileMatrix/empty/crc32/native")
+		}},
+		// The wider pattern still admits every event, so only the inherited
+		// comparison can refuse it.
+		{"widened-inherited-root-row", "inherited_manifest_changed", func(t *testing.T) []byte {
+			return bytes.Replace(m008, []byte("^TestPhase32GuideCleanCheckout$\n"), []byte("^TestPhase32GuideCleanCheckout.*$\n"), 1)
+		}},
+		{"removed-inherited-structured-row", "inherited_manifest_changed", func(t *testing.T) []byte {
+			return phase42WithoutLine(t, m008, "# structured bitwise-locked ./cmd/schway TestPhase35PublicConformanceWitness/interpreter/locked-264 TestPhase35PublicConformanceWitness/native/locked-264 value=264")
+		}},
 		{"wc-one-engine-unreached", "reached_inventory", func(t *testing.T) []byte { return phase42WithoutLine(t, m008, wcReached) }},
 		{"longest-line-one-engine-unreached", "reached_inventory", func(t *testing.T) []byte { return phase42WithoutLine(t, m008, longestLineReached) }},
 		// The binder itself must refuse a set that never ran the comparator.
