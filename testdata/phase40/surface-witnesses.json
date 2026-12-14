@@ -16,7 +16,8 @@
       "reason": "REC-01 and 40-CONTEXT D-05/D-06 add local record values to let; re-bind the two earlier positives to the widened constraint."
     }
   ],
-  "limits": [
+  "replaces_limits": ["parser.declarations"],
+  "limits": [{"id": "parser.declarations", "category": "authoring parse bound", "scope": "one source file", "unit": "declarations", "value": 4096, "meaning": "Maximum data, record and function declarations in one file.", "routes": ["app verify", "build", "check", "debug-map", "evidence", "evidence --validate", "explain", "format", "interface core", "interface export", "query", "run", "verify"]},
     {
       "id": "product.fields_per_record",
       "category": "product value bound",
@@ -385,6 +386,7 @@
       "expected_status": "pass",
       "expected_form": "fn scan(ByteView) -> ScanStats",
       "expected_constraints": [
+        "These counting facts describe the tracked example library examples/longest_line/lib/scan.schway; check does not enforce them on a user-written scan.",
         "One scalar loop reads each byte once; the complete ScanStats product is constructed after the loop from already-bound U64 counters.",
         "The lines field counts LF bytes; words count nonempty runs outside ASCII bytes 9–13 and 32; bytes count every raw byte; longest_line_bytes excludes LF and includes the final unterminated suffix."
       ]
@@ -398,6 +400,7 @@
       "expected_status": "pass",
       "expected_form": "fn scan(ByteView) -> ScanStats",
       "expected_constraints": [
+        "These counting facts describe the tracked example library examples/longest_line/lib/scan.schway; check does not enforce them on a user-written scan.",
         "One scalar loop reads each byte once; the complete ScanStats product is constructed after the loop from already-bound U64 counters.",
         "The lines field counts LF bytes; words count nonempty runs outside ASCII bytes 9–13 and 32; bytes count every raw byte; longest_line_bytes excludes LF and includes the final unterminated suffix."
       ]
@@ -683,6 +686,26 @@
       "exercise": "record Empty",
       "expected_status": "invalid",
       "expected_code": "check.product_identity"
+    },
+    {
+      "id": "m008-shared-scan-counting-not-enforced",
+      "facet": "restriction:shared_scan_result",
+      "context": "imported lib.scan consumer",
+      "source": "module lib.longest_line\n\nimport lib.scan {\n  type ScanStats\n  fn scan\n}\n\nexport {\n  fn longest_line\n  fn main\n}\n\nfn longest_line(bytes: ByteView) -> U64 {\n  let stats = scan(bytes)\n  let result = stats.longest_line_bytes\n  result\n}\n\nfn main(n: U64) -> U64 {\n  let result = n\n  result\n}\n",
+      "files": [
+        {
+          "path": "lib/scan.schway",
+          "source": "module lib.scan\n\nexport {\n  type ScanStats\n  fn scan\n}\n\nrecord ScanStats {\n  lines: U64\n  words: U64\n  bytes: U64\n  longest_line_bytes: U64\n}\n\nfn scan(bytes: ByteView) -> ScanStats {\n  var index = 0\n  let length = byte_len(bytes)\n  var current = 0\n  var maximum = 0\n  var lines = 0\n  var words = 0\n  var in_word = 0\n  while index < length {\n    let current_byte = byte_at(bytes, index)\n    if current_byte == 10 {\n      lines = lines + 1\n      let retained_at_delimiter = maximum\n      if maximum < current {\n        maximum = current\n      } else {\n        maximum = retained_at_delimiter\n      }\n      current = 0\n      in_word = 0\n    } else {\n      current = current + 1\n      if current_byte < 9 {\n        let retained_words_below_nine = words\n        if in_word < 1 {\n          words = words + 1\n        } else {\n          words = retained_words_below_nine\n        }\n        in_word = 1\n      } else {\n        if current_byte < 14 {\n          in_word = 0\n        } else {\n          if current_byte == 32 {\n            in_word = 0\n          } else {\n            let retained_words_outside_ascii_whitespace = words\n            if in_word < 1 {\n              words = words + 1\n            } else {\n              words = retained_words_outside_ascii_whitespace\n            }\n            in_word = 1\n          }\n        }\n      }\n    }\n    index = index + 1\n  }\n  let retained_after_loop = maximum\n  if maximum < current {\n    maximum = current\n  } else {\n    maximum = retained_after_loop\n  }\n  let stats = ScanStats {\n    lines: length\n    words: words\n    bytes: length\n    longest_line_bytes: maximum\n  }\n  stats\n}\n"
+        }
+      ],
+      "exercise": "let stats = scan(bytes)",
+      "expected_status": "pass",
+      "expected_form": "fn scan(ByteView) -> ScanStats",
+      "expected_constraints": [
+        "These counting facts describe the tracked example library examples/longest_line/lib/scan.schway; check does not enforce them on a user-written scan.",
+        "One scalar loop reads each byte once; the complete ScanStats product is constructed after the loop from already-bound U64 counters.",
+        "The lines field counts LF bytes; words count nonempty runs outside ASCII bytes 9–13 and 32; bytes count every raw byte; longest_line_bytes excludes LF and includes the final unterminated suffix."
+      ]
     }
   ]
 }

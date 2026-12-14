@@ -95,17 +95,18 @@ consumer registry, the public route audit, the core convention field set and a
 non-command cell in 39-RESEARCH.md. The user then approved one full local
 non-race run to find the rest ("Run it once locally").
 
-## Found during the full-suite repair (open)
+## Found during the full-suite repair
 
-- Surface text disagrees with the compiler: `product.fields_per_record` omits
-  evidence, evidence --validate, explain and format (7 tests fail on this);
-  `type:unit`, `statement:write`, `write_*` and `parser.declarations` wording is
-  incomplete; `shared_scan_result` publishes the example library's counting as a
-  language restriction that `check` does not enforce.
-- Misleading diagnostics on correct refusals: assigning to an immutable `let`
-  reports the product-form hint; a local `scan` on the Unit route reports only a
-  function ID; writes with no projection report `type.scalar_signature`; "each
-  declared U64 product field must be projected once" although a subset is accepted.
+Surface text, fixed on the user's decision "Limit and wording (Recommended)"
+(2026-12-14): the record field cap now lists all 13 parser routes; `Unit`,
+`write` and `parser.declarations` wording matches the compiler; and
+`shared_scan_result` now says `check` does not enforce the library's counting.
+
+Still open, misleading diagnostics on correct refusals: assigning to an
+immutable `let` reports the product-form hint; a local `scan` on the Unit route
+reports only a function ID; writes with no projection report
+`type.scalar_signature`; "each declared U64 product field must be projected
+once" although a subset is accepted.
 
 ## Gaps
 

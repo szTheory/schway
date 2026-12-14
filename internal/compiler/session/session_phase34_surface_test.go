@@ -56,12 +56,13 @@ type phase34SurfaceWitness struct {
 }
 
 type phase34SurfaceWitnessDocument struct {
-	Schema     string                      `json:"schema"`
-	Boundary   string                      `json:"boundary"`
-	Witnesses  []phase34SurfaceWitness     `json:"witnesses"`
-	Limits     []phase34ExpectedLimit      `json:"limits"`
-	Calls      phase34ExpectedCalls        `json:"calls"`
-	Supersedes []phase34ScopedSupersession `json:"supersedes"`
+	Schema         string                      `json:"schema"`
+	Boundary       string                      `json:"boundary"`
+	Witnesses      []phase34SurfaceWitness     `json:"witnesses"`
+	Limits         []phase34ExpectedLimit      `json:"limits"`
+	Calls          phase34ExpectedCalls        `json:"calls"`
+	Supersedes     []phase34ScopedSupersession `json:"supersedes"`
+	ReplacesLimits []string                    `json:"replaces_limits"`
 }
 
 type phase34ScopedSupersession struct {
@@ -378,6 +379,24 @@ func phase34ComposeM008Witnesses(t *testing.T, document *phase34SurfaceWitnessDo
 			t.Fatalf("%s witness ID %q collides with an earlier witness", phase, witness.ID)
 		}
 		document.Witnesses = append(document.Witnesses, witness)
+	}
+	// A later phase may reword an earlier published limit, but only by naming
+	// it: the prior row must exist and its replacement must be supplied here.
+	for _, id := range additions.ReplacesLimits {
+		retained := document.Limits[:0]
+		for _, limit := range document.Limits {
+			if limit.ID != id {
+				retained = append(retained, limit)
+			}
+		}
+		supplied := false
+		for _, limit := range additions.Limits {
+			supplied = supplied || limit.ID == id
+		}
+		if len(retained) != len(document.Limits)-1 || !supplied {
+			t.Fatalf("%s limit replacement %q must name one earlier limit and supply its successor", phase, id)
+		}
+		document.Limits = retained
 	}
 	seenLimits := map[string]bool{}
 	for _, limit := range document.Limits {

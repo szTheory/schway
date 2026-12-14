@@ -27,7 +27,7 @@
       "expected_status": "pass",
       "expected_form": "Unit",
       "expected_constraints": [
-        "Unit functions have no value result tail except the specialized file-owner route, where explicit writes are the only output and Unit adds no implicit value serialization or trailing newline."
+        "Unit functions have no value result tail. On the specialized file-owner route explicit writes are the only output, and Unit adds no implicit value serialization or trailing newline."
       ]
     },
     {
@@ -39,7 +39,7 @@
       "expected_status": "pass",
       "expected_form": "Unit",
       "expected_constraints": [
-        "Unit functions have no value result tail except the specialized file-owner route, where explicit writes are the only output and Unit adds no implicit value serialization or trailing newline."
+        "Unit functions have no value result tail. On the specialized file-owner route explicit writes are the only output, and Unit adds no implicit value serialization or trailing newline."
       ]
     },
     {
@@ -51,7 +51,7 @@
       "expected_status": "pass",
       "expected_form": "Unit",
       "expected_constraints": [
-        "Unit functions have no value result tail except the specialized file-owner route, where explicit writes are the only output and Unit adds no implicit value serialization or trailing newline."
+        "Unit functions have no value result tail. On the specialized file-owner route explicit writes are the only output, and Unit adds no implicit value serialization or trailing newline."
       ]
     },
     {
@@ -303,6 +303,64 @@
       "exercise": "fn other(path: PathToken) -> Unit",
       "expected_status": "invalid",
       "expected_code": "check.file_bytes_owner_shape_unsupported"
+    },
+    {
+      "id": "m008-unit-route-write-statement",
+      "facet": "statement:write",
+      "context": "specialized file-owner Unit output route",
+      "source_path": "examples/longest_line/wc.schway",
+      "exercise": "write_u64(lines)",
+      "expected_status": "pass",
+      "expected_form": "write_text | write_u64 | write_newline",
+      "expected_constraints": [
+        "Operands follow the individual builtin rules."
+      ]
+    },
+    {
+      "id": "m008-unit-route-write-newline",
+      "facet": "builtin:write_newline",
+      "context": "specialized file-owner Unit output route",
+      "source_path": "examples/longest_line/wc.schway",
+      "exercise": "write_newline()",
+      "expected_status": "pass",
+      "expected_arity": 0,
+      "expected_inputs": [],
+      "expected_result": "Unit",
+      "expected_constraints": [
+        "Takes no operands."
+      ]
+    },
+    {
+      "id": "m008-unit-route-write-text",
+      "facet": "builtin:write_text",
+      "context": "specialized file-owner Unit output route",
+      "source_path": "examples/longest_line/wc.schway",
+      "exercise": "write_text(\" \")",
+      "expected_status": "pass",
+      "expected_arity": 1,
+      "expected_inputs": [
+        "quoted text literal"
+      ],
+      "expected_result": "Unit",
+      "expected_constraints": [
+        "Accepts one valid quoted fixed text literal only."
+      ]
+    },
+    {
+      "id": "m008-unit-route-write-u64",
+      "facet": "builtin:write_u64",
+      "context": "specialized file-owner Unit output route",
+      "source_path": "examples/longest_line/wc.schway",
+      "exercise": "write_u64(lines)",
+      "expected_status": "pass",
+      "expected_arity": 1,
+      "expected_inputs": [
+        "U64"
+      ],
+      "expected_result": "Unit",
+      "expected_constraints": [
+        "Accepts one U64 operand."
+      ]
     }
   ]
 }
