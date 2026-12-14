@@ -50,7 +50,7 @@ func phase41UnitOwnerRouteSurfaceIssues(manifest Manifest) []string {
 	}
 
 	legacy, legacyFound := phase40ProductSurfaceEntry(manifest.Restrictions, "product_owner_route")
-	if !legacyFound || legacy.Syntax != "PathToken -> U64 main { acquire FileBytes; borrow ByteView; imported scan(ByteView) -> record; project record.field; release; return U64 }" ||
+	if !legacyFound || legacy.Syntax != "PathToken -> U64 main { acquire FileBytes; borrow ByteView; unary scan(ByteView) returning an imported record; project record.field; release; return U64 }" ||
 		!phase40HasSurfaceText(legacy.Constraints, "ordinary decimal value followed by one newline") {
 		issues = append(issues, "legacy U64 owner route or decimal-plus-LF output description changed")
 	}

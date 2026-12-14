@@ -434,14 +434,14 @@ const (
 
 	phase41NeighborRecordImportMessage = "file route consumer must return an imported record: " +
 		"move the record to a library module and import it"
-	phase41NeighborMissingProjectionMessage = "the Unit file route needs a projected U64 field: " +
-		"add `let n = result.field` after the consumer call, before writing"
-	phase41NeighborProjectionOnlyMessage = "for now only projections of declared U64 fields, each at most once, " +
-		"may follow the file route consumer call"
+	phase41NeighborMissingProjectionMessage = "the Unit file route needs `let n = result.field` " +
+		"before writing, where result is the consumer's imported record"
+	phase41NeighborProjectionOnlyMessage = "for now a binding after the consumer call " +
+		"may only project a declared U64 field, each field at most once"
 	phase41NeighborNoOtherCallMessage = "for now the Unit file route admits only acquire, view, " +
 		"one consumer call, its projections, then writes"
 	phase41NeighborAfterWriteMessage = "for now only writes may follow the first write: " +
-		"move bindings above it and remove any result value"
+		"keep the consumer call and projections above it, remove the rest"
 )
 
 // phase41NeighborVariant applies ordered old/new replacements to the admitted
@@ -548,13 +548,14 @@ func TestPhase41UnitRouteNeighborDiagnostics(t *testing.T) {
 			message:    phase41NeighborMissingProjectionMessage,
 			markerLine: "  write_newline()", markerToken: "write_newline()",
 			replacements: []string{projection + firstWrite, ""},
-			correction:   []string{firstWrite, ""},
+			correction:   []string{"  write_newline()", projection + "  write_newline()"},
 		},
 		{
 			name: "write-without-consumer-call", code: "check.file_bytes_owner_product_projection",
 			message:    phase41NeighborMissingProjectionMessage,
 			markerLine: "  write_newline()", markerToken: "write_newline()",
 			replacements: []string{consumerCall + "\n" + projection + firstWrite, ""},
+			correction:   []string{"  write_newline()", consumerCall + "\n" + projection + "  write_newline()"},
 		},
 		{
 			name: "extra-call-after-projection", code: "check.file_bytes_owner_product_projection",
@@ -562,44 +563,59 @@ func TestPhase41UnitRouteNeighborDiagnostics(t *testing.T) {
 			markerLine: "  let adjusted = tweak(value)", markerToken: "tweak",
 			replacements: []string{"fn main(", tweak,
 				firstWrite, "  let adjusted = tweak(value)\n  write_u64(adjusted)\n"},
+			correction: []string{"  let adjusted = tweak(value)\n  write_u64(adjusted)\n", firstWrite},
 		},
 		{
 			name: "value-tail", code: "syntax.expected_rbrace", message: phase41NeighborAfterWriteMessage,
 			markerLine: "  value", markerToken: "value",
 			replacements: []string{"  write_newline()", "  write_newline()\n  value"},
+			correction:   []string{"\n  value\n", "\n"},
 		},
 		{
 			name: "owner-result", code: "syntax.expected_rbrace", message: phase41NeighborAfterWriteMessage,
 			markerLine: "  owner", markerToken: "owner",
 			replacements: []string{"  write_newline()", "  write_newline()\n  owner"},
+			correction:   []string{"\n  owner\n", "\n"},
 		},
 		{
 			name: "owner-live-output", code: "syntax.expected_rbrace", message: phase41NeighborAfterWriteMessage,
 			markerLine: consumerCall, markerToken: "let",
 			replacements: []string{consumerCall, "  write_newline()\n" + consumerCall},
+			correction:   []string{"  write_newline()\n" + consumerCall, consumerCall},
 		},
 		{
 			name: "post-release-view", code: "syntax.expected_rbrace", message: phase41NeighborAfterWriteMessage,
 			markerLine: "  let n = byte_len(view)", markerToken: "let",
 			replacements: []string{"  write_newline()", "  write_newline()\n  let n = byte_len(view)\n  write_u64(n)"},
+			correction:   []string{"\n  let n = byte_len(view)\n  write_u64(n)", ""},
 		},
 		{
 			name: "post-release-loop", code: "syntax.expected_rbrace", message: phase41NeighborAfterWriteMessage,
 			markerLine: "  while value < 1 {", markerToken: "while",
 			replacements: []string{"  write_newline()",
 				"  write_newline()\n  while value < 1 {\n    write_u64(value)\n  }"},
+			correction: []string{"\n  while value < 1 {\n    write_u64(value)\n  }", ""},
 		},
 	} {
 		t.Run(spec.name, func(t *testing.T) {
-			phase41NeighborRefused(t, phase41NeighborVariant(t, base, spec.replacements...), library,
+			refused := phase41NeighborVariant(t, base, spec.replacements...)
+			phase41NeighborRefused(t, refused, library,
 				spec.code, spec.message, spec.markerLine, spec.markerToken)
-			corrected := base
-			if len(spec.correction) != 0 {
-				corrected = phase41NeighborVariant(t, base, spec.correction...)
-			}
-			phase41NeighborAccepted(t, corrected, library)
+			phase41NeighborAccepted(t, phase41NeighborVariant(t, refused, spec.correction...), library)
 		})
 	}
+
+	// A missing entry brace is not a statement-ordering problem.
+	t.Run("missing-brace-before-declaration", func(t *testing.T) {
+		entry := phase41NeighborVariant(t, base, "  write_newline()\n}", "  write_newline()\nrecord Extra {\n  a: U64\n}")
+		mainPath, _ := phase41WriteDiagnosticFixture(t, t.TempDir(), entry, library)
+		status, stdout, stderr := captureLangRun(t, []string{"check", mainPath})
+		facts := phase41DiagnosticFacts(t, stderr)
+		if status != exitcode.Invalid || stdout != "" || len(facts) != 1 || facts[0].Code != "syntax.expected_rbrace" ||
+			strings.Contains(stderr, "only writes may follow") {
+			t.Fatalf("missing brace = (%d,%q,%q), want the plain brace diagnostic", status, stdout, stderr)
+		}
+	})
 
 	// This refusal keeps the whole-body span, so it is pinned separately.
 	t.Run("extra-call-before-projection", func(t *testing.T) {

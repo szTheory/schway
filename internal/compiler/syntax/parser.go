@@ -711,11 +711,15 @@ func (p *parser) fileBytesUnitBody() ast.LinearBody {
 	default:
 		return body
 	}
+	// Anything else, such as a following declaration, means the closing brace
+	// is missing; funcDecl reports that.
 	next := p.peek()
-	if next.Kind == TokenRBrace || isCallerOwnedBoundary(next.Kind) {
+	switch next.Kind {
+	case TokenLet, TokenVar, TokenIf, TokenWhile, TokenMatch, TokenDefect, TokenDiscard, TokenTry, TokenIdentifier, TokenNumber:
+	default:
 		return body
 	}
-	p.problem("syntax.expected_rbrace", next, "for now only writes may follow the first write: move bindings above it and remove any result value")
+	p.problem("syntax.expected_rbrace", next, "for now only writes may follow the first write: keep the consumer call and projections above it, remove the rest")
 	p.recoverDelimited(TokenRBrace, TokenData, TokenFn, TokenForeign, TokenImport, TokenEOF)
 	if stop := p.peek(); stop.Kind != TokenRBrace && isCallerOwnedBoundary(stop.Kind) {
 		p.claimRecoveryBoundary(stop)

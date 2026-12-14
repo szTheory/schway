@@ -514,7 +514,7 @@ func Program(program ast.Program) Result {
 					// No projection reaches this branch, so the scalar path already
 					// refuses these; name the file route rule instead.
 					result.Diagnostics = append(result.Diagnostics, stampUnit(diagnostic.Error("check.file_bytes_owner_product_projection", function.Body.Linear.Statements[0].Span,
-						"the Unit file route needs a projected U64 field: add `let n = result.field` after the consumer call, before writing"), function.Module))
+						"the Unit file route needs `let n = result.field` before writing, where result is the consumer's imported record"), function.Module))
 					continue
 				}
 				checked, diagnostics, work := checkScalarFunction(functionID, function, calleeContracts)
@@ -5712,7 +5712,7 @@ func checkFileBytesUnitEntry(functionID string, function ast.FuncDecl, symbols m
 		return core.Function{}, []diagnostic.Diagnostic{diagnostic.Error(code, span, message)}, 1
 	}
 	if !isEntryMain(function) || function.Parameter.Type.Constructor != "PathToken" || function.ReturnType.Constructor != "Unit" || len(body.Bindings) < 4 || body.Result != "" || body.DefectReason != "" || body.TerminalMatch != nil {
-		return refuse("check.file_bytes_owner_shape_unsupported", "the Unit file-bytes route requires one PathToken main, acquire, view, one imported product call, U64 projections, release, explicit writes and Unit completion", body.Span)
+		return refuse("check.file_bytes_owner_shape_unsupported", "the Unit file-bytes route requires one PathToken main, acquire, view, one record-returning consumer call, U64 projections, release, explicit writes and Unit completion", body.Span)
 	}
 	acquireBinding, viewBinding, callBinding := body.Bindings[0], body.Bindings[1], body.Bindings[2]
 	if acquireBinding.RHS.Kind != "try_call" || acquireBinding.RHS.Callee != "schway_file_bytes_acquire" || len(acquireBinding.RHS.Arguments) != 1 || acquireBinding.RHS.Arguments[0] != function.Parameter.Name ||
@@ -5736,7 +5736,7 @@ func checkFileBytesUnitEntry(functionID string, function ast.FuncDecl, symbols m
 	}
 	contract, callable := callees[callBinding.RHS.Callee]
 	if !callable || contract.ParameterType != "ByteView" || contract.ReturnType == "" || contract.ReturnProductID == "" {
-		return refuse("check.file_bytes_owner_product_route", "the Unit file route requires one imported unary ByteView-to-product call", callBinding.RHS.Span)
+		return refuse("check.file_bytes_owner_product_route", "the Unit file route requires one unary ByteView consumer returning an imported record", callBinding.RHS.Span)
 	}
 	product, imported := products[contract.ReturnType]
 	if !imported || product.ID != contract.ReturnProductID || len(product.Fields) == 0 {
@@ -5759,7 +5759,7 @@ func checkFileBytesUnitEntry(functionID string, function ast.FuncDecl, symbols m
 			if binding.RHS.Kind == "project_product" && binding.RHS.ProjectionFieldSpan.End > binding.RHS.ProjectionFieldSpan.Start {
 				span = binding.RHS.ProjectionFieldSpan
 			}
-			return refuse("check.file_bytes_owner_product_projection", "for now only projections of declared U64 fields, each at most once, may follow the file route consumer call", span)
+			return refuse("check.file_bytes_owner_product_projection", "for now a binding after the consumer call may only project a declared U64 field, each field at most once", span)
 		}
 		projected[binding.RHS.ProjectionField] = true
 	}
@@ -5974,7 +5974,7 @@ func checkFileBytesProductEntry(functionID string, function ast.FuncDecl, symbol
 	refuse := func(code, message string, span diagnostic.Span) (core.Function, []diagnostic.Diagnostic, int) {
 		return core.Function{}, []diagnostic.Diagnostic{diagnostic.Error(code, span, message)}, 1
 	}
-	const shapeMessage = "the file bytes product owner route is limited to acquire, view, one imported ByteView-to-product call, one named U64 projection, release, and an optional local U64 tail"
+	const shapeMessage = "the file bytes product owner route is limited to acquire, view, one ByteView call returning an imported record, one named U64 projection, release, and an optional local U64 tail"
 	if !isEntryMain(function) || function.Parameter.Type.Constructor != "PathToken" || function.ReturnType.Constructor != "U64" || (len(body.Bindings) != 4 && len(body.Bindings) != 5) || body.Result != body.Bindings[len(body.Bindings)-1].Name {
 		message := shapeMessage
 		if function.ReturnType.Constructor == "Unit" {

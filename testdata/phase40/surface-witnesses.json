@@ -342,7 +342,7 @@
       "source_path": "examples/longest_line/longest_line.schway",
       "exercise": "let result = stats.longest_line_bytes",
       "expected_status": "pass",
-      "expected_form": "PathToken -> U64 main { acquire FileBytes; borrow ByteView; imported scan(ByteView) -> record; project record.field; release; return U64 }",
+      "expected_form": "PathToken -> U64 main { acquire FileBytes; borrow ByteView; unary scan(ByteView) returning an imported record; project record.field; release; return U64 }",
       "expected_constraints": [
         "Only the root PathToken -> U64 main entry may use this exact checked owner route: acquire one FileBytes, borrow one ByteView, call one unary ByteView -> flat all-U64 record function whose record type is imported from a library module, perform one named U64 projection, release after the final ByteView read, then return the projected U64 or one local U64 -> U64 tail result.",
         "The current U64 stdout behavior remains the ordinary decimal value followed by one newline.",
@@ -363,7 +363,7 @@
       ],
       "exercise": "let out = bump(result)",
       "expected_status": "pass",
-      "expected_form": "PathToken -> U64 main { acquire FileBytes; borrow ByteView; imported scan(ByteView) -> record; project record.field; release; return U64 }",
+      "expected_form": "PathToken -> U64 main { acquire FileBytes; borrow ByteView; unary scan(ByteView) returning an imported record; project record.field; release; return U64 }",
       "expected_constraints": [
         "Only the root PathToken -> U64 main entry may use this exact checked owner route: acquire one FileBytes, borrow one ByteView, call one unary ByteView -> flat all-U64 record function whose record type is imported from a library module, perform one named U64 projection, release after the final ByteView read, then return the projected U64 or one local U64 -> U64 tail result.",
         "The current U64 stdout behavior remains the ordinary decimal value followed by one newline.",
