@@ -44,6 +44,9 @@ var phase42InventoryChildren = []string{
 	"missing-event", "extra-event", "duplicate-event",
 	"required-pair-missing", "required-pair-excluded", "unlisted-root", "stale-exclusion", "excluded-and-selected",
 	"altered-case-exit", "altered-case-stdout", "altered-case-stderr", "altered-expected-output-bytes",
+	"missing-reached", "extra-reached", "duplicate-reached", "swapped-reached", "reached-not-an-event",
+	"altered-inherited-case", "extra-control", "undeclared-root", "event-outside-pattern",
+	"blank-exclusion-reason", "multiline-exclusion-reason",
 }
 
 // phase42Excluded names every TestPhase39, TestPhase40 and TestPhase41 root
@@ -821,7 +824,24 @@ func TestPhase42SubjectInventory(t *testing.T) {
 		cgenEvent    = "# event m008-cgen TestPhase27OutputExactLimit"
 		programsTail = ",longest_line,wc\n"
 		surfaceRoots = "# root m008-surface ./cmd/schway ^("
+		reachedHead  = "# reached wc empty ./cmd/schway TestPhase41WCIndependentByteAnswers/"
+		emptyNative  = reachedHead + "empty/native"
+		otherNative  = "# reached wc one-byte ./cmd/schway TestPhase41WCIndependentByteAnswers/one-byte/native"
+		emptyRow     = "wc empty ./cmd/schway TestPhase41WCIndependentByteAnswers/"
 	)
+	// reason rewrites the reason of one real exclusion.
+	reason := func(value string) func(*testing.T) {
+		return func(t *testing.T) {
+			excluded := phase42Subject{phase42PackageCommand, "TestPhase40ProductDiagnosticReviewEvidence"}
+			changed := sources
+			changed.excluded = maps.Clone(sources.excluded)
+			if _, ok := changed.excluded[excluded]; !ok {
+				t.Fatalf("exclusion %s is gone", phase42SubjectName(excluded))
+			}
+			changed.excluded[excluded] = value
+			requireProblem(t, phase42InventoryProblems(changed, manifest), "exclusion needs a one-line reason: "+phase42SubjectName(excluded))
+		}
+	}
 	controls := map[string]func(*testing.T){
 		"clean": func(t *testing.T) {
 			if problems := phase42InventoryProblems(sources, manifest); len(problems) != 0 {
@@ -882,6 +902,44 @@ func TestPhase42SubjectInventory(t *testing.T) {
 			}
 			requireProblem(t, phase42InventoryProblems(changed, manifest), "altered case: wc empty")
 		},
+		"missing-reached":   rejects(line(emptyNative+"\n", ""), "missing reached row: "+emptyRow+"empty/native"),
+		"extra-reached":     rejects(extra(reachedHead+"phantom/native"), "extra reached row: "+emptyRow+"phantom/native"),
+		"duplicate-reached": rejects(extra(emptyNative), "duplicate reached row: "+emptyRow+"empty/native"),
+		// Two cases trade their native events, so every name and count still holds.
+		"swapped-reached": rejects(func(t *testing.T) []byte {
+			const marker = "# reached swap-marker"
+			swapped := replace(t, emptyNative+"\n", marker+"\n")
+			for _, step := range [][2]string{
+				{otherNative + "\n", strings.Replace(otherNative, "one-byte/native", "empty/native", 1) + "\n"},
+				{marker + "\n", reachedHead + "one-byte/native\n"},
+			} {
+				next := strings.Replace(string(swapped), step[0], step[1], 1)
+				if next == string(swapped) {
+					t.Fatalf("mutation anchor %q not found", step[0])
+				}
+				swapped = []byte(next)
+			}
+			return swapped
+		}, "extra reached row: "+emptyRow+"one-byte/native"),
+		"reached-not-an-event": func(t *testing.T) {
+			changed := sources
+			changed.newCases = append(slices.Clone(sources.newCases), phase42NewCase{program: "wc", key: "empty",
+				answer: phase42Answer{stdout: "0 0 0\n"}, reached: []string{"TestPhasePhantom/native"}})
+			requireProblem(t, phase42InventoryProblems(changed, manifest), "reached test is not an expected event: TestPhasePhantom/native")
+		},
+		"altered-inherited-case": rejects(line("# case checksum zero 0 65537 -", "# case checksum zero 0 65538 -"),
+			"altered case: checksum zero differs from its inherited row"),
+		"extra-control": rejects(line(",m008-inventory\n", ",m008-inventory,phantom\n"), "extra control: phantom"),
+		"undeclared-root": func(t *testing.T) {
+			changed := sources
+			changed.declared = maps.Clone(sources.declared)
+			delete(changed.declared, phase42Subject{phase42PackageCommand, "TestPhase41WCPublicTracer"})
+			requireProblem(t, phase42InventoryProblems(changed, manifest), "root has no source declaration: ./cmd/schway TestPhase41WCPublicTracer")
+		},
+		"event-outside-pattern": rejects(extra("# event m008-wc-public TestPhasePhantom"),
+			"event outside its control pattern: m008-wc-public TestPhasePhantom"),
+		"blank-exclusion-reason":     reason(" "),
+		"multiline-exclusion-reason": reason("first line\nsecond line"),
 	}
 	if len(controls) != len(phase42InventoryChildren) {
 		t.Fatalf("inventory controls=%d, declared children=%d", len(controls), len(phase42InventoryChildren))

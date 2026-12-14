@@ -1781,6 +1781,17 @@ controls=guide,route-audit,codedigest,receipt-rules,crc-public,helper-answers,he
 # event m008-inventory TestPhase42SubjectInventory/altered-case-stdout
 # event m008-inventory TestPhase42SubjectInventory/altered-case-stderr
 # event m008-inventory TestPhase42SubjectInventory/altered-expected-output-bytes
+# event m008-inventory TestPhase42SubjectInventory/missing-reached
+# event m008-inventory TestPhase42SubjectInventory/extra-reached
+# event m008-inventory TestPhase42SubjectInventory/duplicate-reached
+# event m008-inventory TestPhase42SubjectInventory/swapped-reached
+# event m008-inventory TestPhase42SubjectInventory/reached-not-an-event
+# event m008-inventory TestPhase42SubjectInventory/altered-inherited-case
+# event m008-inventory TestPhase42SubjectInventory/extra-control
+# event m008-inventory TestPhase42SubjectInventory/undeclared-root
+# event m008-inventory TestPhase42SubjectInventory/event-outside-pattern
+# event m008-inventory TestPhase42SubjectInventory/blank-exclusion-reason
+# event m008-inventory TestPhase42SubjectInventory/multiline-exclusion-reason
 # case longest_line empty 0 0 -
 # case longest_line lf-only 0 0 -
 # case longest_line two-lf 0 0 -
