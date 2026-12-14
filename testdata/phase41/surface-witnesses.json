@@ -82,7 +82,7 @@
       "source_path": "examples/longest_line/wc.schway",
       "exercise": "write_u64(lines)",
       "expected_status": "pass",
-      "expected_form": "PathToken -> Unit main { acquire FileBytes; borrow ByteView; call imported unary flat U64 record; project required U64 locals; release; write*; return Unit }",
+      "expected_form": "PathToken -> Unit main { acquire FileBytes; borrow ByteView; call unary function returning an imported flat U64 record; project required U64 locals; release; write*; return Unit }",
       "expected_constraints": [
         "Only the root PathToken -> Unit main entry may acquire one bounded FileBytes owner, borrow its ByteView, and call one unary ByteView -> flat all-U64 record function whose record type is imported from a library module.",
         "The imported record type must be explicitly named from its defining module; projected fields must bind U64 locals.",
@@ -108,7 +108,7 @@
       ],
       "exercise": "let lines = stats.lines",
       "expected_status": "pass",
-      "expected_form": "PathToken -> Unit main { acquire FileBytes; borrow ByteView; call imported unary flat U64 record; project required U64 locals; release; write*; return Unit }",
+      "expected_form": "PathToken -> Unit main { acquire FileBytes; borrow ByteView; call unary function returning an imported flat U64 record; project required U64 locals; release; write*; return Unit }",
       "expected_constraints": [
         "Only the root PathToken -> Unit main entry may acquire one bounded FileBytes owner, borrow its ByteView, and call one unary ByteView -> flat all-U64 record function whose record type is imported from a library module.",
         "The imported record type must be explicitly named from its defining module; projected fields must bind U64 locals.",

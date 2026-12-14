@@ -1290,8 +1290,8 @@ still has. Grade requirements against the tree, not the wiring diagram.
 
 Last session: 2026-12-14T20:15:28.215Z
 Stopped at: Completed 41-05-PLAN.md
-Resume file: .planning/phases/41-explicit-file-output-and-wc/.continue-here.md
-Next action: Resume with $gsd-resume-work, then $gsd-verify-work 41 for the five pending claim/scope reviews. All four plans and twelve implementation tasks are committed; canonical verification is human_needed. Do not replay Phase 41 plans, infer review acceptance from D-07 approval, or start Phase 42 before the phase gate passes.
+Resume file: none
+Next action: re-verify Phases 39-41 against the 41-05 source, then discuss and plan Phase 42 (/gsd-autonomous --from 42). Hosted CI dispatch needs the user.
 
 Routing resolution — 2026-10-10 (historical; superseded by the M006 line above): the Phase 27 routing notes below describe M005 and are complete.
 Routing resolution — 2026-10-03 (current): Phase 27 has eight of ten plans

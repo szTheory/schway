@@ -5,7 +5,7 @@ import (
 	"testing"
 )
 
-const phase41UnitRouteSyntax = "PathToken -> Unit main { acquire FileBytes; borrow ByteView; call imported unary flat U64 record; project required U64 locals; release; write*; return Unit }"
+const phase41UnitRouteSyntax = "PathToken -> Unit main { acquire FileBytes; borrow ByteView; call unary function returning an imported flat U64 record; project required U64 locals; release; write*; return Unit }"
 
 func phase41UnitOwnerRouteSurfaceIssues(manifest Manifest) []string {
 	var issues []string

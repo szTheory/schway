@@ -102,11 +102,9 @@ Surface text, fixed on the user's decision "Limit and wording (Recommended)"
 `write` and `parser.declarations` wording matches the compiler; and
 `shared_scan_result` now says `check` does not enforce the library's counting.
 
-Still open, misleading diagnostics on correct refusals: assigning to an
-immutable `let` reports the product-form hint; a local `scan` on the Unit route
-reports only a function ID; writes with no projection report
-`type.scalar_signature`; "each declared U64 product field must be projected
-once" although a subset is accepted.
+Plan 41-05 fixed the Unit-route diagnostics (local consumer record, writes with
+no projection, extra calls, text after the first write). Still open: assigning to
+an immutable `let` in a record function reports the product-form hint.
 
 ## Gaps
 

@@ -197,7 +197,7 @@ func Current() Manifest {
 				"The current U64 stdout behavior remains the ordinary decimal value followed by one newline.",
 				"Unit file output is described by the separate unit_file_output_route; product parameters, product loop carries and general owner/scalar interleaving remain refused.",
 				"This source-level by-value path makes no external ABI or separate-compilation promise."),
-			entry("unit_file_output_route", "PathToken -> Unit main { acquire FileBytes; borrow ByteView; call imported unary flat U64 record; project required U64 locals; release; write*; return Unit }", []string{"specialized file-owner Unit output route"},
+			entry("unit_file_output_route", "PathToken -> Unit main { acquire FileBytes; borrow ByteView; call unary function returning an imported flat U64 record; project required U64 locals; release; write*; return Unit }", []string{"specialized file-owner Unit output route"},
 				"Only the root PathToken -> Unit main entry may acquire one bounded FileBytes owner, borrow its ByteView, and call one unary ByteView -> flat all-U64 record function whose record type is imported from a library module.",
 				"The imported record type must be explicitly named from its defining module; projected fields must bind U64 locals.",
 				"Helper functions retain existing scalar loops and branches; the entry body itself cannot loop or branch.",
