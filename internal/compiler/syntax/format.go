@@ -17,7 +17,7 @@ var sortImportsForTest bool
 // Format owns the single Phase 1 source projection. It is intentionally a
 // token/CST projection: comments remain data and semantic tokens never move.
 func Format(tree Tree) []byte {
-	f := formatter{contexts: make([]string, 0, 3)}
+	f := formatter{contexts: make([]string, 0, 3), source: tree.Source}
 	tokens := make([]Token, 0, len(tree.Tokens))
 	for _, token := range tree.Tokens {
 		if token.Kind == TokenEOF || token.Kind == TokenWhitespace {
@@ -95,6 +95,7 @@ func (f *formatter) insideFunctionBody() bool {
 }
 
 type formatter struct {
+	source                 []byte
 	out                    strings.Builder
 	indent                 int
 	lineOpen               bool
@@ -171,6 +172,7 @@ func (f *formatter) token(token Token, next Token) {
 	case TokenRecord:
 		f.blankBeforeTopLevel()
 		f.write("record ")
+		f.header = "record"
 	case TokenFn:
 		if f.context() == "export" || f.context() == "import" {
 			f.ensureLine()
@@ -286,6 +288,10 @@ func (f *formatter) token(token Token, next Token) {
 		} else if f.insideFunctionBody() && f.linearBinding && (f.previous == TokenEqual || f.previousBinaryOperator || f.previous == TokenTake || f.previous == TokenBorrow || f.previous == TokenMut) && nextKind != TokenRParen {
 			f.newline()
 			f.linearBinding = false
+		} else if f.context() == "record" && f.previous == TokenColon && nextKind != TokenLAngle && !f.trailingComment(token, next) {
+			// A field type ends its own line; a same-line comment breaks it
+			// instead.
+			f.newline()
 		} else if f.context() == "foreign_fn" && f.previous == TokenColon {
 			// A policy value (`unwind: forbidden`) ends its own line, the
 			// same "write value, then break" shape TokenPipe's alternative
@@ -484,6 +490,12 @@ func (f *formatter) token(token Token, next Token) {
 		f.previous = token.Kind
 		f.previousBinaryOperator = isBinaryOperatorToken(token)
 	}
+}
+
+// trailingComment reports a comment on the same source line as token.
+func (f *formatter) trailingComment(token, next Token) bool {
+	return next.Kind == TokenComment && token.Span.End <= next.Span.Start && next.Span.Start <= len(f.source) &&
+		!bytes.Contains(f.source[token.Span.End:next.Span.Start], []byte("\n"))
 }
 
 func (f *formatter) scalarExpressionContext() bool {
