@@ -1,8 +1,8 @@
 ---
 phase: "42"
 slug: "final-source-evidence"
-status: in-progress
-nyquist_compliant: false
+status: validated
+nyquist_compliant: true
 wave_0_complete: true
 created: "2026-12-14"
 ---
@@ -86,6 +86,20 @@ a freeze or a review.
 | `go test ./internal/compiler/session -run 'TestPhase42' -count=1 -v -timeout=20m` | pass, four roots, no skip |
 | `go test ./internal/compiler/session -run '^TestPhase38' -count=1 -timeout=30m` | pass |
 | `go test ./internal/compiler/session -run 'Inventory|Groundedness|Reconciliation|ValidationLifecycle|Census|LivingClaims|CIWorkflow|CIHostMatrix|HostedCIEnv|CodeDigest|NoSuppression' -count=1 -timeout=30m` | pass |
+
+## Pre-freeze checks
+
+Run by the orchestrating session on macOS arm64 at the same codedigest, both
+exit 0:
+
+| Command | Result |
+| --- | --- |
+| `go test ./internal/compiler/session -run 'Inventory|Groundedness|Reconciliation|ValidationLifecycle|Census|LivingClaims|CIWorkflow|CIHostMatrix|HostedCIEnv|CodeDigest|NoSuppression' -count=1 -timeout=30m` | pass |
+| The second verify command of 42-02 Task 1: the Phase 39 to 42 tests in the CLI package and eleven compiler packages | pass with `SCHWAY_REQUIRE_NATIVE=1` |
+
+Subagents did the integration check, the security check and two code reviews;
+`42-PRE-FREEZE-REVIEW.md` and `42-PRE-FREEZE-SECURITY.md` record them. These
+checks cover what has run. The hosted attempt and EVD-18 are not validated.
 
 ## Limits
 
