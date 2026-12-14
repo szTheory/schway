@@ -2,20 +2,20 @@
 gsd_state_version: "1.0"
 milestone: M008
 milestone_name: Composable Byte Scans and File Utilities
-current_phase: 41
-current_phase_name: Explicit file output and wc
-status: verifying
-stopped_at: Completed 41-05-PLAN.md
-last_updated: "2026-12-14T20:15:28.628Z"
-last_activity: 2026-10-20
-last_activity_desc: Phase 41 execution started
-state_head: 83687e412bbb23b45be95f7f9d23a5b6dca44883
+current_phase: 42
+current_phase_name: Final-source evidence
+status: planning
+stopped_at: Phase 41 complete, ready to plan Phase 42
+last_updated: "2026-12-14T20:33:12.341Z"
+last_activity: 2026-12-14
+last_activity_desc: Phase 41 complete, transitioned to Phase 42
+state_head: 9bbd7554c0a97f3fd105e1a27cd7754ceb19a710
 progress:
   total_phases: 4
-  completed_phases: 2
+  completed_phases: 3
   total_plans: 12
   completed_plans: 12
-  percent: 50
+  percent: 75
 ---
 
 <!-- schway-current:start -->
@@ -124,10 +124,10 @@ plans.
 
 ## Current Position
 
-Phase: 41 (Explicit file output and wc) — EXECUTING
-Plan: 5 of 5
-Status: Phase complete — ready for verification
-Last activity: 2026-10-20 — Phase 41 execution started
+Phase: 42 — Final-source evidence
+Plan: Not started
+Status: Ready to plan
+Last activity: 2026-12-14 — Phase 41 complete, transitioned to Phase 42
 
 ## M008 activation — 2026-10-19
 
@@ -307,7 +307,7 @@ execution artifacts in `.planning/milestones/M002-phases/`.
 
 **Velocity:**
 
-- Total plans completed: 352
+- Total plans completed: 357
 - Average duration: 11 min
 - Total execution time: 105 min
 
@@ -342,6 +342,7 @@ execution artifacts in `.planning/milestones/M002-phases/`.
 | 38 | 3 | - | - |
 | 39 | 2 | - | - |
 | 40 | 5 | - | - |
+| 41 | 5 | - | - |
 
 The archived aggregate preserves the cumulative project total. The detailed
 rows above are the M004 subset; do not recompute the project total from that
@@ -1289,7 +1290,7 @@ still has. Grade requirements against the tree, not the wiring diagram.
 ## Session Continuity
 
 Last session: 2026-12-14T20:15:28.215Z
-Stopped at: Completed 41-05-PLAN.md
+Stopped at: Phase 41 complete, ready to plan Phase 42
 Resume file: none
 Next action: re-verify Phases 39-41 against the 41-05 source, then discuss and plan Phase 42 (/gsd-autonomous --from 42). Hosted CI dispatch needs the user.
 

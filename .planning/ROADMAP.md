@@ -29,7 +29,7 @@ The milestone grows a runnable scalar `longest_line` into two file utilities usi
 
 - [x] **Phase 39: Scalar longest_line** — Deliver exact byte-defined output through the current unary file/U64 route. (completed 2026-10-19)
 - [x] **Phase 40: Shared ScanStats and product types** — Return and project flat U64 products across explicit local-module type boundaries; refactor the running utility. (completed 2026-10-20)
-- [ ] **Phase 41: Explicit file output and wc** — Admit bounded file-backed Unit output and run full byte-defined wc from the shared scan.
+- [x] **Phase 41: Explicit file output and wc** — Admit bounded file-backed Unit output and run full byte-defined wc from the shared scan. (completed 2026-12-14)
 - [ ] **Phase 42: Final-source evidence** — Bind accepted evidence after the implementation, metadata and audit stabilize.
 
 Unchecked entries are accepted future work; no phase criterion or plan is complete at kickoff.
@@ -119,7 +119,7 @@ Plans:
 3. Unit execution emits only explicit writes, with no implicit Unit serialization or newline. File/write/output-limit cases match the resolved exact outcome table, retain the binding cap, perform effects once and discharge each acquired owner exactly once on success and admitted failures. (APP-18, APP-20)
 4. The installed surface and actionable diagnostics accurately identify the newly admitted Unit route and refused neighbors while U64 file behavior remains intact. A deterministic clean-checkout guide runs both utilities and their exact output/error examples without dirtying tracked files. (DX-26, DX-27)
 
-**Plans:** 5/5 plans executed (4 complete, 1 gap closure for the DX-26 diagnostics finding).
+**Plans:** 5/5 plans complete (4 complete, 1 gap closure for the DX-26 diagnostics finding).
 **Wave 1**
 - [x] 41-01-PLAN.md
 
@@ -167,7 +167,7 @@ Plans:
 |-------|--------------|-----------------|--------|-----------|
 | 39. Scalar longest_line | 2 | 2 plans / 2 waves | Complete    | 2026-10-19 |
 | 40. Shared ScanStats and product types | 6 | 5/5 complete | Complete    | 2026-10-20 |
-| 41. Explicit file output and wc | 5 | 4, provisional | In Progress | — |
+| 41. Explicit file output and wc | 5 | 4, provisional | Complete    | 2026-12-14 |
 | 42. Final-source evidence | 1 | 2, provisional | Not started | — |
 | Total | 14 | 7 executed; remaining allocation under review | Active — next Phase 41 | — |
 
