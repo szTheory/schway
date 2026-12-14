@@ -607,6 +607,9 @@ func phase35LoadPreChangeCorpus(t *testing.T) phase35PreChangeCorpus {
 	t.Helper()
 	corpus := phase35ReadPreChangeCorpus(t)
 	phase35ApplyNumericOwnershipAmendment(t, &corpus)
+	if problems := phase35ApplyRecordKeywordAmendment(&corpus, phase35RecordKeywordSources); len(problems) != 0 {
+		t.Fatalf("Phase40 declaration-diagnostic amendment does not match its frozen before-state: %s", strings.Join(problems, "; "))
+	}
 	return corpus
 }
 
@@ -781,4 +784,106 @@ func phase35ContainsString(values []string, wanted string) bool {
 		}
 	}
 	return false
+}
+
+// Phase 40 (40-CONTEXT D-01, REC-01, DX-25; commit a53363a9) admitted the
+// `record` declaration, so the recovery diagnostic for an unexpected top-level
+// token now names it. Only that message changes, and only for these unchanged
+// invalid sources; code, span, emit reason and refusal stay frozen. The frozen
+// corpus is never rewritten. Phase 30 records the same change in
+// phase30DiagnosticSuccessors.
+const (
+	phase35DeclarationCode       = "syntax.expected_declaration"
+	phase35DeclarationOldMessage = "expected `data` or `fn` declaration"
+	phase35DeclarationNewMessage = "expected `data`, `record` or `fn` declaration"
+)
+
+type phase35RecordKeywordSource struct {
+	Path      string
+	SourceSHA string
+}
+
+var phase35RecordKeywordSources = []phase35RecordKeywordSource{
+	{"testdata/distinctness/arithmetic.schway", "sha256:35b94319ea028fc7799a25f59abb5011e2ba4e08d46220047eacc0ed0288769f"},
+	{"testdata/distinctness/for_range.schway", "sha256:b26aad797d36c0093093c8d35499528c6ac7b0f0d5bc9541373ef92c34b0948c"},
+	{"testdata/distinctness/lone_else.schway", "sha256:4a255ff3a559a9bd5ba03f1f4259e1b193e17a39c712e6898069044c49729779"},
+	{"testdata/distinctness/one_token_hard_case.schway", "sha256:bb4ae789ea529fca06c1e4939d7efc536aab40f7d56697903ed0fd52bf87bab4"},
+	{"testdata/distinctness/spiral_bare.schway", "sha256:40ab7e3966a43b3a74811c887605558f0b89c64b01e2ea785686dea6a12ae58e"},
+	{"testdata/distinctness/spiral_full.schway", "sha256:4836f82c2c300ea3929536f3714936c6241c09542f1a84eb2e25edbf526aec22"},
+	{"testdata/distinctness/spiral_narrow.schway", "sha256:89b474e36705bc3ba8969500866fb5b93f82594149de5ca0075edc46399b81bd"},
+	{"testdata/distinctness/stray_semicolon.schway", "sha256:790604cb6cbe849f792a944b1966a0ef524567b89068e3d55fadf4961df3b70c"},
+}
+
+// phase35ApplyRecordKeywordAmendment replaces the one declaration message on
+// each listed frozen row. It copies the diagnostics before editing them and
+// reports any row whose frozen before-state differs from the pinned one.
+func phase35ApplyRecordKeywordAmendment(corpus *phase35PreChangeCorpus, sources []phase35RecordKeywordSource) []string {
+	var problems []string
+	for _, source := range sources {
+		matches := 0
+		for index := range corpus.Entries {
+			entry := &corpus.Entries[index]
+			if entry.Path != source.Path {
+				continue
+			}
+			matches++
+			if entry.SourceSHA != source.SourceSHA || phase35Digest([]byte(entry.Source)) != source.SourceSHA {
+				problems = append(problems, source.Path+": frozen source differs from the amended source")
+				continue
+			}
+			diagnostics := entry.Check.Diagnostics
+			if entry.Check.Outcome != "diagnostics" || len(diagnostics) != 1 || diagnostics[0].Code != phase35DeclarationCode || diagnostics[0].Message != phase35DeclarationOldMessage {
+				problems = append(problems, source.Path+": frozen diagnostic before-state changed")
+				continue
+			}
+			entry.Check.Diagnostics = append([]phase35Diagnostic(nil), diagnostics...)
+			entry.Check.Diagnostics[0].Message = phase35DeclarationNewMessage
+		}
+		if matches != 1 {
+			problems = append(problems, fmt.Sprintf("%s: pre-change corpus has %d rows for amended source, want 1", source.Path, matches))
+		}
+	}
+	return problems
+}
+
+func TestPhase35PreChangeRecordKeywordAmendmentControls(t *testing.T) {
+	frozen := phase35ReadPreChangeCorpus(t)
+	fresh := func() phase35PreChangeCorpus {
+		corpus := frozen
+		corpus.Entries = phase35CloneEntries(frozen.Entries)
+		return corpus
+	}
+	amended := fresh()
+	if problems := phase35ApplyRecordKeywordAmendment(&amended, phase35RecordKeywordSources); len(problems) != 0 {
+		t.Fatalf("clean amendment did not apply: %v", problems)
+	}
+	// Applying it must not edit the frozen rows it was cloned from, and a second
+	// application must fail because the before-state is gone.
+	if problems := phase35ApplyRecordKeywordAmendment(&amended, phase35RecordKeywordSources); !phase35HasProblem(problems, phase35RecordKeywordSources[0].Path+": frozen diagnostic before-state changed") {
+		t.Fatalf("amending an already amended row was not rejected: %v", problems)
+	}
+	clean := fresh()
+	if problems := phase35ApplyRecordKeywordAmendment(&clean, phase35RecordKeywordSources); len(problems) != 0 {
+		t.Fatalf("amendment mutated the frozen rows: %v", problems)
+	}
+
+	// An unamended observation must still be reported for every listed row.
+	unamended := phase35ComparePreChangeCorpus(amended, frozen.Entries)
+	for _, source := range phase35RecordKeywordSources {
+		if !phase35HasProblem(unamended, source.Path+": source check status or diagnostics changed") {
+			t.Fatalf("old diagnostic wording was accepted for %s: %v", source.Path, unamended)
+		}
+	}
+
+	wrongHash := append([]phase35RecordKeywordSource(nil), phase35RecordKeywordSources...)
+	wrongHash[0].SourceSHA = "sha256:" + strings.Repeat("0", 64)
+	corpus := fresh()
+	if problems := phase35ApplyRecordKeywordAmendment(&corpus, wrongHash); !phase35HasProblem(problems, wrongHash[0].Path+": frozen source differs") {
+		t.Fatalf("wrong source hash was not attributed: %v", problems)
+	}
+	missing := []phase35RecordKeywordSource{{Path: "testdata/distinctness/undeclared.schway", SourceSHA: phase35RecordKeywordSources[0].SourceSHA}}
+	corpus = fresh()
+	if problems := phase35ApplyRecordKeywordAmendment(&corpus, missing); !phase35HasProblem(problems, missing[0].Path+": pre-change corpus has 0 rows") {
+		t.Fatalf("missing amended row was not attributed: %v", problems)
+	}
 }

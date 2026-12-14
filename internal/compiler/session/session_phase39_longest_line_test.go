@@ -99,6 +99,9 @@ func TestPhase39LongestLineBindingIdentity(t *testing.T) {
 		"examples/longest_line/lib/longest_line.schway",
 		"examples/longest_line/lib/scan.schway",
 		"examples/longest_line/longest_line.schway",
+		// Phase 41 (APP-19, 41-01): the public wc sibling, admitted by
+		// testdata/phase41/new-fixture-ledger.json. It consumes lib.scan.
+		"examples/longest_line/wc.schway",
 	}
 	if strings.Join(sources, "\n") != strings.Join(wantSources, "\n") {
 		t.Fatalf("longest_line local source census = %v, want exactly %v", sources, wantSources)
@@ -117,6 +120,13 @@ func TestPhase39LongestLineBindingIdentity(t *testing.T) {
 	}
 	if strings.Count(string(libraryBytes), "fn longest_line(") != 1 || !strings.Contains(string(libraryBytes), "export {\n  fn longest_line\n}") || !strings.Contains(string(libraryBytes), "let stats = scan(bytes)") || !strings.Contains(string(libraryBytes), "let result = stats.longest_line_bytes") || strings.Contains(string(libraryBytes), "while ") || strings.Contains(string(libraryBytes), "byte_at(") {
 		t.Fatal("longest_line compatibility library must only delegate and project the shared scanner")
+	}
+	wcBytes, err := os.ReadFile(filepath.Join(exampleRoot, "wc.schway"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Count(string(wcBytes), "import lib.scan {") != 1 || strings.Contains(string(wcBytes), "import lib.longest_line {") || !strings.Contains(string(wcBytes), "let stats = scan(view)") || strings.Contains(string(wcBytes), "while ") || strings.Contains(string(wcBytes), "byte_at(") {
+		t.Fatal("wc must import the shared scanner without copying its scan")
 	}
 	checked, err := session.CheckFile(filepath.Join(exampleRoot, "longest_line.schway"))
 	if err != nil || len(checked.Diagnostics) != 0 {

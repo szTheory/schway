@@ -509,6 +509,17 @@ var phase28NewlyAddedEntries = map[string]phase28ManifestEntry{
 		NativeRun:      phase28Class{Exit: 64, Code: "tool.run_input_required"},
 		EntryShape:     "unchecked",
 	},
+	// 2026-10-20 (Phase 41, plan 41-01, APP-18/APP-19): the public wc sibling
+	// of longest_line. These are manifest-less walker classes only; its file
+	// route and output bytes are pinned by the Phase 41 tests.
+	"examples/longest_line/wc.schway": {
+		Path:           "examples/longest_line/wc.schway",
+		Check:          phase28Class{},
+		Build:          phase28Class{Exit: 3, Code: "native.build_failed"},
+		InterpreterRun: phase28Class{Exit: 64, Code: "tool.run_input_required"},
+		NativeRun:      phase28Class{Exit: 64, Code: "tool.run_input_required"},
+		EntryShape:     "unchecked",
+	},
 	// 2026-10-14 (Phase 36, plan 36-06): repeated helper-call route witnesses.
 	"examples/helper_calls/crc_step.schway": {
 		Path:           "examples/helper_calls/crc_step.schway",

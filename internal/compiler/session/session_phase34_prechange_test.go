@@ -1065,7 +1065,7 @@ func TestPhase34PreChangeCGoldenIsNotInert(t *testing.T) {
 	ledger := phase34LoadNewFixtureLedger(t)
 	phase37Ledger := phase34LoadPhase37FixtureLedger(t)
 	phase39Ledger := phase34LoadPhase39FixtureLedger(t)
-	additions := []string{"examples/bitwise.schway", "examples/crc32/crc32.schway", "examples/crc32/crc_low.schway", "examples/crc32/lib/crc32.schway", "examples/helper_calls/crc_step.schway", "examples/helper_calls/importer.schway", "examples/helper_calls/public.schway", "examples/longest_line/lib/longest_line.schway", "examples/longest_line/longest_line.schway"}
+	additions := []string{"examples/bitwise.schway", "examples/crc32/crc32.schway", "examples/crc32/crc_low.schway", "examples/crc32/lib/crc32.schway", "examples/helper_calls/crc_step.schway", "examples/helper_calls/importer.schway", "examples/helper_calls/public.schway", "examples/longest_line/lib/longest_line.schway", "examples/longest_line/lib/scan.schway", "examples/longest_line/longest_line.schway", "examples/longest_line/wc.schway"}
 	for _, control := range []struct {
 		name   string
 		mutate func(*phase34NewFixtureLedger, *[]string)

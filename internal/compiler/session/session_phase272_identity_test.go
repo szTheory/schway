@@ -55,9 +55,9 @@ var phase272NewlyAcceptedPaths = map[string]bool{
 }
 
 // phase272SuccessorAcceptedPaths composes the byte-checkable Phase36 D-20
-// and Phase37 Plan01 additions with the frozen identity corpora. The existing
-// inventory owner validates both complete finite ledgers, source hashes,
-// reasons, and tracked-source closure before either path gains an allowance.
+// Phase37 Plan01, and Phase40 Plan04 additions with the frozen identity
+// corpora. The existing inventory owner validates the complete finite ledgers, source hashes,
+// reasons, and tracked-source closure before any path gains an allowance.
 // TestPhase34PreChangeCGoldenIsNotInert exercises its omission, hash, path,
 // and old-source-exemption controls; neither historical golden is rewritten.
 func phase272SuccessorAcceptedPaths(t *testing.T) map[string]bool {
@@ -66,6 +66,9 @@ func phase272SuccessorAcceptedPaths(t *testing.T) map[string]bool {
 	return map[string]bool{
 		"examples/helper_calls/crc_step.schway": true,
 		"examples/crc32/lib/crc32.schway":       true,
+		// Phase40 (MOD-09, 40-04): the sole shared ScanStats scan, pinned
+		// new by testdata/phase40/new-fixture-ledger.json.
+		"examples/longest_line/lib/scan.schway": true,
 	}
 }
 

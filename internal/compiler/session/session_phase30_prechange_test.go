@@ -90,6 +90,8 @@ var phase30NewCommittedPaths = map[string]bool{
 	"examples/longest_line/lib/longest_line.schway": true,
 	// 2026-10-20 (Phase 40, plan 40-04): the shared four-field scan module.
 	"examples/longest_line/lib/scan.schway": true,
+	// 2026-10-20 (Phase 41, plan 41-01, APP-19): the public wc sibling.
+	"examples/longest_line/wc.schway": true,
 	// 2026-10-14 (Phase 36, plan 36-06): repeated helper-call examples.
 	"examples/helper_calls/crc_step.schway": true,
 	"examples/helper_calls/importer.schway": true,
