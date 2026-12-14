@@ -47,6 +47,111 @@
       "witness": "probe:TestPhase36EmitterCallInventoryControls"
     },
     {
+      "call": "internal/compiler/cgen/cgen_phase40_closure_test.go:Emit:108",
+      "classification": "admitted-dynamic-schema2",
+      "witness": "probe:TestPhase40CgenEmissionReservesOwningProductVisits"
+    },
+    {
+      "call": "internal/compiler/cgen/cgen_phase40_closure_test.go:Emit:116",
+      "classification": "admitted-dynamic-schema2",
+      "witness": "probe:TestPhase40CgenEmissionReservesOwningProductVisits"
+    },
+    {
+      "call": "internal/compiler/cgen/cgen_phase40_closure_test.go:Emit:122",
+      "classification": "admitted-dynamic-schema2",
+      "witness": "probe:TestPhase40CgenEmissionReservesOwningProductVisits"
+    },
+    {
+      "call": "internal/compiler/cgen/cgen_phase40_closure_test.go:Emit:136",
+      "classification": "admitted-dynamic-schema2",
+      "witness": "probe:TestPhase40ProductCallResultReferenceCountsRawCellAtCgenBoundary"
+    },
+    {
+      "call": "internal/compiler/cgen/cgen_phase40_closure_test.go:Emit:148",
+      "classification": "admitted-dynamic-schema2",
+      "witness": "probe:TestPhase40ProductCallResultReferenceCountsRawCellAtCgenBoundary"
+    },
+    {
+      "call": "internal/compiler/cgen/cgen_phase40_closure_test.go:Emit:162",
+      "classification": "admitted-dynamic-schema2",
+      "witness": "probe:TestPhase40MalformedProductTypeFactIDsStopBeforeIndex"
+    },
+    {
+      "call": "internal/compiler/cgen/cgen_phase40_closure_test.go:Emit:17",
+      "classification": "admitted-dynamic-schema2",
+      "witness": "probe:TestPhase40RawProductPayloadOnUnrelatedOperationRefuses"
+    },
+    {
+      "call": "internal/compiler/cgen/cgen_phase40_closure_test.go:Emit:232",
+      "classification": "admitted-dynamic-schema2",
+      "witness": "probe:TestPhase40CgenImportFanoutChargesEveryOwningPass"
+    },
+    {
+      "call": "internal/compiler/cgen/cgen_phase40_closure_test.go:Emit:236",
+      "classification": "admitted-dynamic-schema2",
+      "witness": "probe:TestPhase40CgenImportFanoutChargesEveryOwningPass"
+    },
+    {
+      "call": "internal/compiler/cgen/cgen_phase40_closure_test.go:Emit:244",
+      "classification": "admitted-dynamic-schema2",
+      "witness": "probe:TestPhase40CgenImportFanoutChargesEveryOwningPass"
+    },
+    {
+      "call": "internal/compiler/cgen/cgen_phase40_closure_test.go:Emit:250",
+      "classification": "admitted-dynamic-schema2",
+      "witness": "probe:TestPhase40CgenImportFanoutChargesEveryOwningPass"
+    },
+    {
+      "call": "internal/compiler/cgen/cgen_phase40_closure_test.go:Emit:268",
+      "classification": "admitted-dynamic-schema2",
+      "witness": "probe:TestPhase40CgenManyUnusedProductsDoNotNeedAnUnchargedSizingPass"
+    },
+    {
+      "call": "internal/compiler/cgen/cgen_phase40_closure_test.go:Emit:27",
+      "classification": "admitted-dynamic-schema2",
+      "witness": "probe:TestPhase40RawProductMetadataOnUnrelatedOperationIsCounted"
+    },
+    {
+      "call": "internal/compiler/cgen/cgen_phase40_closure_test.go:Emit:282",
+      "classification": "admitted-dynamic-schema2",
+      "witness": "probe:TestPhase40CgenManyUnusedProductsDoNotNeedAnUnchargedSizingPass"
+    },
+    {
+      "call": "internal/compiler/cgen/cgen_phase40_closure_test.go:Emit:288",
+      "classification": "admitted-dynamic-schema2",
+      "witness": "probe:TestPhase40CgenManyUnusedProductsDoNotNeedAnUnchargedSizingPass"
+    },
+    {
+      "call": "internal/compiler/cgen/cgen_phase40_closure_test.go:Emit:37",
+      "classification": "admitted-dynamic-schema2",
+      "witness": "probe:TestPhase40IllegalProductPayloadKindRefusesAtCgenBoundary"
+    },
+    {
+      "call": "internal/compiler/cgen/cgen_phase40_closure_test.go:Emit:89",
+      "classification": "admitted-dynamic-schema2",
+      "witness": "probe:TestPhase40CgenAdmissionChecksProductOperandTypeFacts"
+    },
+    {
+      "call": "internal/compiler/cgen/cgen_phase40_closure_test.go:Emit:95",
+      "classification": "admitted-dynamic-schema2",
+      "witness": "probe:TestPhase40CgenAdmissionChecksProductOperandTypeFacts"
+    },
+    {
+      "call": "internal/compiler/cgen/cgen_phase40_product_test.go:Emit:192",
+      "classification": "admitted-dynamic-schema2",
+      "witness": "probe:TestPhase40ProductC17FieldMapping"
+    },
+    {
+      "call": "internal/compiler/cgen/cgen_phase40_product_test.go:Emit:307",
+      "classification": "admitted-dynamic-schema2",
+      "witness": "probe:TestPhase40ProductC17ByValueLowering"
+    },
+    {
+      "call": "internal/compiler/cgen/cgen_phase40_product_test.go:EmitNative:327",
+      "classification": "admitted-dynamic-schema2",
+      "witness": "probe:TestPhase40ProductC17ByValueLowering"
+    },
+    {
       "call": "internal/compiler/session/session_phase36_calls_test.go:EmitNative:110",
       "classification": "admitted-dynamic-schema2",
       "witness": "probe:TestPhase36HelperOptimizationMatrix"
@@ -373,7 +478,7 @@
       "witness": "probe:TestPhase16M004CorpusRefusal"
     },
     {
-      "call": "internal/compiler/core/core_test.go:Emit:1023",
+      "call": "internal/compiler/core/core_test.go:Emit:1027",
       "classification": "admitted-dynamic-schema2"
     },
     {
@@ -404,7 +509,7 @@
       "witness": "probe:TestPhase16M004CorpusRefusal"
     },
     {
-      "call": "internal/compiler/session/session.go:EmitNative:3203",
+      "call": "internal/compiler/session/session.go:EmitNative:3204",
       "classification": "admitted-dynamic-schema2"
     },
     {
@@ -466,6 +571,11 @@
     {
       "call": "internal/compiler/session/session_phase27_remainder_test.go:EmitNative:262",
       "classification": "admitted-dynamic-schema2"
+    },
+    {
+      "call": "internal/compiler/session/session_phase40_product_test.go:EmitNative:216",
+      "classification": "admitted-dynamic-schema2",
+      "witness": "probe:TestPhase40ImportedProductTracer"
     },
     {
       "call": "internal/compiler/session/session_phase5.go:EmitNative:27",
@@ -548,22 +658,22 @@
       "witness": "probe:TestPhase371CountedDefectReasonBytes"
     },
     {
-      "call": "internal/compiler/session/session_phase34_prechange_test.go:Emit:376",
+      "call": "internal/compiler/session/session_phase34_prechange_test.go:Emit:587",
       "classification": "admitted-dynamic-schema2",
       "witness": "probe:TestPhase34PreChangeCProgramGolden"
     },
     {
-      "call": "internal/compiler/session/session_phase34_prechange_test.go:EmitNative:378",
+      "call": "internal/compiler/session/session_phase34_prechange_test.go:EmitNative:589",
       "classification": "admitted-dynamic-schema2",
       "witness": "probe:TestPhase34PreChangeCProgramGolden"
     },
     {
-      "call": "internal/compiler/session/session_phase36_prechange_test.go:Emit:341",
+      "call": "internal/compiler/session/session_phase36_prechange_test.go:Emit:423",
       "classification": "admitted-dynamic-schema2",
       "witness": "probe:TestPhase36NoCallGeneratedCByteBaseline"
     },
     {
-      "call": "internal/compiler/session/session_phase36_prechange_test.go:EmitNative:342",
+      "call": "internal/compiler/session/session_phase36_prechange_test.go:EmitNative:424",
       "classification": "admitted-dynamic-schema2",
       "witness": "probe:TestPhase36NoCallGeneratedCByteBaseline"
     },

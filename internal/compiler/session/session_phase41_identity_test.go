@@ -116,8 +116,10 @@ func phase41ValidateConsumerReceipts(consumers []phase41ConsumerReceipt, wantSca
 func phase41TrackedLongestLineSources(t *testing.T) []string {
 	t.Helper()
 	root := testsupport.ProjectPath()
-	command := exec.Command("git", "-C", root, "ls-files", "--", "examples/longest_line")
-	output, err := command.Output()
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	command := exec.CommandContext(ctx, "git", "-C", root, "ls-files", "--", "examples/longest_line")
+	output, _, err := testsupport.RunBounded(command)
 	if err != nil {
 		t.Fatalf("enumerate tracked longest_line sources: %v", err)
 	}
@@ -380,11 +382,13 @@ func phase41ValidateSyntheticReceipt(t *testing.T, record phase41RunRecord, curr
 	if err != nil {
 		t.Fatal(err)
 	}
-	command := exec.Command("node", testsupport.ProjectPath("scripts", "phase41-receipt-validator.js"))
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	command := exec.CommandContext(ctx, "node", testsupport.ProjectPath("scripts", "phase41-receipt-validator.js"))
 	command.Stdin = bytes.NewReader(request)
-	output, err := command.Output()
+	output, stderr, err := testsupport.RunBounded(command)
 	if err != nil {
-		t.Fatalf("run shared receipt validator: %v", err)
+		t.Fatalf("run shared receipt validator: %v\n%s", err, stderr)
 	}
 	var response phase41ReceiptValidationResponse
 	if err := json.Unmarshal(output, &response); err != nil {

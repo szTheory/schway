@@ -950,10 +950,12 @@ func findPhase40Function(program core.Program, name string) (core.Function, bool
 
 func TestPhase40SharedScanSourceIdentity(t *testing.T) {
 	root := testsupport.ProjectPath()
-	list := exec.Command("git", "-C", root, "ls-files", "--", "examples/longest_line")
-	trackedOutput, err := list.Output()
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	list := exec.CommandContext(ctx, "git", "-C", root, "ls-files", "--", "examples/longest_line")
+	trackedOutput, stderr, err := testsupport.RunBounded(list)
 	if err != nil {
-		t.Fatalf("enumerate tracked longest_line sources: %v", err)
+		t.Fatalf("enumerate tracked longest_line sources: %v\n%s", err, stderr)
 	}
 	var tracked []string
 	for _, path := range strings.Fields(string(trackedOutput)) {

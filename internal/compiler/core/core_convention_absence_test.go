@@ -50,6 +50,9 @@ var linearOperationExpectedFields = []string{
 	// Phase 26 operands, scalar store identity, and Bool successors carry no
 	// per-call convention or ownership override.
 	"RightID", "StoreTargetID", "TrueEdgeID", "FalseEdgeID",
+	// Phase 40 flat product construction and projection identity carries no
+	// per-call convention or ownership override.
+	"ProductID", "ProductFields", "ProductField",
 }
 
 // TestConventionOverrideNotExpressibleInCore is D-09-34/D-09-35's

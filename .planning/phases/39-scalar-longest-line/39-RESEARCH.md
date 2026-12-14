@@ -218,7 +218,7 @@ Local version probes only were run. No Go tests, project suites, benchmarks, rem
 | Property | Value |
 |----------|-------|
 | Framework | Go `testing` in the Go 1.24 module |
-| Config file | None; standard `go test` package discovery |
+| Config file | None; standard Go test package discovery |
 | Quick run command | `GOCACHE=/tmp/ai-lang-verification-gocache go test ./cmd/schway ./internal/compiler/session -run '^TestPhase39LongestLine' -count=1 -v -timeout=120s` |
 | Physical cleanup command | `GOCACHE=/tmp/ai-lang-verification-gocache go test ./internal/compiler/native -run '^TestPhase39LongestLinePhysicalCleanup$' -count=1 -v -timeout=600s` |
 | Full suite command | `GOCACHE=/tmp/ai-lang-verification-gocache go test ./...` |

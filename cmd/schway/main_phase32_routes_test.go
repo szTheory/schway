@@ -120,6 +120,8 @@ var phase32RouteRows = []phase32RouteRow{
 	{Key: "examples/helper_calls/crc_step.schway", Modules: phase32ModuleAware, Reason: "not covered because its module-aware U64 entry returns tool.run_input_required with exit 64 on both engines until explicit input is supplied; TestPhase36PublicHelperConformance owns that CLI result"},
 	{Key: "examples/helper_calls/importer.schway", Modules: phase32ModuleAware, Reason: "not covered because the closed imported crc_step module loads and its U64 entry returns tool.run_input_required with exit 64 on both engines; TestPhase36PublicHelperConformance owns that CLI result"},
 	{Key: "examples/helper_calls/public.schway", Modules: phase32ModuleAware, Reason: "not covered because the imported unused-Byte entry returns 1994146192 on both conformance engines; TestPhase36PublicHelperConformance owns that public result"},
+	{Key: "examples/longest_line/longest_line.schway", Modules: phase32ModuleAware, Reason: "not covered because it was added in M008 after the M006 receipt boundary; its imported shared-scan file route is owned by TestPhase40LongestLineSharedScanPublicMatrix"},
+	{Key: "examples/longest_line/wc.schway", Modules: phase32ModuleAware, Reason: "not covered because it was added in M008 after the M006 receipt boundary; its Unit file-output route is owned by TestPhase41WCPublicTracer and TestPhase41WCCleanCheckoutGuide"},
 	{Key: "examples/crc32/crc32.schway", Modules: phase32ModuleAware, Reason: "not covered because it is outside the M006 receipt set; the imported CRC-32 consumer is owned by TestPhase37CRC32Consumers"},
 	{Key: "examples/crc32/crc_low.schway", Modules: phase32ModuleAware, Reason: "not covered because it is outside the M006 receipt set; the imported low-16 CRC consumer is owned by TestPhase37CRC32Consumers"},
 }
@@ -711,8 +713,8 @@ func TestPhase32PublicRouteAudit(t *testing.T) {
 	entries := phase32EnumerateEntries(testsupport.ProjectPath("examples"))
 	testNames := phase32ScanTestNames(testsupport.ProjectPath("cmd"), testsupport.ProjectPath("internal"))
 
-	if len(routes) < 20 || len(entries) != 20 {
-		t.Fatalf("enumeration looks wrong: %d routes %v, %d entries %v (want 20 current entry programs)", len(routes), routes, len(entries), entries)
+	if len(routes) < 20 || len(entries) != 22 {
+		t.Fatalf("enumeration looks wrong: %d routes %v, %d entries %v (want 22 current entry programs)", len(routes), routes, len(entries), entries)
 	}
 	if problems := phase32RouteAuditProblems(routes, entries, phase32RouteRows, testNames); len(problems) > 0 {
 		t.Fatalf("route audit problems:\n%s", strings.Join(problems, "\n"))

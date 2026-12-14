@@ -368,9 +368,9 @@ func phase40InstalledSurface(t *testing.T) Manifest {
 	command := exec.CommandContext(ctx, "go", "run", "./cmd/schway", "surface", "--json")
 	command.Dir = testsupport.ProjectPath()
 	command.Env = append(os.Environ(), "GOCACHE=/tmp/ai-lang-verification-gocache")
-	output, err := command.CombinedOutput()
+	output, stderr, err := testsupport.RunBounded(command)
 	if err != nil {
-		t.Fatalf("run public schway surface --json route: %v\n%s", err, output)
+		t.Fatalf("run public schway surface --json route: %v\n%s", err, stderr)
 	}
 	var manifest Manifest
 	if err := json.Unmarshal(output, &manifest); err != nil {

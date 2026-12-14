@@ -175,8 +175,8 @@ func phase41BuildStdioFaultApplication(t *testing.T, limit int) string {
 	ctx, cancel := context.WithTimeout(context.Background(), 90*time.Second)
 	defer cancel()
 	command := exec.CommandContext(ctx, clang, "-std=c17", "-Wall", "-Wextra", "-Werror", "-pedantic", "-O0", "-I", root, generatedPath, filepath.Join(root, "adapter.c"), "-o", artifact)
-	if output, err := command.CombinedOutput(); err != nil {
-		t.Fatalf("compile emitted C fault application: %v\n%s", err, output)
+	if stdout, stderr, err := testsupport.RunBounded(command); err != nil {
+		t.Fatalf("compile emitted C fault application: %v\n%s%s", err, stdout, stderr)
 	}
 	return artifact
 }

@@ -76,6 +76,23 @@ func streamError(code string) error {
 	return &CLIError{Code: code, Err: fmt.Errorf("process stream exceeded %d bytes", MaxCLIStreamBytes)}
 }
 
+// RunBounded runs a caller-built command with independently bounded stdout and
+// stderr. The caller owns the deadline: build command with exec.CommandContext.
+// Both streams are returned even when the command fails.
+func RunBounded(command *exec.Cmd) ([]byte, []byte, error) {
+	var stdout, stderr boundedWriter
+	command.Stdout = &stdout
+	command.Stderr = &stderr
+	err := command.Run()
+	if stdout.overflowed() {
+		return stdout.bytes(), stderr.bytes(), streamError("testsupport.run_stdout_truncated")
+	}
+	if stderr.overflowed() {
+		return stdout.bytes(), stderr.bytes(), streamError("testsupport.run_stderr_truncated")
+	}
+	return stdout.bytes(), stderr.bytes(), err
+}
+
 func ProjectPath(parts ...string) string {
 	_, file, _, _ := runtime.Caller(0)
 	root := filepath.Clean(filepath.Join(filepath.Dir(file), "..", "..", ".."))

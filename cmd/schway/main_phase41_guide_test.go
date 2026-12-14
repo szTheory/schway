@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"context"
 	"errors"
 	"fmt"
 	"io/fs"
@@ -11,6 +12,7 @@ import (
 	"regexp"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/szTheory/schway/internal/compiler/exitcode"
 	"github.com/szTheory/schway/internal/compiler/testsupport"
@@ -539,9 +541,11 @@ func TestPhase41WCCleanCheckoutGuide(t *testing.T) {
 			".schway/longest-line/wc-corrected.schway",
 			".schway/longest-line/lib/scan.schway",
 		} {
-			cmd := exec.Command("git", "-C", root, "check-ignore", "-q", rel)
-			if output, err := cmd.CombinedOutput(); err != nil {
-				t.Fatalf("git check-ignore rejected %s: %v %s", rel, err, output)
+			ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+			defer cancel()
+			cmd := exec.CommandContext(ctx, "git", "-C", root, "check-ignore", "-q", rel)
+			if stdout, stderr, err := testsupport.RunBounded(cmd); err != nil {
+				t.Fatalf("git check-ignore rejected %s: %v %s%s", rel, err, stdout, stderr)
 			}
 			if _, trackedPath := tracked[rel]; trackedPath {
 				t.Fatalf("generated artifact %s was tracked", rel)

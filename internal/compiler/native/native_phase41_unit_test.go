@@ -344,8 +344,8 @@ func phase41CompileSignalLauncher(t *testing.T) string {
 	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
 	defer cancel()
 	command := exec.CommandContext(ctx, clang, "-std=c17", "-Wall", "-Wextra", "-Werror", "-pedantic", source, "-o", binary)
-	if output, err := command.CombinedOutput(); err != nil {
-		t.Fatalf("compile signal launcher: %v\n%s", err, output)
+	if stdout, stderr, err := testsupport.RunBounded(command); err != nil {
+		t.Fatalf("compile signal launcher: %v\n%s%s", err, stdout, stderr)
 	}
 	return binary
 }
@@ -527,8 +527,8 @@ func phase41BuildCLI(t *testing.T) string {
 	command := exec.CommandContext(ctx, "go", "build", "-o", cli, "./cmd/schway")
 	command.Dir = root
 	command.Env = append(os.Environ(), "GOCACHE=/tmp/ai-lang-verification-gocache")
-	if output, err := command.CombinedOutput(); err != nil {
-		t.Fatalf("build public CLI: %v\n%s", err, output)
+	if stdout, stderr, err := testsupport.RunBounded(command); err != nil {
+		t.Fatalf("build public CLI: %v\n%s%s", err, stdout, stderr)
 	}
 	return cli
 }
