@@ -111,3 +111,5 @@ The file route keeps source refusal at 2, tool/build failures at 3, bad usage at
 `schway app run` passes the child's exit status through unchanged, so a
 generated program's own status can coincide with a host code. The
 `schway app run:` stderr prefix and `--report` tell the two apart.
+A file-output program (`main(path: PathToken) -> Unit`) exits 3 when it
+detects a failed write or flush of its own output.

@@ -95,6 +95,18 @@ consumer registry, the public route audit, the core convention field set and a
 non-command cell in 39-RESEARCH.md. The user then approved one full local
 non-race run to find the rest ("Run it once locally").
 
+## Found during the full-suite repair (open)
+
+- Surface text disagrees with the compiler: `product.fields_per_record` omits
+  evidence, evidence --validate, explain and format (7 tests fail on this);
+  `type:unit`, `statement:write`, `write_*` and `parser.declarations` wording is
+  incomplete; `shared_scan_result` publishes the example library's counting as a
+  language restriction that `check` does not enforce.
+- Misleading diagnostics on correct refusals: assigning to an immutable `let`
+  reports the product-form hint; a local `scan` on the Unit route reports only a
+  function ID; writes with no projection report `type.scalar_signature`; "each
+  declared U64 product field must be projected once" although a subset is accepted.
+
 ## Gaps
 
 No implementation failure was found by canonical verification. Phase 41
