@@ -227,7 +227,7 @@ func TestCIWorkflowRunsCurrentAggregateGate(t *testing.T) {
 		if !found {
 			t.Fatal(".github/workflows/ci.yml has no evidence-aggregate job after checks")
 		}
-		for _, want := range []string{"- run: go vet ./...\n", "sh scripts/shard-go-tests.sh ", "mode: [test, race]", "shard: [1, 2]", "-run '^TestPhase40ProductInterpreterOwnerControls$' -count=20"} {
+		for _, want := range []string{"- run: go vet ./...\n", "sh scripts/shard-go-tests.sh ", "mode: [test, race]", "shard: [1, 2, 3]\n        exclude:\n          - mode: test\n            shard: 3\n", "-run '^TestPhase40ProductInterpreterOwnerControls$' -count=20"} {
 			if !strings.Contains(checks, want) {
 				t.Fatalf("Phase 6 skips its suite, but the checks job does not run %q", want)
 			}

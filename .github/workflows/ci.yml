@@ -8,7 +8,7 @@
 # Layout:
 #
 #   checks      Fast feedback -- vet, build, and the whole Go suite, split into
-#               two shards per host and mode (test, race). Each shard uploads its
+#               three race shards and two ordinary shards per host. Each shard uploads its
 #               events, so a failed leg still leaves evidence.
 #   evidence-aggregate  Preserves the historical Phase 6 gate and names the
 #               current high-value evidence seams that must recur on both
@@ -54,7 +54,7 @@ concurrency:
 
 jobs:
   checks:
-    name: checks (${{ matrix.os }}, ${{ matrix.mode }} ${{ matrix.shard }}/2)
+    name: checks (${{ matrix.os }}, ${{ matrix.mode }} ${{ matrix.shard }}/${{ matrix.mode == 'race' && 3 || 2 }})
     if: ${{ github.event_name != 'workflow_dispatch' || (!inputs.record_validation_corpus && !inputs.phase26_focused) }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
@@ -65,7 +65,10 @@ jobs:
       matrix:
         os: [ubuntu-latest, macos-latest]
         mode: [test, race]
-        shard: [1, 2]
+        shard: [1, 2, 3]
+        exclude:
+          - mode: test
+            shard: 3
     steps:
       - uses: actions/checkout@v4
         with:
@@ -122,7 +125,8 @@ jobs:
         env:
           SHARD_MODE: ${{ matrix.mode }}
           SHARD_INDEX: ${{ matrix.shard }}
-        run: sh scripts/shard-go-tests.sh "$SHARD_MODE" "$SHARD_INDEX" 2 "$RUNNER_TEMP/suite"
+          SHARD_COUNT: ${{ matrix.mode == 'race' && 3 || 2 }}
+        run: sh scripts/shard-go-tests.sh "$SHARD_MODE" "$SHARD_INDEX" "$SHARD_COUNT" "$RUNNER_TEMP/suite"
       - name: Upload suite shard results
         if: always()
         uses: actions/upload-artifact@v4
@@ -373,7 +377,7 @@ jobs:
       - name: check every shard against the allowlists
         env:
           EXPECTED_SHA: ${{ github.sha }}
-        run: sh scripts/check-go-shards.sh all "$RUNNER_TEMP/shards" 2 "$EXPECTED_SHA"
+        run: sh scripts/check-go-shards.sh all "$RUNNER_TEMP/shards" test=2,race=3 "$EXPECTED_SHA"
       - name: every suite leg passed
         if: always()
         env:

@@ -440,7 +440,7 @@ func TestPhase42BindingControls(t *testing.T) {
 // continue-on-error:, set +o pipefail) is a difference, not an unseen extra.
 const (
 	phase42ChecksHeader = `  checks:
-    name: checks (${{ matrix.os }}, ${{ matrix.mode }} ${{ matrix.shard }}/2)
+    name: checks (${{ matrix.os }}, ${{ matrix.mode }} ${{ matrix.shard }}/${{ matrix.mode == 'race' && 3 || 2 }})
     if: ${{ github.event_name != 'workflow_dispatch' || (!inputs.record_validation_corpus && !inputs.phase26_focused) }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
@@ -451,7 +451,10 @@ const (
       matrix:
         os: [ubuntu-latest, macos-latest]
         mode: [test, race]
-        shard: [1, 2]
+        shard: [1, 2, 3]
+        exclude:
+          - mode: test
+            shard: 3
     steps:
 `
 	// The next step's first line ends the block, closing the race step.
@@ -460,7 +463,8 @@ const (
         env:
           SHARD_MODE: ${{ matrix.mode }}
           SHARD_INDEX: ${{ matrix.shard }}
-        run: sh scripts/shard-go-tests.sh "$SHARD_MODE" "$SHARD_INDEX" 2 "$RUNNER_TEMP/suite"
+          SHARD_COUNT: ${{ matrix.mode == 'race' && 3 || 2 }}
+        run: sh scripts/shard-go-tests.sh "$SHARD_MODE" "$SHARD_INDEX" "$SHARD_COUNT" "$RUNNER_TEMP/suite"
       - name: Upload suite shard results
         if: always()
         uses: actions/upload-artifact@v4
@@ -526,7 +530,7 @@ func TestPhase42WorkflowControls(t *testing.T) {
 		t.Fatalf("M008 CI wiring problems: %v", problems)
 	}
 	const (
-		shardRun  = "        run: sh scripts/shard-go-tests.sh \"$SHARD_MODE\" \"$SHARD_INDEX\" 2 \"$RUNNER_TEMP/suite\"\n"
+		shardRun  = "        run: sh scripts/shard-go-tests.sh \"$SHARD_MODE\" \"$SHARD_INDEX\" \"$SHARD_COUNT\" \"$RUNNER_TEMP/suite\"\n"
 		uploadRun = "          overwrite: true\n"
 		tolerate  = "        continue-on-error: true\n"
 		suiteDiff = "full-suite steps differ"

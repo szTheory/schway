@@ -196,7 +196,12 @@ func TestPhase43WorkflowControls(t *testing.T) {
 }
 
 const (
-	phase43ShardRun   = `run: sh scripts/shard-go-tests.sh "$SHARD_MODE" "$SHARD_INDEX" 2 "$RUNNER_TEMP/suite"`
+	phase43CountExpr  = "${{ matrix.mode == 'race' && 3 || 2 }}"
+	phase43CountEnv   = "          SHARD_COUNT: " + phase43CountExpr + "\n"
+	phase43NameCount  = "${{ matrix.shard }}/" + phase43CountExpr + ")\n"
+	phase43Exclusion  = "        exclude:\n          - mode: test\n            shard: 3\n"
+	phase43CountSpec  = "test=2,race=3"
+	phase43ShardRun   = `run: sh scripts/shard-go-tests.sh "$SHARD_MODE" "$SHARD_INDEX" "$SHARD_COUNT" "$RUNNER_TEMP/suite"`
 	phase43ResultStep = "      - name: every suite leg passed\n        if: always()\n"
 	phase43ResultCmd  = `test "$CHECKS_RESULT" = success`
 )
@@ -212,9 +217,12 @@ func phase43ShardProblems(workflow string) []string {
 		}
 	}
 	for _, c := range []struct{ what, want string }{
-		{"the shard axis", "        shard: [1, 2]\n"},
+		{"the shard axis", "        shard: [1, 2, 3]\n"},
+		{"the test shard 3 exclusion (test shard 3 unexcluded)", phase43Exclusion},
+		{"the job name count expression", phase43NameCount},
+		{"the shard step count env", phase43CountEnv},
 		{"the mode axis", "        mode: [test, race]\n"},
-		{"the shard script call with COUNT 2", phase43ShardRun},
+		{"the shard script call with COUNT from SHARD_COUNT", phase43ShardRun},
 		{"the shard step name", "      - name: suite shard\n"},
 		{"an upload step that always runs", "      - name: Upload suite shard results\n        if: always()\n        uses: actions/upload-artifact@v4\n"},
 		{"the shard artifact name", "name: suite-${{ matrix.os }}-${{ matrix.mode }}-${{ matrix.shard }}\n"},
@@ -222,6 +230,28 @@ func phase43ShardProblems(workflow string) []string {
 		{"an artifact error when empty", "if-no-files-found: error\n"},
 	} {
 		need("checks", c.what, c.want)
+	}
+	// The count appears as a GitHub expression (job name, step env) and as a
+	// spec; derive race and ordinary counts from each spelling and compare.
+	exprCount := regexp.MustCompile(`\$\{\{ matrix\.mode == 'race' && (\d+) \|\| (\d+) \}\}`)
+	specCount := regexp.MustCompile(`check-go-shards\.sh all "\$RUNNER_TEMP/shards" test=(\d+),race=(\d+) `)
+	var seen []string
+	for _, m := range exprCount.FindAllStringSubmatch(blocks["checks"], -1) {
+		seen = append(seen, "race="+m[1]+",test="+m[2])
+	}
+	if len(seen) != 2 {
+		problems = append(problems, "the three count statements agree: want the expression in the job name and the step env, found "+fmt.Sprint(len(seen)))
+	}
+	if m := specCount.FindStringSubmatch(blocks["shard-completeness"]); m == nil {
+		problems = append(problems, "the three count statements agree: completeness spec not found")
+	} else {
+		seen = append(seen, "race="+m[2]+",test="+m[1])
+	}
+	for _, c := range seen {
+		if c != seen[len(seen)-1] {
+			problems = append(problems, "the three count statements agree: disagreement "+strings.Join(seen, " vs "))
+			break
+		}
 	}
 	done := blocks["shard-completeness"]
 	if done == "" {
@@ -235,7 +265,7 @@ func phase43ShardProblems(workflow string) []string {
 			problems = append(problems, "shard-completeness lacks always()")
 		}
 		for _, c := range []struct{ what, want string }{
-			{"COUNT 2 and the expected sha", `sh scripts/check-go-shards.sh all "$RUNNER_TEMP/shards" 2 "$EXPECTED_SHA"`},
+			{"the per-mode count spec and the expected sha", `sh scripts/check-go-shards.sh all "$RUNNER_TEMP/shards" ` + phase43CountSpec + ` "$EXPECTED_SHA"`},
 			{"the suite-* download pattern", "pattern: suite-*\n"},
 			{"the checks result in env", "CHECKS_RESULT: ${{ needs.checks.result }}\n"},
 			{"the always-run result step", phase43ResultStep},
@@ -286,9 +316,13 @@ func TestPhase43ShardWorkflowControls(t *testing.T) {
 			}
 		})
 	}
-	armed("count-changed", phase43ShardRun, strings.Replace(phase43ShardRun, ` 2 "$RUNNER_TEMP`, ` 3 "$RUNNER_TEMP`, 1), "shard script call with COUNT 2")
+	armed("count-changed", phase43ShardRun, strings.Replace(phase43ShardRun, `"$SHARD_COUNT"`, `2`, 1), "shard script call with COUNT from SHARD_COUNT")
+	armed("exclusion-removed", phase43Exclusion, "", "test shard 3 unexcluded")
+	armed("name-expression-changed", phase43NameCount, "${{ matrix.shard }}/${{ matrix.mode == 'race' && 4 || 2 }})\n", "three count statements agree")
+	armed("env-expression-changed", phase43CountEnv, "          SHARD_COUNT: ${{ matrix.mode == 'race' && 3 || 3 }}\n", "three count statements agree")
 	armed("upload-removed", "      - name: Upload suite shard results\n        if: always()\n", "      - name: Upload suite shard results\n", "upload step that always runs")
-	armed("completeness-count", `all "$RUNNER_TEMP/shards" 2 `, `all "$RUNNER_TEMP/shards" 1 `, "COUNT 2")
+	armed("completeness-count", phase43CountSpec, "test=2,race=2", "three count statements agree")
+	armed("completeness-spec-dropped", phase43CountSpec, "2", "completeness spec not found")
 	armed("completeness-always-removed", "    if: ${{ always() && (github.event_name", "    if: ${{ (github.event_name", "shard-completeness lacks always()")
 	armed("completeness-needs-removed", "    needs: [checks]\n", "", "does not need checks")
 	armed("completeness-pattern", "pattern: suite-*\n", "pattern: shard-*\n", "suite-* download pattern")
