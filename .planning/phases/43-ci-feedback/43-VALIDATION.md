@@ -42,13 +42,13 @@ created: "2026-12-14"
 
 | Requirement | Secure Behavior | Test Type | Proof | File Exists | Status |
 |-------------|-----------------|-----------|-------|-------------|--------|
-| CI-01 | Ordinary and race are separate legs per host; a suite job without the native requirement fails a check | unit (workflow text) | rewritten workflow meta-tests that parse jobs by name | ✅ rewrite | ⬜ pending |
-| CI-02 | No step passes a milestone selector or runs a removed replay script | unit, then one hosted log check | rewritten host-matrix and workflow-failure meta-tests | ✅ rewrite | ⬜ pending |
-| CI-03 | Drop, double, unlisted skip, missing shard, empty shard and missing package are refused | unit on synthetic artifacts | new shard-verifier tests in the session package | ❌ W0 | ⬜ pending |
-| CI-03 | Sharded pass and skip sets equal an unsharded run at one commit | hosted, once | fan-in verifier in compare mode | ❌ W0 | ⬜ pending |
-| CI-04 | All 39 case rows run through the built binary | integration | new case-table test in the command package | ❌ W0 | ⬜ pending |
-| CI-04 | Every control root has a pass on both hosts in the new layout | hosted, scripted | root list matched against downloaded shard events | ❌ W0 | ⬜ pending |
-| CI-05 | Wall and queue time of two green runs against the baseline | manual | recorded in this phase directory | — | ⬜ pending |
+| CI-01 | Ordinary and race are separate legs per host; a suite job without the native requirement fails a check | unit (workflow text) | rewritten workflow meta-tests that parse jobs by name | ✅ rewrite | ✅ green |
+| CI-02 | No step passes a milestone selector or runs a removed replay script | unit, then one hosted log check | rewritten host-matrix and workflow-failure meta-tests; hosted aggregate logs of runs 49588451698 and 49595747140 hold 0 control-events-hex lines | ✅ rewrite | ✅ green |
+| CI-03 | Drop, double, unlisted skip, missing shard, empty shard and missing package are refused | unit on synthetic artifacts | new shard-verifier tests in the session package | ✅ W0 | ✅ green |
+| CI-03 | Sharded pass and skip sets equal an unsharded run at one commit | hosted, once | fan-in verifier in compare mode (43-EQUIVALENCE.md) | ✅ W0 | ✅ green |
+| CI-04 | All 39 case rows run through the built binary | integration | new case-table test in the command package | ✅ W0 | ✅ green |
+| CI-04 | Every control root has a pass on both hosts in the new layout | hosted, scripted | root list matched against downloaded shard events; require passed on linux test, linux race, macos test and macos race (87 names) for both runs 49588451698 and 49595747140 | ✅ W0 | ✅ green |
+| CI-05 | Wall and queue time of two green runs against the baseline | manual | recorded in 43-TIMING.md: 32.9 and 32.5 minutes wall against 42.6 baseline; the 20-minute goal was MISSED | ✅ | ⚠️ goal missed |
 
 *Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
 

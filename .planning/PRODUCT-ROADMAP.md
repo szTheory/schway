@@ -1556,3 +1556,5 @@ administrative path, rather than a new behavior or verification override.
 See [archival presence check](milestones/vM007-CLOSEOUT/ARCHIVAL-PRESENCE.json).
 
 Dated roadmap consolidation,2026-10-20: duplicate key=value recommendation folded into the single named-tool row. JSON remains a conditional future consumer choice, rather than an additional current recommendation; no future requirement was promoted.
+
+Phase 43 delivery signal, 2026-12-15: hosted CI feedback was measured on two green runs of one commit (49588451698 and 49595747140) against baseline run 49445076540. Wall time fell from 42.6 to 32.9 and 32.5 minutes; the 20-minute goal was missed. The macOS race leg now dominates, and runner minutes rose from 91.7 to 113.5 and 116.4. The next CI constraint is that leg (finer split or less work), recorded in [43-TIMING.md](phases/43-ci-feedback/43-TIMING.md). This is a delivery signal only: the three recommendations above stay unpromoted and the seeds stay dormant.
