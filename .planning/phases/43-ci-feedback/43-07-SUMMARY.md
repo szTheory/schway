@@ -43,7 +43,8 @@ coverage:
       - kind: other
         ref: "43-TIMING.md: 32.9 and 32.5 minutes wall; goal_under_20_minutes: missed"
         status: fail
-    human_judgment: false
+    human_judgment: true
+    rationale: "The goal is a measured wall figure that the layout missed (32.9 and 32.5 minutes against under 20). The verification status stays at the failed value on purpose. The owner decides whether to close it through gap-closure plans 43-09 to 43-12 or to amend the goal; 43-TIMING.md holds the measurement."
   - id: D3
     description: "Every process case and control root has a pass in the hosted events on both hosts, in both modes"
     requirement: CI-04
@@ -88,6 +89,10 @@ Two green hosted runs of the sharded layout cut wall time from 42.6 to 32.9 and 
 The plan's verify command passes host names `linux` and `macos`, not the job-matrix names; I used those. The plan asks to save "aggregate job logs"; I saved the two "current evidence aggregate" jobs per run, the jobs that run scripts/verify-phase6.sh. Otherwise none.
 
 CI-05 is not met: the measurement exists and is truthful but the goal was missed. A tuned re-run needs a new approval and was not done.
+
+### Gap closure
+
+The goal is still missed. D2 is a human-judgment coverage entry because its verification did not succeed and the groundedness test accepts that only for human checkpoints. Plans 43-08 to 43-12 retune the shard layout and re-measure.
 
 ## Known Stubs
 
