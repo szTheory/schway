@@ -1,9 +1,138 @@
 # Shard weights for the race mode, read by scripts/shard-go-tests.sh.
 # One entry per line; blank lines and lines starting with # are ignored:
-#   test NAME SECONDS          a top-level session test
-#   package REL SECONDS        a non-session package, REL relative to the module
-#   default test SECONDS       weight of a listed test with no entry (default 0.2)
-#   default package SECONDS    weight of a package with no entry (default 5)
-#   package_factor F           packages share cores; a package weighs F times its seconds (default 0.6)
-# SECONDS and F are non-negative decimals. Names that are not listed are ignored.
-# Measured entries arrive in plan 43-10; until then every weight is its default.
+#   test NAME SECONDS | package REL SECONDS | default test SECONDS | default package SECONDS | package_factor F
+# Host: macos (the critical host). Mode: race. Source: hosted runs 49588451698 and 49595747140,
+# measured at 2 shards per mode, mean of both runs. Tests under 2 seconds are folded into the default.
+# package_factor 0.6: packages share cores, so a package weighs 0.6 times its seconds (fitted from the
+# per-leg times of those two runs: leg = session seconds + 0.6 x package seconds).
+# Regenerate: sh scripts/check-go-shards.sh weights 2 macos race 2 RUN1DIR RUN2DIR
+# (RUNnDIR = gh run download output of each run). A hosted run of the new layout is the right source for a refresh.
+package_factor 0.6
+default test 0.20
+default package 6.1
+test TestPhase5CorpusThreeEngineAgreement 367.9
+test TestPhase35AdmissionRefusalMutationControls 120.5
+test TestPhase36EngineCallMutationControls 117.1
+test TestDebtRegisterOwnershipGuardIsNotInert 104.2
+test TestPhase35PeerTransferMutationControls 61.6
+test TestPhase42BindingControls 57.7
+test TestPhase371CompatibilityAmendmentControls 57.0
+test TestDebtRegistersAreWellFormed 49.0
+test TestPhase36ByteViewArgumentOrderMutationControls 48.9
+test TestPhase38ProducerInventoryControls 31.5
+test TestNoSuppressionOutlivesItsWitness 30.3
+test TestPhase371PreEmitterRouteCensus 29.9
+test TestPhase38ManifestConsumerBindings 29.8
+test TestPhase28EntryExitClassManifestIsNotInert 29.5
+test TestPhase30PreChangeGolden 28.5
+test TestPhase20EnumeratedClosureCacheControls 25.3
+test TestPhase36NoCallGeneratedCByteBaselineControls 24.2
+test TestReceiptGate 22.5
+test TestStaticTestIndexMatchesGoTestList 22.3
+test TestPhase30PreChangeGoldenIsNotInert 21.9
+test TestPhase34PreChangeCGoldenIsNotInert 20.7
+test TestPhase28EntryExitClassManifest 20.5
+test TestPhase36NativeByteViewCallerArgumentBoundary 19.6
+test TestReceiptGateDifferential 17.5
+test TestPhase34PreChangeCProgramGolden 16.7
+test TestPhase35PreChangeCorpusControls 15.5
+test TestPhase36NoCallGeneratedCByteBaseline 15.1
+test TestPhase41FixtureLedgerControls 13.9
+test TestPhase38FinalCandidateControls 13.6
+test TestPhase35PreChangeEmitterCorpus 12.9
+test TestSelfDescribingDocsGuardIsNotInert 12.2
+test TestPhase35BitwiseOptimizationMatrix 12.2
+test TestDebtRegisterWitnessGrammarIsClosed 11.5
+test TestPhase40ScanMetricMutationControls 9.7
+test TestPhase40ProductLiteralFields 9.3
+test TestPhase38FreezeCommitConfigControls 9.1
+test TestPhase27HostReceiptGate 8.3
+test TestFreezeGate 7.6
+test TestPhase38FreezeWorktreeControls 7.5
+test TestPhase38BindingControls 7.4
+test TestNoUndeclaredCheckPeerDivergenceAcrossCorpus 7.4
+test TestPhase34InterfaceLimitWitnesses 7.1
+test TestPhase30DebugMapNoImportUnguarded 6.9
+test TestPhase38ReceiptTracer 6.6
+test TestPhase37InterpreterFileApplication 6.4
+test TestCorpusRetiredTestsAllowListIsNotInert 6.4
+test TestRunRecordCarriesACompletionWitness 6.3
+test TestPhase273ConformanceCorpusByteIdentity 6.0
+test TestReconciliationVerdictsCarryTheirObligations 6.0
+test TestPhase28PrunedEmitMatchesGolden 5.9
+test TestPhase30ModuleWorkLimit 5.9
+test TestPhase36NativeByteViewLoopHelpers 5.7
+test TestPhase31SingleCopyAndDualFlip 5.7
+test TestPayloadCorpusCharacterizationReplay 5.3
+test TestPhase35SurfaceManifestControls 5.3
+test TestAppVerifySixteenExhausted 5.2
+test TestVerificationGroundedness 5.2
+test TestVerificationGroundednessThreeClassesAreEmpty 5.0
+test TestCLICheckAdmissionDivergenceIsExactlyKnown 4.7
+test TestDifferentialFallbackOracleRunsInProcess 4.2
+test TestPhase43ShardCheckEndToEnd 4.2
+test TestLanguageMaturityCountsAreCurrent 4.0
+test TestReceiptGateCaseRecords 4.0
+test TestPhase5AdversarialSubsetIsComplete 3.9
+test TestPhase43ShardCheckRefusals 3.8
+test TestVerificationGroundednessFrontierIsPinned 3.7
+test TestSuppressionWitnessGuardIsNotInert 3.7
+test TestPhase31ModuleDigests 3.6
+test TestPhase272AcceptedCorpusByteIdentity 3.6
+test TestPhase34SurfaceManifestControls 3.6
+test TestEvidencePatternsResolveToAnchoredNames 3.5
+test TestAppVerifyExhaustedCases 3.5
+test TestPhase43ShardCompareAndRequire 3.5
+test TestPhase42SubjectInventory 3.4
+test TestPhase35ExistingAdlerAnswers 3.2
+test TestPhase36HelperOptimizationMatrix 3.1
+test TestPhase41WCSharedScanIdentity 3.1
+test TestPhase36HelperAnswersAndDefects 3.1
+test TestPhase37CRC32SingleCopyAndIdentity 3.0
+test TestPhase16EmitterInventoryMutationControls 2.9
+test TestPhase11InterproceduralDifferential 2.9
+test TestReceiptGateProgramInventory 2.8
+test TestPhase16PublicEmitterConsumerInventory 2.8
+test TestValidationCorpusPairExportMatchesConsumer 2.7
+test TestPhase36SurfaceManifestCallControls 2.7
+test TestPhase36NativeFileByteViewLoopHelpers 2.5
+test TestReceiptGateArchivedM006 2.5
+test TestPhase36LegacyByteViewCalleeBounds 2.4
+test TestPhase41UnitGenericRouteTracer 2.4
+test TestPhase272StraightLineScalarAdmission 2.4
+test TestPhase35ShiftUBSan 2.3
+test TestValidationRowGradesAreEarnedOverArchivedCorpus 2.3
+test TestConcurrentReadOnlyCommands 2.2
+test TestPhase34SurfaceManifestCensus 2.1
+test TestPhase34SurfaceManifestWitnesses 2.0
+package cmd/schway 397.6
+package internal/compiler/syntax 199.5
+package internal/compiler/native 158.6
+package internal/compiler/check 153.9
+package internal/compiler/corevalidate 82.0
+package internal/compiler/testsupport 40.9
+package internal/compiler/executionpeer 35.9
+package internal/compiler/interp 34.9
+package internal/compiler/cgen 33.7
+package internal/compiler/reduce 17.0
+package internal/compiler/core 14.0
+package cmd/schway-repair 13.8
+package internal/compiler/measure 9.3
+package internal/compiler/evidence 8.9
+package internal/compiler/modload 8.1
+package internal/compiler/cache 6.1
+package internal/compiler/originvalidate 6.1
+package internal/compiler/protocol 5.7
+package internal/compiler/pathoracle 2.6
+package internal/compiler/callgraph 1.9
+package internal/compiler/surfacemanifest 1.7
+package internal/compiler/exitcode 1.6
+package internal/compiler/ability 1.5
+package internal/compiler/debugmap 1.2
+package internal/compiler/diagnostic 1.1
+package scripts 1.1
+package internal/compiler/execution 1.1
+package internal/compiler/ast 0.0
+package internal/compiler/interp/interptestdirect 0.0
+package internal/compiler/phase40productfixture 0.0
+package internal/compiler/surface 0.0

@@ -1,9 +1,93 @@
 # Shard weights for the test mode, read by scripts/shard-go-tests.sh.
 # One entry per line; blank lines and lines starting with # are ignored:
-#   test NAME SECONDS          a top-level session test
-#   package REL SECONDS        a non-session package, REL relative to the module
-#   default test SECONDS       weight of a listed test with no entry (default 0.2)
-#   default package SECONDS    weight of a package with no entry (default 5)
-#   package_factor F           packages share cores; a package weighs F times its seconds (default 0.6)
-# SECONDS and F are non-negative decimals. Names that are not listed are ignored.
-# Measured entries arrive in plan 43-10; until then every weight is its default.
+#   test NAME SECONDS | package REL SECONDS | default test SECONDS | default package SECONDS | package_factor F
+# Host: macos (the critical host). Mode: test. Source: hosted runs 49588451698 and 49595747140,
+# measured at 2 shards per mode, mean of both runs. Tests under 2 seconds are folded into the default.
+# package_factor 0.6: packages share cores, so a package weighs 0.6 times its seconds (fitted from the
+# per-leg times of those two runs: leg = session seconds + 0.6 x package seconds).
+# Regenerate: sh scripts/check-go-shards.sh weights 2 macos test 2 RUN1DIR RUN2DIR
+# (RUNnDIR = gh run download output of each run). A hosted run of the new layout is the right source for a refresh.
+package_factor 0.6
+default test 0.15
+default package 1.0
+test TestPhase5CorpusThreeEngineAgreement 79.0
+test TestPhase35AdmissionRefusalMutationControls 70.8
+test TestPhase36EngineCallMutationControls 68.7
+test TestPhase35PeerTransferMutationControls 61.9
+test TestPhase42BindingControls 43.4
+test TestPhase38ProducerInventoryControls 33.8
+test TestStaticTestIndexMatchesGoTestList 27.7
+test TestPhase36ByteViewArgumentOrderMutationControls 24.8
+test TestReceiptGate 19.0
+test TestPhase36NativeByteViewCallerArgumentBoundary 17.0
+test TestPhase38ManifestConsumerBindings 16.2
+test TestReceiptGateDifferential 16.0
+test TestPhase38FinalCandidateControls 14.3
+test TestPhase35BitwiseOptimizationMatrix 10.6
+test TestPhase27HostReceiptGate 10.5
+test TestDebtRegisterOwnershipGuardIsNotInert 10.2
+test TestPhase38FreezeWorktreeControls 9.7
+test TestPhase20EnumeratedClosureCacheControls 5.6
+test TestPhase38FreezeCommitConfigControls 5.6
+test TestDebtRegistersAreWellFormed 5.1
+test TestPhase40ScanMetricMutationControls 4.7
+test TestPhase31SingleCopyAndDualFlip 4.5
+test TestPhase40ProductLiteralFields 4.4
+test TestPhase38BindingControls 4.1
+test TestPhase371CompatibilityAmendmentControls 4.1
+test TestFreezeGate 4.0
+test TestPhase43ShardCheckRefusals 4.0
+test TestPhase38ReceiptTracer 3.8
+test TestReceiptGateProgramInventory 3.5
+test TestPhase31ModuleDigests 3.5
+test TestPhase37CRC32SingleCopyAndIdentity 3.4
+test TestReceiptGateArchivedM006 3.4
+test TestPhase36NoCallGeneratedCByteBaseline 3.3
+test TestNoSuppressionOutlivesItsWitness 3.2
+test TestPhase36NativeByteViewLoopHelpers 3.2
+test TestAppVerifySixteenExhausted 3.2
+test TestReceiptGateCaseRecords 2.9
+test TestPhase11InterproceduralDifferential 2.9
+test TestPhase43ShardCompareAndRequire 2.9
+test TestPhase35PreChangeEmitterCorpus 2.8
+test TestPhase371PreEmitterRouteCensus 2.7
+test TestPhase272StraightLineScalarAdmission 2.6
+test TestPhase30PreChangeGoldenIsNotInert 2.6
+test TestPhase43ShardCheckEndToEnd 2.5
+test TestPhase19FourTierLiteral 2.4
+test TestPhase43ShardPins 2.2
+test TestPhase35ShiftUBSan 2.2
+test TestPhase28EntryExitClassManifest 2.2
+test TestPhase35PreChangeCorpusControls 2.1
+test TestPhase36NoCallGeneratedCByteBaselineControls 2.0
+package cmd/schway 183.9
+package internal/compiler/native 170.5
+package internal/compiler/testsupport 61.7
+package internal/compiler/cgen 31.3
+package internal/compiler/check 28.6
+package internal/compiler/interp 25.6
+package internal/compiler/corevalidate 21.0
+package internal/compiler/syntax 14.9
+package cmd/schway-repair 10.4
+package internal/compiler/measure 8.3
+package internal/compiler/modload 4.5
+package internal/compiler/executionpeer 4.4
+package internal/compiler/reduce 1.8
+package internal/compiler/evidence 1.8
+package internal/compiler/core 1.5
+package internal/compiler/originvalidate 1.0
+package internal/compiler/protocol 1.0
+package internal/compiler/cache 0.7
+package internal/compiler/surfacemanifest 0.4
+package internal/compiler/pathoracle 0.3
+package internal/compiler/callgraph 0.1
+package internal/compiler/ability 0.1
+package internal/compiler/exitcode 0.0
+package internal/compiler/debugmap 0.0
+package scripts 0.0
+package internal/compiler/diagnostic 0.0
+package internal/compiler/execution 0.0
+package internal/compiler/ast 0.0
+package internal/compiler/interp/interptestdirect 0.0
+package internal/compiler/phase40productfixture 0.0
+package internal/compiler/surface 0.0
