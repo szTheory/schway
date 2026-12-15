@@ -50,7 +50,7 @@ concurrency:
 
 jobs:
   checks:
-    name: checks (${{ matrix.os }})
+    name: checks (${{ matrix.os }}, ${{ matrix.mode }})
     if: ${{ github.event_name != 'workflow_dispatch' || (!inputs.record_validation_corpus && !inputs.phase26_focused) }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 75
@@ -60,6 +60,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest]
+        mode: [test, race]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -79,8 +80,11 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y libc++-dev libc++abi-dev
       - run: go vet ./...
+        if: matrix.mode == 'test'
       - run: go build ./...
+        if: matrix.mode == 'test'
       - name: planning and workflow guards (fast fail)
+        if: matrix.mode == 'test'
         run: |
           sh scripts/assert-go-tests.sh ./internal/compiler/session \
             TestLanguageMaturityCountsAreCurrent TestSelfDescribingDocsGuardIsNotInert \
@@ -89,7 +93,7 @@ jobs:
             TestPhase16PublicEmitterConsumerInventory TestPhase23VerifierScriptContract \
             TestPhase24ReadmeAndVerifierScriptContract TestPhase27CIHostMatrix TestPhase32HostedCIEnv \
             TestPhase32CIHostMatrix TestPhase32CodeDigest TestPhase32ReceiptLivingClaims \
-            TestPhase42SubjectInventory TestPhase42WorkflowControls TestPhase6RequiredControlsMatchScript \
+            TestPhase42SubjectInventory TestPhase42WorkflowControls TestPhase43WorkflowControls TestPhase38WorkflowFailureControls TestPhase6RequiredControlsMatchScript \
             TestPhase6BoundsMatchScript TestPhase6VerifierScriptContract TestPhase6ScriptInvokesNoPriorGate \
             TestCIWorkflowRunsCurrentAggregateGate TestCIWorkflowSelectionPinsPackageOwnership \
             TestReconciliationVerdictsCarryTheirObligations TestSummaryCoverageGroundedness \
@@ -104,12 +108,15 @@ jobs:
             TestEvidenceReconciliationViewCountMatchesFrontmatter
       # A race shows only on some schedules, so repeat the concurrency test.
       - name: concurrent file-run race repeat
+        if: matrix.mode == 'race'
         run: go test -race -run '^TestPhase40ProductInterpreterOwnerControls$' -count=20 ./internal/compiler/interp
       - run: go test ./...
+        if: matrix.mode == 'test'
         env: {GOFLAGS: -timeout=20m}
       - run: go test -race -timeout=30m ./...
+        if: matrix.mode == 'race'
       - name: spike 008 strict budget
-        if: ${{ github.event_name == 'workflow_dispatch' && inputs.spike008_strict }}
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.spike008_strict && matrix.mode == 'race' }}
         env:
           SCHWAY_SPIKE008: strict
         run: |

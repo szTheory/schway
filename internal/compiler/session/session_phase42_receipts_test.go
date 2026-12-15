@@ -440,7 +440,7 @@ func TestPhase42BindingControls(t *testing.T) {
 // continue-on-error:, set +o pipefail) is a difference, not an unseen extra.
 const (
 	phase42ChecksHeader = `  checks:
-    name: checks (${{ matrix.os }})
+    name: checks (${{ matrix.os }}, ${{ matrix.mode }})
     if: ${{ github.event_name != 'workflow_dispatch' || (!inputs.record_validation_corpus && !inputs.phase26_focused) }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 75
@@ -450,13 +450,16 @@ const (
       fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest]
+        mode: [test, race]
     steps:
 `
 	// The next step's first line ends the block, closing the race step.
 	phase42FullSuiteSteps = `
       - run: go test ./...
+        if: matrix.mode == 'test'
         env: {GOFLAGS: -timeout=20m}
       - run: go test -race -timeout=30m ./...
+        if: matrix.mode == 'race'
       - name: spike 008 strict budget
 `
 	phase42AggregateHeader = `  evidence-aggregate:

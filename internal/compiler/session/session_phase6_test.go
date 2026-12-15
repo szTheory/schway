@@ -247,6 +247,9 @@ func TestCIWorkflowRunsCurrentAggregateGate(t *testing.T) {
 			t.Fatalf(".github/workflows/ci.yml is missing current aggregate requirement %q", required)
 		}
 	}
+	if !strings.Contains(text, "        mode: [test, race]\n") {
+		t.Fatal(".github/workflows/ci.yml must run ordinary and race tests as separate jobs: matrix line mode: [test, race] is missing")
+	}
 	if count := strings.Count(text, "sh scripts/verify-phase23.sh"); count != 1 {
 		t.Fatalf(".github/workflows/ci.yml invokes the focused Phase 23 aggregate %d times in its host matrix, want one shared step", count)
 	}
