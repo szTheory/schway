@@ -213,7 +213,8 @@ func TestPhase6VerifierScriptContract(t *testing.T) {
 
 // TestCIWorkflowRunsCurrentAggregateGate pins the historical Phase 6 baseline
 // and the current focused evidence aggregate without recursively executing the
-// workflow: the baseline itself runs `go test ./...`.
+// workflow. CI runs the baseline with the suite, race and vet skipped, which is
+// allowed only while the workflow's checks job runs all three.
 func TestCIWorkflowRunsCurrentAggregateGate(t *testing.T) {
 	path := testsupport.ProjectPath(".github", "workflows", "ci.yml")
 	raw, err := os.ReadFile(path)
@@ -221,6 +222,17 @@ func TestCIWorkflowRunsCurrentAggregateGate(t *testing.T) {
 		t.Fatalf("read .github/workflows/ci.yml: %v", err)
 	}
 	text := string(raw)
+	if strings.Contains(text, "SCHWAY_PHASE6_SUITE: covered-by-checks") {
+		checks, _, found := strings.Cut(text, "\n  evidence-aggregate:\n")
+		if !found {
+			t.Fatal(".github/workflows/ci.yml has no evidence-aggregate job after checks")
+		}
+		for _, want := range []string{"- run: go vet ./...\n", "- run: go test ./...\n", "- run: go test -race "} {
+			if !strings.Contains(checks, want) {
+				t.Fatalf("Phase 6 skips its suite, but the checks job does not run %q", want)
+			}
+		}
+	}
 
 	for _, required := range []string{
 		"checks:",

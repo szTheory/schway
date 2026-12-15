@@ -205,7 +205,7 @@ func TestPhase27CIHostMatrix(t *testing.T) {
 	if strings.Contains(job, "continue-on-error") {
 		t.Error("evidence-aggregate job must not hide a failing step with continue-on-error")
 	}
-	for _, want := range []string{"- run: go test ./...", "- run: go test -race -timeout=20m ./..."} {
+	for _, want := range []string{"- run: go test ./...", "- run: go test -race -timeout=30m ./..."} {
 		if !strings.Contains(workflow, want) {
 			t.Errorf("workflow lost %q", want)
 		}

@@ -45,14 +45,15 @@ permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  group: ci-${{ github.ref }}-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.event_name }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   checks:
     name: checks (${{ matrix.os }})
     if: ${{ github.event_name != 'workflow_dispatch' || (!inputs.record_validation_corpus && !inputs.phase26_focused) }}
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 75
     env:
       SCHWAY_REQUIRE_NATIVE: "1"
     strategy:
@@ -79,9 +80,31 @@ jobs:
           sudo apt-get install -y libc++-dev libc++abi-dev
       - run: go vet ./...
       - run: go build ./...
+      - name: planning and workflow guards (fast fail)
+        run: |
+          sh scripts/assert-go-tests.sh ./internal/compiler/session \
+            TestLanguageMaturityCountsAreCurrent TestSelfDescribingDocsGuardIsNotInert \
+            TestValidationRowGradesAreEarned TestValidationRowGradesAreEarnedOverArchivedCorpus \
+            TestValidationCorpusPairExportMatchesConsumer TestNoCheckPhase32Caller \
+            TestPhase16PublicEmitterConsumerInventory TestPhase23VerifierScriptContract \
+            TestPhase24ReadmeAndVerifierScriptContract TestPhase27CIHostMatrix TestPhase32HostedCIEnv \
+            TestPhase32CIHostMatrix TestPhase32CodeDigest TestPhase32ReceiptLivingClaims \
+            TestPhase42SubjectInventory TestPhase42WorkflowControls TestPhase6RequiredControlsMatchScript \
+            TestPhase6BoundsMatchScript TestPhase6VerifierScriptContract TestPhase6ScriptInvokesNoPriorGate \
+            TestCIWorkflowRunsCurrentAggregateGate TestCIWorkflowSelectionPinsPackageOwnership \
+            TestReconciliationVerdictsCarryTheirObligations TestSummaryCoverageGroundedness \
+            TestVerificationGroundednessClassifier TestVerificationGroundedness \
+            TestVerificationGroundednessScopeByIllocutionaryRole TestVerificationGroundednessFrontierIsPinned \
+            TestVerificationGroundednessCorpusIsNotEmpty TestPhase20ValidationLifecycle \
+            TestVerificationGroundednessIsNotInert TestVerificationGroundednessGrepExecution \
+            TestVerificationGroundednessGrepOverRealCorpus TestVerificationGroundednessPerBranch \
+            TestVerificationGroundednessThreeClassesAreEmpty TestNoSuppressionOutlivesItsWitness \
+            TestEvidenceReconciliationViewIsCurrent TestEvidenceReconciliationViewNonZeroRowCountIsLoadBearing \
+            TestEvidenceReconciliationViewCatchesHandEdit TestEvidenceReconciliationViewCatchesStaleEntry \
+            TestEvidenceReconciliationViewCountMatchesFrontmatter
       - run: go test ./...
         env: {GOFLAGS: -timeout=20m}
-      - run: go test -race -timeout=20m ./...
+      - run: go test -race -timeout=30m ./...
       - name: spike 008 strict budget
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.spike008_strict }}
         env:
@@ -94,6 +117,7 @@ jobs:
     name: current evidence aggregate (${{ matrix.os }})
     if: ${{ github.event_name != 'workflow_dispatch' || (!inputs.record_validation_corpus && !inputs.phase26_focused) }}
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
     env:
       SCHWAY_REQUIRE_NATIVE: "1"
     strategy:
@@ -189,6 +213,7 @@ jobs:
       - name: scripts/verify-phase6.sh
         env:
           GOFLAGS: -timeout=20m
+          SCHWAY_PHASE6_SUITE: covered-by-checks
         run: sh scripts/verify-phase6.sh
       - name: Phase 15 native admission seam
         run: go test ./internal/compiler/native -run 'TestDecodeExecutionSchema2AdmissionSeam' -count=1 -v

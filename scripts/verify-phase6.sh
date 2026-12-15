@@ -17,11 +17,23 @@ run_step() {
 	fi
 }
 
+# CI sets covered-by-checks: its checks job runs the same suite, race and vet
+# on the same host and commit. A local run keeps all three.
+phase6_suite=${SCHWAY_PHASE6_SUITE:-run}
+case $phase6_suite in
+run | covered-by-checks) ;;
+*) echo "phase6 verify: unknown SCHWAY_PHASE6_SUITE" >&2; exit 1 ;;
+esac
+
 run_step 'session assertion tests' sh scripts/assert-go-tests.sh --self-test ./internal/compiler/session TestVerifyPhase6ControlsAndWork TestPhase6RequiredControlsMatchScript TestPhase6BoundsMatchScript TestPhase6VerifierScriptContract TestPhase6ScriptInvokesNoPriorGate TestPhase6SamplingLoopMatchesGoStatistics TestPhase6ExpectedEscapesAreDeclared TestPhase6EscapesAreNeverPresentedAsControls TestPhase6EscapeGrepsMatchScript
 run_step 'command assertion tests' sh scripts/assert-go-tests.sh --self-test ./cmd/schway TestPhase6CorpusDispatchRequiresMarker
-run_step 'go test ./...' go test ./...
-run_step 'go test -race ./...' go test -race ./...
-run_step 'go vet ./...' go vet ./...
+if [ "$phase6_suite" = run ]; then
+	run_step 'go test ./...' go test ./...
+	run_step 'go test -race ./...' go test -race ./...
+	run_step 'go vet ./...' go vet ./...
+else
+	echo 'phase6 suite, race and vet: run by the checks job at this commit'
+fi
 run_step 'build schway' go build -o "$verify_tmp/schway" ./cmd/schway
 run_step 'build schway-repair' go build -o "$verify_tmp/schway-repair" ./cmd/schway-repair
 

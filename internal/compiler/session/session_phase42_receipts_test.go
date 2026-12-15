@@ -443,6 +443,7 @@ const (
     name: checks (${{ matrix.os }})
     if: ${{ github.event_name != 'workflow_dispatch' || (!inputs.record_validation_corpus && !inputs.phase26_focused) }}
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 75
     env:
       SCHWAY_REQUIRE_NATIVE: "1"
     strategy:
@@ -455,13 +456,14 @@ const (
 	phase42FullSuiteSteps = `
       - run: go test ./...
         env: {GOFLAGS: -timeout=20m}
-      - run: go test -race -timeout=20m ./...
+      - run: go test -race -timeout=30m ./...
       - name: spike 008 strict budget
 `
 	phase42AggregateHeader = `  evidence-aggregate:
     name: current evidence aggregate (${{ matrix.os }})
     if: ${{ github.event_name != 'workflow_dispatch' || (!inputs.record_validation_corpus && !inputs.phase26_focused) }}
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
     env:
       SCHWAY_REQUIRE_NATIVE: "1"
     strategy:
@@ -553,7 +555,7 @@ func TestPhase42WorkflowControls(t *testing.T) {
 		uploadName   = "      - name: Upload M008 host receipt\n"
 		pipefail     = "          set -o pipefail\n          mkdir -p \"$RUNNER_TEMP/phase42\"\n"
 		uploadRef    = "          name: phase42-receipt-${{ matrix.os }}-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}\n"
-		raceStep     = "      - run: go test -race -timeout=20m ./...\n"
+		raceStep     = "      - run: go test -race -timeout=30m ./...\n"
 		skip         = "        if: ${{ false }}\n"
 		tolerate     = "        continue-on-error: true\n"
 		producerDiff = "step differs from its expected block: scripts/verify-phase32.sh M008"
