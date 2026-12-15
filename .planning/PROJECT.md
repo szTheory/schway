@@ -100,7 +100,7 @@ file-backed `Unit` entry that writes its own output. Calls stay unary.
 Final audit: `tech_debt`, with no requirement, integration or flow gap. The main
 accepted limit is that native `longest_line` does not check its output write and
 can exit 0 after stdout refused the bytes. See the
-[audit](vM008-MILESTONE-AUDIT.md),
+[audit](milestones/vM008-MILESTONE-AUDIT.md),
 [requirements](milestones/vM008-REQUIREMENTS.md) and
 [roadmap](milestones/vM008-ROADMAP.md).
 

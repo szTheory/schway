@@ -132,7 +132,7 @@ Last activity: 2026-12-14 — Milestone vM008 completed and archived
 
 The user approved the complete reviewed M008 scope with “yes”, including
 activation and Phase 39 planning. [Approved context](research/M008/APPROVED-CONTEXT.md)
-retains the decision; canonical [requirements](REQUIREMENTS.md) own 14 pending
+retains the decision; canonical [requirements](milestones/vM008-REQUIREMENTS.md) own 14 pending
 IDs mapped exactly once across [Phases 39–42](ROADMAP.md). The SDK milestone
 switch reset current state. Source libraries own counting; calls remain unary.
 
