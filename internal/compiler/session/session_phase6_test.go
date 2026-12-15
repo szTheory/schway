@@ -227,9 +227,18 @@ func TestCIWorkflowRunsCurrentAggregateGate(t *testing.T) {
 		if !found {
 			t.Fatal(".github/workflows/ci.yml has no evidence-aggregate job after checks")
 		}
-		for _, want := range []string{"- run: go vet ./...\n", "- run: go test ./...\n", "- run: go test -race ", "-run '^TestPhase40ProductInterpreterOwnerControls$' -count=20"} {
+		for _, want := range []string{"- run: go vet ./...\n", "sh scripts/shard-go-tests.sh ", "mode: [test, race]", "shard: [1, 2]", "-run '^TestPhase40ProductInterpreterOwnerControls$' -count=20"} {
 			if !strings.Contains(checks, want) {
 				t.Fatalf("Phase 6 skips its suite, but the checks job does not run %q", want)
+			}
+		}
+		script, err := os.ReadFile(testsupport.ProjectPath("scripts", "shard-go-tests.sh"))
+		if err != nil {
+			t.Fatalf("read scripts/shard-go-tests.sh: %v", err)
+		}
+		for _, want := range []string{"-race", "-timeout=30m", "-timeout=20m", "-count=1"} {
+			if !strings.Contains(string(script), want) {
+				t.Fatalf("Phase 6 skips its suite, but scripts/shard-go-tests.sh lacks %q", want)
 			}
 		}
 	}

@@ -36,7 +36,9 @@ type phase43Result struct {
 
 func phase43Env() []string {
 	// A non-nil environment replaces the inherited one, so extend it.
-	return append(os.Environ(), "GOWORK=off")
+	// SHARD_PINS is emptied so the real script's pin does not need a listed test
+	// in the synthetic module; pin controls unset it on purpose.
+	return append(os.Environ(), "GOWORK=off", "SHARD_PINS=")
 }
 
 func phase43Sh(t *testing.T, dir string, args ...string) phase43Result {

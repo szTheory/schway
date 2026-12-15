@@ -5,13 +5,19 @@
 # ./cmd/schway and ran the four subcommands") is now asserted here on every push
 # and pull request, on both initial host priorities (Linux and macOS).
 #
-# Two jobs, deliberately not one:
+# Layout:
 #
-#   checks      Fast feedback -- vet, build, unit/integration tests, and the
-#               race detector. This is what a contributor waits on.
+#   checks      Fast feedback -- vet, build, and the whole Go suite, split into
+#               two shards per host and mode (test, race). Each shard uploads its
+#               events, so a failed leg still leaves evidence.
 #   evidence-aggregate  Preserves the historical Phase 6 gate and names the
 #               current high-value evidence seams that must recur on both
 #               initial host priorities.
+#   reference   Temporary, dispatch-only unsharded run at the same commit, used
+#               once to compare shard coverage and record the skip baseline.
+#   shard-completeness  Runs even when a leg failed or did not report, and fails
+#               the run unless every leg passed and no test was lost, doubled or
+#               newly skipped on any of the four host and mode pairs.
 #
 # The historical Phase 6 script remains a baseline gate; the focused aggregate
 # complements it instead of recursively re-running its full suite.
@@ -40,6 +46,11 @@ on:
         required: false
         type: boolean
         default: false
+      shard_reference:
+        description: Also run the unsharded reference suite (temporary, Phase 43)
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -50,10 +61,10 @@ concurrency:
 
 jobs:
   checks:
-    name: checks (${{ matrix.os }}, ${{ matrix.mode }})
+    name: checks (${{ matrix.os }}, ${{ matrix.mode }} ${{ matrix.shard }}/2)
     if: ${{ github.event_name != 'workflow_dispatch' || (!inputs.record_validation_corpus && !inputs.phase26_focused) }}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 75
+    timeout-minutes: 45
     env:
       SCHWAY_REQUIRE_NATIVE: "1"
     strategy:
@@ -61,6 +72,7 @@ jobs:
       matrix:
         os: [ubuntu-latest, macos-latest]
         mode: [test, race]
+        shard: [1, 2]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -80,11 +92,11 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y libc++-dev libc++abi-dev
       - run: go vet ./...
-        if: matrix.mode == 'test'
+        if: matrix.mode == 'test' && matrix.shard == 1
       - run: go build ./...
-        if: matrix.mode == 'test'
+        if: matrix.mode == 'test' && matrix.shard == 1
       - name: planning and workflow guards (fast fail)
-        if: matrix.mode == 'test'
+        if: matrix.mode == 'test' && matrix.shard == 1
         run: |
           sh scripts/assert-go-tests.sh ./internal/compiler/session \
             TestLanguageMaturityCountsAreCurrent TestSelfDescribingDocsGuardIsNotInert \
@@ -93,7 +105,10 @@ jobs:
             TestPhase16PublicEmitterConsumerInventory TestPhase23VerifierScriptContract \
             TestPhase24ReadmeAndVerifierScriptContract TestPhase27CIHostMatrix TestPhase32HostedCIEnv \
             TestPhase32CIHostMatrix TestPhase32CodeDigest TestPhase32ReceiptLivingClaims \
-            TestPhase42SubjectInventory TestPhase42WorkflowControls TestPhase43WorkflowControls TestPhase38WorkflowFailureControls TestPhase6RequiredControlsMatchScript \
+            TestPhase42SubjectInventory TestPhase42WorkflowControls TestPhase43WorkflowControls \
+            TestPhase43ShardCheckEndToEnd TestPhase43ShardCheckRefusals TestPhase43ShardCompareAndRequire \
+            TestPhase43ShardWorkflowControls TestPhase43ShardPins \
+            TestPhase38WorkflowFailureControls TestPhase6RequiredControlsMatchScript \
             TestPhase6BoundsMatchScript TestPhase6VerifierScriptContract TestPhase6ScriptInvokesNoPriorGate \
             TestCIWorkflowRunsCurrentAggregateGate TestCIWorkflowSelectionPinsPackageOwnership \
             TestReconciliationVerdictsCarryTheirObligations TestSummaryCoverageGroundedness \
@@ -108,15 +123,24 @@ jobs:
             TestEvidenceReconciliationViewCountMatchesFrontmatter
       # A race shows only on some schedules, so repeat the concurrency test.
       - name: concurrent file-run race repeat
-        if: matrix.mode == 'race'
+        if: matrix.mode == 'race' && matrix.shard == 1
         run: go test -race -run '^TestPhase40ProductInterpreterOwnerControls$' -count=20 ./internal/compiler/interp
-      - run: go test ./...
-        if: matrix.mode == 'test'
-        env: {GOFLAGS: -timeout=20m}
-      - run: go test -race -timeout=30m ./...
-        if: matrix.mode == 'race'
+      - name: suite shard
+        env:
+          SHARD_MODE: ${{ matrix.mode }}
+          SHARD_INDEX: ${{ matrix.shard }}
+        run: sh scripts/shard-go-tests.sh "$SHARD_MODE" "$SHARD_INDEX" 2 "$RUNNER_TEMP/suite"
+      - name: Upload suite shard results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: suite-${{ matrix.os }}-${{ matrix.mode }}-${{ matrix.shard }}
+          path: ${{ runner.temp }}/suite
+          if-no-files-found: error
+          retention-days: 14
+          overwrite: true
       - name: spike 008 strict budget
-        if: ${{ github.event_name == 'workflow_dispatch' && inputs.spike008_strict && matrix.mode == 'race' }}
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.spike008_strict && matrix.mode == 'race' && matrix.shard == 1 }}
         env:
           SCHWAY_SPIKE008: strict
         run: |
@@ -339,3 +363,81 @@ jobs:
             ${{ runner.temp }}/validation-manifest.json
           if-no-files-found: error
           retention-days: 1
+
+  # Temporary (Phase 43): one unsharded run at the same commit as the sharded
+  # matrix. It supplies the skip baseline and the coverage comparison, then is
+  # removed. It does not use the shard script, so it is independent of its
+  # discovery.
+  reference:
+    name: unsharded reference (${{ matrix.os }}, ${{ matrix.mode }})
+    if: github.event_name == 'workflow_dispatch' && inputs.shard_reference
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 75
+    env:
+      SCHWAY_REQUIRE_NATIVE: "1"
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        mode: [test, race]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: Require clang
+        run: clang --version
+      - name: Install libc++ for sanitizer evidence
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libc++-dev libc++abi-dev
+      - name: unsharded suite
+        env:
+          GOFLAGS: -timeout=20m
+        if: matrix.mode == 'test'
+        run: |
+          mkdir -p "$RUNNER_TEMP/reference"
+          go test -json -count=1 ./... >"$RUNNER_TEMP/reference/events.jsonl"
+      - name: unsharded race suite
+        if: matrix.mode == 'race'
+        run: |
+          mkdir -p "$RUNNER_TEMP/reference"
+          go test -race -timeout=30m -json -count=1 ./... >"$RUNNER_TEMP/reference/events.jsonl"
+      - name: Summarize reference events
+        if: always()
+        run: sh scripts/check-go-shards.sh summarize "$RUNNER_TEMP/reference/events.jsonl"
+      - name: Upload reference results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reference-${{ matrix.os }}-${{ matrix.mode }}
+          path: ${{ runner.temp }}/reference
+          if-no-files-found: error
+          retention-days: 14
+
+  shard-completeness:
+    name: shard completeness
+    needs: [checks]
+    if: ${{ always() && (github.event_name != 'workflow_dispatch' || (!inputs.record_validation_corpus && !inputs.phase26_focused)) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: suite-*
+          path: ${{ runner.temp }}/shards
+          merge-multiple: false
+      - name: check every shard against the allowlists
+        env:
+          EXPECTED_SHA: ${{ github.sha }}
+        run: sh scripts/check-go-shards.sh all "$RUNNER_TEMP/shards" 2 "$EXPECTED_SHA"
+      - name: every suite leg passed
+        if: always()
+        env:
+          CHECKS_RESULT: ${{ needs.checks.result }}
+        run: test "$CHECKS_RESULT" = success

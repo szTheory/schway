@@ -1,0 +1,5 @@
+# Expected skips on this host, read by scripts/check-go-shards.sh.
+# Format: one entry per line, "package TestName/sub" with an optional trailing
+# mode word (test or race) that limits the entry to that mode.
+# Every added line needs a comment line directly above it giving the reason.
+# Entries come from the unsharded reference run (plan 43-06); none yet.

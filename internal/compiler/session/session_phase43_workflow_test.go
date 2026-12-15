@@ -1,6 +1,10 @@
 package session_test
 
 import (
+	"fmt"
+	"os"
+	"os/exec"
+	"path/filepath"
 	"regexp"
 	"strings"
 	"testing"
@@ -184,6 +188,207 @@ func TestPhase43WorkflowControls(t *testing.T) {
 		mutated := strings.Replace(workflow, "    runs-on: ${{ matrix.os }}\n    timeout-minutes: 60\n", "    runs-on: ${{ matrix.os }}\n    continue-on-error: true\n    timeout-minutes: 60\n", 1)
 		if got := problemsText(mutated); !strings.Contains(got, "evidence-aggregate uses continue-on-error") {
 			t.Fatalf("armed control not detected: %q", got)
+		}
+	})
+}
+
+const (
+	phase43ShardRun    = `run: sh scripts/shard-go-tests.sh "$SHARD_MODE" "$SHARD_INDEX" 2 "$RUNNER_TEMP/suite"`
+	phase43ResultStep  = "      - name: every suite leg passed\n        if: always()\n"
+	phase43ResultCmd   = `test "$CHECKS_RESULT" = success`
+	phase43ReferenceIf = "\n    if: github.event_name == 'workflow_dispatch' && inputs.shard_reference\n"
+)
+
+// phase43ShardProblems reports every way the sharded layout, its fan-in job
+// and (while present) the temporary reference job differ from the contract.
+func phase43ShardProblems(workflow string) []string {
+	_, blocks := phase43Jobs(workflow)
+	var problems []string
+	need := func(job, what, want string) {
+		if !strings.Contains(blocks[job], want) {
+			problems = append(problems, job+" lacks "+what)
+		}
+	}
+	for _, c := range []struct{ what, want string }{
+		{"the shard axis", "        shard: [1, 2]\n"},
+		{"the mode axis", "        mode: [test, race]\n"},
+		{"the shard script call with COUNT 2", phase43ShardRun},
+		{"the shard step name", "      - name: suite shard\n"},
+		{"an upload step that always runs", "      - name: Upload suite shard results\n        if: always()\n        uses: actions/upload-artifact@v4\n"},
+		{"the shard artifact name", "name: suite-${{ matrix.os }}-${{ matrix.mode }}-${{ matrix.shard }}\n"},
+		{"overwrite for re-runs", "overwrite: true\n"},
+		{"an artifact error when empty", "if-no-files-found: error\n"},
+	} {
+		need("checks", c.what, c.want)
+	}
+	done := blocks["shard-completeness"]
+	if done == "" {
+		problems = append(problems, "shard-completeness job is missing")
+	} else {
+		header := phase43JobHeader(done)
+		if !strings.Contains(header, "\n    needs: [checks]\n") {
+			problems = append(problems, "shard-completeness does not need checks")
+		}
+		if !strings.Contains(header, "\n    if: ${{ always() && ") {
+			problems = append(problems, "shard-completeness lacks always()")
+		}
+		for _, c := range []struct{ what, want string }{
+			{"COUNT 2 and the expected sha", `sh scripts/check-go-shards.sh all "$RUNNER_TEMP/shards" 2 "$EXPECTED_SHA"`},
+			{"the suite-* download pattern", "pattern: suite-*\n"},
+			{"the checks result in env", "CHECKS_RESULT: ${{ needs.checks.result }}\n"},
+			{"the always-run result step", phase43ResultStep},
+			{"the result command", phase43ResultCmd},
+		} {
+			if !strings.Contains(done, c.want) {
+				problems = append(problems, "shard-completeness lacks "+c.what)
+			}
+		}
+	}
+	if ref, ok := blocks["reference"]; ok {
+		if !strings.Contains(ref, phase43ReferenceIf) {
+			problems = append(problems, "reference is not dispatch-only on shard_reference")
+		}
+		if strings.Contains(ref, "shard-go-tests.sh") {
+			problems = append(problems, "reference uses the shard script")
+		}
+		if !strings.Contains(ref, `>"$RUNNER_TEMP/reference/events.jsonl"`) || !strings.Contains(ref, "path: ${{ runner.temp }}/reference\n") {
+			problems = append(problems, "reference upload path and events redirect are not one directory")
+		}
+	}
+	return problems
+}
+
+// phase43ScriptProblems reports flags the shard script must carry for each mode.
+func phase43ScriptProblems(script string) []string {
+	var problems []string
+	for _, want := range []string{"-race", "-timeout=30m", "-timeout=20m", "-count=1"} {
+		if !strings.Contains(script, want) {
+			problems = append(problems, "shard script lacks "+want)
+		}
+	}
+	return problems
+}
+
+func TestPhase43ShardWorkflowControls(t *testing.T) {
+	workflow := string(mustRead(t, testsupport.ProjectPath(".github", "workflows", "ci.yml")))
+	script := string(mustRead(t, testsupport.ProjectPath("scripts", "shard-go-tests.sh")))
+	if problems := phase43ShardProblems(workflow); len(problems) != 0 {
+		t.Fatalf("shard workflow problems: %v", problems)
+	}
+	if problems := phase43ScriptProblems(script); len(problems) != 0 {
+		t.Fatalf("shard script problems: %v", problems)
+	}
+	_, blocks := phase43Jobs(workflow)
+	shardJob := func(want string) string { return strings.Join(phase43ShardProblems(want), ";") }
+
+	armed := func(name, anchor, replacement, want string) {
+		t.Run("armed-"+name, func(t *testing.T) {
+			mutated := strings.Replace(workflow, anchor, replacement, 1)
+			if mutated == workflow {
+				t.Fatal("control did not mutate the workflow")
+			}
+			if got := shardJob(mutated); !strings.Contains(got, want) {
+				t.Fatalf("armed control not detected: %q", got)
+			}
+		})
+	}
+	armed("count-changed", phase43ShardRun, strings.Replace(phase43ShardRun, ` 2 "$RUNNER_TEMP`, ` 3 "$RUNNER_TEMP`, 1), "shard script call with COUNT 2")
+	armed("upload-removed", "      - name: Upload suite shard results\n        if: always()\n", "      - name: Upload suite shard results\n", "upload step that always runs")
+	armed("completeness-count", `all "$RUNNER_TEMP/shards" 2 `, `all "$RUNNER_TEMP/shards" 1 `, "COUNT 2")
+	armed("completeness-always-removed", "    if: ${{ always() && (github.event_name", "    if: ${{ (github.event_name", "shard-completeness lacks always()")
+	armed("completeness-needs-removed", "    needs: [checks]\n", "", "does not need checks")
+	armed("completeness-pattern", "pattern: suite-*\n", "pattern: shard-*\n", "suite-* download pattern")
+	armed("result-step-always-removed", phase43ResultStep, "      - name: every suite leg passed\n", "always-run result step")
+	armed("result-step-removed", "        run: "+phase43ResultCmd+"\n", "        run: "+`true`+"\n", "result command")
+	armed("reference-not-dispatch-only", phase43ReferenceIf, "\n    if: true\n", "reference is not dispatch-only")
+	armed("reference-upload-dir", "path: ${{ runner.temp }}/reference\n", "path: ${{ runner.temp }}/reference/events.jsonl\n", "not one directory")
+
+	t.Run("armed-shard-step-continue-on-error", func(t *testing.T) {
+		block := blocks["checks"]
+		mutated := strings.Replace(workflow, block, strings.Replace(block, "      - name: suite shard\n", "      - name: suite shard\n        continue-on-error: true\n", 1), 1)
+		if got := strings.Join(phase43NativeEnvProblems(mutated), ";"); !strings.Contains(got, "checks uses continue-on-error") {
+			t.Fatalf("armed control not detected: %q", got)
+		}
+	})
+	t.Run("armed-completeness-continue-on-error", func(t *testing.T) {
+		block := blocks["shard-completeness"]
+		mutated := strings.Replace(workflow, block, strings.Replace(block, "    runs-on: ubuntu-latest\n", "    runs-on: ubuntu-latest\n    continue-on-error: true\n", 1), 1)
+		if got := strings.Join(phase43NativeEnvProblems(mutated), ";"); !strings.Contains(got, "shard-completeness uses continue-on-error") {
+			t.Fatalf("armed control not detected: %q", got)
+		}
+	})
+	t.Run("armed-completeness-runs-go-test", func(t *testing.T) {
+		block := blocks["shard-completeness"]
+		mutated := strings.Replace(workflow, block, block+"      - run: go test ./...\n", 1)
+		if got := strings.Join(phase43NativeEnvProblems(mutated), ";"); !strings.Contains(got, "non-suite exception but runs go test") {
+			t.Fatalf("armed control not detected: %q", got)
+		}
+	})
+	t.Run("armed-script-without-race", func(t *testing.T) {
+		mutated := strings.ReplaceAll(script, "-race", "-norace")
+		if got := strings.Join(phase43ScriptProblems(mutated), ";"); !strings.Contains(got, "lacks -race") {
+			t.Fatalf("armed control not detected: %q", got)
+		}
+	})
+
+	// The result step's command, run for real: only success may pass.
+	done := blocks["shard-completeness"]
+	m := regexp.MustCompile(`(?m)^        run: (test "\$CHECKS_RESULT" = success)$`).FindStringSubmatch(done)
+	if m == nil {
+		t.Fatal("result step command not found")
+	}
+	for result, wantZero := range map[string]bool{"success": true, "failure": false, "skipped": false, "cancelled": false, "": false} {
+		cmd := exec.Command("sh", "-c", m[1])
+		cmd.Env = append(os.Environ(), "CHECKS_RESULT="+result)
+		err := cmd.Run()
+		if wantZero != (err == nil) {
+			t.Fatalf("CHECKS_RESULT=%q: exit error %v, want zero exit %v", result, err, wantZero)
+		}
+	}
+}
+
+// TestPhase43ShardPins runs a copy of the shard script with pins set: a pinned
+// name lands on its shard, the rest keep sorted positions among the unpinned
+// names, and a pin for a name that does not exist is refused.
+func TestPhase43ShardPins(t *testing.T) {
+	script := string(mustRead(t, testsupport.ProjectPath("scripts", "shard-go-tests.sh")))
+	const defaultPin = "pins=${SHARD_PINS-TestPhase36EngineCallMutationControls:1}\n"
+	if !strings.Contains(script, defaultPin) {
+		t.Fatal("the shard script no longer pins TestPhase36EngineCallMutationControls to shard 1 by default")
+	}
+	run := func(t *testing.T, mod, pin string, index int) (phase43Result, string) {
+		t.Helper()
+		phase43Write(t, mod, "scripts/shard-go-tests.sh", strings.Replace(script, defaultPin, "pins=${SHARD_PINS-"+pin+"}\n", 1))
+		dir := filepath.Join(t.TempDir(), fmt.Sprintf("out%d", index))
+		result := phase43Sh(t, mod, "env", "-u", "SHARD_PINS", "sh", "scripts/shard-go-tests.sh", "test", fmt.Sprint(index), "2", dir)
+		return result, dir
+	}
+	t.Run("pinned-name-lands-on-its-shard", func(t *testing.T) {
+		mod := phase43Fixture(t)
+		var got [2][]string
+		for index := 1; index <= 2; index++ {
+			result, dir := run(t, mod, "TestB:2", index)
+			if result.exit != 0 {
+				t.Fatalf("shard %d exit %d\n%s\n%s", index, result.exit, result.stdout, result.stderr)
+			}
+			got[index-1] = phase43Lines(t, filepath.Join(dir, "assigned.txt"))
+		}
+		if strings.Join(got[0], ",") != "TestA" || strings.Join(got[1], ",") != "TestB,TestC" {
+			t.Fatalf("assignment = %v, want [TestA] and [TestB TestC]", got)
+		}
+	})
+	t.Run("armed-unknown-pin-refused", func(t *testing.T) {
+		mod := phase43Fixture(t)
+		result, _ := run(t, mod, "TestNoSuchTest:1", 1)
+		if result.exit == 0 || !strings.Contains(result.stderr, "reason=unknown_pin") {
+			t.Fatalf("unknown pin not refused: exit %d stderr %q", result.exit, result.stderr)
+		}
+	})
+	t.Run("armed-pin-beyond-count-refused", func(t *testing.T) {
+		mod := phase43Fixture(t)
+		result, _ := run(t, mod, "TestB:3", 1)
+		if result.exit == 0 || !strings.Contains(result.stderr, "reason=bad_pin") {
+			t.Fatalf("bad pin not refused: exit %d stderr %q", result.exit, result.stderr)
 		}
 	})
 }

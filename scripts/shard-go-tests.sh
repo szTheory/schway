@@ -7,13 +7,18 @@
 #   COUNT  number of shards
 #   OUTDIR directory outside the repository that receives the artifacts
 #
-# The session package is split by sorted position of its top-level tests. Every
+# The session package is split by sorted position of its top-level tests, after
+# the pinned names (NAME:SHARD words in pins below, or in SHARD_PINS when set,
+# an empty value meaning no pins) are placed on their shard. Every
 # other package is dealt to exactly one shard (heavy packages to shard 1, the
 # rest round-robin over shards 2..COUNT). scripts/check-go-shards.sh reads the
 # artifacts and refuses any run that dropped, doubled or newly skipped a test.
 set -eu
 
 session_rel=internal/compiler/session
+
+# Measured in 43-PROFILE.md: the slowest session test, pinned to the lighter half.
+pins=${SHARD_PINS-TestPhase36EngineCallMutationControls:1}
 
 refuse() {
 	echo "shard run: status=fail reason=$1" >&2
@@ -60,8 +65,24 @@ if [ -n "$(LC_ALL=C uniq -d "$out/list.txt")" ]; then
 	refuse duplicate_listing "$(LC_ALL=C uniq -d "$out/list.txt" | head -n 1)"
 fi
 
-# (2) this shard's session names by 1-based sorted position.
-awk -v n="$count" -v i="$index" '(NR - 1) % n == i - 1' "$out/list.txt" >"$out/assigned.txt"
+# (2) this shard's session names: pinned names first, the rest by 1-based
+# sorted position among the unpinned names.
+: >"$out/pinned.txt"
+for pin in $pins; do
+	pin_name=${pin%%:*}
+	pin_shard=${pin#*:}
+	case "$pin_shard" in
+		'' | *[!0-9]* | "$pin") refuse bad_pin "$pin" ;;
+	esac
+	[ "$pin_shard" -ge 1 ] && [ "$pin_shard" -le "$count" ] || refuse bad_pin "$pin"
+	grep -qx "$pin_name" "$out/list.txt" || refuse unknown_pin "$pin_name"
+	printf '%s %s\n' "$pin_name" "$pin_shard" >>"$out/pinned.txt"
+done
+awk -v n="$count" -v i="$index" -v pf="$out/pinned.txt" '
+	FILENAME == pf { pin[$1] = $2; next }
+	($1 in pin) { if (pin[$1] == i) print $1; next }
+	{ if (k++ % n == i - 1) print $1 }
+' "$out/pinned.txt" "$out/list.txt" >"$out/assigned.txt"
 
 # (3) package partition, total by construction.
 go list ./... >"$out/all-packages.txt"

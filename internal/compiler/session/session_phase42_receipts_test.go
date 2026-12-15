@@ -440,10 +440,10 @@ func TestPhase42BindingControls(t *testing.T) {
 // continue-on-error:, set +o pipefail) is a difference, not an unseen extra.
 const (
 	phase42ChecksHeader = `  checks:
-    name: checks (${{ matrix.os }}, ${{ matrix.mode }})
+    name: checks (${{ matrix.os }}, ${{ matrix.mode }} ${{ matrix.shard }}/2)
     if: ${{ github.event_name != 'workflow_dispatch' || (!inputs.record_validation_corpus && !inputs.phase26_focused) }}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 75
+    timeout-minutes: 45
     env:
       SCHWAY_REQUIRE_NATIVE: "1"
     strategy:
@@ -451,15 +451,25 @@ const (
       matrix:
         os: [ubuntu-latest, macos-latest]
         mode: [test, race]
+        shard: [1, 2]
     steps:
 `
 	// The next step's first line ends the block, closing the race step.
 	phase42FullSuiteSteps = `
-      - run: go test ./...
-        if: matrix.mode == 'test'
-        env: {GOFLAGS: -timeout=20m}
-      - run: go test -race -timeout=30m ./...
-        if: matrix.mode == 'race'
+      - name: suite shard
+        env:
+          SHARD_MODE: ${{ matrix.mode }}
+          SHARD_INDEX: ${{ matrix.shard }}
+        run: sh scripts/shard-go-tests.sh "$SHARD_MODE" "$SHARD_INDEX" 2 "$RUNNER_TEMP/suite"
+      - name: Upload suite shard results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: suite-${{ matrix.os }}-${{ matrix.mode }}-${{ matrix.shard }}
+          path: ${{ runner.temp }}/suite
+          if-no-files-found: error
+          retention-days: 14
+          overwrite: true
       - name: spike 008 strict budget
 `
 	phase42AggregateHeader = `  evidence-aggregate:
@@ -516,7 +526,8 @@ func TestPhase42WorkflowControls(t *testing.T) {
 		t.Fatalf("M008 CI wiring problems: %v", problems)
 	}
 	const (
-		raceStep  = "      - run: go test -race -timeout=30m ./...\n"
+		shardRun  = "        run: sh scripts/shard-go-tests.sh \"$SHARD_MODE\" \"$SHARD_INDEX\" 2 \"$RUNNER_TEMP/suite\"\n"
+		uploadRun = "          overwrite: true\n"
 		tolerate  = "        continue-on-error: true\n"
 		suiteDiff = "full-suite steps differ"
 	)
@@ -527,9 +538,9 @@ func TestPhase42WorkflowControls(t *testing.T) {
 		{"aggregate-tolerated", aggregate, aggregate + "    continue-on-error: true\n", "evidence-aggregate job header differs"},
 		{"aggregate-tolerated-after-steps", "\n  phase26-focused:\n", "    continue-on-error: true\n\n  phase26-focused:\n", "evidence-aggregate job sets a key after its steps"},
 		{"checks-tolerated", checks, checks + "    continue-on-error: true\n", "checks job header differs"},
-		{"full-suite-timeout", "        env: {GOFLAGS: -timeout=20m}\n", "", suiteDiff},
-		{"full-suite-tolerated", "      - run: go test ./...\n", "      - run: go test ./...\n" + tolerate, suiteDiff},
-		{"race-suite-tolerated", raceStep, raceStep + tolerate, suiteDiff},
+		{"shard-step-env-dropped", "          SHARD_MODE: ${{ matrix.mode }}\n", "", suiteDiff},
+		{"shard-step-tolerated", shardRun, shardRun + tolerate, suiteDiff},
+		{"upload-tolerated", uploadRun, uploadRun + tolerate, suiteDiff},
 	} {
 		t.Run("armed-"+tc.name, func(t *testing.T) {
 			mutated := strings.Replace(workflow, tc.anchor, tc.replacement, 1)
