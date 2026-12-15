@@ -74,6 +74,13 @@ the M008 logs above.
   synchronized. Nothing calls them concurrently.
 - The race fixed for this freeze depends on scheduling. One clean attempt, plus
   20 repeats of the concurrency test, is not a proof of absence.
+- A missing input under `--evidence=events` exits 125, not 65.
+- The Unit capture validator accepts some forged documents, and the other items
+  listed under "Disclosed, not fixed" in `.planning/M008-MILESTONE-AUDIT.md`
+  also stand.
+- The hosted artifacts expire on 2026-12-29. From then binder `final` refuses
+  with `artifact_expired` although the retained bytes are unchanged. That refusal
+  alone does not reopen EVD-18.
 
 No readability or developer feedback-latency improvement in the language or its
 tools was measured.
