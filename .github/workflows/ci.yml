@@ -102,6 +102,9 @@ jobs:
             TestEvidenceReconciliationViewIsCurrent TestEvidenceReconciliationViewNonZeroRowCountIsLoadBearing \
             TestEvidenceReconciliationViewCatchesHandEdit TestEvidenceReconciliationViewCatchesStaleEntry \
             TestEvidenceReconciliationViewCountMatchesFrontmatter
+      # A race shows only on some schedules, so repeat the concurrency test.
+      - name: concurrent file-run race repeat
+        run: go test -race -run '^TestPhase40ProductInterpreterOwnerControls$' -count=20 ./internal/compiler/interp
       - run: go test ./...
         env: {GOFLAGS: -timeout=20m}
       - run: go test -race -timeout=30m ./...

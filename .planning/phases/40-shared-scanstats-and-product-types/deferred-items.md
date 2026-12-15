@@ -10,3 +10,8 @@ race on them. This was found by reading, not by running. No non-test code in the
 repository starts goroutines, and no Phase 40 requirement claims concurrent
 compilation. The witness on the concurrent file-run path is fixed in 085b4a8b.
 Fix these before any claim or caller that compiles concurrently.
+
+The pre-freeze review also found that `reduce` keeps `entryFunctionID`, which is
+real state and not a test witness, in a package variable set by each `Reduce`
+call. Concurrent `Reduce` calls could return wrong results. Pass it as a
+parameter before any caller reduces concurrently.
