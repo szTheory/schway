@@ -5,16 +5,16 @@ milestone_name: Honest Outcomes and Faster Feedback
 current_phase: 43
 current_phase_name: CI feedback
 status: verifying
-stopped_at: Completed 43-08-PLAN.md
-last_updated: "2026-12-15T18:13:43.896Z"
+stopped_at: Completed 43-09-PLAN.md
+last_updated: "2026-12-15T18:21:47.470Z"
 last_activity: 2026-12-15
 last_activity_desc: Phase 43 execution started
-state_head: 7d064e46c8b2a8f258bbf1bc0061b4e34978c401
+state_head: 9755f4c1baddd16fa62b23f9053b5e1039ee5d77
 progress:
   total_phases: 4
   completed_phases: 0
   total_plans: 12
-  completed_plans: 8
+  completed_plans: 9
   percent: 0
 ---
 
@@ -703,6 +703,7 @@ subset alone.
 | Phase 43 P06 | 150min | 3 tasks | 8 files |
 | Phase 43 P07 | 95m | 3 tasks | 4 files |
 | Phase 43 P08 | 5min | 2 tasks | 1 files |
+| Phase 43 P09 | 25min | 2 tasks | 6 files |
 
 ## Accumulated Context
 
@@ -1043,6 +1044,7 @@ decision history; they no longer describe current status.
 - [Phase 43]: Shard pins are NAME:SHARD words in scripts/shard-go-tests.sh applied before modulo assignment; unknown pins refused
 - [Phase 43]: 20-minute CI goal reported missed (32.9 and 32.5 min wall vs 42.6 baseline); no tuning or re-dispatch without approval
 - [Phase 43]: D2 stays a failed verification as a human-judgment checkpoint; not deleted or flipped
+- [Phase 43]: Shard dealing is greedy by measured weight; packages weigh package_factor (0.6) times their seconds
 
 ### Pending Todos
 
@@ -1332,8 +1334,8 @@ still has. Grade requirements against the tree, not the wiring diagram.
 
 ## Session Continuity
 
-Last session: 2026-12-15T18:13:43.593Z
-Stopped at: Completed 43-08-PLAN.md
+Last session: 2026-12-15T18:21:47.277Z
+Stopped at: Completed 43-09-PLAN.md
 Resume file: none
 Next action: `/gsd-discuss-phase 43` (CI feedback).
 
