@@ -195,14 +195,13 @@ func TestPhase43WorkflowControls(t *testing.T) {
 }
 
 const (
-	phase43ShardRun    = `run: sh scripts/shard-go-tests.sh "$SHARD_MODE" "$SHARD_INDEX" 2 "$RUNNER_TEMP/suite"`
-	phase43ResultStep  = "      - name: every suite leg passed\n        if: always()\n"
-	phase43ResultCmd   = `test "$CHECKS_RESULT" = success`
-	phase43ReferenceIf = "\n    if: github.event_name == 'workflow_dispatch' && inputs.shard_reference\n"
+	phase43ShardRun   = `run: sh scripts/shard-go-tests.sh "$SHARD_MODE" "$SHARD_INDEX" 2 "$RUNNER_TEMP/suite"`
+	phase43ResultStep = "      - name: every suite leg passed\n        if: always()\n"
+	phase43ResultCmd  = `test "$CHECKS_RESULT" = success`
 )
 
 // phase43ShardProblems reports every way the sharded layout, its fan-in job
-// and (while present) the temporary reference job differ from the contract.
+// and the absence of the temporary reference job differ from the contract.
 func phase43ShardProblems(workflow string) []string {
 	_, blocks := phase43Jobs(workflow)
 	var problems []string
@@ -246,16 +245,8 @@ func phase43ShardProblems(workflow string) []string {
 			}
 		}
 	}
-	if ref, ok := blocks["reference"]; ok {
-		if !strings.Contains(ref, phase43ReferenceIf) {
-			problems = append(problems, "reference is not dispatch-only on shard_reference")
-		}
-		if strings.Contains(ref, "shard-go-tests.sh") {
-			problems = append(problems, "reference uses the shard script")
-		}
-		if !strings.Contains(ref, `>"$RUNNER_TEMP/reference/events.jsonl"`) || !strings.Contains(ref, "path: ${{ runner.temp }}/reference\n") {
-			problems = append(problems, "reference upload path and events redirect are not one directory")
-		}
+	if _, ok := blocks["reference"]; ok {
+		problems = append(problems, "temporary reference job was not removed")
 	}
 	return problems
 }
@@ -302,8 +293,6 @@ func TestPhase43ShardWorkflowControls(t *testing.T) {
 	armed("completeness-pattern", "pattern: suite-*\n", "pattern: shard-*\n", "suite-* download pattern")
 	armed("result-step-always-removed", phase43ResultStep, "      - name: every suite leg passed\n", "always-run result step")
 	armed("result-step-removed", "        run: "+phase43ResultCmd+"\n", "        run: "+`true`+"\n", "result command")
-	armed("reference-not-dispatch-only", phase43ReferenceIf, "\n    if: true\n", "reference is not dispatch-only")
-	armed("reference-upload-dir", "path: ${{ runner.temp }}/reference\n", "path: ${{ runner.temp }}/reference/events.jsonl\n", "not one directory")
 
 	t.Run("armed-shard-step-continue-on-error", func(t *testing.T) {
 		block := blocks["checks"]

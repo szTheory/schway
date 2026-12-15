@@ -13,8 +13,6 @@
 #   evidence-aggregate  Preserves the historical Phase 6 gate and names the
 #               current high-value evidence seams that must recur on both
 #               initial host priorities.
-#   reference   Temporary, dispatch-only unsharded run at the same commit, used
-#               once to compare shard coverage and record the skip baseline.
 #   shard-completeness  Runs even when a leg failed or did not report, and fails
 #               the run unless every leg passed and no test was lost, doubled or
 #               newly skipped on any of the four host and mode pairs.
@@ -43,11 +41,6 @@ on:
         default: false
       spike008_strict:
         description: Run the spike 008 byte view cap harness in strict budget mode
-        required: false
-        type: boolean
-        default: false
-      shard_reference:
-        description: Also run the unsharded reference suite (temporary, Phase 43)
         required: false
         type: boolean
         default: false
@@ -363,61 +356,6 @@ jobs:
             ${{ runner.temp }}/validation-manifest.json
           if-no-files-found: error
           retention-days: 1
-
-  # Temporary (Phase 43): one unsharded run at the same commit as the sharded
-  # matrix. It supplies the skip baseline and the coverage comparison, then is
-  # removed. It does not use the shard script, so it is independent of its
-  # discovery.
-  reference:
-    name: unsharded reference (${{ matrix.os }}, ${{ matrix.mode }})
-    if: github.event_name == 'workflow_dispatch' && inputs.shard_reference
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 75
-    env:
-      SCHWAY_REQUIRE_NATIVE: "1"
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, macos-latest]
-        mode: [test, race]
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - uses: actions/setup-go@v5
-        with:
-          go-version-file: go.mod
-          cache: false
-      - name: Require clang
-        run: clang --version
-      - name: Install libc++ for sanitizer evidence
-        if: runner.os == 'Linux'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y libc++-dev libc++abi-dev
-      - name: unsharded suite
-        env:
-          GOFLAGS: -timeout=20m
-        if: matrix.mode == 'test'
-        run: |
-          mkdir -p "$RUNNER_TEMP/reference"
-          go test -json -count=1 ./... >"$RUNNER_TEMP/reference/events.jsonl"
-      - name: unsharded race suite
-        if: matrix.mode == 'race'
-        run: |
-          mkdir -p "$RUNNER_TEMP/reference"
-          go test -race -timeout=30m -json -count=1 ./... >"$RUNNER_TEMP/reference/events.jsonl"
-      - name: Summarize reference events
-        if: always()
-        run: sh scripts/check-go-shards.sh summarize "$RUNNER_TEMP/reference/events.jsonl"
-      - name: Upload reference results
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: reference-${{ matrix.os }}-${{ matrix.mode }}
-          path: ${{ runner.temp }}/reference
-          if-no-files-found: error
-          retention-days: 14
 
   shard-completeness:
     name: shard completeness
