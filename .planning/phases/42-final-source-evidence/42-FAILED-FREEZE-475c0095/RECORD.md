@@ -21,11 +21,14 @@ The `main` run `49430515853` from the same push passed.
 
 ## Diagnosis
 
-1. Data race, deterministic under the race detector, in three jobs. The
+1. Data race, reported by the race detector in three jobs. It depends on
+   scheduling: `checks (ubuntu-latest)` ran the same race suite and passed. The
    Phase 40 subtest `concurrent-independent-file-runs` runs two file
-   applications at once. `corevalidate.Validate` wrote a package-level test
-   witness on every call, and the interpreter's file entry check wrote another.
-   It was introduced in Phase 40. Phase 40 verification ran the subtest without
+   applications at once, and `corevalidate.Validate` wrote a package-level test
+   witness on every call. It was introduced in Phase 40. The message of commit
+   085b4a8b also says the interpreter's file entry check raced. It did not: that
+   function has only test callers, and the failed logs show only the
+   `corevalidate` writes. Making its counter atomic is harmless. Phase 40 verification ran the subtest without
    the race detector, and the full race suite had not been run on this source.
 2. Timeout, in `checks (macos-latest)`. The `session` package exceeded the
    20 minute per-package limit under the race detector. The same package took
@@ -33,8 +36,8 @@ The `main` run `49430515853` from the same push passed.
 
 ## Correction
 
-Both are deterministic, so no transient re-run applies. The correction needs a
-source change, a new plan 01 rehearsal, a new freeze and a new developer
+Both are source defects, not infrastructure faults, so no transient re-run
+applies. The correction needs a source change, a new plan 01 rehearsal, a new freeze and a new developer
 checkpoint.
 
 `failed-steps.log` is the output of the failed steps as returned by `gh`.

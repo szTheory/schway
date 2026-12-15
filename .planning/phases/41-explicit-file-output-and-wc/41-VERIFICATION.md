@@ -1,10 +1,10 @@
 ---
 phase: 41-explicit-file-output-and-wc
-verified: 2026-12-14T23:58:57Z
+verified: 2026-12-15T01:46:44Z
 status: passed
 score: 12/12 must-haves verified
-covered_files: [".planning/phases/41-explicit-file-output-and-wc/41-01-PLAN.md", ".planning/phases/41-explicit-file-output-and-wc/41-01-SUMMARY.md", ".planning/phases/41-explicit-file-output-and-wc/41-02-PLAN.md", ".planning/phases/41-explicit-file-output-and-wc/41-02-SUMMARY.md", ".planning/phases/41-explicit-file-output-and-wc/41-03-PLAN.md", ".planning/phases/41-explicit-file-output-and-wc/41-03-SUMMARY.md", ".planning/phases/41-explicit-file-output-and-wc/41-04-PLAN.md", ".planning/phases/41-explicit-file-output-and-wc/41-04-SUMMARY.md", ".planning/phases/41-explicit-file-output-and-wc/41-05-PLAN.md", ".planning/phases/41-explicit-file-output-and-wc/41-05-SUMMARY.md", ".planning/phases/41-explicit-file-output-and-wc/41-UAT.md", ".planning/phases/41-explicit-file-output-and-wc/deferred-items.md", ".planning/phases/41-explicit-file-output-and-wc/evidence/41-closeout-local-controls.json", "README.md", "cmd/schway/main.go", "cmd/schway/main_phase32_routes_test.go", "cmd/schway/main_phase41_claims_test.go", "cmd/schway/main_phase41_diagnostics_test.go", "cmd/schway/main_phase41_discovery_test.go", "cmd/schway/main_phase41_guide_test.go", "cmd/schway/main_phase41_wc_test.go", "examples/longest_line/README.md", "examples/longest_line/adapter.c", "examples/longest_line/adapter.h", "examples/longest_line/file_bytes.bindings.json", "examples/longest_line/lib/longest_line.schway", "examples/longest_line/lib/scan.schway", "examples/longest_line/longest_line.schway", "examples/longest_line/wc.schway", "internal/compiler/cgen/cgen.go", "internal/compiler/cgen/cgen_exit_literals_test.go", "internal/compiler/cgen/cgen_phase40_product_test.go", "internal/compiler/cgen/cgen_phase41_output_test.go", "internal/compiler/cgen/cgen_phase41_unit_internal_test.go", "internal/compiler/cgen/cgen_program.go", "internal/compiler/cgen/export_test.go", "internal/compiler/cgen/product_admission.go", "internal/compiler/check/check.go", "internal/compiler/check/check_phase41_unit_internal_test.go", "internal/compiler/core/core_convention_absence_test.go", "internal/compiler/corevalidate/corevalidate.go", "internal/compiler/corevalidate/corevalidate_phase40_product_test.go", "internal/compiler/corevalidate/corevalidate_phase40_uninitialized_internal_test.go", "internal/compiler/corevalidate/corevalidate_phase41_unit_internal_test.go", "internal/compiler/corevalidate/export_test.go", "internal/compiler/interp/export_test.go", "internal/compiler/interp/interp.go", "internal/compiler/interp/interp_phase40_owner_controls_internal_test.go", "internal/compiler/interp/interp_phase41_output_test.go", "internal/compiler/interp/interp_phase41_unit_internal_test.go", "internal/compiler/interp/product_admission.go", "internal/compiler/native/native.go", "internal/compiler/native/native_app_test.go", "internal/compiler/native/native_phase41_unit_test.go", "internal/compiler/originvalidate/export_test.go", "internal/compiler/originvalidate/originvalidate.go", "internal/compiler/originvalidate/originvalidate_phase41_unit_internal_test.go", "internal/compiler/pathoracle/export_test.go", "internal/compiler/pathoracle/pathoracle.go", "internal/compiler/pathoracle/pathoracle_phase40_product_test.go", "internal/compiler/pathoracle/pathoracle_phase41_unit_internal_test.go", "internal/compiler/session/session.go", "internal/compiler/session/session_phase272_identity_test.go", "internal/compiler/session/session_phase28_manifest_test.go", "internal/compiler/session/session_phase30_prechange_test.go", "internal/compiler/session/session_phase34_prechange_test.go", "internal/compiler/session/session_phase34_surface_test.go", "internal/compiler/session/session_phase35_admission_mutation_test.go", "internal/compiler/session/session_phase35_prechange_test.go", "internal/compiler/session/session_phase36_prechange_test.go", "internal/compiler/session/session_phase36_surface_test.go", "internal/compiler/session/session_phase39_longest_line_test.go", "internal/compiler/session/session_phase40_fixture_ledger_test.go", "internal/compiler/session/session_phase40_product_test.go", "internal/compiler/session/session_phase41_fixture_ledger_test.go", "internal/compiler/session/session_phase41_identity_test.go", "internal/compiler/session/session_phase41_unit_test.go", "internal/compiler/surfacemanifest/manifest.go", "internal/compiler/surfacemanifest/manifest_phase40_product_test.go", "internal/compiler/surfacemanifest/manifest_phase41_unit_test.go", "internal/compiler/surfacemanifest/manifest_test.go", "internal/compiler/syntax/format.go", "internal/compiler/syntax/format_roundtrip_test.go", "internal/compiler/syntax/parser.go", "internal/compiler/testsupport/testsupport.go", "internal/compiler/testsupport/testsupport_internal_test.go", "scripts/phase41-receipt-validator.js", "scripts/verify-phase41.sh", "testdata/phase16/public-emitter-consumers.json", "testdata/phase40/surface-census.json", "testdata/phase40/surface-witnesses.json", "testdata/phase41/diagnostic-examples.md", "testdata/phase41/new-fixture-ledger.json", "testdata/phase41/required-subjects.json", "testdata/phase41/surface-witnesses.json"]
-covered_digest: "v4:sha256:7d5c707dc09a5c6ab3b43a6a73140fba1ae82e78e2278ba3afef078b68b7f241"
+covered_files: [".planning/phases/41-explicit-file-output-and-wc/41-01-PLAN.md", ".planning/phases/41-explicit-file-output-and-wc/41-01-SUMMARY.md", ".planning/phases/41-explicit-file-output-and-wc/41-02-PLAN.md", ".planning/phases/41-explicit-file-output-and-wc/41-02-SUMMARY.md", ".planning/phases/41-explicit-file-output-and-wc/41-03-PLAN.md", ".planning/phases/41-explicit-file-output-and-wc/41-03-SUMMARY.md", ".planning/phases/41-explicit-file-output-and-wc/41-04-PLAN.md", ".planning/phases/41-explicit-file-output-and-wc/41-04-SUMMARY.md", ".planning/phases/41-explicit-file-output-and-wc/41-05-PLAN.md", ".planning/phases/41-explicit-file-output-and-wc/41-05-SUMMARY.md", ".planning/phases/41-explicit-file-output-and-wc/41-UAT.md", ".planning/phases/41-explicit-file-output-and-wc/deferred-items.md", ".planning/phases/41-explicit-file-output-and-wc/evidence/41-closeout-local-controls.json", "README.md", "cmd/schway/main.go", "cmd/schway/main_phase32_routes_test.go", "cmd/schway/main_phase41_claims_test.go", "cmd/schway/main_phase41_diagnostics_test.go", "cmd/schway/main_phase41_discovery_test.go", "cmd/schway/main_phase41_guide_test.go", "cmd/schway/main_phase41_wc_test.go", "examples/longest_line/README.md", "examples/longest_line/adapter.c", "examples/longest_line/adapter.h", "examples/longest_line/file_bytes.bindings.json", "examples/longest_line/lib/longest_line.schway", "examples/longest_line/lib/scan.schway", "examples/longest_line/longest_line.schway", "examples/longest_line/wc.schway", "internal/compiler/cgen/cgen.go", "internal/compiler/cgen/cgen_exit_literals_test.go", "internal/compiler/cgen/cgen_phase40_product_test.go", "internal/compiler/cgen/cgen_phase41_output_test.go", "internal/compiler/cgen/cgen_phase41_unit_internal_test.go", "internal/compiler/cgen/cgen_program.go", "internal/compiler/cgen/export_test.go", "internal/compiler/cgen/product_admission.go", "internal/compiler/check/check.go", "internal/compiler/check/check_phase41_unit_internal_test.go", "internal/compiler/core/core_convention_absence_test.go", "internal/compiler/corevalidate/corevalidate.go", "internal/compiler/corevalidate/corevalidate_phase40_product_test.go", "internal/compiler/corevalidate/corevalidate_phase40_uninitialized_internal_test.go", "internal/compiler/corevalidate/corevalidate_phase41_unit_internal_test.go", "internal/compiler/corevalidate/export_test.go", "internal/compiler/interp/export_test.go", "internal/compiler/interp/interp.go", "internal/compiler/interp/interp_phase40_owner_controls_internal_test.go", "internal/compiler/interp/interp_phase41_output_test.go", "internal/compiler/interp/interp_phase41_unit_internal_test.go", "internal/compiler/interp/phase40_work_testhook.go", "internal/compiler/interp/product_admission.go", "internal/compiler/native/native.go", "internal/compiler/native/native_app_test.go", "internal/compiler/native/native_phase41_unit_test.go", "internal/compiler/originvalidate/export_test.go", "internal/compiler/originvalidate/originvalidate.go", "internal/compiler/originvalidate/originvalidate_phase41_unit_internal_test.go", "internal/compiler/pathoracle/export_test.go", "internal/compiler/pathoracle/pathoracle.go", "internal/compiler/pathoracle/pathoracle_phase40_product_test.go", "internal/compiler/pathoracle/pathoracle_phase41_unit_internal_test.go", "internal/compiler/session/session.go", "internal/compiler/session/session_phase272_identity_test.go", "internal/compiler/session/session_phase28_manifest_test.go", "internal/compiler/session/session_phase30_prechange_test.go", "internal/compiler/session/session_phase34_prechange_test.go", "internal/compiler/session/session_phase34_surface_test.go", "internal/compiler/session/session_phase35_admission_mutation_test.go", "internal/compiler/session/session_phase35_prechange_test.go", "internal/compiler/session/session_phase36_prechange_test.go", "internal/compiler/session/session_phase36_surface_test.go", "internal/compiler/session/session_phase39_longest_line_test.go", "internal/compiler/session/session_phase40_fixture_ledger_test.go", "internal/compiler/session/session_phase40_product_test.go", "internal/compiler/session/session_phase41_fixture_ledger_test.go", "internal/compiler/session/session_phase41_identity_test.go", "internal/compiler/session/session_phase41_unit_test.go", "internal/compiler/surfacemanifest/manifest.go", "internal/compiler/surfacemanifest/manifest_phase40_product_test.go", "internal/compiler/surfacemanifest/manifest_phase41_unit_test.go", "internal/compiler/surfacemanifest/manifest_test.go", "internal/compiler/syntax/format.go", "internal/compiler/syntax/format_roundtrip_test.go", "internal/compiler/syntax/parser.go", "internal/compiler/testsupport/testsupport.go", "internal/compiler/testsupport/testsupport_internal_test.go", "scripts/phase41-receipt-validator.js", "scripts/verify-phase41.sh", "testdata/phase16/public-emitter-consumers.json", "testdata/phase40/surface-census.json", "testdata/phase40/surface-witnesses.json", "testdata/phase41/diagnostic-examples.md", "testdata/phase41/new-fixture-ledger.json", "testdata/phase41/required-subjects.json", "testdata/phase41/surface-witnesses.json"]
+covered_digest: "v4:sha256:988d4f7235240833dd34e8dfe7a3c26a843e64bd7549555a42ac2ea7931e53a3"
 behavior_unverified: 0
 overrides_applied: 1
 overrides:
@@ -13,7 +13,7 @@ overrides:
     accepted_by: "szTheory"
     accepted_at: "2026-12-14T20:31:29Z"
 re_verification:
-  previous_status: human_needed
+  previous_status: passed
   previous_score: 12/12
   gaps_closed: []
   gaps_remaining: []
@@ -33,39 +33,28 @@ human_accepted_items:
 
 **Phase Goal:** A developer can run `wc PATH` with exact three-field byte semantics using the same scan as `longest_line`, through a file-backed Unit entry whose stdout consists solely of explicit writes.
 
-**Verified:** 2026-12-14T23:58:57Z
+**Verified:** 2026-12-15T01:46:44Z (commit d3427a7e)
 **Status:** passed
-**Re-verification:** Yes. The previous report was `human_needed` on three weak refusal messages.
+**Re-verification:** Yes. The previous report was `passed`; covered files changed after it.
 
 ## Goal Achievement
 
-The goal is achieved and no must-have fails. The one open decision is now made.
+The goal is still achieved. Neither new commit weakens anything the phase claims.
 
 ### Changes since the previous report
 
 | Change | Effect checked | Result |
 |---|---|---|
-| 21d9b506, Unit capture validator | A value return is allowed only from an invocation other than the last event's | Fixed. A second value return in the entry frame is refused again; a genuine `wc` capture is accepted |
-| 21d9b506, two unit cases | Run against the previous `native.go` through `-overlay` | The forged-entry case fails there and passes now, so it pins the fix |
-| 7f011891, formatter joins | One-line statements, constructor fields and generic field types | Format tests pass, including the collapsed-source round trip and the generic field layout |
-| 4fd5241c, `match` after a statement starts its own line | Format tests; the new fixture against the previous `format.go` through `-overlay` | Tests pass; the fixture fails there. The four `longest_line` and `wc` sources format to the same bytes as before today's formatter commits |
-| History rewrite (local home-directory path replaced) | Covered files compared between the pre-rewrite and current commits | Among covered code, only a pinned content hash in the Phase 30 prechange test and a commit ID in a Phase 35 prechange test comment changed. The covered planning files differ only in replaced paths and commit IDs. Commit IDs here are the rewritten ones |
-| 0bf48a17, accepted limits | `deferred-items.md` against the previous open items | All are recorded, accepted by szTheory |
+| 085b4a8b, two test witnesses became atomics (`corevalidate.go`, `interp.go`) | Diff; package variables written per call on the interpreter file path | Only the witness storage changed. On the public `wc` route the racing write was the one in `corevalidate`; the `interp` entry-check wrapper that also writes a witness has only test callers. The route imports `core`, `corevalidate` and `execution`; no other per-call package write was found in `interp` or `corevalidate` |
+| d3427a7e, Phase 6 in CI skips suite, race and vet | Both jobs have the same condition, host matrix and commit; the script default is still `run`; an unknown value fails | The `checks` job runs all three. `TestCIWorkflowRunsCurrentAggregateGate` fails if the skip is set and one of them is gone |
+| d3427a7e, guard tests run first | The step only adds an earlier run of named tests; the full suite still follows | No removal. The listed tests were run here after this report was written |
+| d3427a7e, race limit 20m to 30m, job limits, cancel only for pull requests | Workflow and its three pinning tests | A longer limit and no dropped step |
 
-### The capture validator
+### One limit of the CI change
 
-Forged variants of a genuine `wc` capture (temporary test injected with `-overlay`; nothing added to the repository):
+The race that 085b4a8b fixes does not show on every run. In hosted run 49430534707, the `checks (ubuntu-latest)` job ran `go test -race ./...` at freeze 475c0095 and `interp` passed, while the Ubuntu aggregate job at the same commit reported the race. CI now runs the race suite once per host instead of twice, so a schedule-dependent race has one fewer chance to show there. No phase claim rests on the repeated run, so this is recorded as information. It also means a single green race run is weak evidence that no such race exists.
 
-| Forged document | Result |
-|---|---|
-| Last return carries a source place, or lacks a type | refused |
-| Callee return lacks a type, or carries input, output or a target | refused |
-| A second value return in the entry frame | refused |
-| The same, with the last event relabelled to the callee invocation | refused |
-| Callee return with no `function.called` | accepted |
-| Callee return, then `function.failed` last while the outcome says `returned` | accepted |
-
-The last two are checks the decoder never had, not something 21d9b506 loosened in the entry frame. The report stays `verified: false`. They are recorded as information only.
+No race run was made in this pass, so the fix itself is confirmed by reading the code and by the concurrent subtest passing without the race detector.
 
 ### Observable Truths
 
@@ -74,36 +63,28 @@ The last two are checks the decoder never had, not something 21d9b506 loosened i
 | 1 | SC1: `wc PATH` prints exactly LINES WORDS BYTES plus LF with the stated byte rules on both engines; wrong-semantics controls fail | VERIFIED | Byte-answer and mutation-control tests pass in the focused Phase 41 run |
 | 2 | SC2: both utilities import the same `scan` and consume its `ScanStats` | VERIFIED | Both entries import `lib.scan`; shared-identity test passes |
 | 3 | SC3: only explicit writes, exact file/write/cap outcomes, effects once, owner released once | VERIFIED | Outcome, write-failure, cleanup and broken-pipe tests pass. The route under this criterion is the Unit one |
-| 4 | SC4: installed surface and actionable diagnostics identify the Unit route and refused neighbors, U64 behavior intact, clean-checkout guide runs | PASSED (override) | Surface, U64 route and guide tests pass. Override accepted by szTheory on 2026-12-14. Its reason does not list the three messages below |
+| 4 | SC4: installed surface and actionable diagnostics identify the Unit route and refused neighbors, U64 behavior intact, clean-checkout guide runs | PASSED (override) | Surface, U64 route and guide tests pass. Override accepted by szTheory on 2026-12-14 |
 | 5 | A renamed product and field layout runs through the same route | VERIFIED | Generic route tracer test passes |
 | 6 | Six consumers each reject forged Unit, product, projection, owner, view and release facts | VERIFIED | Peer-local control tests pass |
 | 7 | Reachable pre-release helper closure refuses hidden output and owner effects | VERIFIED | Hidden direct, transitive, resource and untaken-branch tests pass |
 | 8 | Traversal, writes, projections and malformed cells are charged before work | VERIFIED | Exact-limit and over-limit tests pass |
 | 9 | The inherited pre-release checked-defect exception is exposed | VERIFIED | Pre-release defect limit test passes |
-| 10 | APP-18 backstop: no shared owner/output state or arbitrary-interruption promise | VERIFIED (human) | UAT item 1 |
+| 10 | APP-18 backstop: no shared owner/output state or arbitrary-interruption promise | VERIFIED (human) | UAT item 1. The two variables made atomic are test witnesses, not owner or output state |
 | 11 | DX-26 backstop: surface and diagnostics promise nothing about interruption or shared stdout | VERIFIED (human) | UAT item 2; diagnostic and surface text unchanged since |
-| 12 | DX-27 backstop: guide implies no transactional stdout, timing, cleanup or two-host evidence | VERIFIED (human) | UAT item 3. The one guide sentence changed since adds a limit and promises nothing new |
+| 12 | DX-27 backstop: guide implies no transactional stdout, timing, cleanup or two-host evidence | VERIFIED (human) | UAT item 3; guide unchanged since |
 
 **Score:** 12/12 truths pass, one of them by override (0 present, behavior-unverified).
 
 ### Accepted Limits
 
-The override is unchanged. It covers the limits listed under "Accepted Unit-route diagnostic limits" in `deferred-items.md`.
-
-szTheory separately accepted these on 2026-12-14 ("Accepted limits, 2026-12-14 (pre-freeze review)" in `deferred-items.md`), with no code change planned in M008:
-
-- `write_u64(stats.lines)` reports "expected `)`"; a write in a `U64` entry, and in an entry returning `ScanStats`, report "expected `}`".
-- Native `longest_line` does not check its implicit `U64` output write and can exit 0 after stdout refused the bytes, where the interpreter exits 3. Follow-up belongs to the next milestone.
-- With `--evidence=events`, a missing input exits 125, not 65.
-
-The refusal and native-output behaviour was reproduced in the previous pass; the code behind it has not changed.
+The override is unchanged and covers "Accepted Unit-route diagnostic limits" in `deferred-items.md`. The three items under "Accepted limits, 2026-12-14 (pre-freeze review)" were accepted by szTheory with no code change planned in M008. None is a new gap. The code behind them is unchanged and they were not reproduced again.
 
 ### Prohibitions
 
 | Prohibition | Status | Evidence |
 |---|---|---|
 | No POSIX, Unicode or locale compatibility claim | Satisfied (human, UAT 4) | Guide disclaimer test passes |
-| No claim of destructor execution on every terminal defect | Satisfied (human, UAT 5) | The changed guide sentence makes no such claim |
+| No claim of destructor execution on every terminal defect | Satisfied (human, UAT 5) | Guide unchanged since the previous report |
 
 ### Required Artifacts
 
@@ -111,7 +92,7 @@ The refusal and native-output behaviour was reproduced in the previous pass; the
 
 ### Key Link Verification
 
-`verify.key-links` reports 0 verified for every plan. The declared `from` and `to` values are mostly descriptions rather than file paths, so the links were judged by tests.
+`verify.key-links` reports 0 verified for every plan. The declared `from` and `to` values are mostly descriptions rather than file paths, so the links are judged by tests.
 
 | From | To | Status | Evidence |
 |---|---|---|---|
@@ -120,7 +101,6 @@ The refusal and native-output behaviour was reproduced in the previous pass; the
 | Generated owner release | Explicit output helpers and CLI | WIRED | Cleanup and outcome tests |
 | Checker messages | Surface witness `expected_hint` rows | WIRED | Witness tests pass |
 | Guide commands | Both public engines | WIRED | Clean-checkout guide test |
-| Native capture | `app run` evidence report | WIRED | Complete capture for `wc` at c39e65e3 |
 
 ### Data-Flow Trace (Level 4)
 
@@ -132,14 +112,15 @@ All runs used `GOCACHE=/tmp/ai-lang-verification-gocache`.
 
 | Behavior | Command | Result | Status |
 |---|---|---|---|
-| All Phase 41 tests in the ten packages that have them | `go test -count=1 -run Phase41 ./cmd/schway ./internal/compiler/cgen ./internal/compiler/check ./internal/compiler/corevalidate ./internal/compiler/interp ./internal/compiler/native ./internal/compiler/originvalidate ./internal/compiler/pathoracle ./internal/compiler/session ./internal/compiler/surfacemanifest` | 445 pass, 0 fail, 0 skip | PASS |
-| Application return-event shape | `go test -count=1 -run TestPhase27ApplicationReturnShapeCoupling ./internal/compiler/native` | pass | PASS |
-| Execution contract refusals | `go test -count=1 -run TestValidateExecution ./internal/compiler/native` | pass | PASS |
+| All Phase 41 tests in the ten packages that have them | `go test -count=1 -run Phase41 ./cmd/schway ./internal/compiler/{cgen,check,corevalidate,interp,native,originvalidate,pathoracle,session,surfacemanifest}` | 445 pass, 0 fail, 0 skip | PASS |
+| Witness readers, including concurrent independent file runs | `go test -count=1 -run Phase40 ./internal/compiler/corevalidate ./internal/compiler/interp` | pass | PASS |
+| Application return shape and execution refusals | `go test -count=1 -run 'TestPhase27ApplicationReturnShapeCoupling\|TestValidateExecution' ./internal/compiler/native` | pass | PASS |
 | Formatter | `go test -count=1 -run Format ./internal/compiler/syntax` | pass | PASS |
 | Session prechange pins | `go test -count=1 -run 'Phase30\|Phase35' ./internal/compiler/session` | pass | PASS |
-| `wc` with evidence capture | `schway app run ARTIFACT --report REPORT --evidence=events -- INPUT` | complete, exit 0 | PASS |
+| The 41 planning and workflow guards named in the new CI step | `sh scripts/assert-go-tests.sh ./internal/compiler/session` with those names | pass | PASS |
+| Changed packages and script | `go vet ./internal/compiler/corevalidate ./internal/compiler/interp`; `sh -n scripts/verify-phase6.sh` | clean | PASS |
 
-All rows were rerun at c39e65e3, after the history rewrite. No full suite, whole-package sweep or race run was made.
+No full suite, whole-package sweep or race run was made. `scripts/verify-phase6.sh` was not run.
 
 ### Probe Execution
 
@@ -163,9 +144,10 @@ No TBD, FIXME or XXX markers in the files changed since the previous report. No 
 
 | File | Pattern | Severity | Impact |
 |---|---|---|---|
+| `internal/compiler/cgen/cgen.go`, `internal/compiler/check/check.go`, `internal/compiler/originvalidate/originvalidate.go`, `internal/compiler/pathoracle/pathoracle.go` | Test witnesses still written to plain package variables on each call | Info | Same shape as the fixed race. Not on the interpreter file path; a race only if a caller runs these concurrently |
 | `internal/compiler/check/check.go`, `internal/compiler/syntax/parser.go`, `internal/compiler/cgen/cgen_program.go` | Three weak refusals and the unchecked `longest_line` write | Info | Accepted by szTheory, 2026-12-14 |
 | `internal/compiler/native/native_app.go` | Missing input with `--evidence=events` exits 125 | Info | Accepted by szTheory, 2026-12-14 |
-| `internal/compiler/native/native.go` | No pairing of callee return with `function.called`; `function.failed` allowed under a `returned` outcome | Info | A forged capture of these shapes decodes; execution and output are unaffected |
+| `internal/compiler/native/native.go` | No pairing of callee return with `function.called`; `function.failed` allowed under a `returned` outcome | Info | From the previous pass; a forged capture of these shapes decodes, execution and output are unaffected |
 
 ### Human Verification Required
 
@@ -177,5 +159,5 @@ No gaps and no open human decision.
 
 ---
 
-_Verified: 2026-12-14T23:58:57Z_
+_Verified: 2026-12-15T01:46:44Z_
 _Verifier: Claude (gsd-verifier)_

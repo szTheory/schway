@@ -1,6 +1,6 @@
 ---
 phase: 40-shared-scanstats-and-product-types
-verified: 2026-12-14T23:58:43Z
+verified: 2026-12-15T01:44:03Z
 status: passed
 score: 41/41 must-haves verified
 covered_files:
@@ -111,13 +111,14 @@ covered_files:
   - testdata/phase40/new-fixture-ledger.json
   - testdata/phase40/surface-witnesses.json
   - testdata/phase41/surface-witnesses.json
-covered_digest: "v4:sha256:371c5b99279044ac3df595acafecc90f9f363d4bdf2cfda4933ea0d13ff72c2a"
+covered_digest: "v4:sha256:dcb42d79598f0b0ae38fc895e92746e67baf60162a2fe126cf38b63858a66b98"
 behavior_unverified: 0
 overrides_applied: 0
 re_verification:
   previous_status: passed
   previous_score: 41/41
-  gaps_closed: []
+  gaps_closed:
+    - "Data race on a corevalidate test witness during concurrent file runs (085b4a8b); not recorded as a gap by the earlier reports, which missed it"
   gaps_remaining: []
   regressions: []
 decision_coverage:
@@ -129,43 +130,45 @@ decision_coverage:
 # Phase 40: Shared ScanStats and Product Types Verification Report
 
 **Phase Goal:** A developer can import one source scan returning complete immutable U64 metrics and run `longest_line` by projecting that result through the bounded file-owner route.
-**Verified:** 2026-12-14T23:58:43Z.
+**Verified:** 2026-12-15T01:44:03Z.
 **Status:** passed
-**Re-verification:** Yes, after a history rewrite that replaced a local path and re-pinned commit IDs and content hashes; commit IDs here are the rewritten ones. In the covered files only the five PLAN files (two `@` include paths each) and one pinned hash in `session_phase30_prechange_test.go` changed. Non-test code is identical. Earlier in the day `7f011891` and `4fd5241c` closed the two formatter defects (previously 40/41).
+**Re-verification:** Yes, after `085b4a8b` (data race fix in covered files) and `d3427a7e` (CI wiring).
 
 ## Goal Achievement
 
-The goal, the four roadmap criteria and all 41 must-haves hold. Both formatter defects of the joined-token class are closed.
+The goal, the four roadmap criteria and all 41 must-haves hold on the current tree.
 
-### Closed gap
+### Earlier reports overclaimed on concurrency
 
-- One-line constructors, a collapsed `ScanStats` literal, one-line assignments and `Box<Box<U64>>right` now format to parseable output. `evidence` accepts the one-line constructor program, gives the same ID after formatting, and `--validate` passes.
-- The extended `TestFormatPreservesParsedSource` passes now and fails against the parents of `7f011891` and `4fd5241c`, so it detects both defects.
-- W7: the reproduction now formats to source that checks, and `evidence` accepts the original.
-- All tracked `.schway` files format identically across both commits.
+Earlier reports of this phase marked the concurrency truth (40-03, concurrent interpreter runs) VERIFIED on a run of `concurrent-independent-file-runs` without the race detector. A plain run cannot show a data race. The reports listed `-race` under "Not run" but did not lower the verdict.
 
-### Attempts to break it
+The defect was real. On `475c0095`, extracted into a temporary directory, the focused race run below fails with three `DATA RACE` reports, all two writes of the same test witness inside `corevalidate.Validate`, reached from two concurrent file runs. Hosted run 49430534707 failed for this reason.
 
-| Probe (current CLI) | Result |
+What was right before: each run had its own owner and product values, produced its own output and released once. The raced variable was a test witness, not owner or product storage. What was wrong: concurrent file runs were not race-free.
+
+### Concurrency truth on the current tree
+
+| Check | Result |
 |---|---|
-| Every tracked `.schway` source and the hand-written programs as written, on one line, and one token per line (540 variants) | Token stream kept, output parses, idempotent |
-| A comment inserted at each token boundary of the hand-written programs and `lib/scan.schway` (1,273 variants) | Same, no failure |
-| Before `4fd5241c`: comments at each boundary of the smaller tracked sources (11,838 variants) | No failure; not repeated since |
-| `match` after a write-free assignment chain, after a projection, and with block arms | Parses, idempotent |
-| Collapsed imported `longest_line` modules, formatted, then run | Interpreter and native print 7, as the originals do |
+| Focused race run on the current tree: `TestPhase40ProductInterpreterOwnerControls` in `internal/compiler/interp`, race detector on, 20 iterations | `ok` |
+| Same run on `475c0095` (before the fix) | FAIL, `race detected during execution of test` |
+
+The test detects the defect and the fix removes it. Status: VERIFIED. This covers the interpreter file-run path that the test drives, on darwin, and no other concurrent use of the compiler.
+
+A correction to the cause as recorded in `085b4a8b` and the failed-freeze `RECORD.md`: only the `corevalidate` witness raced between file runs. The other witness that the commit changed, in `interp`, is written by `validateFileApplicationEntry`, which has no non-test caller, and by `interp.Run`, which a file run does not call. Its atomic is harmless hardening. The hosted failed-step log shows only the `corevalidate` writes.
 
 ### Roadmap success criteria
 
 | # | Criterion | Status | Evidence |
 |---|---|---|---|
-| SC1 | One unary `scan(ByteView) -> ScanStats` computes four metrics in one pass; both engines agree. | VERIFIED | `lib/scan.schway` read: one `while`, one `byte_at` site, constructor after the loop; Phase 40 roots pass. |
-| SC2 | `longest_line PATH` runs on both engines via the imported type and function. | VERIFIED | Fresh runs on a CR/NUL input, both engines; Phase 39 and 40 roots pass. |
-| SC3 | Malformed, forged, hidden, mismatched, authority-bearing, nested and loop-carried product facts are refused. | VERIFIED | Phase 40 roots pass in all six peers. |
-| SC4 | Actionable diagnostics, truthful surface manifest, drift controls. | VERIFIED (warnings) | Diagnostic, manifest, drift and mutation roots pass. |
+| SC1 | One unary `scan(ByteView) -> ScanStats` computes four metrics in one pass; both engines agree. | VERIFIED | Sources unchanged since the previous report; Phase 40 roots pass. |
+| SC2 | `longest_line PATH` runs on both engines via the imported type and function. | VERIFIED | Phase 39 and 40 roots pass. |
+| SC3 | Malformed, forged, hidden, mismatched, authority-bearing, nested and loop-carried product facts are refused. | VERIFIED | Phase 40 roots pass in all six peers, including the pre-clone gate that reads the changed witness. |
+| SC4 | Actionable diagnostics, truthful surface manifest, drift controls. | VERIFIED (warnings) | Diagnostic, manifest and drift roots pass. |
 
 ### Plan truths
 
-Truth 01-8 ("fields may be supplied in any order; formatter/comment order and deterministic diagnostic order remain stable") was rechecked in full: VERIFIED. The other 40 had regression checks: their test roots pass and the only compiler changes since the 41/41 report are `format.go` and `native.go`.
+Truth 24 (invocation-local owners; concurrent runs release once each) was rechecked in full: VERIFIED. The other 40 had regression checks: their test roots pass, and the only non-test changes are the two witness types.
 
 | Plan | Truths | Status |
 |---|---|---|
@@ -179,22 +182,25 @@ Truth 01-8 ("fields may be supplied in any order; formatter/comment order and de
 
 ## Artifacts, Links and Data Flow
 
-All 16 plan-declared artifacts pass `verify.artifacts`. `verify.key-links` still reports 0 of 16: the links are semantic (caller and data flow, or deliberately independent peers), which the text heuristic cannot see. They are WIRED by use: real source runs through parser, checker, core, modload and both engines. `stats.longest_line_bytes` flows from the byte loop over the file view to the printed result.
+All 16 plan-declared artifacts pass `verify.artifacts`. `verify.key-links` reports 0 of 16, as before: the links are semantic (caller and data flow, or deliberately independent peers), which the text heuristic cannot see. They are WIRED by use. `stats.longest_line_bytes` flows from the byte loop over the file view to the printed result.
 
 ## Behavioral Spot-Checks and Tests
 
-All runs used `GOCACHE=/tmp/ai-lang-verification-gocache`, and every row below was rerun on the rewritten tree.
+All runs used `GOCACHE=/tmp/ai-lang-verification-gocache`.
 
 | Check | Result |
 |---|---|
-| `go test ./internal/compiler/syntax -count=1` | `ok` |
-| `go test ./internal/compiler/syntax ./internal/compiler/session ./cmd/schway -run '^TestPhase40' -count=1` | All `ok` |
-| `go test ./internal/compiler/syntax ./internal/compiler/check ./internal/compiler/core ./internal/compiler/corevalidate ./internal/compiler/originvalidate ./internal/compiler/pathoracle ./internal/compiler/interp ./internal/compiler/cgen ./internal/compiler/modload ./internal/compiler/native ./internal/compiler/surfacemanifest ./internal/compiler/session ./cmd/schway -run '^TestPhase40\|^TestAllOperationKinds\|^TestPhase35CoreShape' -count=1` | All 13 packages `ok` |
+| Focused race run above | `ok` |
+| Tests in the 13 Phase 40 packages, `-run '^TestPhase40\|^TestAllOperationKinds\|^TestPhase35CoreShape' -count=1` | All `ok` |
 | `go test ./internal/compiler/session ./internal/compiler/native ./cmd/schway -run '^TestPhase39\|^TestPhase41Unit' -count=1` | All `ok` |
-| `go test ./cmd/schway ./internal/compiler/surfacemanifest ./internal/compiler/session -run 'TestPhase41\|SurfaceManifest\|Manifest\|Phase34\|Ledger' -count=1` | All `ok` |
-| `go test ./internal/compiler/native -run '^TestPhase27ApplicationReturnShapeCoupling$' -count=1` | `ok` (covers the `21d9b506` change) |
+| `go test ./internal/compiler/session` on the ten CI and Phase 6 contract tests touched or affected by `d3427a7e` | All PASS |
+| `go vet ./internal/compiler/corevalidate ./internal/compiler/interp` | Clean |
 
-Not run: `go test ./...`, whole-package sweeps of session or cmd/schway, `-race`, hosted matrix. No probes are declared.
+Not run: `go test ./...`, the full race suite, whole-package sweeps, any other `-race` run, hosted CI. No probes are declared.
+
+## CI Change (`d3427a7e`)
+
+It changes no Phase 40 behaviour. The Phase 6 step in CI now skips its own suite, race and vet because the `checks` job runs them, and `TestCIWorkflowRunsCurrentAggregateGate` pins that condition. The race per-package limit is now 30 minutes. Whether hosted CI passes with these two commits is not known here; that belongs to Phase 42 (EVD-18).
 
 ## Requirements Coverage
 
@@ -217,19 +223,18 @@ No orphaned ID. The 16 trackable CONTEXT.md decisions are honored.
 | W2 | Some neighbouring spellings, such as `c.value = input`, get generic errors. | Not actionable. Carried; not re-run. |
 | W3 | A product-building function cannot also do arithmetic after the product; the message does not say why. | Carried; not re-run. |
 | W4 | The owner-route shape message is longer than the 120-column crop. | Carried; not re-run. |
-| W6 | `format --check` reports the tracked `longest_line.schway`, `wc.schway` and `lib/scan.schway` as non-canonical. | Example sources are not in canonical form; output parses. |
-| W8 | A scalar-loop product tail in a function with a `U64` parameter is refused as "constructor is missing declared fields" plus "must name an already-bound local", though both hold in the source. `ByteView` parameters work. | Fail-closed, within the bounded route, misleading text. Same at `1a475d8a`. |
-| W9 | A match arm with a payload value formats as `Box(v) => Box` / `(v) Nil => Nil`. | Poor layout only; output parses. Same at `1a475d8a`. |
-
-W5 (`7f011891`) and W7 (`4fd5241c`) are closed.
+| W6 | `format --check` reports the tracked `longest_line.schway`, `wc.schway` and `lib/scan.schway` as non-canonical. | Example sources are not in canonical form. Carried; not re-run. |
+| W8 | A scalar-loop product tail in a function with a `U64` parameter is refused with misleading text. | Fail-closed. Carried; not re-run. |
+| W9 | A match arm with a payload value formats as `Box(v) => Box` / `(v) Nil => Nil`. | Poor layout only. Carried; not re-run. |
+| W10 | `check`, `originvalidate`, `pathoracle` and `cgen` still write plain package-level test witnesses from non-test code. Concurrent in-process compilation would likely race. | Found by reading, not by running. No non-test code in the repository starts goroutines, and no Phase 40 must-have claims concurrent compilation. |
 
 ## Anti-Patterns
 
-No TBD, FIXME or XXX added by `7f011891` or `4fd5241c`.
+No TBD, FIXME, XXX or TODO added under `internal/` since `a426fe7f`.
 
 ## Advisory (New Scope, Unevidenced)
 
-None.
+W10 above: no failing run backs it, so it does not block.
 
 ## Human Verification Required
 
@@ -241,5 +246,5 @@ No gaps. No overrides exist or were added. The remaining warnings do not block.
 
 ---
 
-_Verified: 2026-12-14T23:58:43Z_
+_Verified: 2026-12-15T01:44:03Z_
 _Verifier: Claude (gsd-verifier)_
