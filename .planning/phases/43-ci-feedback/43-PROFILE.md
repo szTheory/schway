@@ -52,3 +52,59 @@ host: Apple M5 Pro arm64 darwin, go test run on commit 9038905a (plan 43-02 Task
 
 linux_case_table: pass commit=c2a1941b arch=aarch64 user=tester image=ubuntu:24.04 (Docker on Apple silicon, --network none, clone mounted read-only; all 39 manifest-order and 39 reversed rows pass, no skip; TestPhase32ReceiptLivingClaims and its real-checkout subtest pass; this is arm64 evidence, not amd64)
 roots_proof: pass roots=87 commit=c2a1941b macOS unfiltered `go test -json -count=1 ./...` with SCHWAY_REQUIRE_NATIVE=1: every listed package and test pair has a final pass and no skipped subtest; the only failures in the run were TestPhase20ValidationLifecycle (draft 43-VALIDATION.md) and TestSummaryCoverageGroundedness (43-01-SUMMARY.md lacks a coverage block), neither a root. The check refuses a list with one nonexistent name added (exit 1). TestPhase32ReceiptLivingClaims is covered by the Linux container run above. The other 86 pairs rest on macOS here plus hosted run 49445076540 at edb5109e for Linux; the git diff guard against edb5109e lists no changed file under cmd, internal, native, testdata, examples, scripts, go.mod or .github beyond this phase's four new files.
+
+## Gap closure retune (plan 43-10)
+
+Source: hosted runs 49588451698 and 49595747140 (artifacts downloaded read-only, decoded only by `scripts/check-go-shards.sh weights`). Weights are committed in scripts/ci/shard-weights-race.txt and scripts/ci/shard-weights-test.txt (macOS, mean of both runs, measured at 2 shards per mode). No test was run and nothing was pushed or dispatched; every figure below is a prediction from those weights.
+
+shard_count_race: 3
+shard_count_test: 2
+predicted_slowest_leg_minutes: 14.6
+cross_run_max_ratio: 1.30
+projected_wall_minutes_capacity_available: 17-20
+projected_wall_minutes_capacity_constrained: 24-30
+goal_under_20_projection: possible, not assured
+
+Why these counts: race holds about two thirds of the macOS work; two race shards cannot go below about 1316 seconds per leg even when balanced; more than three adds jobs to a hosted pool that held only three or four jobs at once in both measured runs. Ordinary stays at two (predicted 543 and 583 s, well under the race legs).
+
+Model: leg = session seconds + 0.6 x package seconds, plus about 1.2 minutes of job overhead, plus 0.4 on the race shard that runs the repeat and 1.5 on ordinary shard 1 that runs vet, build and the guards.
+
+### Predicted legs, in-sample (weights scored against the data they were fitted to)
+
+| mode | shard | session s | package s | predicted s |
+|------|-------|-----------|-----------|-------------|
+| race | 1 | 862.5 | 14.0 | 876.5 |
+| race | 2 | 399.2 | 477.1 | 876.3 |
+| race | 3 | 623.3 | 253.0 | 876.3 |
+| ordinary | 1 | 329.9 | 213.2 | 543.1 |
+| ordinary | 2 | 412.0 | 170.5 | 582.5 |
+
+In-sample ratios: race 1.00, ordinary 1.07. This only shows the dealing fits its own data. The real repo deals totally (no test or package missing or twice) at race 3 and ordinary 2.
+
+### Cross-run spread (informational, out-of-sample)
+
+Weights fitted on one run only, the assignment scored with the other run's weights, macOS, assignment-only.
+
+| mode | fitted on | scored by | predicted s per shard | max/min |
+|------|-----------|-----------|-----------------------|---------|
+| race | run 1 | run 2 | 844.2, 871.5, 922.7 | 1.09 |
+| race | run 2 | run 1 | 1026.0, 790.8, 848.0 | 1.30 |
+| ordinary | run 1 | run 2 | 539.6, 518.7 | 1.04 |
+| ordinary | run 2 | run 1 | 583.2, 577.0 | 1.01 |
+
+All figures are within 15 percent of the planner pre-check (race 824, 878, 926 and 1026, 793, 845; ordinary 540, 525 and 572, 587). The worst out-of-sample race leg is 1026 s (17.1 minutes), against 876 s in-sample: per-test and per-package timings differ between the two runs, so a 1.3 ratio is the honest planning figure, not 1.0.
+
+### Ubuntu estimate (informational)
+
+The committed macOS weights deal the Ubuntu legs; scored against Ubuntu-measured weights: race 359.1, 646.0, 605.9 s (ratio 1.80), ordinary 514.6, 279.8 s (ratio 1.84). Ubuntu is uneven under macOS weights, but its slowest predicted leg (about 646 s) stays well under the macOS legs, and Ubuntu was not the critical path in either measured run.
+
+### Projection and its confidence
+
+Suite step of the slowest macOS leg: 14.6 minutes in-sample, up to about 17.1 minutes out-of-sample. Adding about 1.6 minutes of overhead gives 16 to 19 minutes for the slowest job; with a few minutes for runner start the capacity-available wall time is 17 to 20 minutes (all five macOS jobs run at once). With macOS capacity as in both measured runs (three or four macOS jobs at once, queue up to 8.9 minutes) it is 24 to 30 minutes. Under 20 minutes is therefore possible but not assured: it needs five concurrent macOS jobs and a leg spread no worse than the in-sample one. Plan 43-12 compares these lines with the measured jobs and reports any miss.
+
+### Rejected alternatives
+
+- Own job for the repeat and spike steps: saves about 23 seconds on the race leg and costs a macOS slot in a pool that already queued.
+- A fourth race shard: adds a job to a pool that held only three or four jobs at once in both runs; the queue would eat the gain.
+- Splitting the heaviest package or test: TestPhase5CorpusThreeEngineAgreement takes 314 to 421 seconds under race on macOS and about 18 on Ubuntu. That gap is a lead for a later diagnosis, not a shard problem.
+- A go.mod-keyed build cache: off by CONTEXT [Cache], unmeasured, and needs the owner's decision.
