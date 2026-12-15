@@ -1,0 +1,450 @@
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	﻿2026-12-15T00:52:36.4108630Z ##[group]Run sh scripts/verify-phase6.sh
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T00:52:36.4109170Z ^[[36;1msh scripts/verify-phase6.sh^[[0m
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T00:52:36.4153290Z shell: /bin/bash -e {0}
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T00:52:36.4153650Z env:
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T00:52:36.4153960Z   SCHWAY_REQUIRE_NATIVE: 1
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T00:52:36.4154320Z   GOFLAGS: -timeout=20m
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T00:52:36.4154660Z ##[endgroup]
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T00:52:52.8585060Z ok  	github.com/szTheory/schway/internal/compiler/session	0.280s
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T00:52:54.2209020Z ok  	github.com/szTheory/schway/internal/compiler/session	0.011s
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T00:52:56.3498230Z ok  	github.com/szTheory/schway/cmd/schway	0.009s
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T00:58:08.3214160Z ok  	github.com/szTheory/schway/cmd/schway	298.287s
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T00:58:08.3370650Z ok  	github.com/szTheory/schway/cmd/schway-repair	13.836s
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T00:58:08.3440180Z ok  	github.com/szTheory/schway/internal/compiler/ability	0.073s
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T00:58:08.3502070Z ?   	github.com/szTheory/schway/internal/compiler/ast	[no test files]
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T00:58:08.3557580Z ok  	github.com/szTheory/schway/internal/compiler/cache	0.792s
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T00:58:08.3646660Z ok  	github.com/szTheory/schway/internal/compiler/callgraph	0.124s
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T00:58:08.3652080Z ok  	github.com/szTheory/schway/internal/compiler/cgen	32.813s
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T00:58:08.3653610Z ok  	github.com/szTheory/schway/internal/compiler/check	63.557s
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T00:58:08.3654640Z ok  	github.com/szTheory/schway/internal/compiler/core	3.830s
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T00:58:08.3655990Z ok  	github.com/szTheory/schway/internal/compiler/corevalidate	28.838s
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T00:58:08.3661940Z ok  	github.com/szTheory/schway/internal/compiler/debugmap	0.020s
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T00:58:08.3664380Z ok  	github.com/szTheory/schway/internal/compiler/diagnostic	0.017s
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T00:58:08.3668530Z ok  	github.com/szTheory/schway/internal/compiler/evidence	2.269s
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T00:58:08.3670250Z ok  	github.com/szTheory/schway/internal/compiler/execution	0.017s
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T00:58:08.3673240Z ok  	github.com/szTheory/schway/internal/compiler/executionpeer	4.833s
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T00:58:08.3674210Z ok  	github.com/szTheory/schway/internal/compiler/exitcode	0.048s
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T00:58:08.3691240Z ok  	github.com/szTheory/schway/internal/compiler/interp	37.698s
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T00:58:08.3692710Z ?   	github.com/szTheory/schway/internal/compiler/interp/interptestdirect	[no test files]
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T00:58:08.3694750Z ok  	github.com/szTheory/schway/internal/compiler/measure	8.358s
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T00:58:08.3695360Z ok  	github.com/szTheory/schway/internal/compiler/modload	4.811s
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T00:58:23.6868000Z ok  	github.com/szTheory/schway/internal/compiler/native	185.499s
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T00:58:23.6994760Z ok  	github.com/szTheory/schway/internal/compiler/originvalidate	1.044s
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T00:58:23.7107010Z ok  	github.com/szTheory/schway/internal/compiler/pathoracle	0.270s
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T00:58:23.7208960Z ?   	github.com/szTheory/schway/internal/compiler/phase40productfixture	[no test files]
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T00:58:23.7311430Z ok  	github.com/szTheory/schway/internal/compiler/protocol	1.526s
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T00:58:23.7414740Z ok  	github.com/szTheory/schway/internal/compiler/reduce	1.731s
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T01:08:23.9994690Z ok  	github.com/szTheory/schway/internal/compiler/session	760.345s
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T01:08:23.9998880Z ?   	github.com/szTheory/schway/internal/compiler/surface	[no test files]
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T01:08:23.9999450Z ok  	github.com/szTheory/schway/internal/compiler/surfacemanifest	0.314s
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T01:08:24.0000030Z ok  	github.com/szTheory/schway/internal/compiler/syntax	16.746s
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T01:08:24.0000550Z ok  	github.com/szTheory/schway/internal/compiler/testsupport	57.308s
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T01:08:24.0001110Z ok  	github.com/szTheory/schway/scripts	0.010s
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T01:12:08.5549330Z ok  	github.com/szTheory/schway/cmd/schway	207.006s
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T01:12:18.5696930Z ok  	github.com/szTheory/schway/cmd/schway-repair	9.439s
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T01:12:18.5726870Z ok  	github.com/szTheory/schway/internal/compiler/ability	1.251s
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T01:12:18.5834510Z ?   	github.com/szTheory/schway/internal/compiler/ast	[no test files]
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T01:12:18.5935850Z ok  	github.com/szTheory/schway/internal/compiler/cache	5.931s
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T01:12:18.6048280Z ok  	github.com/szTheory/schway/internal/compiler/callgraph	1.626s
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T01:12:54.3007970Z ok  	github.com/szTheory/schway/internal/compiler/cgen	35.278s
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T01:13:55.0239950Z ok  	github.com/szTheory/schway/internal/compiler/check	92.861s
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T01:13:55.0292600Z ok  	github.com/szTheory/schway/internal/compiler/core	14.958s
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T01:14:14.1325770Z ok  	github.com/szTheory/schway/internal/compiler/corevalidate	83.038s
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T01:14:14.1327840Z ok  	github.com/szTheory/schway/internal/compiler/debugmap	1.180s
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T01:14:14.1328420Z ok  	github.com/szTheory/schway/internal/compiler/diagnostic	1.173s
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T01:14:14.1329990Z ok  	github.com/szTheory/schway/internal/compiler/evidence	9.257s
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T01:14:14.1331030Z ok  	github.com/szTheory/schway/internal/compiler/execution	1.152s
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T01:14:14.1332020Z ok  	github.com/szTheory/schway/internal/compiler/executionpeer	31.778s
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T01:14:14.1333230Z ok  	github.com/szTheory/schway/internal/compiler/exitcode	1.518s
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T01:14:14.1333760Z ==================
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T01:14:14.1334100Z WARNING: DATA RACE
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T01:14:14.1334530Z Write at 0x0001013b72ef by goroutine 155:
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T01:14:14.1335290Z   github.com/szTheory/schway/internal/compiler/corevalidate.Validate()
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T01:14:14.1336940Z       /Users/runner/work/schway/schway/internal/compiler/corevalidate/corevalidate.go:236 +0x4c
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T01:14:14.1337760Z   github.com/szTheory/schway/internal/compiler/interp.runFileApplicationWithProbe()
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T01:14:14.1338720Z       /Users/runner/work/schway/schway/internal/compiler/interp/interp.go:748 +0x124
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T01:14:14.1339430Z   github.com/szTheory/schway/internal/compiler/interp.runFileApplicationWithReader()
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T01:14:14.1340370Z       /Users/runner/work/schway/schway/internal/compiler/interp/interp.go:738 +0x1bc
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T01:14:14.1341690Z   github.com/szTheory/schway/internal/compiler/interp.phase40AssertConcurrentProductFileRuns.func1()
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T01:14:14.1342860Z       /Users/runner/work/schway/schway/internal/compiler/interp/interp_phase40_owner_controls_internal_test.go:130 +0x58
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T01:14:14.1344320Z 
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T01:14:14.1344830Z Previous write at 0x0001013b72ef by goroutine 154:
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T01:14:14.1345520Z   github.com/szTheory/schway/internal/compiler/corevalidate.Validate()
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T01:14:14.1346860Z       /Users/runner/work/schway/schway/internal/compiler/corevalidate/corevalidate.go:236 +0x4c
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T01:14:14.1347680Z   github.com/szTheory/schway/internal/compiler/interp.runFileApplicationWithProbe()
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T01:14:14.1348720Z       /Users/runner/work/schway/schway/internal/compiler/interp/interp.go:748 +0x124
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T01:14:14.1349800Z   github.com/szTheory/schway/internal/compiler/interp.runFileApplicationWithReader()
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T01:14:14.1362260Z       /Users/runner/work/schway/schway/internal/compiler/interp/interp.go:738 +0x1bc
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T01:14:14.1363210Z   github.com/szTheory/schway/internal/compiler/interp.phase40AssertConcurrentProductFileRuns.func1()
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T01:14:14.1364670Z       /Users/runner/work/schway/schway/internal/compiler/interp/interp_phase40_owner_controls_internal_test.go:130 +0x58
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T01:14:14.1365120Z 
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T01:14:14.1365410Z Goroutine 155 (running) created at:
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T01:14:14.1366310Z   github.com/szTheory/schway/internal/compiler/interp.phase40AssertConcurrentProductFileRuns()
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T01:14:14.1367690Z       /Users/runner/work/schway/schway/internal/compiler/interp/interp_phase40_owner_controls_internal_test.go:128 +0x200
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T01:14:14.1368900Z   github.com/szTheory/schway/internal/compiler/interp.TestPhase40ProductInterpreterOwnerControls.func1()
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T01:14:14.1370090Z       /Users/runner/work/schway/schway/internal/compiler/interp/interp_phase40_owner_controls_internal_test.go:57 +0x3a8
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T01:14:14.1381490Z   testing.tRunner()
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T01:14:14.1383720Z       /Users/runner/hostedtoolcache/go/1.24.13/arm64/src/testing/testing.go:1792 +0x180
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T01:14:14.1396390Z   testing.(*T).Run.gowrap1()
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T01:14:14.1398210Z       /Users/runner/hostedtoolcache/go/1.24.13/arm64/src/testing/testing.go:1851 +0x40
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T01:14:14.1399170Z 
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T01:14:14.1399680Z Goroutine 154 (running) created at:
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T01:14:14.1401360Z   github.com/szTheory/schway/internal/compiler/interp.phase40AssertConcurrentProductFileRuns()
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T01:14:14.1404060Z       /Users/runner/work/schway/schway/internal/compiler/interp/interp_phase40_owner_controls_internal_test.go:128 +0x200
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T01:14:14.1406300Z   github.com/szTheory/schway/internal/compiler/interp.TestPhase40ProductInterpreterOwnerControls.func1()
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T01:14:14.1408990Z       /Users/runner/work/schway/schway/internal/compiler/interp/interp_phase40_owner_controls_internal_test.go:57 +0x3a8
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T01:14:14.1411900Z   testing.tRunner()
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T01:14:14.1413630Z       /Users/runner/hostedtoolcache/go/1.24.13/arm64/src/testing/testing.go:1792 +0x180
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T01:14:14.1415140Z   testing.(*T).Run.gowrap1()
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T01:14:14.1416950Z       /Users/runner/hostedtoolcache/go/1.24.13/arm64/src/testing/testing.go:1851 +0x40
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T01:14:14.1419500Z ==================
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T01:14:14.1420620Z --- FAIL: TestPhase40ProductInterpreterOwnerControls (0.08s)
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T01:14:14.1422360Z     --- FAIL: TestPhase40ProductInterpreterOwnerControls/concurrent-independent-file-runs (0.01s)
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T01:14:14.1424570Z         testing.go:1490: race detected during execution of test
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T01:14:14.1425810Z FAIL
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T01:14:14.1427030Z FAIL	github.com/szTheory/schway/internal/compiler/interp	22.198s
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T01:14:14.1428670Z ?   	github.com/szTheory/schway/internal/compiler/interp/interptestdirect	[no test files]
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T01:14:14.1430740Z ok  	github.com/szTheory/schway/internal/compiler/measure	9.423s
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T01:14:17.2075470Z ok  	github.com/szTheory/schway/internal/compiler/modload	9.630s
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T01:17:50.5231340Z ok  	github.com/szTheory/schway/internal/compiler/native	201.065s
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T01:17:50.5290400Z ok  	github.com/szTheory/schway/internal/compiler/originvalidate	5.790s
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T01:17:50.5319000Z ok  	github.com/szTheory/schway/internal/compiler/pathoracle	3.093s
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T01:17:50.5419720Z ?   	github.com/szTheory/schway/internal/compiler/phase40productfixture	[no test files]
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T01:17:50.5598670Z ok  	github.com/szTheory/schway/internal/compiler/protocol	6.608s
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T01:17:50.5600240Z ok  	github.com/szTheory/schway/internal/compiler/reduce	19.522s
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T01:34:50.4004600Z ok  	github.com/szTheory/schway/internal/compiler/session	1195.398s
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T01:34:50.4006060Z ?   	github.com/szTheory/schway/internal/compiler/surface	[no test files]
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T01:34:50.4006620Z ok  	github.com/szTheory/schway/internal/compiler/surfacemanifest	1.395s
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T01:34:50.4020680Z ok  	github.com/szTheory/schway/internal/compiler/syntax	140.164s
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T01:34:50.4022270Z ok  	github.com/szTheory/schway/internal/compiler/testsupport	54.329s
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T01:34:50.4023040Z ok  	github.com/szTheory/schway/scripts	1.177s
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T01:34:50.4025830Z FAIL
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T01:34:50.7133890Z phase6 script step: go test -race ./... exit=1
+current evidence aggregate (macos-latest)	scripts/verify-phase6.sh	2026-12-15T01:34:51.4925980Z ##[error]Process completed with exit code 1.
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	﻿2026-12-15T00:44:53.5470045Z ##[group]Run sh scripts/verify-phase6.sh
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T00:44:53.5470488Z ^[[36;1msh scripts/verify-phase6.sh^[[0m
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T00:44:53.5496456Z shell: /usr/bin/bash -e {0}
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T00:44:53.5496809Z env:
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T00:44:53.5497073Z   SCHWAY_REQUIRE_NATIVE: 1
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T00:44:53.5497385Z   GOFLAGS: -timeout=20m
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T00:44:53.5497652Z ##[endgroup]
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T00:45:06.8605760Z ok  	github.com/szTheory/schway/internal/compiler/session	0.131s
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T00:45:08.1030618Z ok  	github.com/szTheory/schway/internal/compiler/session	0.003s
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T00:45:09.8810039Z ok  	github.com/szTheory/schway/cmd/schway	0.002s
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T00:47:50.0459077Z ok  	github.com/szTheory/schway/cmd/schway	158.809s
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T00:47:50.0459701Z ok  	github.com/szTheory/schway/cmd/schway-repair	11.765s
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T00:47:50.0460264Z ok  	github.com/szTheory/schway/internal/compiler/ability	0.078s
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T00:47:50.0460754Z ?   	github.com/szTheory/schway/internal/compiler/ast	[no test files]
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T00:47:50.0461207Z ok  	github.com/szTheory/schway/internal/compiler/cache	0.266s
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T00:47:50.0461675Z ok  	github.com/szTheory/schway/internal/compiler/callgraph	0.186s
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T00:47:50.0462071Z ok  	github.com/szTheory/schway/internal/compiler/cgen	27.687s
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T00:47:50.0462450Z ok  	github.com/szTheory/schway/internal/compiler/check	47.420s
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T00:47:50.0462816Z ok  	github.com/szTheory/schway/internal/compiler/core	1.575s
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T00:47:50.0463215Z ok  	github.com/szTheory/schway/internal/compiler/corevalidate	23.130s
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T00:47:50.0463626Z ok  	github.com/szTheory/schway/internal/compiler/debugmap	0.014s
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T00:47:50.0464030Z ok  	github.com/szTheory/schway/internal/compiler/diagnostic	0.003s
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T00:47:50.0464489Z ok  	github.com/szTheory/schway/internal/compiler/evidence	1.192s
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T00:47:50.0465057Z ok  	github.com/szTheory/schway/internal/compiler/execution	0.002s
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T00:47:50.0465532Z ok  	github.com/szTheory/schway/internal/compiler/executionpeer	6.449s
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T00:47:50.0465954Z ok  	github.com/szTheory/schway/internal/compiler/exitcode	0.068s
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T00:47:50.0466457Z ok  	github.com/szTheory/schway/internal/compiler/interp	25.202s
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T00:47:50.0466973Z ?   	github.com/szTheory/schway/internal/compiler/interp/interptestdirect	[no test files]
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T00:47:50.0467375Z ok  	github.com/szTheory/schway/internal/compiler/measure	8.045s
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T00:47:50.0467711Z ok  	github.com/szTheory/schway/internal/compiler/modload	4.731s
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T00:47:50.0468041Z ok  	github.com/szTheory/schway/internal/compiler/native	91.768s
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T00:47:50.0468381Z ok  	github.com/szTheory/schway/internal/compiler/originvalidate	1.148s
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T00:47:50.0468747Z ok  	github.com/szTheory/schway/internal/compiler/pathoracle	0.278s
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T00:47:50.0469147Z ?   	github.com/szTheory/schway/internal/compiler/phase40productfixture	[no test files]
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T00:47:50.0469551Z ok  	github.com/szTheory/schway/internal/compiler/protocol	0.699s
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T00:47:50.0469873Z ok  	github.com/szTheory/schway/internal/compiler/reduce	2.399s
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T00:52:54.0402952Z ok  	github.com/szTheory/schway/internal/compiler/session	384.150s
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T00:52:54.0403814Z ?   	github.com/szTheory/schway/internal/compiler/surface	[no test files]
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T00:52:54.0404286Z ok  	github.com/szTheory/schway/internal/compiler/surfacemanifest	0.128s
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T00:52:54.0404928Z ok  	github.com/szTheory/schway/internal/compiler/syntax	13.679s
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T00:52:54.0405368Z ok  	github.com/szTheory/schway/internal/compiler/testsupport	44.007s
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T00:52:54.0405732Z ok  	github.com/szTheory/schway/scripts	0.004s
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T00:54:57.9373223Z ok  	github.com/szTheory/schway/cmd/schway	110.980s
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T00:55:05.5186674Z ok  	github.com/szTheory/schway/cmd/schway-repair	7.046s
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T00:55:05.5189163Z ok  	github.com/szTheory/schway/internal/compiler/ability	1.203s
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T00:55:05.5190359Z ?   	github.com/szTheory/schway/internal/compiler/ast	[no test files]
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T00:55:05.5191125Z ok  	github.com/szTheory/schway/internal/compiler/cache	5.283s
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T00:55:05.5192218Z ok  	github.com/szTheory/schway/internal/compiler/callgraph	1.727s
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T00:55:33.1441049Z ok  	github.com/szTheory/schway/internal/compiler/cgen	28.441s
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T00:56:30.3955697Z ok  	github.com/szTheory/schway/internal/compiler/check	79.385s
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T00:56:30.3956162Z ok  	github.com/szTheory/schway/internal/compiler/core	13.481s
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T00:56:30.6578550Z ok  	github.com/szTheory/schway/internal/compiler/corevalidate	71.465s
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T00:56:30.6615626Z ok  	github.com/szTheory/schway/internal/compiler/debugmap	1.069s
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T00:56:30.6616258Z ok  	github.com/szTheory/schway/internal/compiler/diagnostic	1.017s
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T00:56:30.6616761Z ok  	github.com/szTheory/schway/internal/compiler/evidence	8.480s
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T00:56:30.6617264Z ok  	github.com/szTheory/schway/internal/compiler/execution	1.012s
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T00:56:30.6617827Z ok  	github.com/szTheory/schway/internal/compiler/executionpeer	24.904s
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T00:56:30.6618405Z ok  	github.com/szTheory/schway/internal/compiler/exitcode	1.354s
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T00:56:30.6618814Z ==================
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T00:56:30.6619100Z WARNING: DATA RACE
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T00:56:30.6619394Z Write at 0x000000fb2eb5 by goroutine 157:
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T00:56:30.6619883Z   github.com/szTheory/schway/internal/compiler/corevalidate.Validate()
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T00:56:30.6620650Z       /home/runner/work/schway/schway/internal/compiler/corevalidate/corevalidate.go:236 +0x5e
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T00:56:30.6621317Z   github.com/szTheory/schway/internal/compiler/interp.runFileApplicationWithProbe()
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T00:56:30.6622079Z       /home/runner/work/schway/schway/internal/compiler/interp/interp.go:748 +0x1c4
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T00:56:30.6622757Z   github.com/szTheory/schway/internal/compiler/interp.runFileApplicationWithReader()
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T00:56:30.6623534Z       /home/runner/work/schway/schway/internal/compiler/interp/interp.go:738 +0x26b
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T00:56:30.6624338Z   github.com/szTheory/schway/internal/compiler/interp.phase40AssertConcurrentProductFileRuns.func1()
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T00:56:30.6625572Z       /home/runner/work/schway/schway/internal/compiler/interp/interp_phase40_owner_controls_internal_test.go:130 +0x31
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T00:56:30.6626316Z 
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T00:56:30.6626500Z Previous write at 0x000000fb2eb5 by goroutine 158:
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T00:56:30.6627006Z   github.com/szTheory/schway/internal/compiler/corevalidate.Validate()
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T00:56:30.6627775Z       /home/runner/work/schway/schway/internal/compiler/corevalidate/corevalidate.go:236 +0x5e
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T00:56:30.6628513Z   github.com/szTheory/schway/internal/compiler/interp.runFileApplicationWithProbe()
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T00:56:30.6629224Z       /home/runner/work/schway/schway/internal/compiler/interp/interp.go:748 +0x1c4
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T00:56:30.6629925Z   github.com/szTheory/schway/internal/compiler/interp.runFileApplicationWithReader()
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T00:56:30.6630708Z       /home/runner/work/schway/schway/internal/compiler/interp/interp.go:738 +0x26b
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T00:56:30.6631500Z   github.com/szTheory/schway/internal/compiler/interp.phase40AssertConcurrentProductFileRuns.func1()
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T00:56:30.6632587Z       /home/runner/work/schway/schway/internal/compiler/interp/interp_phase40_owner_controls_internal_test.go:130 +0x31
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T00:56:30.6633177Z 
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T00:56:30.6633316Z Goroutine 157 (running) created at:
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T00:56:30.6633937Z   github.com/szTheory/schway/internal/compiler/interp.phase40AssertConcurrentProductFileRuns()
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T00:56:30.6635153Z       /home/runner/work/schway/schway/internal/compiler/interp/interp_phase40_owner_controls_internal_test.go:128 +0x2ad
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T00:56:30.6636041Z   github.com/szTheory/schway/internal/compiler/interp.TestPhase40ProductInterpreterOwnerControls.func1()
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T00:56:30.6636816Z       /home/runner/work/schway/schway/internal/compiler/interp/interp_phase40_owner_controls_internal_test.go:57 +0x54b
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T00:56:30.6637229Z   testing.tRunner()
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T00:56:30.6637641Z       /opt/hostedtoolcache/go/1.24.13/x64/src/testing/testing.go:1792 +0x225
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T00:56:30.6638283Z   testing.(*T).Run.gowrap1()
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T00:56:30.6638856Z       /opt/hostedtoolcache/go/1.24.13/x64/src/testing/testing.go:1851 +0x44
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T00:56:30.6639185Z 
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T00:56:30.6639307Z Goroutine 158 (running) created at:
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T00:56:30.6639908Z   github.com/szTheory/schway/internal/compiler/interp.phase40AssertConcurrentProductFileRuns()
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T00:56:30.6640961Z       /home/runner/work/schway/schway/internal/compiler/interp/interp_phase40_owner_controls_internal_test.go:128 +0x2ad
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T00:56:30.6641952Z   github.com/szTheory/schway/internal/compiler/interp.TestPhase40ProductInterpreterOwnerControls.func1()
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T00:56:30.6643077Z       /home/runner/work/schway/schway/internal/compiler/interp/interp_phase40_owner_controls_internal_test.go:57 +0x54b
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T00:56:30.6643691Z   testing.tRunner()
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T00:56:30.6644220Z       /opt/hostedtoolcache/go/1.24.13/x64/src/testing/testing.go:1792 +0x225
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T00:56:30.6650361Z   testing.(*T).Run.gowrap1()
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T00:56:30.6651009Z       /opt/hostedtoolcache/go/1.24.13/x64/src/testing/testing.go:1851 +0x44
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T00:56:30.6651456Z ==================
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T00:56:30.6651940Z --- FAIL: TestPhase40ProductInterpreterOwnerControls (0.06s)
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T00:56:30.6652735Z     --- FAIL: TestPhase40ProductInterpreterOwnerControls/concurrent-independent-file-runs (0.01s)
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T00:56:30.6653380Z         testing.go:1490: race detected during execution of test
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T00:56:30.6653645Z FAIL
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T00:56:30.6653944Z FAIL	github.com/szTheory/schway/internal/compiler/interp	17.805s
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T00:56:30.6654355Z ?   	github.com/szTheory/schway/internal/compiler/interp/interptestdirect	[no test files]
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T00:56:30.6655170Z ok  	github.com/szTheory/schway/internal/compiler/measure	9.051s
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T00:56:30.6655519Z ok  	github.com/szTheory/schway/internal/compiler/modload	7.564s
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T00:57:58.8365998Z ok  	github.com/szTheory/schway/internal/compiler/native	102.705s
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T00:57:58.8366917Z ok  	github.com/szTheory/schway/internal/compiler/originvalidate	4.759s
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T00:57:58.8368070Z ok  	github.com/szTheory/schway/internal/compiler/pathoracle	1.833s
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T00:57:58.8370394Z ?   	github.com/szTheory/schway/internal/compiler/phase40productfixture	[no test files]
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T00:57:58.8371169Z ok  	github.com/szTheory/schway/internal/compiler/protocol	4.228s
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T00:57:58.8371786Z ok  	github.com/szTheory/schway/internal/compiler/reduce	12.837s
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T01:06:59.7770432Z ok  	github.com/szTheory/schway/internal/compiler/session	615.469s
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T01:06:59.7771041Z ?   	github.com/szTheory/schway/internal/compiler/surface	[no test files]
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T01:06:59.7771829Z ok  	github.com/szTheory/schway/internal/compiler/surfacemanifest	1.097s
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T01:06:59.7772380Z ok  	github.com/szTheory/schway/internal/compiler/syntax	103.335s
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T01:06:59.7772870Z ok  	github.com/szTheory/schway/internal/compiler/testsupport	46.594s
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T01:06:59.7773281Z ok  	github.com/szTheory/schway/scripts	1.011s
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T01:06:59.7773618Z FAIL
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T01:06:59.8263635Z phase6 script step: go test -race ./... exit=1
+current evidence aggregate (ubuntu-latest)	scripts/verify-phase6.sh	2026-12-15T01:06:59.9041676Z ##[error]Process completed with exit code 1.
+checks (macos-latest)	Run go test -race -timeout=20m ./...	﻿2026-12-15T00:57:55.1470370Z ##[group]Run go test -race -timeout=20m ./...
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T00:57:55.1471050Z ^[[36;1mgo test -race -timeout=20m ./...^[[0m
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T00:57:55.2575430Z shell: /bin/bash -e {0}
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T00:57:55.2575820Z env:
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T00:57:55.2576320Z   SCHWAY_REQUIRE_NATIVE: 1
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T00:57:55.2576710Z ##[endgroup]
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:01:58.1689810Z ok  	github.com/szTheory/schway/cmd/schway	222.724s
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:02:08.7327260Z ok  	github.com/szTheory/schway/cmd/schway-repair	9.290s
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:02:08.7472010Z ok  	github.com/szTheory/schway/internal/compiler/ability	1.455s
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:02:08.7573980Z ?   	github.com/szTheory/schway/internal/compiler/ast	[no test files]
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:02:08.7676640Z ok  	github.com/szTheory/schway/internal/compiler/cache	6.091s
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:02:08.7687180Z ok  	github.com/szTheory/schway/internal/compiler/callgraph	1.673s
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:02:58.3675520Z ok  	github.com/szTheory/schway/internal/compiler/cgen	49.301s
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:04:09.8021470Z ok  	github.com/szTheory/schway/internal/compiler/check	116.133s
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:04:09.8138960Z ok  	github.com/szTheory/schway/internal/compiler/core	20.090s
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:04:33.2964270Z ok  	github.com/szTheory/schway/internal/compiler/corevalidate	97.009s
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:04:33.3031320Z ok  	github.com/szTheory/schway/internal/compiler/debugmap	1.094s
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:04:33.3032710Z ok  	github.com/szTheory/schway/internal/compiler/diagnostic	1.138s
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:04:33.3033380Z ok  	github.com/szTheory/schway/internal/compiler/evidence	10.755s
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:04:33.3039710Z ok  	github.com/szTheory/schway/internal/compiler/execution	1.159s
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:04:33.3040380Z ok  	github.com/szTheory/schway/internal/compiler/executionpeer	37.115s
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:04:33.3049760Z ok  	github.com/szTheory/schway/internal/compiler/exitcode	1.536s
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:04:33.3050200Z ==================
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:04:33.3050890Z WARNING: DATA RACE
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:04:33.3051230Z Write at 0x000100ad32ef by goroutine 154:
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:04:33.3054840Z   github.com/szTheory/schway/internal/compiler/corevalidate.Validate()
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:04:33.3077220Z       /Users/runner/work/schway/schway/internal/compiler/corevalidate/corevalidate.go:236 +0x4c
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:04:33.3078240Z   github.com/szTheory/schway/internal/compiler/interp.runFileApplicationWithProbe()
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:04:33.3080080Z       /Users/runner/work/schway/schway/internal/compiler/interp/interp.go:748 +0x124
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:04:33.3080990Z   github.com/szTheory/schway/internal/compiler/interp.runFileApplicationWithReader()
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:04:33.3097240Z       /Users/runner/work/schway/schway/internal/compiler/interp/interp.go:738 +0x1bc
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:04:33.3102670Z   github.com/szTheory/schway/internal/compiler/interp.phase40AssertConcurrentProductFileRuns.func1()
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:04:33.3106520Z       /Users/runner/work/schway/schway/internal/compiler/interp/interp_phase40_owner_controls_internal_test.go:130 +0x58
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:04:33.3108670Z 
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:04:33.3109190Z Previous write at 0x000100ad32ef by goroutine 153:
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:04:33.3113820Z   github.com/szTheory/schway/internal/compiler/corevalidate.Validate()
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:04:33.3144170Z       /Users/runner/work/schway/schway/internal/compiler/corevalidate/corevalidate.go:236 +0x4c
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:04:33.3145100Z   github.com/szTheory/schway/internal/compiler/interp.runFileApplicationWithProbe()
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:04:33.3146380Z       /Users/runner/work/schway/schway/internal/compiler/interp/interp.go:748 +0x124
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:04:33.3148770Z   github.com/szTheory/schway/internal/compiler/interp.runFileApplicationWithReader()
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:04:33.3165500Z       /Users/runner/work/schway/schway/internal/compiler/interp/interp.go:738 +0x1bc
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:04:33.3166800Z   github.com/szTheory/schway/internal/compiler/interp.phase40AssertConcurrentProductFileRuns.func1()
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:04:33.3168150Z       /Users/runner/work/schway/schway/internal/compiler/interp/interp_phase40_owner_controls_internal_test.go:130 +0x58
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:04:33.3177980Z 
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:04:33.3178370Z Goroutine 154 (running) created at:
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:04:33.3201250Z   github.com/szTheory/schway/internal/compiler/interp.phase40AssertConcurrentProductFileRuns()
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:04:33.3203150Z       /Users/runner/work/schway/schway/internal/compiler/interp/interp_phase40_owner_controls_internal_test.go:128 +0x200
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:04:33.3204160Z   github.com/szTheory/schway/internal/compiler/interp.TestPhase40ProductInterpreterOwnerControls.func1()
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:04:33.3205590Z       /Users/runner/work/schway/schway/internal/compiler/interp/interp_phase40_owner_controls_internal_test.go:57 +0x3a8
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:04:33.3206170Z   testing.tRunner()
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:04:33.3210480Z       /Users/runner/hostedtoolcache/go/1.24.13/arm64/src/testing/testing.go:1792 +0x180
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:04:33.3211310Z   testing.(*T).Run.gowrap1()
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:04:33.3212120Z       /Users/runner/hostedtoolcache/go/1.24.13/arm64/src/testing/testing.go:1851 +0x40
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:04:33.3212730Z 
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:04:33.3213050Z Goroutine 153 (running) created at:
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:04:33.3213950Z   github.com/szTheory/schway/internal/compiler/interp.phase40AssertConcurrentProductFileRuns()
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:04:33.3215470Z       /Users/runner/work/schway/schway/internal/compiler/interp/interp_phase40_owner_controls_internal_test.go:128 +0x200
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:04:33.3216580Z   github.com/szTheory/schway/internal/compiler/interp.TestPhase40ProductInterpreterOwnerControls.func1()
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:04:33.3221120Z       /Users/runner/work/schway/schway/internal/compiler/interp/interp_phase40_owner_controls_internal_test.go:57 +0x3a8
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:04:33.3222090Z   testing.tRunner()
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:04:33.3222780Z       /Users/runner/hostedtoolcache/go/1.24.13/arm64/src/testing/testing.go:1792 +0x180
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:04:33.3224180Z   testing.(*T).Run.gowrap1()
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:04:33.3225030Z       /Users/runner/hostedtoolcache/go/1.24.13/arm64/src/testing/testing.go:1851 +0x40
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:04:33.3225850Z ==================
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:04:33.3226500Z --- FAIL: TestPhase40ProductInterpreterOwnerControls (0.08s)
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:04:33.3229460Z     --- FAIL: TestPhase40ProductInterpreterOwnerControls/concurrent-independent-file-runs (0.01s)
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:04:33.3231930Z         testing.go:1490: race detected during execution of test
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:04:33.3233010Z FAIL
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:04:33.3284750Z FAIL	github.com/szTheory/schway/internal/compiler/interp	25.394s
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:04:33.3393330Z ?   	github.com/szTheory/schway/internal/compiler/interp/interptestdirect	[no test files]
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:04:33.3490250Z ok  	github.com/szTheory/schway/internal/compiler/measure	9.400s
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:04:33.3597400Z ok  	github.com/szTheory/schway/internal/compiler/modload	9.208s
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:08:32.4690760Z ok  	github.com/szTheory/schway/internal/compiler/native	226.471s
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:08:32.4728370Z ok  	github.com/szTheory/schway/internal/compiler/originvalidate	6.702s
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:08:32.4857810Z ok  	github.com/szTheory/schway/internal/compiler/pathoracle	3.895s
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:08:32.4985390Z ?   	github.com/szTheory/schway/internal/compiler/phase40productfixture	[no test files]
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:08:32.5123930Z ok  	github.com/szTheory/schway/internal/compiler/protocol	6.100s
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:08:32.5251810Z ok  	github.com/szTheory/schway/internal/compiler/reduce	21.973s
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0555140Z panic: test timed out after 20m0s
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0557320Z 	running tests:
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0557720Z 		TestDebtRegisterWitnessGrammarIsClosed (0s)
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0562590Z 		TestDebtRegisterWitnessGrammarIsClosed/probe_token_naming_an_existing_test_passes (0s)
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0563010Z 
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0563260Z goroutine 18819 [running]:
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0563560Z testing.(*M).startAlarm.func1()
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0575250Z 	/Users/runner/hostedtoolcache/go/1.24.13/arm64/src/testing/testing.go:2484 +0x4d8
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0575750Z created by time.goFunc
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0579300Z 	/Users/runner/hostedtoolcache/go/1.24.13/arm64/src/time/sleep.go:215 +0x44
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0579690Z 
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0579820Z goroutine 1 [chan receive]:
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0598520Z testing.(*T).Run(0xc000003880, {0x104b20e63, 0x26}, 0x104f30130)
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0599160Z 	/Users/runner/hostedtoolcache/go/1.24.13/arm64/src/testing/testing.go:1859 +0x6a4
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0599700Z testing.runTests.func1(0xc000003880)
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0600130Z 	/Users/runner/hostedtoolcache/go/1.24.13/arm64/src/testing/testing.go:2279 +0x80
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0600670Z testing.tRunner(0xc000003880, 0xc00021bad8)
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0601150Z 	/Users/runner/hostedtoolcache/go/1.24.13/arm64/src/testing/testing.go:1792 +0x184
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0607620Z testing.runTests(0xc00000c048, {0x1052e0040, 0x2b6, 0x2b6}, {0x5ed185675082b035?, 0x0?, 0x1052e5780?})
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0608350Z 	/Users/runner/hostedtoolcache/go/1.24.13/arm64/src/testing/testing.go:2277 +0x780
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0608890Z testing.(*M).Run(0xc00023d040)
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0614820Z 	/Users/runner/hostedtoolcache/go/1.24.13/arm64/src/testing/testing.go:2142 +0xb6c
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0615310Z main.main()
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0620480Z 	_testmain.go:1433 +0x114
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0621130Z 
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0621480Z goroutine 18865 [chan receive]:
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0622430Z testing.(*T).Run(0xc0002bec40, {0x104b2bc9d, 0x2a}, 0x104f31530)
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0623730Z 	/Users/runner/hostedtoolcache/go/1.24.13/arm64/src/testing/testing.go:1859 +0x6a4
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0625530Z github.com/szTheory/schway/internal/compiler/session_test.TestDebtRegisterWitnessGrammarIsClosed(0xc0002bec40)
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0627150Z 	/Users/runner/work/schway/schway/internal/compiler/session/session_test.go:3906 +0x40
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0627710Z testing.tRunner(0xc0002bec40, 0x104f30130)
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0637770Z 	/Users/runner/hostedtoolcache/go/1.24.13/arm64/src/testing/testing.go:1792 +0x184
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0638250Z created by testing.(*T).Run in goroutine 1
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0638790Z 	/Users/runner/hostedtoolcache/go/1.24.13/arm64/src/testing/testing.go:1851 +0x688
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0639100Z 
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0639200Z goroutine 18866 [runnable]:
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0639610Z go/scanner.(*Scanner).scanIdentifier(0xc0021c8700)
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0640070Z 	/Users/runner/hostedtoolcache/go/1.24.13/arm64/src/go/scanner/scanner.go:364 +0x298
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0640550Z go/scanner.(*Scanner).Scan(0xc0021c8700)
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0641080Z 	/Users/runner/hostedtoolcache/go/1.24.13/arm64/src/go/scanner/scanner.go:809 +0xcf0
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0641490Z go/parser.(*parser).next0(0xc0021c86e0)
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0652980Z 	/Users/runner/hostedtoolcache/go/1.24.13/arm64/src/go/parser/parser.go:146 +0x238
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0653730Z go/parser.(*parser).next(0xc0021c86e0)
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0658150Z 	/Users/runner/hostedtoolcache/go/1.24.13/arm64/src/go/parser/parser.go:222 +0xbc
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0658760Z go/parser.(*parser).parsePrimaryExpr(0xc0021c86e0, {0x0, 0x0})
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0659300Z 	/Users/runner/hostedtoolcache/go/1.24.13/arm64/src/go/parser/parser.go:1716 +0x2dc
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0659900Z go/parser.(*parser).parseUnaryExpr(0xc0021c86e0)
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0660560Z 	/Users/runner/hostedtoolcache/go/1.24.13/arm64/src/go/parser/parser.go:1840 +0x42c
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0661120Z go/parser.(*parser).parseBinaryExpr(0xc0021c86e0, {0x0, 0x0}, 0x1)
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0661750Z 	/Users/runner/hostedtoolcache/go/1.24.13/arm64/src/go/parser/parser.go:1861 +0x150
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0662320Z go/parser.(*parser).parseExpr(0xc0021c86e0)
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0662930Z 	/Users/runner/hostedtoolcache/go/1.24.13/arm64/src/go/parser/parser.go:1886 +0x13c
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0663400Z go/parser.(*parser).parseExprList(0xc0021c86e0)
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0663970Z 	/Users/runner/hostedtoolcache/go/1.24.13/arm64/src/go/parser/parser.go:501 +0x138
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0664460Z go/parser.(*parser).parseList(...)
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0665060Z 	/Users/runner/hostedtoolcache/go/1.24.13/arm64/src/go/parser/parser.go:513
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0672540Z go/parser.(*parser).parseSimpleStmt(0xc0021c86e0, 0x1)
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0675610Z 	/Users/runner/hostedtoolcache/go/1.24.13/arm64/src/go/parser/parser.go:1916 +0x170
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0676740Z go/parser.(*parser).parseStmt(0xc0021c86e0)
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0677860Z 	/Users/runner/hostedtoolcache/go/1.24.13/arm64/src/go/parser/parser.go:2438 +0x3e4
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0678460Z go/parser.(*parser).parseStmtList(0xc0021c86e0)
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0678940Z 	/Users/runner/hostedtoolcache/go/1.24.13/arm64/src/go/parser/parser.go:1403 +0x208
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0682280Z go/parser.(*parser).parseBlockStmt(0xc0021c86e0)
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0682850Z 	/Users/runner/hostedtoolcache/go/1.24.13/arm64/src/go/parser/parser.go:1427 +0x140
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0686600Z go/parser.(*parser).parseIfStmt(0xc0021c86e0)
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0690460Z 	/Users/runner/hostedtoolcache/go/1.24.13/arm64/src/go/parser/parser.go:2149 +0x1f0
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0690910Z go/parser.(*parser).parseStmt(0xc0021c86e0)
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0694290Z 	/Users/runner/hostedtoolcache/go/1.24.13/arm64/src/go/parser/parser.go:2457 +0x398
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0694750Z go/parser.(*parser).parseStmtList(0xc0021c86e0)
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0705840Z 	/Users/runner/hostedtoolcache/go/1.24.13/arm64/src/go/parser/parser.go:1403 +0x208
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0706400Z go/parser.(*parser).parseBlockStmt(0xc0021c86e0)
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0706950Z 	/Users/runner/hostedtoolcache/go/1.24.13/arm64/src/go/parser/parser.go:1427 +0x140
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0710950Z go/parser.(*parser).parseForStmt(0xc0021c86e0)
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0791200Z 	/Users/runner/hostedtoolcache/go/1.24.13/arm64/src/go/parser/parser.go:2380 +0x528
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0791820Z go/parser.(*parser).parseStmt(0xc0021c86e0)
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0793210Z 	/Users/runner/hostedtoolcache/go/1.24.13/arm64/src/go/parser/parser.go:2463 +0x350
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0794070Z go/parser.(*parser).parseStmtList(0xc0021c86e0)
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0794680Z 	/Users/runner/hostedtoolcache/go/1.24.13/arm64/src/go/parser/parser.go:1403 +0x208
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0795190Z go/parser.(*parser).parseBody(0xc0021c86e0)
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0796060Z 	/Users/runner/hostedtoolcache/go/1.24.13/arm64/src/go/parser/parser.go:1415 +0x140
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0796840Z go/parser.(*parser).parseFuncDecl(0xc0021c86e0)
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0797610Z 	/Users/runner/hostedtoolcache/go/1.24.13/arm64/src/go/parser/parser.go:2791 +0x274
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0798290Z go/parser.(*parser).parseDecl(0xc0021c86e0, 0xc0000744b0)
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0799620Z 	/Users/runner/hostedtoolcache/go/1.24.13/arm64/src/go/parser/parser.go:2837 +0x164
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0801050Z go/parser.(*parser).parseFile(0xc0021c86e0)
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0802330Z 	/Users/runner/hostedtoolcache/go/1.24.13/arm64/src/go/parser/parser.go:2897 +0x82c
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0803300Z go/parser.ParseFile(0xc0012898c0, {0xc00270c820, 0x41}, {0x0, 0x0}, 0x40)
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0804140Z 	/Users/runner/hostedtoolcache/go/1.24.13/arm64/src/go/parser/interface.go:131 +0x17c
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0804980Z github.com/szTheory/schway/internal/compiler/session_test.debtRegisterModuleTestNames.func1({0xc00270c820, 0x41}, {0x104f3a710, 0xc0021be980}, {0x0, 0x0})
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0806140Z 	/Users/runner/work/schway/schway/internal/compiler/session/session_test.go:2848 +0x204
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0808430Z path/filepath.walkDir({0xc00270c820, 0x41}, {0x104f3a710, 0xc0021be980}, 0xc00203d440)
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0809620Z 	/Users/runner/hostedtoolcache/go/1.24.13/arm64/src/path/filepath/path.go:310 +0x60
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0810130Z path/filepath.walkDir({0xc00463da80, 0x32}, {0x104f3a710, 0xc001289dc0}, 0xc00203d440)
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0810650Z 	/Users/runner/hostedtoolcache/go/1.24.13/arm64/src/path/filepath/path.go:332 +0x2e0
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0812090Z path/filepath.walkDir({0xc0024f0510, 0x24}, {0x104f3a710, 0xc001289900}, 0xc00203d440)
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0812840Z 	/Users/runner/hostedtoolcache/go/1.24.13/arm64/src/path/filepath/path.go:332 +0x2e0
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0813640Z path/filepath.walkDir({0xc007064aa0, 0x20}, {0x104f3a838, 0xc00146f150}, 0xc00203d440)
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0814460Z 	/Users/runner/hostedtoolcache/go/1.24.13/arm64/src/path/filepath/path.go:332 +0x2e0
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0815340Z path/filepath.WalkDir({0xc007064aa0, 0x20}, 0xc000375440)
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0816180Z 	/Users/runner/hostedtoolcache/go/1.24.13/arm64/src/path/filepath/path.go:400 +0x88
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0817230Z github.com/szTheory/schway/internal/compiler/session_test.debtRegisterModuleTestNames()
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0819230Z 	/Users/runner/work/schway/schway/internal/compiler/session/session_test.go:2826 +0x19c
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0820810Z github.com/szTheory/schway/internal/compiler/session_test.debtRegisterProbeExists(...)
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0821550Z 	/Users/runner/work/schway/schway/internal/compiler/session/session_test.go:2869
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0822340Z github.com/szTheory/schway/internal/compiler/session_test.debtRegisterWitnessTokenProblem({0xc00141f356, 0x24})
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0823120Z 	/Users/runner/work/schway/schway/internal/compiler/session/session_test.go:2948 +0xcc
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0823970Z github.com/szTheory/schway/internal/compiler/session_test.debtRegisterWitnessCellProblems({0xc00141f356, 0x24})
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0824690Z 	/Users/runner/work/schway/schway/internal/compiler/session/session_test.go:2999 +0x168
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0825680Z github.com/szTheory/schway/internal/compiler/session_test.debtRegisterGradeWitnessRowProblems({0xc000669530, 0x10}, {0xc00141f31b, 0x7}, {0xc00141f34a, 0x9}, {0xc00141f356, 0x24})
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0826720Z 	/Users/runner/work/schway/schway/internal/compiler/session/session_test.go:3045 +0x4ac
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0827500Z github.com/szTheory/schway/internal/compiler/session_test.debtRegisterProblems({0xc0006694a0, 0xa0})
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0828740Z 	/Users/runner/work/schway/schway/internal/compiler/session/session_test.go:3555 +0x2a20
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0829430Z github.com/szTheory/schway/internal/compiler/session_test.TestDebtRegisterWitnessGrammarIsClosed.func1(0xc0002bf180)
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0830220Z 	/Users/runner/work/schway/schway/internal/compiler/session/session_test.go:3908 +0x4c
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0830720Z testing.tRunner(0xc0002bf180, 0x104f31530)
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0831200Z 	/Users/runner/hostedtoolcache/go/1.24.13/arm64/src/testing/testing.go:1792 +0x184
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0831620Z created by testing.(*T).Run in goroutine 18865
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0832130Z 	/Users/runner/hostedtoolcache/go/1.24.13/arm64/src/testing/testing.go:1851 +0x688
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0832670Z FAIL	github.com/szTheory/schway/internal/compiler/session	1200.106s
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0833250Z ?   	github.com/szTheory/schway/internal/compiler/surface	[no test files]
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0834070Z ok  	github.com/szTheory/schway/internal/compiler/surfacemanifest	1.561s
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0834760Z ok  	github.com/szTheory/schway/internal/compiler/syntax	166.027s
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0835260Z ok  	github.com/szTheory/schway/internal/compiler/testsupport	50.590s
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0835790Z ok  	github.com/szTheory/schway/scripts	1.054s
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.0837440Z FAIL
+checks (macos-latest)	Run go test -race -timeout=20m ./...	2026-12-15T01:25:11.3167300Z ##[error]Process completed with exit code 1.
