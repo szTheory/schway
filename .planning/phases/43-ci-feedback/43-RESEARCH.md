@@ -353,11 +353,14 @@ Wall 02:14:30 to 02:57:08 = 42.6 min.
 | A3 | `overwrite: true` is the right way to allow re-runs | Pitfall 6 | re-run of failed shard cannot upload |
 | A4 | Test and race skip sets are identical per OS | Pattern 3 | allowlist needs a mode dimension |
 
-## Open Questions
+## Open Questions (RESOLVED)
 
-1. **`vM007` is not on the remote.** `git ls-remote --tags origin` lists only `vM003` and `vM008`; `vM005`, `vM006` and `vM007` exist locally only. The replay decision relies on tags keeping receipts recheckable. Recommendation: add a plan checkpoint asking the user to approve pushing `vM007` (and optionally the others) before the steps are removed, or record that rechecking depends on the local clone.
-2. **Old receipt records about CI changes.** DELIVERY.md notes `PROJECT.md` says to change CI only once M008 evidence no longer needs re-checking. REQUIREMENTS now states M008 is rechecked only at `vM008`, which settles it. No action.
-3. **Guard step duplication.** The fast-fail step re-runs tests the shards also run (about 21 s). Keep it in one test leg; the fan-in reads only shard events, so it does not count as a double run.
+1. **`vM007` is not on the remote.** `git ls-remote --tags origin` lists only `vM003` and `vM008`; `vM005`, `vM006` and `vM007` exist locally only. The replay decision relies on tags keeping receipts recheckable.
+   **RESOLVED:** the user is asked at the first push checkpoint (plan 43-06, Task 2) whether to push these three tags. No answer is recorded yet and no push is approved. If the user declines, the record says that rechecking depends on the local clone. The replay steps are removed in local commits before that question (plan 43-03); nothing is published until the answer, and a revert restores any step.
+2. **Old receipt records about CI changes.** DELIVERY.md notes `PROJECT.md` says to change CI only once M008 evidence no longer needs re-checking.
+   **RESOLVED:** REQUIREMENTS now states M008 is rechecked only at `vM008`, which settles it. No action.
+3. **Guard step duplication.** The fast-fail step re-runs tests the shards also run (about 21 s).
+   **RESOLVED:** keep the step in one test leg (plan 43-05: mode test, shard 1); the fan-in reads only shard events, so it does not count as a double run.
 
 ## Environment Availability
 
