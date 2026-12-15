@@ -474,6 +474,57 @@ runs bounded documentation and retained-evidence checks, not the hosted suites.
 
 ---
 
+## Milestone: M008 — Composable Byte Scans and File Utilities
+
+**Shipped:** 2026-12-14
+**Phases:** 4 | **Plans:** 14
+**Timeline:** 2026-10-19→2026-12-14
+
+### What Was Built
+
+- Ordinary-source `longest_line` with exact byte answers on both engines.
+- Flat U64 products with explicit cross-module type identity.
+- One scan returning `ScanStats`, shared by `longest_line` and `wc`.
+- A file-backed `Unit` entry with explicit output, and an executed guide.
+- Hosted macOS and Ubuntu receipts bound to the final source.
+
+### What Worked
+
+- Each feature phase ended with a runnable program.
+- Independent byte oracles and a mutation of the shared scan showed both
+  programs depend on one implementation.
+- Rehearsing the freeze commands on both platforms before the hosted run.
+- Verifiers caught two wrong statements in the failed-attempt record.
+
+### What Was Inefficient
+
+- The first hosted attempt failed on a data race and a race-mode timeout that no
+  local run had exercised. The fix cost a second freeze.
+- Phase 41 needed gap closure for its diagnostic requirement.
+- 14 plans against a review ceiling of 12.
+- Every edit to a covered file, including a status marker at closeout, staled a
+  verification report and needed a re-check.
+
+### Patterns Established
+
+- A short concurrent race repeat runs in CI beside the race job.
+- Accepted limits are written into the phase ledger before the freeze.
+
+### Key Lessons
+
+1. A concurrency claim needs a `-race` run. A passing run without it says nothing.
+2. Read each CI run for wasted time. Removing the duplicated suite run cut
+   runner time from 132 to 92 minutes, while wall time only fell from 45 to 43.
+3. Hosted artifacts expire. Close the milestone while the binder can still check
+   them.
+
+### Cost Observations
+
+228 commits from the first M008 research commit to the close audit. Model shares
+and session count were not measured.
+
+---
+
 ## Cross-Milestone Trends
 
 ### Process Evolution
@@ -486,6 +537,7 @@ runs bounded documentation and retained-evidence checks, not the hosted suites.
 | M006 | 373 | 6 | 63 | Wave-0 gate verdicts, code-digest-bound hosted receipts, `.planning`-only post-freeze work |
 
 | M007 | 587 through final audit | 8 | 50 | Exact event trees, source-bound compatibility amendments, preserved receipt paths and separate final/preparation audits |
+| M008 | 228 through final audit | 4 | 14 | Cross-platform rehearsal before the freeze, race repeat in CI, one accepted evidence set |
 
 ### Cumulative Quality
 
@@ -497,6 +549,7 @@ runs bounded documentation and retained-evidence checks, not the hosted suites.
 | M006 | 16/16 | 6/6 (28–32 stale-by-successor) | 4/5 (28 missing) | 0 |
 
 | M007 | 19/19 | 8/8 at pre-close | 8/8 compliant | 0 new |
+| M008 | 14/14 | 4/4 | 4/4 compliant | 0 new |
 
 ### Top Lessons (Verified Across Milestones)
 

@@ -87,6 +87,28 @@ blocker: do not create an implementation gap plan or human UAT. Record the
 existing CI job as the next action, keep the phase incomplete, and resume its
 verifier after the receipt arrives without replaying completed plans.
 
+## Shipped Milestone: M008 Composable Byte Scans and File Utilities (2026-12-14)
+
+**Delivered:** `longest_line PATH` and `wc PATH`, both built from one
+ordinary-source scan that returns a flat `ScanStats` product, on the
+interpreter and native engines.
+
+Four phases (39–42), 14 plans, 14/14 requirements. New language surface is
+narrow: flat immutable U64 products with explicit type export and import, and a
+file-backed `Unit` entry that writes its own output. Calls stay unary.
+
+Final audit: `tech_debt`, with no requirement, integration or flow gap. The main
+accepted limit is that native `longest_line` does not check its output write and
+can exit 0 after stdout refused the bytes. See the
+[audit](vM008-MILESTONE-AUDIT.md),
+[requirements](milestones/vM008-REQUIREMENTS.md) and
+[roadmap](milestones/vM008-ROADMAP.md).
+
+Hosted evidence is run 49445076540, attempt 1, at freeze
+edb5109e03e4a61802e1e977b91160425060897a. Its artifacts expire on 2026-12-29;
+after that the binder refuses, and the
+[receipt](phases/42-final-source-evidence/42-RECEIPT.md) is the retained record.
+
 ## Shipped Milestone: M007 Bitwise Checksum and Composable Scalar Helpers (2026-10-19)
 
 **Goal:** A developer can run an ordinary Schway `crc32` program that prints the
@@ -154,6 +176,12 @@ is auto-followed. Copy-local code is preferred over new dependencies.
 
 ## Current State
 
+M008 shipped on 2026-12-14 (see above). No milestone is active. Phase
+directories 39–42 stay at their paths because the freeze and receipt records
+bind them.
+
+The paragraphs below record the state at the M007 close.
+
 M007 shipped on 2026-10-19: eight phases, 50 plans and 133 planned task entries
 (including approval checkpoints). All 19 requirements and all 8 canonical phase
 verification gates passed at the pre-close boundary. The final audit has no blocking gap and retains two
@@ -176,27 +204,18 @@ names. Final-source checks establish retained-byte/source consistency; they
 do not re-execute the hosted full/race suites. Human scope judgment remains
 the actual approved 38-UAT response, rather than a mechanical proof.
 
-## Current Milestone: M008 Composable Byte Scans and File Utilities
+## Next Milestone Goals
 
-**Goal:** Run byte-defined longest_line and wc from one ordinary-source scan,
-earning only the scalar product/module and explicit-output capabilities those
-programs consume, with independent safety and exact-result evidence.
+Not selected. `/gsd-new-milestone` owns the choice. Candidates, in the order the
+audit and the roadmap suggest:
 
-**Target features:**
-- ✓ Scalar longest_line on the existing unary file/U64 route — Phase39; APP-15/16
-  validated with independent literal/mutation, file-boundary and physical cleanup evidence.
-- ✓ Flat immutable U64 products, explicit type identity and scan-result projection
-  through the file-owner route; running longest_line consumes the shared scan — Phase40;
-  REC-01/02, MOD-08/09, APP-17 and DX-25 validated.
-- File-backed Unit entries and explicit output for full wc using that same scan.
-- Final-source evidence after audit/source stability, using existing tools.
-
-The user approved the complete 14-requirement/four-phase proposal with “yes”.
-The target twelve-plan envelope remains a scope-review ceiling, not a safety
-waiver. See [requirements](REQUIREMENTS.md), [roadmap](ROADMAP.md) and
-[approved context](research/M008/APPROVED-CONTEXT.md). Phase39 is complete;
-Phase40 discussion/planning follows.
-Calls remain unary; each feature phase ends runnable; M007 paths stay retained.
+- Make native `longest_line` report a failed write.
+- Run the CI race job beside the test job and split the `session` package, which
+  dominates both. The M008 binder rejects source changes after its ingest base,
+  so make this change only after that evidence no longer needs re-checking.
+- The next program consumer named in
+  [PRODUCT-ROADMAP.md](PRODUCT-ROADMAP.md#horizons): a bounded key=value checker
+  or a named-schema JSON validator.
 
 ## M008 Kickoff Decisions — 2026-10-19
 
@@ -546,6 +565,17 @@ contract, without a speculative milestone number.
 
 ### Validated
 
+M008 (2026-12-14); full wording is in the
+[requirements archive](milestones/vM008-REQUIREMENTS.md):
+
+- ✓ **APP-15, APP-16**: ordinary-source `longest_line` with the existing exact file outcomes — Phase 39.
+- ✓ **REC-01, REC-02**: flat immutable U64 products, with nested, mutable, partial and authority-bearing forms refused — Phase 40.
+- ✓ **MOD-08, MOD-09, APP-17**: explicit product type identity across local modules, and one shared scan consumed through the file-owner route — Phase 40.
+- ✓ **DX-25**: discoverable product and type-import boundary — Phase 40.
+- ✓ **APP-18, APP-19, APP-20**: explicit-output `Unit` file entry, byte-defined `wc`, and pinned success and failure outcomes — Phase 41. APP-20 carries the native `longest_line` write limit.
+- ✓ **DX-26, DX-27**: discoverable `Unit`-output boundary and an executed guide — Phase 41. DX-26 carries accepted message limits.
+- ✓ **EVD-18**: hosted macOS and Ubuntu receipts bound to the final source — Phase 42.
+
 M007 final requirement dispositions (2026-10-19; dated BIT/CALL acceptance
 clarifications remain in the requirements archive):
 
@@ -716,10 +746,8 @@ clarifications remain in the requirements archive):
 
 ### Active
 
-M008 owns 14 pending requirements in [REQUIREMENTS.md](REQUIREMENTS.md):
-APP-15/16 (Phase 39); REC-01/02, MOD-08/09, APP-17, DX-25 (Phase 40);
-APP-18/19/20, DX-26/27 (Phase 41); EVD-18 (Phase 42). All 19 M007 IDs remain
-validated and archived. No M008 requirement is implemented at kickoff.
+None. M008's 14 requirements are validated below. The next milestone defines a
+new REQUIREMENTS.md.
 
 <details>
 <summary>Prior M006/M007 planning and phase-closeout narrative (historical)</summary>
@@ -802,8 +830,7 @@ Atomic IDs and acceptance for M005 are archived in
 
 ### Deferred — Named Landing, Not Dropped
 
-- Arity-N, scalar-only records, writable views/slicing, and module
-  re-exports/aliasing/exported types → the next selected byte-oriented
+- Arity-N, writable views/slicing, and module re-exports/aliasing → the next selected byte-oriented
   consumer. Read-only byte views/local modules shipped in M006; U64 bitwise
   operations and literal-only shifts shipped in M007.
 - DX-06 / B1 blame → the separate-compilation contract boundary (D-13-02b).
@@ -988,6 +1015,9 @@ Canonical planning inputs:
 | Keep diagnostic locations outside byte identity and repair authority | Presentation must locate captured entry/import causes without changing the checked edit or rereading mutable source | ✓ Phase 34 — location, identity and repair controls pass |
 | Publish checked contextual facts with independent finite witnesses | Grammar reachability and ability derivation do not establish complete-program admission | ✓ Phase 34 — Box/Pair and if/else overclaims removed; two-way drift controls pass |
 | Bind limit claims to consumers and name conditional scopes | Duplicated expected literals missed route applicability and aggregate binding scope | ✓ Phase 34 — independent consumer census, executable interface thresholds and direct AST guard pass |
+| Admit only flat U64 products and a file-backed `Unit` entry, each because a running program needed it | Two utilities needed a multi-field result and explicit output, not general records or IO | ✓ M008 — both utilities share one scan; unary calls sufficed, so arity-N stays deferred |
+| Keep the trusted host adapter to acquiring and releasing bytes | Counting in the adapter would leave the language claim untested | ✓ M008 — a change to the shared scan changed both programs on both engines |
+| Record accepted limits before the freeze and do not reopen code for them | Any code change voids the hosted evidence and costs another full run | ⚠️ Revisit — the freeze held, but one accepted limit is a silent lost write |
 
 ## Evolution
 
@@ -1305,3 +1335,12 @@ final-source utility evidence. Review the remaining plan allocation before
 widening, preserving independent safety and negative controls.
 
 *Last updated: 2026-10-20 after Phase40.*
+
+## M008 closeout — 2026-12-14
+
+One hosted attempt failed before the accepted one: a data race between test
+witnesses in `corevalidate`, and a race-mode timeout in the `session` package on
+macOS. An earlier phase report had claimed concurrency safety from a run without
+the race detector. A concurrency claim needs a `-race` run behind it.
+
+*Last updated: 2026-12-14 after M008 closeout.*

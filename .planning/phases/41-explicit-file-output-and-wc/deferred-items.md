@@ -12,6 +12,7 @@
 - internal/compiler/reduce/reduce_multifunction_test.go
 - internal/compiler/session/session_phase13_injectors_test.go
 - internal/compiler/session/session_phase6_explain_test.go
+  status: acknowledged
 
 ## Accepted Unit-route diagnostic limits (DX-26 override, 2026-12-14)
 
@@ -28,6 +29,7 @@ Every program below is refused. Only the message is wrong or weak.
 - A `main` returning `FileBytes` or `ByteView` gets the U64 record route message.
 - A stray `let` before acquire is reported at the `path` parameter with advice
   about record construction.
+  status: acknowledged
 
 ## Accepted limits, 2026-12-14 (pre-freeze review)
 
@@ -42,3 +44,4 @@ Accepted by szTheory before the M008 freeze. No code change is planned in M008.
   milestone.
 - With `--evidence=events`, a missing input exits 125, the capture wrapper
   status, and not 65.
+  status: acknowledged

@@ -3,6 +3,10 @@ status: diagnosed
 trigger: "G-40-1: unknown projection does not name typo or Count; caret appears under equals in glow; constructor literal 7 guidance does not explain already-bound-local restriction or give a concise valid example"
 created: 2026-10-20
 updated: 2026-10-20
+audit_acknowledged:
+  milestone: vM008
+  at: 2026-12-14
+  status: diagnosed
 ---
 
 ## Current Focus
