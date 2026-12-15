@@ -30,6 +30,15 @@ key-decisions:
   - "The fixture refuses (t.Fatalf) on non linux/darwin hosts instead of skipping, because the witness registry allows only a closed set of env: citations."
 requirements-completed: [CI-03]
 status: complete
+coverage:
+  - id: D1
+    description: "The shard script and checker refuse each loss mode by name and accept a clean run"
+    requirement: CI-03
+    verification:
+      - kind: unit
+        ref: "internal/compiler/session/session_phase43_shard_test.go#TestPhase43ShardCheckRefusals"
+        status: pass
+    human_judgment: false
 ---
 
 # Phase 43 Plan 01: Shard script and completeness checker Summary
