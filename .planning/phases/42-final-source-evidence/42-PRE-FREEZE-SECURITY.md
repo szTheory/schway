@@ -4,11 +4,10 @@ status: verified
 threats_open: 0
 asvs_level: 1
 block_on: high
-source_sha: 0ab9ba5f5d7dc3483a6705e0e4bf15ac92968a44
-codedigest: 453996c771cc4862e1969ee98a7ae699fe79b54b87fd165ac310b9f07acf16e9
+source_sha: 543e8de37ecb93b417fcbb38c992c5aa689b0d30
+codedigest: 7f224776531b89eaba53015bd3e5108238616385a7f98e522ee9de83c9f4726f
 created: "2026-12-14"
 ---
-<!-- phase42-preparation/1 kind=security source_sha=0ab9ba5f5d7dc3483a6705e0e4bf15ac92968a44 codedigest=453996c771cc4862e1969ee98a7ae699fe79b54b87fd165ac310b9f07acf16e9 disposition=secured -->
 
 # Phase 42 pre-freeze security
 

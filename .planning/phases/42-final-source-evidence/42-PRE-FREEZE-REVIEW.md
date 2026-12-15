@@ -2,13 +2,12 @@
 phase: 42-final-source-evidence
 reviewed: "2026-12-14"
 status: clean
-source_sha: 0ab9ba5f5d7dc3483a6705e0e4bf15ac92968a44
-codedigest: 453996c771cc4862e1969ee98a7ae699fe79b54b87fd165ac310b9f07acf16e9
+source_sha: 543e8de37ecb93b417fcbb38c992c5aa689b0d30
+codedigest: 7f224776531b89eaba53015bd3e5108238616385a7f98e522ee9de83c9f4726f
 findings:
   critical: 0
   warning: 0
 ---
-<!-- phase42-preparation/1 kind=review source_sha=0ab9ba5f5d7dc3483a6705e0e4bf15ac92968a44 codedigest=453996c771cc4862e1969ee98a7ae699fe79b54b87fd165ac310b9f07acf16e9 disposition=clear -->
 
 # Phase 42 pre-freeze code review
 
@@ -25,3 +24,8 @@ what it reviewed, and both ran on the same model family as the authors.
 
 Not reviewed: hosted runner behaviour and Ubuntu execution. The later commits up
 to the freeze change planning files only.
+
+The history rewrite of 2026-12-14 then changed pinned commit IDs and content
+hashes in code and test data. No reviewer read that delta. It was checked by
+running the tests that use it, here and in a clone holding only what GitHub
+will have after the push.

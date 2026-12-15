@@ -2,8 +2,8 @@
 milestone: M008
 milestone_name: Composable Byte Scans and File Utilities
 audited: "2026-12-14"
-source_sha: 4fd5241ccc0dda9e65106d71188ab76cc0d597a0
-codedigest: 453996c771cc4862e1969ee98a7ae699fe79b54b87fd165ac310b9f07acf16e9
+source_sha: 543e8de37ecb93b417fcbb38c992c5aa689b0d30
+codedigest: 7f224776531b89eaba53015bd3e5108238616385a7f98e522ee9de83c9f4726f
 status: gaps_found
 scores:
   requirements: 13/14
@@ -23,7 +23,6 @@ nyquist:
   partial_phases: ["42"]
   not_validated_phases: []
 ---
-<!-- phase42-preparation/1 kind=audit source_sha=0ab9ba5f5d7dc3483a6705e0e4bf15ac92968a44 codedigest=453996c771cc4862e1969ee98a7ae699fe79b54b87fd165ac310b9f07acf16e9 disposition=EVD-18-pending -->
 
 # M008 milestone audit
 
@@ -76,6 +75,11 @@ which the surface manifest documents.
 - The guide claimed native output always reports a flush failure. Corrected in
   `dfe7b3cb`.
 - Five warnings in the Phase 42 evidence tooling; see `42-REVIEW.md`.
+
+- A local home-directory path was in tracked files and history. All branches
+  and local tags were rewritten; see `HISTORY-REWRITE-2026-12-14.md`. Older
+  commits stay reachable on GitHub through its pull request refs until GitHub
+  Support removes them.
 
 ## Disclosed, not fixed
 

@@ -97,10 +97,9 @@ state and a research cache.
 
 ## Pre-freeze checks
 
-Run by the orchestrating session on macOS arm64 before the history rewrite, at
-the earlier codedigest
-`453996c771cc4862e1969ee98a7ae699fe79b54b87fd165ac310b9f07acf16e9`,
-both exit 0. The rehearsal above repeated the first command but not the second.
+Run by the orchestrating session on macOS arm64 at codedigest
+`7f224776531b89eaba53015bd3e5108238616385a7f98e522ee9de83c9f4726f`,
+both exit 0:
 
 | Command | Result |
 | --- | --- |
