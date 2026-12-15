@@ -54,3 +54,13 @@ Selected option id: `approve`.
 The user's words, verbatim: "Approve".
 
 Authorized exactly: one fast-forward (no force) push of `phase26-validation` to origin (commits 295c152f and 5b351602 plus this record's commit); two sequential ci.yml dispatches with no inputs, the second only after the first completes. No tag push. Any further push or dispatch, or a re-run of a failed job, needs a new approval.
+
+## Third decision (plan 43-12 Task 1)
+
+Selected option id: `approve`.
+
+The user's words, verbatim: "Approve".
+
+Authorized exactly: one fast-forward (no force) push of `phase26-validation` to origin using `git push --no-follow-tags origin HEAD:phase26-validation` (the 16 local commits that were ahead of origin plus this record's commit); two sequential ci.yml dispatches with no inputs, the second only after the first completes. No tag push. A failed run, a re-run of any job, or any further push or dispatch needs a new approval.
+
+Pre-push checks: origin/phase26-validation is an ancestor of HEAD (fast-forward); personal-path scan of the added lines: 0; gh auth status succeeds; the 48-name fast-fail guard list derived from ci.yml passes through scripts/assert-go-tests.sh; scripts/check-milestone-binding.sh unchanged from 4576f7b4. The only tracked modification left unstaged is `.planning/state.json`.
