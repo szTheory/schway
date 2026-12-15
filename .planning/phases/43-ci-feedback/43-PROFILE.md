@@ -43,3 +43,8 @@ host: Apple M5 Pro arm64 darwin, go test run on commit 9038905a (plan 43-02 Task
 - TestFreezeGate 4.53
 - TestPhase38FreezeWorktreeControls 4.40
 - TestPhase40ScanMetricMutationControls 4.20
+
+## Control and case proof (before any replay step is removed)
+
+linux_case_table: pass commit=c2a1941b arch=aarch64 user=tester image=ubuntu:24.04 (Docker on Apple silicon, --network none, clone mounted read-only; all 39 manifest-order and 39 reversed rows pass, no skip; TestPhase32ReceiptLivingClaims and its real-checkout subtest pass; this is arm64 evidence, not amd64)
+roots_proof: pass roots=87 commit=c2a1941b macOS unfiltered `go test -json -count=1 ./...` with SCHWAY_REQUIRE_NATIVE=1: every listed package and test pair has a final pass and no skipped subtest; the only failures in the run were TestPhase20ValidationLifecycle (draft 43-VALIDATION.md) and TestSummaryCoverageGroundedness (43-01-SUMMARY.md lacks a coverage block), neither a root. The check refuses a list with one nonexistent name added (exit 1). TestPhase32ReceiptLivingClaims is covered by the Linux container run above. The other 86 pairs rest on macOS here plus hosted run 49445076540 at edb5109e for Linux; the git diff guard against edb5109e lists no changed file under cmd, internal, native, testdata, examples, scripts, go.mod or .github beyond this phase's four new files.
