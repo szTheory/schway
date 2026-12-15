@@ -1107,89 +1107,40 @@ func TestPhase38FreezeCommitConfigControls(t *testing.T) {
 	}
 }
 
+// phase38WorkflowReplayProblems reports any M007 replay wiring left in the
+// workflow: a milestone selector argument or a phase38 receipt artifact name.
+func phase38WorkflowReplayProblems(workflow string) []string {
+	var problems []string
+	if strings.Contains(workflow, "--milestone") {
+		problems = append(problems, "workflow passes a milestone selector argument")
+	}
+	if strings.Contains(workflow, "phase38-receipt") {
+		problems = append(problems, "workflow names a phase38-receipt artifact")
+	}
+	return problems
+}
+
 func TestPhase38WorkflowFailureControls(t *testing.T) {
 	workflow := string(mustRead(t, testsupport.ProjectPath(".github", "workflows", "ci.yml")))
-	name := "      - name: scripts/verify-phase32.sh M007\n"
-	start := strings.Index(workflow, name)
-	if start < 0 {
-		t.Fatal("CI workflow is missing the M007 producer step")
+	if problems := phase38WorkflowReplayProblems(workflow); len(problems) != 0 {
+		t.Fatalf("closed-milestone M007 replay is back in CI: %v", problems)
 	}
-	section := workflow[start:]
-	if next := strings.Index(section[len(name):], "      - name:"); next >= 0 {
-		section = section[:len(name)+next]
-	}
-	for _, required := range []string{"shell: bash", "PHASE38_RUN_ID: ${{ github.run_id }}", "PHASE38_RUN_ATTEMPT: ${{ github.run_attempt }}", "set -o pipefail", "sh scripts/verify-phase32.sh --milestone M007 2>&1 | tee"} {
-		if !strings.Contains(section, required) {
-			t.Fatalf("M007 producer step is missing %q", required)
+	anchor := "      - name: scripts/verify-phase24.sh\n"
+	t.Run("armed-producer-step", func(t *testing.T) {
+		mutated := strings.Replace(workflow, anchor, "      - name: M007 replay\n        run: sh scripts/check-phase.sh --milestone M007\n"+anchor, 1)
+		if mutated == workflow {
+			t.Fatal("control did not mutate the workflow")
 		}
-	}
-	uploadName := "      - name: Upload M007 host receipt\n"
-	uploadStart := strings.Index(workflow[start+len(name):], uploadName)
-	if uploadStart >= 0 {
-		uploadStart += start + len(name)
-	}
-	if uploadStart < 0 {
-		t.Fatal("CI workflow is missing the M007 receipt upload")
-	}
-	upload := workflow[uploadStart:]
-	if next := strings.Index(upload[len(uploadName):], "      - name:"); next >= 0 {
-		upload = upload[:len(uploadName)+next]
-	}
-	for _, required := range []string{"if: ${{ always() }}", "${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}", "if-no-files-found: error"} {
-		if !strings.Contains(upload, required) {
-			t.Fatalf("M007 upload is missing %q", required)
+		if problems := strings.Join(phase38WorkflowReplayProblems(mutated), ";"); !strings.Contains(problems, "milestone selector") {
+			t.Fatalf("armed producer re-add not detected: %q", problems)
 		}
-	}
-
-	runLine := "        run: |\n"
-	run := strings.Index(section, runLine)
-	if run < 0 {
-		t.Fatal("M007 step has no run block")
-	}
-	body := section[run+len(runLine):]
-	var commands []string
-	for _, line := range strings.Split(body, "\n") {
-		if strings.HasPrefix(line, "      - name:") {
-			break
+	})
+	t.Run("armed-upload-name", func(t *testing.T) {
+		mutated := strings.Replace(workflow, anchor, "      - name: upload\n        with:\n          name: phase38-receipt-x\n"+anchor, 1)
+		if problems := strings.Join(phase38WorkflowReplayProblems(mutated), ";"); !strings.Contains(problems, "phase38-receipt") {
+			t.Fatalf("armed upload re-add not detected: %q", problems)
 		}
-		if strings.TrimSpace(line) == "" {
-			continue
-		}
-		if !strings.HasPrefix(line, "          ") {
-			t.Fatalf("unexpected indentation in extracted M007 run block: %q", line)
-		}
-		commands = append(commands, strings.TrimPrefix(line, "          "))
-	}
-	script := strings.Join(commands, "\n") + "\n"
-	script = strings.ReplaceAll(script, "${{ matrix.os }}", "Linux")
-	script = strings.ReplaceAll(script, "${{ github.run_id }}", "9001")
-	script = strings.ReplaceAll(script, "${{ github.run_attempt }}", "1")
-	work := t.TempDir()
-	fakeBin := filepath.Join(work, "bin")
-	if err := os.MkdirAll(fakeBin, 0o755); err != nil {
-		t.Fatal(err)
-	}
-	fakeProducer := filepath.Join(fakeBin, "sh")
-	if err := os.WriteFile(fakeProducer, []byte("#!/bin/sh\nprintf 'synthetic producer failure\\n'\nexit 29\n"), 0o755); err != nil {
-		t.Fatal(err)
-	}
-	temp := filepath.Join(work, "runner-temp")
-	if err := os.MkdirAll(temp, 0o755); err != nil {
-		t.Fatal(err)
-	}
-	environment := phase38EnvWith(os.Environ(), "PATH", fakeBin+":"+os.Getenv("PATH"))
-	environment = phase38EnvWith(environment, "RUNNER_TEMP", temp)
-	result, err := testsupport.RunCLIErr(context.Background(), "/bin/bash", environment, "-c", `cd "$0" && `+script, work)
-	if err != nil {
-		t.Fatalf("CI workflow subprocess infrastructure failed: %v stdout=%q stderr=%q script=%q", err, result.Stdout, result.Stderr, script)
-	}
-	if result.Exit == 0 || !strings.Contains(string(result.Stdout), "synthetic producer failure") {
-		t.Fatalf("CI pipe masked producer failure: exit=%d stdout=%q stderr=%q script=%q", result.Exit, result.Stdout, result.Stderr, script)
-	}
-	receipt := filepath.Join(temp, "phase38", "receipt-Linux-9001-1.log")
-	if data, readErr := os.ReadFile(receipt); readErr != nil || !strings.Contains(string(data), "synthetic producer failure") {
-		t.Fatalf("always-upload receipt path was not populated: data=%q err=%v", data, readErr)
-	}
+	})
 }
 
 func phase38CloneRun(t *testing.T, run phase38RunFixture) phase38RunFixture {

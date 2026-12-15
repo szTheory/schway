@@ -186,28 +186,32 @@ func TestPhase27CIHostMatrix(t *testing.T) {
 		"os: [ubuntu-latest, macos-latest]",
 		"runs-on: ${{ matrix.os }}",
 		"fail-fast: false",
-		"- name: scripts/verify-phase27.sh",
-		"sh scripts/verify-phase27.sh 2>&1 | tee",
-		"shell: bash",
-		"if: ${{ always() }}",
-		"uses: actions/upload-artifact@v4",
-		"name: phase27-receipt-${{ matrix.os }}-${{ github.sha }}",
-		"if-no-files-found: error",
-		// The existing evidence aggregate stays intact.
+		// The four retained gates stay in the aggregate.
+		"sh scripts/verify-phase24.sh",
 		"sh scripts/verify-phase25.sh",
+		"sh scripts/verify-phase23.sh",
 		"sh scripts/verify-phase6.sh",
 	} {
 		if !strings.Contains(job, want) {
 			t.Errorf("evidence-aggregate job lacks %q", want)
 		}
 	}
-	// The driver step must not swallow failure and the full/race lanes remain.
 	if strings.Contains(job, "continue-on-error") {
 		t.Error("evidence-aggregate job must not hide a failing step with continue-on-error")
 	}
-	for _, want := range []string{"- run: go test ./...", "- run: go test -race -timeout=30m ./..."} {
-		if !strings.Contains(workflow, want) {
-			t.Errorf("workflow lost %q", want)
-		}
+	// Current CI runs the Phase 27 cases in the ordinary suite, not the driver.
+	const driver = "scripts/verify-phase27.sh"
+	if strings.Contains(job, driver) {
+		t.Errorf("evidence-aggregate job runs the Phase 27 driver %q", driver)
 	}
+	t.Run("armed-driver-readded", func(t *testing.T) {
+		anchor := "      - name: scripts/verify-phase24.sh\n"
+		mutated := strings.Replace(workflow, anchor, "      - name: driver\n        run: sh "+driver+"\n"+anchor, 1)
+		if mutated == workflow {
+			t.Fatal("armed control did not re-add the driver")
+		}
+		if problems := strings.Join(phase32CIHostMatrixProblems(mutated), ";"); !strings.Contains(problems, driver) {
+			t.Fatalf("driver re-add not detected: %q", problems)
+		}
+	})
 }

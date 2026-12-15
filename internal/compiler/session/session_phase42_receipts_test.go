@@ -472,25 +472,6 @@ const (
         os: [ubuntu-latest, macos-latest]
     steps:
 `
-	phase42ProducerStep = `      - name: scripts/verify-phase32.sh M008
-        shell: bash
-        env:
-          PHASE42_RUN_ID: ${{ github.run_id }}
-          PHASE42_RUN_ATTEMPT: ${{ github.run_attempt }}
-        run: |
-          set -o pipefail
-          mkdir -p "$RUNNER_TEMP/phase42"
-          sh scripts/verify-phase32.sh --milestone M008 2>&1 | tee "$RUNNER_TEMP/phase42/receipt-${{ matrix.os }}-${{ github.run_id }}-${{ github.run_attempt }}.log"
-`
-	phase42UploadStep = `      - name: Upload M008 host receipt
-        if: ${{ always() }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: phase42-receipt-${{ matrix.os }}-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/phase42/receipt-${{ matrix.os }}-${{ github.run_id }}-${{ github.run_attempt }}.log
-          if-no-files-found: error
-          retention-days: 14
-`
 )
 
 // A job key may also follow the step list, where the header cannot show it.
@@ -520,27 +501,8 @@ func phase42WorkflowProblems(workflow string) []string {
 		problems = append(problems, "full-suite steps differ from their expected block")
 	}
 	job := workflow[start:end]
-	block := func(name, want string) int {
-		at := strings.Index(job, "\n      - name: "+name+"\n")
-		if at < 0 {
-			problems = append(problems, "step not found: "+name)
-			return at
-		}
-		step := job[at+1:]
-		if next := strings.Index(step[1:], "\n      - "); next >= 0 {
-			step = step[:next+1]
-		}
-		if step+"\n" != want {
-			problems = append(problems, "step differs from its expected block: "+name)
-		}
-		return at
-	}
-	previous := strings.Index(job, "- name: Upload M007 host receipt")
-	producerAt := block("scripts/verify-phase32.sh M008", phase42ProducerStep)
-	uploadAt := block("Upload M008 host receipt", phase42UploadStep)
-	following := strings.Index(job, "- name: scripts/verify-phase24.sh")
-	if previous < 0 || producerAt < previous || uploadAt < producerAt || following < uploadAt {
-		problems = append(problems, "M008 steps must follow the M007 upload, produce then upload, before the Phase 24 gate")
+	if strings.Contains(job, "verify-phase32.sh --milestone M008") || strings.Contains(job, "phase42-receipt") {
+		problems = append(problems, "M008 replay step is back in the aggregate job")
 	}
 	return problems
 }
@@ -551,26 +513,14 @@ func TestPhase42WorkflowControls(t *testing.T) {
 		t.Fatalf("M008 CI wiring problems: %v", problems)
 	}
 	const (
-		producerName = "      - name: scripts/verify-phase32.sh M008\n"
-		uploadName   = "      - name: Upload M008 host receipt\n"
-		pipefail     = "          set -o pipefail\n          mkdir -p \"$RUNNER_TEMP/phase42\"\n"
-		uploadRef    = "          name: phase42-receipt-${{ matrix.os }}-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}\n"
-		raceStep     = "      - run: go test -race -timeout=30m ./...\n"
-		skip         = "        if: ${{ false }}\n"
-		tolerate     = "        continue-on-error: true\n"
-		producerDiff = "step differs from its expected block: scripts/verify-phase32.sh M008"
-		suiteDiff    = "full-suite steps differ"
+		raceStep  = "      - run: go test -race -timeout=30m ./...\n"
+		tolerate  = "        continue-on-error: true\n"
+		suiteDiff = "full-suite steps differ"
 	)
 	aggregate := "  evidence-aggregate:\n"
 	checks := "  checks:\n"
 	for _, tc := range []struct{ name, anchor, replacement, want string }{
-		{"producer-step", producerName, "", "step not found: scripts/verify-phase32.sh M008"},
-		{"producer-skipped", producerName, producerName + skip, producerDiff},
-		{"producer-tolerated", producerName, producerName + tolerate, producerDiff},
-		{"producer-pipefail", pipefail, "          mkdir -p \"$RUNNER_TEMP/phase42\"\n", producerDiff},
-		{"producer-pipefail-undone", pipefail, pipefail + "          set +o pipefail\n", producerDiff},
-		{"upload-step", uploadName, "", "step not found: Upload M008 host receipt"},
-		{"upload-name", uploadRef, "", "step differs from its expected block: Upload M008 host receipt"},
+		{"m008-producer-readded", "      - name: scripts/verify-phase24.sh\n", "      - name: scripts/verify-phase32.sh M008\n        run: sh scripts/verify-phase32.sh --milestone M008\n      - name: scripts/verify-phase24.sh\n", "M008 replay step is back"},
 		{"aggregate-tolerated", aggregate, aggregate + "    continue-on-error: true\n", "evidence-aggregate job header differs"},
 		{"aggregate-tolerated-after-steps", "\n  phase26-focused:\n", "    continue-on-error: true\n\n  phase26-focused:\n", "evidence-aggregate job sets a key after its steps"},
 		{"checks-tolerated", checks, checks + "    continue-on-error: true\n", "checks job header differs"},

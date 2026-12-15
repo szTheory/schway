@@ -67,7 +67,7 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
-          cache: true
+          cache: false
       # The native backend shells out to clang; a runner without it turns
       # every native-engine assertion into an operational skip rather than a
       # verdict, so fail loudly here instead.
@@ -134,7 +134,7 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
-          cache: true
+          cache: false
       - name: Require clang
         run: clang --version
       - name: Install libc++ for sanitizer evidence
@@ -142,71 +142,6 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y libc++-dev libc++abi-dev
-      # Phase 27 native host receipt: runs on this actual runner, keeps the
-      # full log (also on failure) as a per-host artifact. The two-host gate
-      # scripts/check-phase27-receipts.sh consumes one macOS and one Linux log.
-      - name: scripts/verify-phase27.sh
-        shell: bash
-        run: |
-          set -o pipefail
-          mkdir -p "$RUNNER_TEMP/phase27"
-          sh scripts/verify-phase27.sh 2>&1 | tee "$RUNNER_TEMP/phase27/receipt-${{ matrix.os }}.log"
-      - name: Upload Phase 27 host receipt
-        if: ${{ always() }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: phase27-receipt-${{ matrix.os }}-${{ github.sha }}
-          path: ${{ runner.temp }}/phase27/receipt-${{ matrix.os }}.log
-          if-no-files-found: error
-          retention-days: 14
-      - name: scripts/verify-phase32.sh
-        shell: bash
-        run: |
-          set -o pipefail
-          mkdir -p "$RUNNER_TEMP/phase32"
-          sh scripts/verify-phase32.sh 2>&1 | tee "$RUNNER_TEMP/phase32/receipt-${{ matrix.os }}.log"
-      - name: Upload Phase 32 host receipt
-        if: ${{ always() }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: phase32-receipt-${{ matrix.os }}-${{ github.sha }}
-          path: ${{ runner.temp }}/phase32/receipt-${{ matrix.os }}.log
-          if-no-files-found: error
-          retention-days: 14
-      - name: scripts/verify-phase32.sh M007
-        shell: bash
-        env:
-          PHASE38_RUN_ID: ${{ github.run_id }}
-          PHASE38_RUN_ATTEMPT: ${{ github.run_attempt }}
-        run: |
-          set -o pipefail
-          mkdir -p "$RUNNER_TEMP/phase38"
-          sh scripts/verify-phase32.sh --milestone M007 2>&1 | tee "$RUNNER_TEMP/phase38/receipt-${{ matrix.os }}-${{ github.run_id }}-${{ github.run_attempt }}.log"
-      - name: Upload M007 host receipt
-        if: ${{ always() }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: phase38-receipt-${{ matrix.os }}-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/phase38/receipt-${{ matrix.os }}-${{ github.run_id }}-${{ github.run_attempt }}.log
-          if-no-files-found: error
-          retention-days: 14
-      - name: scripts/verify-phase32.sh M008
-        shell: bash
-        env:
-          PHASE42_RUN_ID: ${{ github.run_id }}
-          PHASE42_RUN_ATTEMPT: ${{ github.run_attempt }}
-        run: |
-          set -o pipefail
-          mkdir -p "$RUNNER_TEMP/phase42"
-          sh scripts/verify-phase32.sh --milestone M008 2>&1 | tee "$RUNNER_TEMP/phase42/receipt-${{ matrix.os }}-${{ github.run_id }}-${{ github.run_attempt }}.log"
-      - name: Upload M008 host receipt
-        if: ${{ always() }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: phase42-receipt-${{ matrix.os }}-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/phase42/receipt-${{ matrix.os }}-${{ github.run_id }}-${{ github.run_attempt }}.log
-          if-no-files-found: error
-          retention-days: 14
       - name: scripts/verify-phase24.sh
         run: sh scripts/verify-phase24.sh
       - name: scripts/verify-phase25.sh
@@ -239,7 +174,7 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
-          cache: true
+          cache: false
       - name: Require clang
         run: clang --version
       - name: Install libc++ for sanitizer evidence
@@ -272,7 +207,7 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
-          cache: true
+          cache: false
       - name: Require clang
         run: clang --version
       - name: Install libc++ for sanitizer evidence
