@@ -30,7 +30,7 @@ The milestone grows a runnable scalar `longest_line` into two file utilities usi
 - [x] **Phase 39: Scalar longest_line** — Deliver exact byte-defined output through the current unary file/U64 route. (completed 2026-10-19)
 - [x] **Phase 40: Shared ScanStats and product types** — Return and project flat U64 products across explicit local-module type boundaries; refactor the running utility. (completed 2026-10-20)
 - [x] **Phase 41: Explicit file output and wc** — Admit bounded file-backed Unit output and run full byte-defined wc from the shared scan. (completed 2026-12-14)
-- [ ] **Phase 42: Final-source evidence** — Bind accepted evidence after the implementation, metadata and audit stabilize.
+- [x] **Phase 42: Final-source evidence** — Bind accepted evidence after the implementation, metadata and audit stabilize.
 
 Unchecked entries are accepted future work; no phase criterion or plan is complete at kickoff.
 
@@ -155,16 +155,16 @@ Plans:
 2. One accepted final-source attempt has the required macOS and Ubuntu full/race and evidence aggregate successes for M008 and inherited pinned programs; retained receipt bytes and source/fixture identity validate through the existing freeze/receipt machinery. A failed or partial attempt cannot pass by mixing receipts. (EVD-18)
 3. Closeout clearly distinguishes source inspection, actual executed results and historical M007 evidence, records residual limitations and reports no unmeasured readability or feedback-latency improvement. (EVD-18)
 
-**Plans:** 1/2 plans executed
+**Plans:** 2/2 plans executed
 
 Plans:
 **Wave 1**
 - [x] 42-01-PLAN.md — M008 manifest, driver and binder profile, CI steps and timeout, independent inventory controls, two-platform rehearsal.
 
 **Wave 2** *(blocked on Wave 1 completion)*
-- [ ] 42-02-PLAN.md — Milestone audit and freeze, developer-only push and dispatch checkpoint, receipt ingest, binding and closeout.
+- [x] 42-02-PLAN.md — Milestone audit and freeze, developer-only push and dispatch checkpoint, receipt ingest, binding and closeout.
 
-**Owner / next action:** Existing evidence/receipt owner builds the M008 manifest using existing tooling, validates inventory cheaply, completes audit closure and prepares the concrete final-source remote checkpoint. Final remote actions still require their applicable exact authorization.
+**Owner / next action:** Done. The accepted attempt and its limits are in `42-RECEIPT.md`; the milestone close is next.
 
 **Evidence witness:** Both running utilities plus inherited pinned programs; this is a final evidence closure phase, not an enabling feature phase or justification for extra language surface.
 
@@ -175,8 +175,8 @@ Plans:
 | 39. Scalar longest_line | 2 | 2 plans / 2 waves | Complete    | 2026-10-19 |
 | 40. Shared ScanStats and product types | 6 | 5/5 complete | Complete    | 2026-10-20 |
 | 41. Explicit file output and wc | 5 | 5/5 complete | Complete    | 2026-12-14 |
-| 42. Final-source evidence | 1 | 2, provisional | In Progress | — |
-| Total | 14 | 13 executed; 1 remaining | Active — Phase 42 | — |
+| 42. Final-source evidence | 1 | 2/2 complete | Complete    | 2026-12-14 |
+| Total | 14 | 14 executed | Phases complete; milestone close pending | — |
 
 ## Scope control and smaller cuts
 

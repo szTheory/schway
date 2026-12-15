@@ -20,7 +20,7 @@ Both utilities accept at most 65,536 bytes through their file binding. This cap 
 
 ## M008 Requirements
 
-Phases 39 and 40 are complete. Phase 41 is complete; its verification report owns the verdict. EVD-18 remains Phase 42 work. IDs continue after M007 APP-14, MOD-07, DX-24 and EVD-17; REC is new.
+Phases 39 and 40 are complete. Phase 41 is complete; its verification report owns the verdict. EVD-18 is complete; the Phase 42 receipt records it. IDs continue after M007 APP-14, MOD-07, DX-24 and EVD-17; REC is new.
 
 ### Scalar runnable utility
 
@@ -46,7 +46,7 @@ Phases 39 and 40 are complete. Phase 41 is complete; its verification report own
 
 ### Final evidence
 
-- [ ] **EVD-18 — Final-source utility evidence:** After implementation, acceptance metadata, producer inventories and milestone audit stabilize, one accepted final-source evidence set covers the M008 utilities and inherited pinned programs on hosted macOS and Ubuntu through existing full/race and aggregate jobs. Reuse freeze/receipt/digest tooling with an M008 inventory and independent exact-subject enumeration plus missing/extra/duplicate controls before expensive runs. Bind actual same-attempt receipt bytes to source and fixtures; historical M007 success cannot substitute, and deterministic correction requires a new freeze. Concrete remote actions remain separately authorized.
+- [x] **EVD-18 — Final-source utility evidence:** After implementation, acceptance metadata, producer inventories and milestone audit stabilize, one accepted final-source evidence set covers the M008 utilities and inherited pinned programs on hosted macOS and Ubuntu through existing full/race and aggregate jobs. Reuse freeze/receipt/digest tooling with an M008 inventory and independent exact-subject enumeration plus missing/extra/duplicate controls before expensive runs. Bind actual same-attempt receipt bytes to source and fixtures; historical M007 success cannot substitute, and deterministic correction requires a new freeze. Concrete remote actions remain separately authorized.
 
 ## Traceability
 
@@ -65,7 +65,7 @@ Phases 39 and 40 are complete. Phase 41 is complete; its verification report own
 | APP-20 | Phase 41 | Complete |
 | DX-26 | Phase 41 | Complete |
 | DX-27 | Phase 41 | Complete |
-| EVD-18 | Phase 42 | Pending |
+| EVD-18 | Phase 42 | Complete |
 
 **Coverage:** 14 active requirements; 14 assigned exactly once; 0 orphaned; 0 duplicate owners. Phase totals: 2 / 6 / 5 / 1. [Roadmap](ROADMAP.md) owns goals, dependencies, observable criteria and scope gates.
 

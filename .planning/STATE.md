@@ -1295,7 +1295,7 @@ still has. Grade requirements against the tree, not the wiring diagram.
 Last session: 2026-12-14T21:43:53.023Z
 Stopped at: Completed 42-01-PLAN.md
 Resume file: none
-Next action: the hosted attempt at 475c0095 failed (42-FAILED-FREEZE-475c0095/RECORD.md). The data race and CI steps are corrected and M008 is frozen again at edb5109e (42-FREEZE.json, 42-PUSH-SCOPE.md). Waiting for the developer to approve a fast-forward push of phase26-validation and one CI dispatch; then run plan 42-02 Task 3. Do not change .planning/config.json or anything outside .planning before then.
+Next action: Phase 42 is complete. Hosted run 49445076540 passed on the freeze at edb5109e and binder final mode passed (42-RECEIPT.md). EVD-18 is complete. Next is the M008 milestone audit, completion and cleanup. Until the milestone closes, keep changes under .planning/ so that binder final mode keeps passing.
 
 Routing resolution — 2026-10-10 (historical; superseded by the M006 line above): the Phase 27 routing notes below describe M005 and are complete.
 Routing resolution — 2026-10-03 (current): Phase 27 has eight of ten plans

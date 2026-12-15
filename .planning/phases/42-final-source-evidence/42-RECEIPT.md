@@ -8,8 +8,10 @@ codedigest: 4de8a983020827932a4e3fd6bdee074431b1131bda61381aacc3bdd4c6abb472
 
 # M008 final-source receipt
 
-EVD-18 is pending until binder `final` mode passes on the commit that carries
-this record.
+EVD-18 is complete. Binder `final` mode passed on
+`98e123f51286191f5dc155c4326d061ebb197920`, the commit that retained these
+bytes, before the requirement was marked. It is run again after each later
+commit; a failure reopens EVD-18.
 
 ## Identity
 
