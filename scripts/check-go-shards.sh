@@ -4,7 +4,9 @@
 # them strictly, never evaluates them, and fails closed.
 #
 #   pair ARTDIR OS MODE COUNT SKIPFILE [SHA]   check one (os, mode) shard set
-#   all ARTDIR COUNT [SHA]                     check the four (os, mode) pairs
+#   all ARTDIR COUNTSPEC [SHA]                 check the four (os, mode) pairs; COUNTSPEC is N or test=N,race=M
+#   weights MIN HOST MODE COUNT ARTDIR...      print a weights file measured from artifacts
+#   balance WEIGHTS MAXRATIO SHARDDIR...       score assignment-only outputs against a weights file
 #   compare REFDIR ARTDIR OS MODE COUNT        unsharded events vs sharded events
 #   skips EVENTS...                            print every skipped test name
 #   require ARTDIR OS MODE COUNT LISTFILE      every listed name has a final pass
@@ -364,18 +366,31 @@ def cmd_pair(args):
     return 0
 
 
+def parse_countspec(spec):
+    """A positive integer (both modes) or test=N,race=M with each key once."""
+    if re.fullmatch(r"[1-9][0-9]*", spec):
+        return {mode: int(spec) for mode in MODES}
+    counts = {}
+    for part in spec.split(","):
+        key, sep, value = part.partition("=")
+        if not sep or key not in MODES or key in counts or not re.fullmatch(r"[1-9][0-9]*", value):
+            usage()
+        counts[key] = int(value)
+    if set(counts) != set(MODES):
+        usage()
+    return counts
+
+
 def cmd_all(args):
     if len(args) not in (2, 3):
         usage()
     artdir = args[0]
-    try:
-        count = int(args[1])
-    except ValueError:
-        usage()
+    counts = parse_countspec(args[1])
     sha = args[2] if len(args) == 3 else None
     status = 0
     for host in ("linux", "macos"):
         for mode in MODES:
+            count = counts[mode]
             skipfile = os.path.join(HERE, "ci", "expected-skips-%s.txt" % host)
             problems, stats = check_pair(artdir, host, mode, count, skipfile, sha,
                                          label="shard check %s/%s" % (host, mode))
@@ -386,6 +401,157 @@ def cmd_all(args):
                 print("shard check: status=pass os=%s mode=%s shards=%d tests=%d packages=%d skips=%d" % (
                     host, mode, count, stats["tests"], stats["packages"], stats["skips"]))
     return status
+
+
+WEIGHT_NUMBER = re.compile(r"[0-9]+(\.[0-9]+)?")
+DEFAULT_WEIGHTS = {"factor": 0.6, "test": 0.2, "package": 5.0}
+
+
+def parse_weights(path, problems):
+    """Same grammar as scripts/shard-go-tests.sh: test NAME S, package REL S,
+    default test S, default package S, package_factor F. Returns a dict or None."""
+    try:
+        lines = read_text(path).split("\n")
+    except (OSError, UnicodeDecodeError):
+        problems.add("weights_missing", path)
+        return None
+    result = {"factor": DEFAULT_WEIGHTS["factor"], "default": {"test": DEFAULT_WEIGHTS["test"],
+              "package": DEFAULT_WEIGHTS["package"]}, "test": {}, "package": {}}
+    seen = set()
+    ok = True
+    for number, line in enumerate(lines, 1):
+        text = line.strip()
+        if text == "" or text.startswith("#"):
+            continue
+        words = text.split()
+        key = None
+        value = None
+        if words[0] == "package_factor" and len(words) == 2:
+            key, value = ("factor",), words[1]
+        elif words[0] == "default" and len(words) == 3 and words[1] in ("test", "package"):
+            key, value = ("default", words[1]), words[2]
+        elif words[0] in ("test", "package") and len(words) == 3:
+            key, value = (words[0], words[1]), words[2]
+        if key is None or not WEIGHT_NUMBER.fullmatch(value) or key in seen:
+            problems.add("bad_weights", "%s:%d" % (path, number))
+            ok = False
+            continue
+        seen.add(key)
+        if key[0] == "factor":
+            result["factor"] = float(value)
+        elif key[0] == "default":
+            result["default"][key[1]] = float(value)
+        else:
+            result[key[0]][key[1]] = float(value)
+    return result if ok else None
+
+
+def relative_package(module, package):
+    if package == module:
+        return "."
+    if module and package.startswith(module + "/"):
+        return package[len(module) + 1:]
+    return package
+
+
+def cmd_weights(args):
+    if len(args) < 5:
+        usage()
+    minimum, host, mode, count = args[:4]
+    artdirs = args[4:]
+    try:
+        minimum = float(minimum)
+        count = int(count)
+    except ValueError:
+        usage()
+    if host not in RUNNERS or mode not in MODES or count < 1:
+        usage()
+    problems = Problems("shard weights")
+    tests = {}
+    packages = {}
+    for artdir in artdirs:
+        events, module = shard_events(artdir, host, mode, count, problems)
+        if problems:
+            continue
+        session_pkg = module + "/" + SESSION_REL
+        elapsed = {}
+        for item in events:
+            if item["Action"] in FINAL and "Package" in item:
+                key = (item["Package"], item.get("Test", ""))
+                value = item.get("Elapsed")
+                elapsed[key] = float(value) if type(value) in (int, float) else 0.0
+        for (pkg, test), seconds in elapsed.items():
+            if pkg == session_pkg:
+                if test and "/" not in test:
+                    tests.setdefault(test, []).append(seconds)
+            elif test == "":
+                packages.setdefault(relative_package(module, pkg), []).append(seconds)
+    if problems:
+        problems.emit()
+        return 1
+    mean = lambda values: sum(values) / len(values)
+    test_means = {name: mean(values) for name, values in tests.items()}
+    package_means = {name: mean(values) for name, values in packages.items()}
+    below = [v for v in test_means.values() if v < minimum]
+    ordered = sorted(package_means.values())
+    if ordered:
+        middle = len(ordered) // 2
+        median = ordered[middle] if len(ordered) % 2 else (ordered[middle - 1] + ordered[middle]) / 2
+    else:
+        median = DEFAULT_WEIGHTS["package"]
+    print("package_factor %s" % DEFAULT_WEIGHTS["factor"])
+    print("default test %.2f" % (mean(below) if below else DEFAULT_WEIGHTS["test"]))
+    print("default package %.1f" % median)
+    for name, seconds in sorted(test_means.items(), key=lambda kv: (-kv[1], kv[0])):
+        if seconds >= minimum:
+            print("test %s %.1f" % (name, seconds))
+    for name, seconds in sorted(package_means.items(), key=lambda kv: (-kv[1], kv[0])):
+        print("package %s %.1f" % (name, seconds))
+    return 0
+
+
+def cmd_balance(args):
+    if len(args) < 3:
+        usage()
+    weights_path, maxratio = args[:2]
+    shard_dirs = args[2:]
+    try:
+        maxratio = float(maxratio)
+    except ValueError:
+        usage()
+    problems = Problems("shard balance")
+    weights = parse_weights(weights_path, problems)
+    predicted = []
+    lines = []
+    if weights is not None:
+        for number, directory in enumerate(shard_dirs, 1):
+            try:
+                assigned = read_lines(os.path.join(directory, "assigned.txt"))
+                packages = read_lines(os.path.join(directory, "packages.txt"))
+                every = read_lines(os.path.join(directory, "all-packages.txt"))
+            except (OSError, UnicodeDecodeError):
+                problems.add("missing_file", directory)
+                continue
+            suffix = "/" + SESSION_REL
+            module = next((p[:-len(suffix)] for p in every if p.endswith(suffix)), "")
+            session = sum(weights["test"].get(name, weights["default"]["test"]) for name in assigned)
+            each = [weights["package"].get(relative_package(module, pkg), weights["default"]["package"]) for pkg in packages]
+            package = max([max(each) if each else 0.0, weights["factor"] * sum(each)])
+            predicted.append(session + package)
+            lines.append("shard %d session=%.1f packages=%.1f predicted=%.1f" % (number, session, package, session + package))
+    if problems or not predicted:
+        problems.emit()
+        return 1
+    for line in lines:
+        print(line)
+    low, high = min(predicted), max(predicted)
+    ratio = 1.0 if high == 0 else (float("inf") if low == 0 else high / low)
+    text = "%.2f" % ratio
+    if ratio > maxratio:
+        print("balance: status=fail ratio=%s" % text)
+        return 1
+    print("balance: status=pass ratio=%s" % text)
+    return 0
 
 
 def shard_events(artdir, host, mode, count, problems):
@@ -545,6 +711,8 @@ def cmd_summarize(args):
 COMMANDS = {
     "pair": cmd_pair,
     "all": cmd_all,
+    "weights": cmd_weights,
+    "balance": cmd_balance,
     "compare": cmd_compare,
     "skips": cmd_skips,
     "require": cmd_require,

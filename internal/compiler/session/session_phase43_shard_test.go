@@ -582,6 +582,50 @@ func TestPhase43ShardCheckRefusals(t *testing.T) {
 		if refused.exit != 1 || strings.Join(phase43Reasons(refused.stderr), ",") != "missing_shard" {
 			t.Fatalf("all accepted a missing pair: %d reasons %v\n%s", refused.exit, phase43Reasons(refused.stderr), refused.stderr)
 		}
+
+		// Per-mode counts: test legs at 2 shards, race legs at 3.
+		clean3 := phase43RunShards(t, mod, runner, "test", 3)
+		mixed := filepath.Join(t.TempDir(), "mixed")
+		for hostName, runnerName := range map[string]string{"linux": "ubuntu-latest", "macos": "macos-latest"} {
+			for _, mode := range []string{"test", "race"} {
+				source, count := clean, 2
+				if mode == "race" {
+					source, count = clean3, 3
+				}
+				for index := 1; index <= count; index++ {
+					dir := filepath.Join(mixed, fmt.Sprintf("suite-%s-%s-%d", runnerName, mode, index))
+					phase43Copy(t, filepath.Join(source, fmt.Sprintf("suite-%s-test-%d", runner, index)), dir)
+					phase43Meta(t, dir, func(m map[string]any) { m["os"] = hostName; m["mode"] = mode })
+				}
+			}
+		}
+		perMode := phase43Sh(t, mod, "sh", "scripts/check-go-shards.sh", "all", mixed, "test=2,race=3")
+		if perMode.exit != 0 || strings.Count(perMode.stdout, "status=pass") != 4 || !strings.Contains(perMode.stdout, "mode=race shards=3") || !strings.Contains(perMode.stdout, "mode=test shards=2") {
+			t.Fatalf("all refused per-mode counts: %d\n%s\n%s", perMode.exit, perMode.stdout, perMode.stderr)
+		}
+		if wrong := phase43Sh(t, mod, "sh", "scripts/check-go-shards.sh", "all", mixed, "2"); wrong.exit != 1 {
+			t.Fatalf("all accepted race legs of 3 shards at a count of 2: %d\n%s", wrong.exit, wrong.stdout)
+		}
+		if err := os.RemoveAll(filepath.Join(mixed, "suite-macos-latest-race-3")); err != nil {
+			t.Fatal(err)
+		}
+		short := phase43Sh(t, mod, "sh", "scripts/check-go-shards.sh", "all", mixed, "test=2,race=3")
+		if short.exit != 1 || strings.Join(phase43Reasons(short.stderr), ",") != "missing_shard" {
+			t.Fatalf("missing race shard 3: %d reasons %v\n%s", short.exit, phase43Reasons(short.stderr), short.stderr)
+		}
+		phase43Copy(t, filepath.Join(clean3, "suite-"+runner+"-test-3"), filepath.Join(mixed, "suite-macos-latest-race-3"))
+		phase43Meta(t, filepath.Join(mixed, "suite-macos-latest-race-3"), func(m map[string]any) { m["os"] = "macos"; m["mode"] = "race" })
+		phase43Copy(t, filepath.Join(clean, "suite-"+runner+"-test-1"), filepath.Join(mixed, "suite-ubuntu-latest-test-3"))
+		extra := phase43Sh(t, mod, "sh", "scripts/check-go-shards.sh", "all", mixed, "test=2,race=3")
+		if extra.exit != 1 || strings.Join(phase43Reasons(extra.stderr), ",") != "unexpected_shard" {
+			t.Fatalf("extra test-3 directory: %d reasons %v\n%s", extra.exit, phase43Reasons(extra.stderr), extra.stderr)
+		}
+		for _, spec := range []string{"0", "x", "test=2", "race=3", "test=2,foo=3", "test=2,test=3", "test=0,race=3", "test=a,race=3", "test=2,race=3,test=4", ""} {
+			bad := phase43Sh(t, mod, "sh", "scripts/check-go-shards.sh", "all", mixed, spec)
+			if bad.exit != 2 || strings.Join(phase43Reasons(bad.stderr), ",") != "bad_usage" {
+				t.Fatalf("spec %q: exit %d reasons %v\n%s", spec, bad.exit, phase43Reasons(bad.stderr), bad.stderr)
+			}
+		}
 	})
 }
 
@@ -662,7 +706,7 @@ func TestPhase43ShardCompareAndRequire(t *testing.T) {
 	// skips
 	events := []string{
 		filepath.Join(clean, shardName(1), "session.jsonl"), filepath.Join(clean, shardName(2), "session.jsonl"),
-		filepath.Join(clean, shardName(1), "packages.jsonl"), filepath.Join(clean, shardName(2), "packages.jsonl"),
+		filepath.Join(clean, shardName(2), "packages.jsonl"), // shard 1 deals no package at the fixture weights
 	}
 	skipRun := func(files ...string) phase43Result {
 		return phase43Sh(t, mod, append([]string{"sh", "scripts/check-go-shards.sh", "skips"}, files...)...)
@@ -712,5 +756,79 @@ func TestPhase43ShardCompareAndRequire(t *testing.T) {
 		if refused := require(clean, content); refused.exit != 1 || strings.Join(phase43Reasons(refused.stderr), ",") != "empty_require_list" {
 			t.Fatalf("require with an empty list %q: %d\n%s", content, refused.exit, refused.stderr)
 		}
+	}
+
+	// weights: measured from the fixture artifacts.
+	weights := func(minimum string, arts ...string) phase43Result {
+		args := append([]string{"sh", "scripts/check-go-shards.sh", "weights", minimum, host, "test", "2"}, arts...)
+		return phase43Sh(t, mod, args...)
+	}
+	made := weights("0", clean)
+	if made.exit != 0 {
+		t.Fatalf("weights: %d\n%s", made.exit, made.stderr)
+	}
+	madeLines := strings.Split(strings.TrimRight(made.stdout, "\n"), "\n")
+	if len(madeLines) < 8 || madeLines[0] != "package_factor 0.6" || madeLines[1] != "default test 0.20" || !strings.HasPrefix(madeLines[2], "default package ") {
+		t.Fatalf("weights header:\n%s", made.stdout)
+	}
+	for _, want := range []string{"test TestA ", "test TestB ", "test TestC ", "package internal/other ", "package cmd/schway "} {
+		if !strings.Contains(made.stdout, "\n"+want) {
+			t.Fatalf("weights output lacks %q:\n%s", want, made.stdout)
+		}
+	}
+	if strings.Index(made.stdout, "test TestA") > strings.Index(made.stdout, "test TestB") {
+		t.Fatalf("equal tests are not ordered by name:\n%s", made.stdout)
+	}
+	if strings.Contains(made.stdout, "package internal/compiler/session") || strings.Contains(made.stdout, "TestB/") {
+		t.Fatalf("weights lists the session package or a subtest:\n%s", made.stdout)
+	}
+	if high := weights("1000", clean); high.exit != 0 || strings.Contains(high.stdout, "\ntest ") {
+		t.Fatalf("a high floor still lists tests: %d\n%s", high.exit, high.stdout)
+	}
+	if two := weights("0", clean, clean); two.exit != 0 || two.stdout != made.stdout {
+		t.Fatalf("mean of two identical runs differs: %d\n%s", two.exit, two.stdout)
+	}
+	broken := func(edit func(art string)) string {
+		art := filepath.Join(t.TempDir(), "artifacts")
+		phase43Copy(t, clean, art)
+		edit(art)
+		return art
+	}
+	for reason, art := range map[string]string{
+		"missing_shard": broken(func(art string) { _ = os.RemoveAll(filepath.Join(art, shardName(2))) }),
+		"empty_events":  broken(func(art string) { _ = os.WriteFile(filepath.Join(art, shardName(1), "session.jsonl"), nil, 0o644) }),
+		"bad_event":     broken(func(art string) { phase43Append(t, filepath.Join(art, shardName(1), "session.jsonl"), "not json\n") }),
+	} {
+		if refused := weights("0", art); refused.exit != 1 || !strings.Contains(strings.Join(phase43Reasons(refused.stderr), ","), reason) {
+			t.Fatalf("weights over %s: exit %d reasons %v\n%s", reason, refused.exit, phase43Reasons(refused.stderr), refused.stderr)
+		}
+	}
+
+	// balance: hand-made shard directories whose seconds are computable by eye.
+	wfile := phase43SkipFile(t, "test TestA 5\ntest TestB 2.5\npackage pa 1\npackage pb 1\ndefault package 1\n")
+	shardDir := func(tests, packages string) string {
+		dir := t.TempDir()
+		phase43Write(t, dir, "assigned.txt", tests)
+		phase43Write(t, dir, "packages.txt", packages)
+		phase43Write(t, dir, "all-packages.txt", phase43SessionPkg+"\n"+phase43Module+"/pa\n"+phase43Module+"/pb\n")
+		return dir
+	}
+	one, two := shardDir("TestA\n", ""), shardDir("TestB\n", "")
+	balance := func(file, ratio string, dirs ...string) phase43Result {
+		return phase43Sh(t, mod, append([]string{"sh", "scripts/check-go-shards.sh", "balance", file, ratio}, dirs...)...)
+	}
+	if fail := balance(wfile, "1.5", one, two); fail.exit != 1 || !strings.Contains(fail.stdout, "balance: status=fail ratio=2.00") ||
+		!strings.Contains(fail.stdout, "shard 1 session=5.0 packages=0.0 predicted=5.0") || !strings.Contains(fail.stdout, "shard 2 session=2.5 packages=0.0 predicted=2.5") {
+		t.Fatalf("balance at 1.5: %d\n%s\n%s", fail.exit, fail.stdout, fail.stderr)
+	}
+	if pass := balance(wfile, "2.5", one, two); pass.exit != 0 || !strings.Contains(pass.stdout, "balance: status=pass ratio=2.00") {
+		t.Fatalf("balance at 2.5: %d\n%s\n%s", pass.exit, pass.stdout, pass.stderr)
+	}
+	shared := shardDir("TestB\n", phase43Module+"/pa\n"+phase43Module+"/pb\n")
+	if got := balance(wfile, "10", shared); got.exit != 0 || !strings.Contains(got.stdout, "session=2.5 packages=1.2 predicted=3.7") {
+		t.Fatalf("shared-core package estimate: %d\n%s\n%s", got.exit, got.stdout, got.stderr)
+	}
+	if bad := balance(phase43SkipFile(t, "test TestA\n"), "2", one, two); bad.exit != 1 || strings.Join(phase43Reasons(bad.stderr), ",") != "bad_weights" {
+		t.Fatalf("balance with a bad weights file: %d\n%s", bad.exit, bad.stderr)
 	}
 }
