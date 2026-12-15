@@ -6,6 +6,7 @@ nyquist_compliant: true
 wave_0_complete: true
 created: "2026-12-14"
 ---
+<!-- phase42-preparation/1 kind=validation source_sha=edb5109e03e4a61802e1e977b91160425060897a codedigest=4de8a983020827932a4e3fd6bdee074431b1131bda61381aacc3bdd4c6abb472 disposition=focused -->
 
 # Phase 42 — Validation Strategy
 

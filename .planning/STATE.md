@@ -1295,7 +1295,7 @@ still has. Grade requirements against the tree, not the wiring diagram.
 Last session: 2026-12-14T21:43:53.023Z
 Stopped at: Completed 42-01-PLAN.md
 Resume file: none
-Next action: history was rewritten on 2026-12-14 and M008 is frozen again (42-FREEZE.json, 42-PUSH-SCOPE.md). Do not freeze again. Waiting for the developer to force-push the listed branches and dispatch CI on phase26-validation; then run plan 42-02 Task 3. Do not change .planning/config.json before then.
+Next action: the hosted attempt at 475c0095 failed (42-FAILED-FREEZE-475c0095/RECORD.md). The data race and CI steps are corrected and M008 is frozen again at edb5109e (42-FREEZE.json, 42-PUSH-SCOPE.md). Waiting for the developer to approve a fast-forward push of phase26-validation and one CI dispatch; then run plan 42-02 Task 3. Do not change .planning/config.json or anything outside .planning before then.
 
 Routing resolution — 2026-10-10 (historical; superseded by the M006 line above): the Phase 27 routing notes below describe M005 and are complete.
 Routing resolution — 2026-10-03 (current): Phase 27 has eight of ten plans

@@ -2,18 +2,18 @@
 phase: 42-final-source-evidence
 reviewed: "2026-12-14"
 status: clean
-source_sha: 543e8de37ecb93b417fcbb38c992c5aa689b0d30
-codedigest: 7f224776531b89eaba53015bd3e5108238616385a7f98e522ee9de83c9f4726f
+source_sha: edb5109e03e4a61802e1e977b91160425060897a
+codedigest: 4de8a983020827932a4e3fd6bdee074431b1131bda61381aacc3bdd4c6abb472
 findings:
   critical: 0
   warning: 0
 ---
-<!-- phase42-preparation/1 kind=review source_sha=475c009596afad085cf0998f39ab8934f4cbd276 codedigest=7f224776531b89eaba53015bd3e5108238616385a7f98e522ee9de83c9f4726f disposition=clear -->
+<!-- phase42-preparation/1 kind=review source_sha=edb5109e03e4a61802e1e977b91160425060897a codedigest=4de8a983020827932a4e3fd6bdee074431b1131bda61381aacc3bdd4c6abb472 disposition=clear -->
 
 # Phase 42 pre-freeze code review
 
-Two `gsd-code-reviewer` subagents reviewed the code. Neither is the author of
-what it reviewed, and both ran on the same model family as the authors.
+Three `gsd-code-reviewer` subagents reviewed the code. None is the author of
+what it reviewed, and all ran on the same model family as the authors.
 
 - `42-REVIEW.md`: the plan 42-01 diff (driver, binder, manifest, expected
   outputs, Phase 42 tests, CI steps). Five warnings, all fixed; IN-02 and IN-04
@@ -23,10 +23,16 @@ what it reviewed, and both ran on the same model family as the authors.
   No freeze blocker. Its lesser findings are listed in the milestone audit. It
   did not repeat the fixer's mutation proofs for WR-01 to WR-05.
 
-Not reviewed: hosted runner behaviour and Ubuntu execution. The later commits up
-to the freeze change planning files only.
+- A third review of `475c0095..d3427a7e`, the correction after the failed hosted
+  attempt: the race fix, the CI changes and their tests. No blocker. Its two
+  warnings are unchanged by choice: test witnesses and one `reduce` variable are
+  still unsynchronized outside the file-run path, and the fast-fail guard list
+  leaves some planning-dependent tests to the full suite. Its notes: the
+  coverage guard matches the unquoted setting only, and GitHub keeps one pending
+  run per group.
 
-The history rewrite of 2026-12-14 then changed pinned commit IDs and content
-hashes in code and test data. No reviewer read that delta. It was checked by
-running the tests that use it, here and in a clone holding only what GitHub
-will have after the push.
+Not reviewed by a subagent: the repeated race step added after the third review
+(`b9ff679d`, one CI step and its test pin). The history rewrite's changes to
+pinned commit IDs and hashes were also not read by a reviewer; the hosted
+attempt at `475c0095` then passed the full and race suites over them on Ubuntu.
+The changed CI steps have not run on a hosted runner.
