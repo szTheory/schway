@@ -5,16 +5,16 @@ milestone_name: Honest Outcomes and Faster Feedback
 current_phase: 43
 current_phase_name: CI feedback
 status: executing
-stopped_at: Completed 43-01-PLAN.md
-last_updated: "2026-12-15T14:27:38.128Z"
+stopped_at: Completed 43-02-PLAN.md
+last_updated: "2026-12-15T14:58:42.036Z"
 last_activity: 2026-12-15
 last_activity_desc: Phase 43 execution started
-state_head: 05616a0b26db03f20065b9bd02a103317a59be07
+state_head: 0453fabfc985456c5d7ba77e23ea4fe4439bb947
 progress:
   total_phases: 4
   completed_phases: 0
   total_plans: 7
-  completed_plans: 1
+  completed_plans: 2
   percent: 0
 ---
 
@@ -125,7 +125,7 @@ plans.
 ## Current Position
 
 Phase: 43 (CI feedback) — EXECUTING
-Plan: 2 of 7
+Plan: 3 of 7
 Status: Ready to execute
 Last activity: 2026-12-15 — Phase 43 execution started
 Progress: [░░░░░░░░░░] 0%
@@ -696,6 +696,7 @@ subset alone.
 | Phase 41 P05 | 5 min | 3 tasks | 11 files |
 | Phase 42 P01 | 28min | 3 tasks | 24 files |
 | Phase 43 P01 | 40min | 3 tasks | 3 files |
+| Phase 43 P02 | approx 1h | 3 tasks | 3 files |
 
 ## Accumulated Context
 
@@ -1031,6 +1032,7 @@ decision history; they no longer describe current status.
 - [Phase 42]: The M008 binder profile is selected by freeze schema; cross-profile inputs are refused and inherited M007 manifest rows must stay byte-identical.
 - [Phase 42]: 42-VALIDATION.md stays in-progress rather than draft until the 42-02 freeze, because the lifecycle guard refuses draft validation records.
 - [Phase 43]: Shard checker refuses by named reason; empty events suppress derived checks so one reason is reported
+- [Phase 43]: Session shard count 2 with TestPhase36EngineCallMutationControls pinned to shard 1 (halves 177.6 s and 248.6 s unpinned)
 
 ### Pending Todos
 
@@ -1320,8 +1322,8 @@ still has. Grade requirements against the tree, not the wiring diagram.
 
 ## Session Continuity
 
-Last session: 2026-12-15T14:27:38.090Z
-Stopped at: Completed 43-01-PLAN.md
+Last session: 2026-12-15T14:58:42.005Z
+Stopped at: Completed 43-02-PLAN.md
 Resume file: none
 Next action: `/gsd-discuss-phase 43` (CI feedback).
 

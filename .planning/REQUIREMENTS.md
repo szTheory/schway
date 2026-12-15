@@ -19,7 +19,7 @@ hiding runtime costs.
 - [x] **CI-03**: A contributor gets `session` results from parallel shards, and
   the run fails when a test is dropped, run twice, newly skipped or missing
   because a shard reported nothing.
-- [ ] **CI-04**: A contributor no longer waits for closed-milestone receipts to
+- [x] **CI-04**: A contributor no longer waits for closed-milestone receipts to
   replay, and every process case and control root they ran still runs in a suite
   job.
 - [ ] **CI-05**: The maintainer can compare wall time and queue time of two green
@@ -84,7 +84,7 @@ hiding runtime costs.
 | CI-01 | Phase 43 | Pending |
 | CI-02 | Phase 43 | Pending |
 | CI-03 | Phase 43 | Complete |
-| CI-04 | Phase 43 | Pending |
+| CI-04 | Phase 43 | Complete |
 | CI-05 | Phase 43 | Pending |
 | EMIT-01 | Phase 44 | Pending |
 | OUT-01 | Phase 44 | Pending |

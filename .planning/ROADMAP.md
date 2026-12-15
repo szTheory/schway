@@ -62,12 +62,12 @@ surface and no new dependency. The capability order and horizons are in
 4. No job replays a closed-milestone receipt, and every process case and control root those replays ran is shown running in a suite job. (CI-04)
 5. The maintainer can compare wall time and queue time, reported separately, before (run 49445076540) and after (two green hosted runs of the new layout), against a goal of under 20 minutes wall. A miss is reported. (CI-05)
 
-**Plans**: 1/7 plans executed
+**Plans**: 2/7 plans executed
 
 Plans:
 **Wave 1**
 - [x] 43-01-PLAN.md — Shard script and completeness check, proven to refuse on real events
-- [ ] 43-02-PLAN.md — Receipt case table in the suite and `session` profile
+- [x] 43-02-PLAN.md — Receipt case table in the suite and `session` profile
 
 **Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 43-03-PLAN.md — Remove the four closed-milestone replays and the Go cache
@@ -167,7 +167,7 @@ Plans:
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 43. CI feedback | 1/7 | In Progress | - |
+| 43. CI feedback | 2/7 | In Progress | - |
 | 44. Honest output and exit status | 0/TBD | Not started | - |
 | 45. Checked programs build | 0/TBD | Not started | - |
 | 46. Final evidence | 0/TBD | Not started | - |
