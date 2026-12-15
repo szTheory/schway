@@ -2,8 +2,8 @@
 milestone: M008
 milestone_name: Composable Byte Scans and File Utilities
 audited: "2026-12-14"
-source_sha: 543e8de37ecb93b417fcbb38c992c5aa689b0d30
-codedigest: 7f224776531b89eaba53015bd3e5108238616385a7f98e522ee9de83c9f4726f
+source_sha: b9ff679de931848c1cf622728593501563b9b3d6
+codedigest: 4de8a983020827932a4e3fd6bdee074431b1131bda61381aacc3bdd4c6abb472
 status: gaps_found
 scores:
   requirements: 13/14
@@ -23,7 +23,6 @@ nyquist:
   partial_phases: ["42"]
   not_validated_phases: []
 ---
-<!-- phase42-preparation/1 kind=audit source_sha=475c009596afad085cf0998f39ab8934f4cbd276 codedigest=7f224776531b89eaba53015bd3e5108238616385a7f98e522ee9de83c9f4726f disposition=EVD-18-pending -->
 
 # M008 milestone audit
 
@@ -31,9 +30,17 @@ EVD-18 is the only unsatisfied requirement, and Phase 42 owns it. The milestone
 cannot be archived until it closes. No integration or flow gap blocks the freeze.
 
 Who checked: a `gsd-integration-checker` subagent ran the cross-phase check at
-`9aa23ec5`; `gsd-verifier` subagents re-verified Phases 40 and 41 after the
-fixes below. The orchestrating session wrote this record from their reports. All
-of it is local macOS evidence.
+`9aa23ec5` and was not repeated after later corrections; `gsd-verifier`
+subagents re-verified Phases 40 and 41 after each of them. The orchestrating
+session wrote this record from their reports.
+
+## Failed hosted attempt
+
+The attempt at freeze `475c0095` failed on a data race in concurrent file runs,
+dating from Phase 40, and on the race time limit. Both are corrected; see
+`phases/42-final-source-evidence/42-FAILED-FREEZE-475c0095/RECORD.md`. The
+Phase 40 report had marked concurrent runs verified from a run without the race
+detector.
 
 ## Requirement joins
 
@@ -94,6 +101,9 @@ Accepted by the developer and recorded in Phase 41 `deferred-items.md`:
 
 Not put to the developer:
 
+- `check`, `originvalidate`, `pathoracle` and `cgen` write test witnesses to
+  plain package variables, and `reduce` keeps real state in one. Nothing calls
+  them concurrently; see Phase 40 `deferred-items.md`.
 - The Unit capture validator still accepts a forged callee return without
   `function.called`, and a final `function.failed` beside a `returned` outcome.
   Value-returning applications already accept these shapes.
@@ -118,3 +128,5 @@ Not put to the developer:
   refusals run only in the hosted `go test` and race steps.
 - Local Linux rehearsal is arm64 only. No full or race suite has run locally on
   this source.
+- CI no longer repeats the suite, race detector and vet inside the Phase 6 step.
+  The `checks` job runs them on the same host and commit.
