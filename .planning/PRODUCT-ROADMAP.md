@@ -1,5 +1,23 @@
 # Schway — Living Product Roadmap
 
+## Phase 42 hosted evidence — 2026-12-14
+
+One hosted attempt on the frozen M008 source passed on macOS and Ubuntu,
+including the full and race steps and both evidence aggregates
+([receipt](phases/42-final-source-evidence/42-RECEIPT.md)). An earlier attempt
+failed on a data race in concurrent file runs and on the race time limit; both
+were corrected first. This supersedes the Phase 41 statement that M008 had no
+hosted, Linux or race result. EVD-18 is closed only by the binder's final check.
+
+Delivery signal: CI took 43 minutes and 92 runner-minutes, against 45 and 132
+for the previous accepted run, with more tests. The macOS `checks` job sets the
+pace, and its `session` package is most of it. Next CI work: run the race
+detector as a parallel job, then shard that package.
+
+The next capabilities are in the table under "Current three recommendations",
+and the reasoning is in the
+[transition](phases/42-final-source-evidence/42-TRANSITION.md).
+
 ## Phase 41 completion and transition — 2026-12-14
 
 Phase 41 is verified `passed`, 12/12, one must-have by developer override.
@@ -180,13 +198,12 @@ for evidence and remaining limits.
 
 | User-visible program | Current blocker | Smallest complete slice | Checker / guarantee changes | Evidence / debt | Owner / next action | Observation changing priority |
 |---|---|---|---|---|---|---|
-| `longest_line PATH` and `wc PATH` with final macOS/Linux receipts | Phase 41 canonical closeout, then final inventory/audit/freeze and separately authorized hosted actions | Phase 42: bind both utilities and inherited exact subjects to one accepted source/fixture set using existing full/race and aggregate lanes | No new language widening; retain exact host, source, subject, receipt-byte and signal classifications | EVD-18; current 632 local executions; older receipts remain historical; MOD-08 anonymous probe remains disclosed | Phase 42 evidence owner prepares final inventory, audit and concrete hosted flow after Phase 41 verification | Host disagreement, missing subject, changed frozen source, or a concrete predicate for the unresolved probe |
+| `longest_line PATH` reports a failed write | Native output ignores the result of the implicit write and can exit 0 | Check that write in the native emitter and fail as `wc` does | Emitter and public-route tests only; no new admission | Accepted limit in Phase 41 deferred items | Unassigned; next milestone planning | A consumer depends on the exit status of piped output |
 | A small record constructor such as `Count { value: 7 }` | Current complete products require U64 local operands; actual G-40-1 feedback showed this temporary restriction costs understanding | Future proposed polish: admit direct U64 literals in complete flat constructors while preserving bound-local forms and precise field diagnostics | Derive literal type/value consistently through checker, core/origin/path, interpreter and C emitter; preserve nominal identity and refusal of partial/resource/nested products | Actual accepted Phase 40 feedback; no new implementation or requirement ID. `7` is a valid U64, while the constructor staging rule causes refusal | Future language/checker owner scopes one complete constructor slice after M008 evidence; no promotion in Phase 41/42 | Repeated authoring/review friction increases priority; a concrete consumer needing a broader capability may outrank it |
 | One named-tool bounded `key=value` checker | No named consumer, finite schema, duplicate/unknown/missing-key policy or exact error contract | One real tool and one bounded schema, with literal valid/invalid byte cases | Only the required byte/index/control/error-value facts and cleanup paths; no general parser framework | Existing byte/parser foundations are source-inspected; M008 does not establish this consumer | Future tool/schema owner names the consumer before requirements promotion | Concrete configuration demand names a schema, or direct JSON demand makes this intermediate format unnecessary |
 
-The first is the committed next evidence phase. The latter two are conditional
-future proposals, with no new requirement IDs or automatic scope promotion.
-The shared-library outcome is locally runnable; final host acceptance remains
+All three are conditional proposals, with no new requirement IDs or automatic
+scope promotion. The final-receipt row that stood first was carried out by
 Phase 42.
 
 ## Delivery and signal rules — 2026-10-20

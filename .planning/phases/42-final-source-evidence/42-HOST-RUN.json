@@ -1,0 +1,78 @@
+{
+  "schema": "schway.m008-hosted-run/1",
+  "repository": "szTheory/schway",
+  "workflow_path": ".github/workflows/ci.yml",
+  "event": "workflow_dispatch",
+  "run_id": 49445076540,
+  "attempt": 1,
+  "url": "https://github.com/szTheory/schway/actions/runs/49445076540/attempts/1",
+  "ref": "refs/heads/phase26-validation",
+  "head_sha": "edb5109e03e4a61802e1e977b91160425060897a",
+  "status": "completed",
+  "conclusion": "success",
+  "jobs": [
+    {
+      "id": 152204032901,
+      "name": "checks (ubuntu-latest)",
+      "conclusion": "success",
+      "steps": {
+        "full": "success",
+        "race": "success"
+      }
+    },
+    {
+      "id": 152204033355,
+      "name": "checks (macos-latest)",
+      "conclusion": "success",
+      "steps": {
+        "full": "success",
+        "race": "success"
+      }
+    },
+    {
+      "id": 152204033235,
+      "name": "current evidence aggregate (ubuntu-latest)",
+      "conclusion": "success"
+    },
+    {
+      "id": 152204033401,
+      "name": "current evidence aggregate (macos-latest)",
+      "conclusion": "success"
+    }
+  ],
+  "artifacts": [
+    {
+      "name": "phase42-receipt-ubuntu-latest-edb5109e03e4a61802e1e977b91160425060897a-49445076540-1",
+      "id": 16836735258,
+      "archive_digest": "sha256:f8f56ba8bda83e06905a7bb310a0c94fc6a736b1b0deab4ec24e478b909fdd39",
+      "expires_at": "2026-12-29T02:22:14Z",
+      "run_id": 49445076540,
+      "attempt": 1
+    },
+    {
+      "name": "phase42-receipt-macos-latest-edb5109e03e4a61802e1e977b91160425060897a-49445076540-1",
+      "id": 16837132340,
+      "archive_digest": "sha256:7c70403b25bd842b59f486f419f8a1bfc7bd82acc76f3f01caab925af4b427f8",
+      "expires_at": "2026-12-29T02:42:31Z",
+      "run_id": 49445076540,
+      "attempt": 1
+    }
+  ],
+  "logs": [
+    {
+      "artifact_id": 16836735258,
+      "host": "Linux",
+      "path": ".planning/phases/42-final-source-evidence/42-HOST-UBUNTU.log",
+      "bytes": 2978632,
+      "sha256": "d406be8872d42a695d316beaaeec5f3acefd2cb55479117fe7d37d293a69808e"
+    },
+    {
+      "artifact_id": 16837132340,
+      "host": "macOS",
+      "path": ".planning/phases/42-final-source-evidence/42-HOST-MACOS.log",
+      "bytes": 2941059,
+      "sha256": "e926992a54723a4a2b59c6a1e5155a17afbfd8a4fb8f430afae96ad07bfeecfa"
+    }
+  ],
+  "ingest_base_sha": "692cbaa19847f750be3fb43bf052a63ab07be324"
+}

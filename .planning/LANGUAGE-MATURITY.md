@@ -1,5 +1,12 @@
 # Schway Language Maturity — Current Evidence
 
+## Phase 42 hosted evidence — 2026-12-14
+
+`longest_line` and `wc` now have hosted results on macOS arm64 and Ubuntu x86_64,
+including the race detector, at one frozen source
+([receipt](phases/42-final-source-evidence/42-RECEIPT.md)). Admission is
+unchanged. The receipt lists what this does not establish.
+
 ## Phase 41 completion — 2026-12-14
 
 Phase 41 is verified `passed` with one developer override on diagnostic quality;
