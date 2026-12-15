@@ -816,9 +816,9 @@ func runFileApplicationWithProbe(program core.Program, functionName, path string
 }
 
 func validateFileApplicationEntry(program core.Program, function core.Function) (string, error) {
-	phase40ProductWorkObservedForTest = 0
+	phase40ProductWorkObservedForTest.Store(0)
 	work := core.NewProductWorkMeter(0)
-	defer func() { phase40ProductWorkObservedForTest = work.Observed() }()
+	defer func() { phase40ProductWorkObservedForTest.Store(int64(work.Observed())) }()
 	rawProductCells, closureCells := 0, 0
 	if err := preflightProductFacts(program, &rawProductCells, &closureCells); err != nil {
 		return "", err
@@ -1527,7 +1527,7 @@ func frameLiveResourcePlaces(f *frame) []string {
 }
 
 func Run(program core.Program, functionName, input string) (Execution, error) {
-	phase40ProductWorkObservedForTest = 0
+	phase40ProductWorkObservedForTest.Store(0)
 	rawProductCells, closureCells := 0, 0
 	if err := preflightProductFacts(program, &rawProductCells, &closureCells); err != nil {
 		return Execution{}, err
@@ -1535,13 +1535,13 @@ func Run(program core.Program, functionName, input string) (Execution, error) {
 	var productWork *core.ProductWorkMeter
 	defer func() {
 		if productWork != nil {
-			phase40ProductWorkObservedForTest = productWork.Observed()
+			phase40ProductWorkObservedForTest.Store(int64(productWork.Observed()))
 		}
 	}()
 	if !disablePhase40LocalProductAdmissionForTest {
 		work, err := validateLocalProductFactsWithLimit(program, rawProductCells, closureCells, phase40ProductWorkLimitForTest)
 		if err != nil {
-			phase40ProductWorkObservedForTest = work.Observed()
+			phase40ProductWorkObservedForTest.Store(int64(work.Observed()))
 			return Execution{}, err
 		}
 		productWork = &work

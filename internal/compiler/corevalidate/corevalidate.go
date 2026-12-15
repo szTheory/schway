@@ -12,6 +12,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"sync/atomic"
 	"unicode/utf8"
 
 	"github.com/szTheory/schway/internal/compiler/core"
@@ -233,7 +234,7 @@ var disableReturnValueLawForTest bool
 // typed-core statement, not that a coordinated producer translated source
 // truthfully.
 func Validate(input core.Program) Result {
-	phase40ProductCloneReachedForTest = false
+	phase40ProductCloneReachedForTest.Store(false)
 	rawProductCells, closureCells := 0, 0
 	if code := preflightProductFacts(input, &rawProductCells, &closureCells); code != "" {
 		return Result{Valid: false, Problems: []Problem{{Code: code}}}
@@ -259,7 +260,7 @@ func Validate(input core.Program) Result {
 			}
 		}
 	}
-	phase40ProductCloneReachedForTest = true
+	phase40ProductCloneReachedForTest.Store(true)
 	owned := cloneProgram(input)
 	v := validator{program: owned, productWork: productWork}
 	v.run()
@@ -276,8 +277,9 @@ func Validate(input core.Program) Result {
 
 // phase40ProductCloneReachedForTest is a read-only test witness for the
 // pre-clone product gate. Validate resets it per call and sets it only at the
-// exact point cloneProgram begins.
-var phase40ProductCloneReachedForTest bool
+// exact point cloneProgram begins. It is atomic because independent callers may
+// validate concurrently; its value is meaningful only to a single-caller test.
+var phase40ProductCloneReachedForTest atomic.Bool
 
 func preflightProductFacts(program core.Program, rawCells, closureCells *int) string {
 	cells, metadata, visits, closureWork := 0, 0, 0, 0

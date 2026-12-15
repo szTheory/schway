@@ -229,7 +229,7 @@ func SetDisableReleaseWhileViewLiveLawForTest(disable bool) (restore func()) {
 
 // Phase40ProductCloneReachedForTest reports whether the latest Validate call
 // crossed the independent product preflight and began cloning its input.
-func Phase40ProductCloneReachedForTest() bool { return phase40ProductCloneReachedForTest }
+func Phase40ProductCloneReachedForTest() bool { return phase40ProductCloneReachedForTest.Load() }
 
 // RawProductCellsForTest returns the production raw preflight count and code.
 func RawProductCellsForTest(program core.Program) (int, string) {

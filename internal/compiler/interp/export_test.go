@@ -51,4 +51,6 @@ func RunFileApplicationWithEvidenceForTest(program core.Program, functionName, p
 }
 
 // Phase40ProductWorkObservedForTest returns visits from the most recent Run.
-func Phase40ProductWorkObservedForTest() int { return phase40ProductWorkObservedForTest }
+func Phase40ProductWorkObservedForTest() int {
+	return int(phase40ProductWorkObservedForTest.Load())
+}
