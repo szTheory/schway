@@ -65,12 +65,23 @@ surface and no new dependency. The capability order and horizons are in
 **Plans**: 7 plans
 
 Plans:
+**Wave 1**
 - [ ] 43-01-PLAN.md — Shard script and completeness check, proven to refuse on real events
 - [ ] 43-02-PLAN.md — Receipt case table in the suite and `session` profile
+
+**Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 43-03-PLAN.md — Remove the four closed-milestone replays and the Go cache
+
+**Wave 3** *(blocked on Wave 2 completion)*
 - [ ] 43-04-PLAN.md — Parse jobs by name and split race from ordinary tests
+
+**Wave 4** *(blocked on Wave 3 completion)*
 - [ ] 43-05-PLAN.md — Shard the suite legs, completeness job and temporary reference job
+
+**Wave 5** *(blocked on Wave 4 completion)*
 - [ ] 43-06-PLAN.md — Approved reference dispatch, equivalence and skip allowlists
+
+**Wave 6** *(blocked on Wave 5 completion)*
 - [ ] 43-07-PLAN.md — Two measurement runs, hosted root check and timing record
 
 **Notes**:
