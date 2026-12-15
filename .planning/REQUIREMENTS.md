@@ -9,7 +9,7 @@ hiding runtime costs.
 
 ### Hosted feedback
 
-- [ ] **CI-01**: A contributor gets race and ordinary test results from separate
+- [x] **CI-01**: A contributor gets race and ordinary test results from separate
   jobs on each host, and a suite job that runs without the native toolchain
   requirement fails a check.
 - [x] **CI-02**: A contributor can read the aggregate step logs without the long
@@ -81,7 +81,7 @@ hiding runtime costs.
 
 | Requirement | Phase | Status |
 |---|---|---|
-| CI-01 | Phase 43 | Pending |
+| CI-01 | Phase 43 | Complete |
 | CI-02 | Phase 43 | Complete |
 | CI-03 | Phase 43 | Complete |
 | CI-04 | Phase 43 | Complete |

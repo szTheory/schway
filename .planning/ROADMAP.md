@@ -62,7 +62,7 @@ surface and no new dependency. The capability order and horizons are in
 4. No job replays a closed-milestone receipt, and every process case and control root those replays ran is shown running in a suite job. (CI-04)
 5. The maintainer can compare wall time and queue time, reported separately, before (run 49445076540) and after (two green hosted runs of the new layout), against a goal of under 20 minutes wall. A miss is reported. (CI-05)
 
-**Plans**: 3/7 plans executed
+**Plans**: 4/7 plans executed
 
 Plans:
 **Wave 1**
@@ -73,7 +73,7 @@ Plans:
 - [x] 43-03-PLAN.md — Remove the four closed-milestone replays and the Go cache
 
 **Wave 3** *(blocked on Wave 2 completion)*
-- [ ] 43-04-PLAN.md — Parse jobs by name and split race from ordinary tests
+- [x] 43-04-PLAN.md — Parse jobs by name and split race from ordinary tests
 
 **Wave 4** *(blocked on Wave 3 completion)*
 - [ ] 43-05-PLAN.md — Shard the suite legs, completeness job and temporary reference job
@@ -167,7 +167,7 @@ Plans:
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 43. CI feedback | 3/7 | In Progress | - |
+| 43. CI feedback | 4/7 | In Progress | - |
 | 44. Honest output and exit status | 0/TBD | Not started | - |
 | 45. Checked programs build | 0/TBD | Not started | - |
 | 46. Final evidence | 0/TBD | Not started | - |
