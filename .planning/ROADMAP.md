@@ -155,7 +155,7 @@ Plans:
 2. One accepted final-source attempt has the required macOS and Ubuntu full/race and evidence aggregate successes for M008 and inherited pinned programs; retained receipt bytes and source/fixture identity validate through the existing freeze/receipt machinery. A failed or partial attempt cannot pass by mixing receipts. (EVD-18)
 3. Closeout clearly distinguishes source inspection, actual executed results and historical M007 evidence, records residual limitations and reports no unmeasured readability or feedback-latency improvement. (EVD-18)
 
-**Plans:** 2/2 plans executed
+**Plans:** 2/2 plans complete
 
 Plans:
 **Wave 1**
