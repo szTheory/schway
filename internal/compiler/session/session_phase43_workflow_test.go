@@ -1,6 +1,7 @@
 package session_test
 
 import (
+	"bytes"
 	"context"
 	"fmt"
 	"os"
@@ -340,48 +341,110 @@ func TestPhase43ShardWorkflowControls(t *testing.T) {
 	}
 }
 
-// TestPhase43ShardPins runs a copy of the shard script with pins set: a pinned
-// name lands on its shard, the rest keep sorted positions among the unpinned
-// names, and a pin for a name that does not exist is refused.
+// TestPhase43ShardPins runs the shard script on the synthetic module: weighted
+// dealing, hand pins, the refusals around them and assignment-only mode.
 func TestPhase43ShardPins(t *testing.T) {
 	script := string(mustRead(t, testsupport.ProjectPath("scripts", "shard-go-tests.sh")))
-	const defaultPin = "pins=${SHARD_PINS-TestPhase36EngineCallMutationControls:1}\n"
-	if !strings.Contains(script, defaultPin) {
-		t.Fatal("the shard script no longer pins TestPhase36EngineCallMutationControls to shard 1 by default")
+	if !strings.Contains(script, "pins=${SHARD_PINS-}\n") {
+		t.Fatal("the shard script no longer defaults to an empty pin list")
 	}
-	run := func(t *testing.T, mod, pin string, index int) (phase43Result, string) {
+	if strings.Contains(script, `internal/compiler/check"`) {
+		t.Fatal("the shard script still hard-codes heavy packages")
+	}
+	// run executes one shard in assignment-only mode with the given weights file
+	// content (empty means the fixture default) and pins.
+	run := func(t *testing.T, mod, weights, pins string, count, index int) (phase43Result, string) {
 		t.Helper()
-		phase43Write(t, mod, "scripts/shard-go-tests.sh", strings.Replace(script, defaultPin, "pins=${SHARD_PINS-"+pin+"}\n", 1))
 		dir := filepath.Join(t.TempDir(), fmt.Sprintf("out%d", index))
-		result := phase43Sh(t, mod, "env", "-u", "SHARD_PINS", "sh", "scripts/shard-go-tests.sh", "test", fmt.Sprint(index), "2", dir)
-		return result, dir
+		args := []string{"env", "SHARD_PLAN_ONLY=1", "SHARD_PINS=" + pins}
+		if weights != "" {
+			path := filepath.Join(t.TempDir(), "weights.txt")
+			if err := os.WriteFile(path, []byte(weights), 0o644); err != nil {
+				t.Fatal(err)
+			}
+			args = append(args, "SHARD_WEIGHTS="+path)
+		}
+		args = append(args, "sh", "scripts/shard-go-tests.sh", "test", fmt.Sprint(index), fmt.Sprint(count), dir)
+		return phase43Sh(t, mod, args...), dir
 	}
-	t.Run("pinned-name-lands-on-its-shard", func(t *testing.T) {
-		mod := phase43Fixture(t)
-		var got [2][]string
-		for index := 1; index <= 2; index++ {
-			result, dir := run(t, mod, "TestB:2", index)
+	assigned := func(t *testing.T, mod, weights, pins string, count int) []string {
+		t.Helper()
+		got := make([]string, count)
+		for index := 1; index <= count; index++ {
+			result, dir := run(t, mod, weights, pins, count, index)
 			if result.exit != 0 {
 				t.Fatalf("shard %d exit %d\n%s\n%s", index, result.exit, result.stdout, result.stderr)
 			}
-			got[index-1] = phase43Lines(t, filepath.Join(dir, "assigned.txt"))
+			got[index-1] = strings.Join(phase43Lines(t, filepath.Join(dir, "assigned.txt")), ",")
 		}
-		if strings.Join(got[0], ",") != "TestA" || strings.Join(got[1], ",") != "TestB,TestC" {
+		return got
+	}
+	const weighted = "default package 0\ntest TestA 5\ntest TestB 2\ntest TestC 2\ntest TestNotListed 99\npackage internal/nowhere 40\n"
+	t.Run("default-weights", func(t *testing.T) {
+		got := assigned(t, phase43Fixture(t), "", "", 2)
+		if got[0] != "TestA,TestC" || got[1] != "TestB" {
+			t.Fatalf("assignment = %v, want [TestA,TestC] and [TestB]", got)
+		}
+	})
+	t.Run("weighted-deal-ignores-unlisted-names", func(t *testing.T) {
+		got := assigned(t, phase43Fixture(t), weighted, "", 2)
+		if got[0] != "TestA" || got[1] != "TestB,TestC" {
 			t.Fatalf("assignment = %v, want [TestA] and [TestB TestC]", got)
 		}
 	})
-	t.Run("armed-unknown-pin-refused", func(t *testing.T) {
-		mod := phase43Fixture(t)
-		result, _ := run(t, mod, "TestNoSuchTest:1", 1)
-		if result.exit == 0 || !strings.Contains(result.stderr, "reason=unknown_pin") {
-			t.Fatalf("unknown pin not refused: exit %d stderr %q", result.exit, result.stderr)
+	t.Run("pinned-name-lands-on-its-shard", func(t *testing.T) {
+		got := assigned(t, phase43Fixture(t), weighted, "TestB:1", 2)
+		if got[0] != "TestB,TestC" || got[1] != "TestA" {
+			t.Fatalf("assignment = %v, want [TestB,TestC] and [TestA]", got)
 		}
 	})
-	t.Run("armed-pin-beyond-count-refused", func(t *testing.T) {
+	t.Run("plan-only-writes-the-plan-and-runs-nothing", func(t *testing.T) {
 		mod := phase43Fixture(t)
-		result, _ := run(t, mod, "TestB:3", 1)
-		if result.exit == 0 || !strings.Contains(result.stderr, "reason=bad_pin") {
-			t.Fatalf("bad pin not refused: exit %d stderr %q", result.exit, result.stderr)
+		result, dir := run(t, mod, "", "", 2, 1)
+		if result.exit != 0 || !strings.Contains(result.stdout, "shard plan:") {
+			t.Fatalf("plan-only run: exit %d\n%s\n%s", result.exit, result.stdout, result.stderr)
+		}
+		for _, name := range []string{"list.txt", "all-packages.txt", "pinned.txt", "assigned.txt", "packages.txt"} {
+			if _, err := os.Stat(filepath.Join(dir, name)); err != nil {
+				t.Fatalf("plan-only run did not write %s: %v", name, err)
+			}
+		}
+		for _, name := range []string{"session.jsonl", "meta.json"} {
+			if _, err := os.Stat(filepath.Join(dir, name)); err == nil {
+				t.Fatalf("plan-only run wrote %s", name)
+			}
+		}
+		again, dir2 := run(t, mod, "", "", 2, 1)
+		if again.exit != 0 {
+			t.Fatalf("second plan-only run: %s", again.stderr)
+		}
+		for _, name := range []string{"assigned.txt", "packages.txt"} {
+			if !bytes.Equal(mustRead(t, filepath.Join(dir, name)), mustRead(t, filepath.Join(dir2, name))) {
+				t.Fatalf("%s differs between two runs of the same shard", name)
+			}
+		}
+	})
+	refusal := func(name, weights, pins string, count int, reason string) {
+		t.Run(name, func(t *testing.T) {
+			result, _ := run(t, phase43Fixture(t), weights, pins, count, count)
+			if result.exit == 0 || !strings.Contains(result.stderr, "reason="+reason) {
+				t.Fatalf("want reason=%s: exit %d stderr %q", reason, result.exit, result.stderr)
+			}
+		})
+	}
+	refusal("armed-unknown-pin-refused", "", "TestNoSuchTest:1", 2, "unknown_pin")
+	refusal("armed-pin-beyond-count-refused", "", "TestB:3", 2, "bad_pin")
+	refusal("malformed-weights-refused", "test TestA\n", "", 2, "bad_weights")
+	refusal("duplicate-weights-refused", "test TestA 1\ntest TestA 2\n", "", 2, "bad_weights")
+	refusal("negative-weights-refused", "test TestA -1\n", "", 2, "bad_weights")
+	refusal("empty-assignment-refused", "", "", 4, "empty_assignment")
+	t.Run("missing-weights-refused", func(t *testing.T) {
+		mod := phase43Fixture(t)
+		dir := filepath.Join(t.TempDir(), "out")
+		result := phase43Sh(t, mod, "env", "SHARD_PLAN_ONLY=1", "SHARD_WEIGHTS="+filepath.Join(t.TempDir(), "absent.txt"),
+			"sh", "scripts/shard-go-tests.sh", "test", "1", "2", dir)
+		if result.exit == 0 || !strings.Contains(result.stderr, "reason=weights_missing") {
+			t.Fatalf("missing weights not refused: exit %d stderr %q", result.exit, result.stderr)
 		}
 	})
 }

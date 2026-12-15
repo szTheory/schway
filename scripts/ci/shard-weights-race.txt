@@ -1,0 +1,9 @@
+# Shard weights for the race mode, read by scripts/shard-go-tests.sh.
+# One entry per line; blank lines and lines starting with # are ignored:
+#   test NAME SECONDS          a top-level session test
+#   package REL SECONDS        a non-session package, REL relative to the module
+#   default test SECONDS       weight of a listed test with no entry (default 0.2)
+#   default package SECONDS    weight of a package with no entry (default 5)
+#   package_factor F           packages share cores; a package weighs F times its seconds (default 0.6)
+# SECONDS and F are non-negative decimals. Names that are not listed are ignored.
+# Measured entries arrive in plan 43-10; until then every weight is its default.

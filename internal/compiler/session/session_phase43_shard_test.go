@@ -36,9 +36,9 @@ type phase43Result struct {
 
 func phase43Env() []string {
 	// A non-nil environment replaces the inherited one, so extend it.
-	// SHARD_PINS is emptied so the real script's pin does not need a listed test
-	// in the synthetic module; pin controls unset it on purpose.
-	return append(os.Environ(), "GOWORK=off", "SHARD_PINS=")
+	// SHARD_PINS, SHARD_WEIGHTS and SHARD_PLAN_ONLY are emptied so the caller's
+	// environment cannot steer the assignment; controls set them on purpose.
+	return append(os.Environ(), "GOWORK=off", "SHARD_PINS=", "SHARD_WEIGHTS=", "SHARD_PLAN_ONLY=")
 }
 
 func phase43Sh(t *testing.T, dir string, args ...string) phase43Result {
@@ -100,6 +100,9 @@ func TestC(t *testing.T) {
 	phase43Write(t, mod, "internal/other/other.go", "package other\n")
 	phase43Write(t, mod, "internal/other/other_test.go", "package other\n\nimport \"testing\"\n\nfunc TestOther(t *testing.T) {}\n")
 	phase43Write(t, mod, "internal/empty/empty.go", "package empty\n")
+	for _, mode := range []string{"test", "race"} {
+		phase43Write(t, mod, "scripts/ci/shard-weights-"+mode+".txt", "default test 3\ndefault package 1\n")
+	}
 	for _, name := range []string{"scripts/shard-go-tests.sh", "scripts/check-go-shards.sh"} {
 		data, err := os.ReadFile(testsupport.ProjectPath(filepath.FromSlash(name)))
 		if err != nil {
@@ -337,6 +340,37 @@ func TestPhase43ShardCheckEndToEnd(t *testing.T) {
 		t.Fatalf("dropped %s: exit %d reasons %v\n%s", dropped, refused.exit, phase43Reasons(refused.stderr), refused.stderr)
 	}
 
+	// Three shards: every test and package lands on exactly one shard.
+	art3 := phase43RunShards(t, mod, runner, "test", 3)
+	seen := map[string]int{}
+	for index := 1; index <= 3; index++ {
+		dir := filepath.Join(art3, fmt.Sprintf("suite-%s-test-%d", runner, index))
+		for _, name := range phase43Lines(t, filepath.Join(dir, "assigned.txt")) {
+			seen[name]++
+		}
+		for _, name := range phase43Lines(t, filepath.Join(dir, "packages.txt")) {
+			seen["pkg "+name]++
+		}
+	}
+	for _, name := range list {
+		if seen[name] != 1 {
+			t.Fatalf("count 3: %s assigned %d times: %v", name, seen[name], seen)
+		}
+	}
+	allPackages := phase43Lines(t, filepath.Join(art3, "suite-"+runner+"-test-1", "all-packages.txt"))
+	for _, pkg := range allPackages {
+		if pkg != phase43SessionPkg && seen["pkg "+pkg] != 1 {
+			t.Fatalf("count 3: package %s dealt %d times: %v", pkg, seen["pkg "+pkg], seen)
+		}
+	}
+	if len(seen) != len(list)+len(allPackages)-1 {
+		t.Fatalf("count 3: dealt %v, listed %v and %v", seen, list, allPackages)
+	}
+	three := phase43Sh(t, mod, "sh", "scripts/check-go-shards.sh", "pair", art3, host, "test", "3", skips)
+	if three.exit != 0 || !strings.Contains(three.stdout, "mode=test shards=3 tests=3 packages=4 skips=1") {
+		t.Fatalf("count 3 refused: exit %d\nstdout:\n%s\nstderr:\n%s", three.exit, three.stdout, three.stderr)
+	}
+
 	// The artifact directory must not sit inside the repository.
 	inside := phase43Sh(t, mod, "sh", "scripts/shard-go-tests.sh", "test", "1", "2", filepath.Join(mod, "out"))
 	if inside.exit != 1 || !strings.Contains(inside.stderr, "reason=outdir_inside_repo") {
@@ -353,7 +387,7 @@ func TestPhase43ShardCheckRefusals(t *testing.T) {
 	shardName := func(index int) string { return fmt.Sprintf("suite-%s-test-%d", runner, index) }
 	sessionEvents := func(art string, index int) string { return filepath.Join(art, shardName(index), "session.jsonl") }
 	packageEvents := func(art string, index int) string { return filepath.Join(art, shardName(index), "packages.jsonl") }
-	// internal/other lives in shard 2 and cmd/schway in shard 1 (heavy list).
+	// At the fixture weights every non-session package is dealt to shard 2, and shard 1 holds none.
 	const otherShard, otherSibling = 2, 1
 
 	type row struct {
