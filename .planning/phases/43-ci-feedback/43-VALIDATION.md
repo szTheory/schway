@@ -3,9 +3,9 @@ phase: "43"
 slug: "ci-feedback"
 # status lifecycle: draft (seeded by plan-phase) → validated (set by validate-phase §6)
 # audit-milestone §5.5 distinguishes NOT-VALIDATED (draft) from PARTIAL (validated + nyquist_compliant: false) (#2117)
-status: draft
-nyquist_compliant: false
-wave_0_complete: false
+status: validated
+nyquist_compliant: true
+wave_0_complete: true
 created: "2026-12-14"
 ---
 
@@ -56,10 +56,10 @@ created: "2026-12-14"
 
 ## Wave 0 Requirements
 
-- [ ] Case-table test in the command package (CI-04)
-- [ ] Shard-verifier control tests and synthetic fixtures in the session package (CI-03)
-- [ ] Job-parsing helper for the workflow meta-tests (CI-01)
-- [ ] Shard script, verifier script and per-host skip allowlists
+- [x] Case-table test in the command package (CI-04): `TestPhase43ReceiptCaseTable` in cmd/schway/main_phase43_receipt_cases_test.go
+- [x] Shard-verifier control tests and synthetic fixtures in the session package (CI-03): session_phase43_shard_test.go
+- [x] Job-parsing helper for the workflow meta-tests (CI-01): session_phase43_workflow_test.go
+- [x] Shard script, verifier script and per-host skip allowlists: scripts/shard-go-tests.sh, scripts/check-go-shards.sh, scripts/ci/expected-skips-*.txt
 
 ---
 
@@ -73,10 +73,10 @@ created: "2026-12-14"
 
 ## Validation Sign-Off
 
-- [ ] All tasks have `<automated>` verify or Wave 0 dependencies
-- [ ] Sampling continuity: no 3 consecutive tasks without automated verify
-- [ ] Wave 0 covers all MISSING references
-- [ ] No watch-mode flags
-- [ ] `nyquist_compliant: true` set in frontmatter
+- [x] All tasks have `<automated>` verify or Wave 0 dependencies
+- [x] Sampling continuity: no 3 consecutive tasks without automated verify
+- [x] Wave 0 covers all MISSING references
+- [x] No watch-mode flags
+- [x] `nyquist_compliant: true` set in frontmatter
 
-**Approval:** pending
+**Approval:** validated 2026-12-15 (plan 43-06 Task 1)

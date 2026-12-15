@@ -6,6 +6,10 @@ total_seconds: 426.16
 shard_half_1_seconds: 177.64
 shard_half_2_seconds: 248.64
 shuffle_result: pass for order independence. `-shuffle=on` seed 1797345515619369000 ran 692 top-level tests and only the two known failures below, the same set as the unshuffled run.
+rehearsal_half_1_seconds: 200.77
+rehearsal_half_2_seconds: 216.65
+rehearsal_ratio: 1.079 (slower half 7.9 percent above the faster; within the 20 percent bound, so the pin stands unchanged)
+rehearsal_note: plan 43-06 Task 1, macOS arm64 local, SCHWAY_REQUIRE_NATIVE=1, both halves via scripts/shard-go-tests.sh (2 shards, SHARD_PINS default), figures are the sum of top-level session pass Elapsed (349 tests each, the pin included in half 1). The listing held 697 names but 695 distinct: one name is defined in both package session and session_test.
 shard_count: 2
 shard_count_reason: CONTEXT requires session to be sharded and the bound of 5 concurrent macOS jobs allows at most 2 (two modes times the shard count plus the aggregate). One shard would leave about 426 seconds of session tests on one leg; two halve it. The unpinned halves are 40 percent apart (177.64 versus 248.64), so a pin is recorded.
 pins: TestPhase36EngineCallMutationControls (40.42 s, currently in half 2) pinned to shard 1, the lighter shard. Projected split about 218 and 208 seconds, 5 percent apart. Pinning removes it from the sorted position list, so plan 43-05 must apply the pin before the modulo assignment and plan 43-06 Task 1 re-measures.
