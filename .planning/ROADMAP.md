@@ -62,7 +62,7 @@ surface and no new dependency. The capability order and horizons are in
 4. No job replays a closed-milestone receipt, and every process case and control root those replays ran is shown running in a suite job. (CI-04)
 5. The maintainer can compare wall time and queue time, reported separately, before (run 49445076540) and after (two green hosted runs of the new layout), against a goal of under 20 minutes wall. A miss is reported. (CI-05)
 
-**Plans**: 7/12 plans executed
+**Plans**: 8/12 plans executed
 
 Plans:
 **Wave 1**
@@ -87,7 +87,7 @@ Plans:
 **Gap closure** *(from 43-VERIFICATION.md)*
 
 **Wave 1**
-- [ ] 43-08-PLAN.md — Record the missed goal in a shape the groundedness gate accepts
+- [x] 43-08-PLAN.md — Record the missed goal in a shape the groundedness gate accepts
 
 **Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 43-09-PLAN.md — Weighted shard dealing, per-mode counts, `weights` and `balance` subcommands
@@ -184,7 +184,7 @@ Plans:
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 43. CI feedback | 7/7 | In Progress | - |
+| 43. CI feedback | 8/12 | In Progress | - |
 | 44. Honest output and exit status | 0/TBD | Not started | - |
 | 45. Checked programs build | 0/TBD | Not started | - |
 | 46. Final evidence | 0/TBD | Not started | - |

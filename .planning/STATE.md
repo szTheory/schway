@@ -5,16 +5,16 @@ milestone_name: Honest Outcomes and Faster Feedback
 current_phase: 43
 current_phase_name: CI feedback
 status: verifying
-stopped_at: Completed 43-07-PLAN.md
-last_updated: "2026-12-15T17:30:52.919Z"
+stopped_at: Completed 43-08-PLAN.md
+last_updated: "2026-12-15T18:13:43.896Z"
 last_activity: 2026-12-15
 last_activity_desc: Phase 43 execution started
-state_head: 3b65aaa35093a02d692951e8c8314bb74fd02d21
+state_head: 7d064e46c8b2a8f258bbf1bc0061b4e34978c401
 progress:
   total_phases: 4
   completed_phases: 0
-  total_plans: 7
-  completed_plans: 7
+  total_plans: 12
+  completed_plans: 8
   percent: 0
 ---
 
@@ -702,6 +702,7 @@ subset alone.
 | Phase 43 P05 | 40min | 3 tasks | 8 files |
 | Phase 43 P06 | 150min | 3 tasks | 8 files |
 | Phase 43 P07 | 95m | 3 tasks | 4 files |
+| Phase 43 P08 | 5min | 2 tasks | 1 files |
 
 ## Accumulated Context
 
@@ -1041,6 +1042,7 @@ decision history; they no longer describe current status.
 - [Phase 43]: 43-04: workflow exceptions are named in code: phase26-focused and validation-corpus-receipt dispatch-only, shard-completeness runs no go test
 - [Phase 43]: Shard pins are NAME:SHARD words in scripts/shard-go-tests.sh applied before modulo assignment; unknown pins refused
 - [Phase 43]: 20-minute CI goal reported missed (32.9 and 32.5 min wall vs 42.6 baseline); no tuning or re-dispatch without approval
+- [Phase 43]: D2 stays a failed verification as a human-judgment checkpoint; not deleted or flipped
 
 ### Pending Todos
 
@@ -1330,8 +1332,8 @@ still has. Grade requirements against the tree, not the wiring diagram.
 
 ## Session Continuity
 
-Last session: 2026-12-15T17:30:52.857Z
-Stopped at: Completed 43-07-PLAN.md
+Last session: 2026-12-15T18:13:43.593Z
+Stopped at: Completed 43-08-PLAN.md
 Resume file: none
 Next action: `/gsd-discuss-phase 43` (CI feedback).
 
