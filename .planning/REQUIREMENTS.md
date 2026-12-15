@@ -13,7 +13,9 @@ hiding runtime costs.
   jobs on each host, and a suite job that runs without the native toolchain
   requirement fails a check.
 - [ ] **CI-02**: A contributor can read the aggregate step logs without the long
-  control-events hex lines, and the uploaded artifact keeps them byte for byte.
+  control-events hex lines. CI-04 removes the only steps that print them, so no
+  artifact of current source carries them; M007 and M008 are rechecked at their
+  tags.
 - [ ] **CI-03**: A contributor gets `session` results from parallel shards, and
   the run fails when a test is dropped, run twice, newly skipped or missing
   because a shard reported nothing.

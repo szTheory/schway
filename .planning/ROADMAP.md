@@ -57,7 +57,7 @@ surface and no new dependency. The capability order and horizons are in
 **Success Criteria** (what must be TRUE):
 
 1. On macOS and on Ubuntu, a contributor gets race results and ordinary results from separate jobs, and a suite job that runs without the native toolchain requirement fails a check. (CI-01)
-2. A contributor can read the aggregate step logs without the long control-events hex lines, and the uploaded artifact holds those lines byte for byte. (CI-02)
+2. A contributor can read the aggregate step logs without the long control-events hex lines. CI-04 removes the only steps that print them; M007 and M008 are rechecked at their tags. (CI-02)
 3. `session` results come from parallel shards, and a deliberately dropped test, doubled test, new skip or silent shard each fails the run. (CI-03)
 4. No job replays a closed-milestone receipt, and every process case and control root those replays ran is shown running in a suite job. (CI-04)
 5. The maintainer can compare wall time and queue time, reported separately, before (run 49445076540) and after (two green hosted runs of the new layout), against a goal of under 20 minutes wall. A miss is reported. (CI-05)
