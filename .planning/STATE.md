@@ -5,16 +5,16 @@ milestone_name: Honest Outcomes and Faster Feedback
 current_phase: 43
 current_phase_name: CI feedback
 status: executing
-stopped_at: Completed 43-04-PLAN.md
-last_updated: "2026-12-15T15:09:24.601Z"
+stopped_at: Completed 43-05-PLAN.md
+last_updated: "2026-12-15T15:22:34.132Z"
 last_activity: 2026-12-15
 last_activity_desc: Phase 43 execution started
-state_head: dc3402d244bcef2710e1d911fc8e7025c9b61206
+state_head: 701a97a43d34adad8227024f5afc3c461624cea4
 progress:
   total_phases: 4
   completed_phases: 0
   total_plans: 7
-  completed_plans: 4
+  completed_plans: 5
   percent: 0
 ---
 
@@ -125,7 +125,7 @@ plans.
 ## Current Position
 
 Phase: 43 (CI feedback) — EXECUTING
-Plan: 5 of 7
+Plan: 6 of 7
 Status: Ready to execute
 Last activity: 2026-12-15 — Phase 43 execution started
 Progress: [░░░░░░░░░░] 0%
@@ -699,6 +699,7 @@ subset alone.
 | Phase 43 P02 | approx 1h | 3 tasks | 3 files |
 | Phase 43 P03 | 25min | 3 tasks | 6 files |
 | Phase 43 P04 | 15min | 2 tasks | 5 files |
+| Phase 43 P05 | 40min | 3 tasks | 8 files |
 
 ## Accumulated Context
 
@@ -1036,6 +1037,7 @@ decision history; they no longer describe current status.
 - [Phase 43]: Shard checker refuses by named reason; empty events suppress derived checks so one reason is reported
 - [Phase 43]: Session shard count 2 with TestPhase36EngineCallMutationControls pinned to shard 1 (halves 177.6 s and 248.6 s unpinned)
 - [Phase 43]: 43-04: workflow exceptions are named in code: phase26-focused and validation-corpus-receipt dispatch-only, shard-completeness runs no go test
+- [Phase 43]: Shard pins are NAME:SHARD words in scripts/shard-go-tests.sh applied before modulo assignment; unknown pins refused
 
 ### Pending Todos
 
@@ -1325,8 +1327,8 @@ still has. Grade requirements against the tree, not the wiring diagram.
 
 ## Session Continuity
 
-Last session: 2026-12-15T15:09:24.557Z
-Stopped at: Completed 43-04-PLAN.md
+Last session: 2026-12-15T15:22:34.100Z
+Stopped at: Completed 43-05-PLAN.md
 Resume file: none
 Next action: `/gsd-discuss-phase 43` (CI feedback).
 
