@@ -4,17 +4,17 @@ milestone: M009
 milestone_name: Honest Outcomes and Faster Feedback
 current_phase: 43
 current_phase_name: CI feedback
-status: planning
-stopped_at: M009 roadmap created
-last_updated: "2026-12-15T14:19:48.111Z"
-last_activity: 2026-12-14
-last_activity_desc: M009 roadmap created (Phases 43–46, 12/12 requirements mapped)
-state_head: 7924cede9744ddad982760e29f0e4e216ad376b4
+status: executing
+stopped_at: Completed 43-01-PLAN.md
+last_updated: "2026-12-15T14:27:38.128Z"
+last_activity: 2026-12-15
+last_activity_desc: Phase 43 execution started
+state_head: 05616a0b26db03f20065b9bd02a103317a59be07
 progress:
   total_phases: 4
   completed_phases: 0
   total_plans: 7
-  completed_plans: 0
+  completed_plans: 1
   percent: 0
 ---
 
@@ -56,7 +56,7 @@ See: .planning/PROJECT.md (updated 2026-12-14)
 **Core value:** Give AI agents and human reviewers the shortest reliable path
 from intent to sound, reproducible evidence without wasting iteration time or
 hiding runtime costs.
-**Current focus:** M009 Honest Outcomes and Faster Feedback — Phase 43, CI feedback (M008 shipped 2026-12-14)
+**Current focus:** Phase 43 — CI feedback
 
 M007 closes EVD-17 with retained39305431405/1 receipts at841a3f28/D096. Earlier M006 receipts retain their historical scope; final closeout checks preserve the M007 binding.
 
@@ -124,10 +124,10 @@ plans.
 
 ## Current Position
 
-Phase: 43 (CI feedback) — READY TO EXECUTE
-Plan: —
-Status: Roadmap created; ready to discuss Phase 43
-Last activity: 2026-12-14 — M009 roadmap created (Phases 43–46, 12/12 requirements mapped)
+Phase: 43 (CI feedback) — EXECUTING
+Plan: 2 of 7
+Status: Ready to execute
+Last activity: 2026-12-15 — Phase 43 execution started
 Progress: [░░░░░░░░░░] 0%
 
 ## M009 Planning
@@ -695,6 +695,7 @@ subset alone.
 | Phase 41 P04 | 21m | 3 tasks | 16 files |
 | Phase 41 P05 | 5 min | 3 tasks | 11 files |
 | Phase 42 P01 | 28min | 3 tasks | 24 files |
+| Phase 43 P01 | 40min | 3 tasks | 3 files |
 
 ## Accumulated Context
 
@@ -1029,6 +1030,7 @@ decision history; they no longer describe current status.
 - [Phase 41]: [41-05] File-route consumers need an imported record type, not an imported consumer function; diagnostics and surface text now say so
 - [Phase 42]: The M008 binder profile is selected by freeze schema; cross-profile inputs are refused and inherited M007 manifest rows must stay byte-identical.
 - [Phase 42]: 42-VALIDATION.md stays in-progress rather than draft until the 42-02 freeze, because the lifecycle guard refuses draft validation records.
+- [Phase 43]: Shard checker refuses by named reason; empty events suppress derived checks so one reason is reported
 
 ### Pending Todos
 
@@ -1318,8 +1320,8 @@ still has. Grade requirements against the tree, not the wiring diagram.
 
 ## Session Continuity
 
-Last session: 2026-12-14
-Stopped at: M009 roadmap created
+Last session: 2026-12-15T14:27:38.090Z
+Stopped at: Completed 43-01-PLAN.md
 Resume file: none
 Next action: `/gsd-discuss-phase 43` (CI feedback).
 

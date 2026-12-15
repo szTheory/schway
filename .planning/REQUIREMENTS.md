@@ -16,7 +16,7 @@ hiding runtime costs.
   control-events hex lines. CI-04 removes the only steps that print them, so no
   artifact of current source carries them; M007 and M008 are rechecked at their
   tags.
-- [ ] **CI-03**: A contributor gets `session` results from parallel shards, and
+- [x] **CI-03**: A contributor gets `session` results from parallel shards, and
   the run fails when a test is dropped, run twice, newly skipped or missing
   because a shard reported nothing.
 - [ ] **CI-04**: A contributor no longer waits for closed-milestone receipts to
@@ -83,7 +83,7 @@ hiding runtime costs.
 |---|---|---|
 | CI-01 | Phase 43 | Pending |
 | CI-02 | Phase 43 | Pending |
-| CI-03 | Phase 43 | Pending |
+| CI-03 | Phase 43 | Complete |
 | CI-04 | Phase 43 | Pending |
 | CI-05 | Phase 43 | Pending |
 | EMIT-01 | Phase 44 | Pending |
