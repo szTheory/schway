@@ -41,4 +41,8 @@ Tagger line for each: `szTheory <28652+szTheory@users.noreply.github.com>`.
 
 ## Approval
 
-Selected option id: not yet chosen (Task 2 awaits the user).
+Selected option id: `push-branch-and-tags`.
+
+The user's words, verbatim: "Push branch and tags".
+
+Authorized exactly: one fast-forward (no force) push of `phase26-validation` to origin; the push of the three tags vM005, vM006 and vM007; and one dispatch of ci.yml on that ref with shard_reference=true. Any further push, tag push or dispatch needs a new approval.
