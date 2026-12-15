@@ -46,3 +46,11 @@ Selected option id: `push-branch-and-tags`.
 The user's words, verbatim: "Push branch and tags".
 
 Authorized exactly: one fast-forward (no force) push of `phase26-validation` to origin; the push of the three tags vM005, vM006 and vM007; and one dispatch of ci.yml on that ref with shard_reference=true. Any further push, tag push or dispatch needs a new approval.
+
+## Second approval (plan 43-07 Task 1)
+
+Selected option id: `approve`.
+
+The user's words, verbatim: "Approve".
+
+Authorized exactly: one fast-forward (no force) push of `phase26-validation` to origin (commits 295c152f and 5b351602 plus this record's commit); two sequential ci.yml dispatches with no inputs, the second only after the first completes. No tag push. Any further push or dispatch, or a re-run of a failed job, needs a new approval.
