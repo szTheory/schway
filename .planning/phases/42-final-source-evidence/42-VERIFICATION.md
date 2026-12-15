@@ -1,37 +1,34 @@
 ---
 phase: 42-final-source-evidence
-verified: 2026-12-15T03:08:22Z
+verified: 2026-12-15T03:14:55Z
 status: passed
 score: 14/14 must-haves verified
 covered_files: [".github/workflows/ci.yml", ".planning/phases/42-final-source-evidence/42-01-PLAN.md", ".planning/phases/42-final-source-evidence/42-01-SUMMARY.md", ".planning/phases/42-final-source-evidence/42-02-PLAN.md", ".planning/phases/42-final-source-evidence/42-02-SUMMARY.md", ".planning/phases/42-final-source-evidence/42-FREEZE.json", ".planning/phases/42-final-source-evidence/42-HOST-MACOS.log", ".planning/phases/42-final-source-evidence/42-HOST-OBSERVATION.md", ".planning/phases/42-final-source-evidence/42-HOST-RUN.json", ".planning/phases/42-final-source-evidence/42-HOST-UBUNTU.log", ".planning/phases/42-final-source-evidence/42-RECEIPT.md", "internal/compiler/corevalidate/corevalidate.go", "internal/compiler/interp/interp.go", "internal/compiler/session/session_phase42_inventory_test.go", "internal/compiler/session/session_phase42_receipts_test.go", "scripts/check-milestone-binding.sh", "scripts/check-receipts.sh", "scripts/verify-phase32.sh", "scripts/verify-phase6.sh", "testdata/phase42/wc-adjacent-whitespace-09-10-11-12-13-32.out", "testdata/phase42/wc-ascii-separator-09.out", "testdata/phase42/wc-ascii-separator-10.out", "testdata/phase42/wc-ascii-separator-11.out", "testdata/phase42/wc-ascii-separator-12.out", "testdata/phase42/wc-ascii-separator-13.out", "testdata/phase42/wc-ascii-separator-32.out", "testdata/phase42/wc-crlf-lines.out", "testdata/phase42/wc-empty.out", "testdata/phase42/wc-final-unterminated-word.out", "testdata/phase42/wc-lf-only.out", "testdata/phase42/wc-maximum-adjacent-pairs.out", "testdata/phase42/wc-maximum-lf-bytes.out", "testdata/phase42/wc-maximum-minus-one.out", "testdata/phase42/wc-maximum-non-whitespace-bytes.out", "testdata/phase42/wc-non-ascii-bytes.out", "testdata/phase42/wc-nul-bytes.out", "testdata/phase42/wc-one-byte.out", "testdata/receipts/M008.manifest"]
-covered_digest: "v4:sha256:362b39ce4ce1b272cd59d174630d15f6dc829d6f83213b4cc5b6d80e3e74938f"
+covered_digest: "v4:sha256:a2f7a990cfff40db387d056659b99531855fd141cd991dbd43e86635c078a3cc"
 behavior_unverified: 0
 overrides_applied: 0
-coincidental_reliance_items:
-  - truth: "The committed raw logs are the downloaded artifact bytes and pass binder final mode at the actual last planning commit"
-    reason: undeclared-precondition
-    harden: "Binder final mode also refuses once the recorded artifact expiry (2026-12-29) has passed. Close M008 before then, or record that a later artifact_expired refusal does not reopen EVD-18."
 ---
 
 # Phase 42: Final-source evidence Verification Report
 
 **Phase Goal:** A reviewer can trace the accepted utility behavior and inherited program coverage to one complete final-source macOS/Linux evidence set with explicit limits and retained raw receipts.
 
-**Verified:** 2026-12-15T03:08:22Z (HEAD `5db4ebdb`)
+**Verified:** 2026-12-15T03:14:55Z (HEAD `2e2d6977`)
 **Status:** passed
-**Re-verification:** No, initial verification
+**Re-verification:** Yes. The receipt's residual limits changed after the first
+report passed; that report had no gaps.
 
 ## Goal Achievement
 
-The goal is achieved for requirement EVD-18. Three warnings below concern the
-milestone close; none blocks the phase.
+The goal is achieved for requirement EVD-18. The two warnings below concern the
+milestone close; neither blocks the phase.
 
 ### Observable Truths
 
 | # | Truth | Status | Evidence |
 | --- | --- | --- | --- |
 | 1 | SC1: the M008 producer inventory is checked against independently enumerated subjects, bad inventories are refused, and requirement completions resolve to owners and consumers | VERIFIED | The comparator builds expected sets from test sources, fixture ledgers, required subjects and the pinned M007 manifest. Its test ran here and passed with all missing, extra and duplicate subtests. The thirteen completed M008 requirements are each checked and listed in `requirements-completed` of an owning Phase 39 to 41 summary; all three owner reports say passed; the audit names consumer evidence for each |
-| 2 | SC2: one accepted final-source attempt succeeded on both hosts and its retained bytes validate; no mixing | VERIFIED | Checked directly with `gh`: run 49445076540, attempt 1, `workflow_dispatch`, head `edb5109e`, four required jobs successful, full and race steps successful on both `checks` jobs. Binder `final` passed here at HEAD |
+| 2 | SC2: one accepted final-source attempt succeeded on both hosts and its retained bytes validate; no mixing | VERIFIED | Checked directly with `gh`: run 49445076540, attempt 1, `workflow_dispatch`, head `edb5109e`, four required jobs successful, full and race steps successful on both `checks` jobs. Binder `final` passed here at HEAD `2e2d6977` |
 | 3 | SC3: closeout separates inspection, executed results and M007 evidence, records limits, claims no unmeasured readability or latency gain | VERIFIED | `42-RECEIPT.md` has the three separate headings, a residual-limits list and the no-measurement statement |
 | 4 | The M008 receipt path runs end to end | VERIFIED | Both hosted logs end with `cases=148 controls=30` and `status=pass`, and pass the two-host gate and binder |
 | 5 | M008.manifest keeps every inherited M007 row byte-identically and in order | VERIFIED | M007 manifest hash unchanged; binder refuses changed inherited rows (tested for case, reached, event, root and structured rows) |
@@ -43,7 +40,7 @@ milestone close; none blocks the phase.
 | 11 | The freeze is one committed state with review, security and validation records, and freeze mode passes | VERIFIED | Binder `freeze` passed here; the four preparation hashes and markers validate |
 | 12 | Only the developer pushed and dispatched the accepted attempt | VERIFIED | By record only (`42-HOST-OBSERVATION.md`); `gh` cannot show who typed the command. The failed attempt was run by the agent after developer approval, which its record discloses |
 | 13 | The committed raw logs are the downloaded artifact bytes and pass `final` | VERIFIED | Both artifacts downloaded again here: archive digests match the API, and each single member compares equal to the committed log |
-| 14 | EVD-18 was marked only after `final` passed, and `final` passes on the commit carrying the mark | VERIFIED | EVD-18 is unchecked at ingest commit `98e123f5` and checked at `863e413e`; `final` passes at the later HEAD `5db4ebdb`. The earlier run at `98e123f5` is attested by the receipt |
+| 14 | EVD-18 was marked only after `final` passed, and `final` passes on the commit carrying the mark | VERIFIED | EVD-18 is unchecked at ingest commit `98e123f5` and checked at `863e413e`; `final` passes at the later HEAD `2e2d6977`. The earlier run at `98e123f5` is attested by the receipt |
 
 **Score:** 14/14 truths verified (0 present, behavior-unverified)
 
@@ -81,10 +78,11 @@ milestone close; none blocks the phase.
 
 | Behavior | Command | Result | Status |
 | --- | --- | --- | --- |
-| Binding of retained evidence | `sh scripts/check-milestone-binding.sh final` with the freeze record, run record and two logs | `phase42 final: status=pass candidate=5db4ebdb...`, gate `cases=148` | PASS |
+| Binding of retained evidence | `sh scripts/check-milestone-binding.sh final` with the freeze record, run record and two logs | `phase42 final: status=pass candidate=2e2d6977...`, gate `cases=148` | PASS |
 | Freeze preflight | `sh scripts/check-milestone-binding.sh freeze` with the freeze record | `phase42 freeze-preflight: status=pass` | PASS |
 | Inventory, binder and workflow controls | `go test ./internal/compiler/session` filtered to the four Phase 42 roots | All passed, no skips | PASS |
 | Run identity | `gh run view 49445076540` and the attempt 1 jobs endpoint | Head, attempt and conclusions match the run record | PASS |
+| Added receipt limit: missing input with event evidence | Built CLI and `wc`, then `app run` with `--report` and `--evidence=events` on a missing input; same input without them | Exit 125 with them, exit 65 without | PASS |
 
 ### Evidence Mixing Check
 
@@ -113,18 +111,22 @@ No orphaned requirement maps to Phase 42.
 No `TODO`, `FIXME`, `TBD`, `HACK` or placeholder marker was added by the phase
 outside `.planning/`.
 
+### Receipt Limit Additions
+
+The added lines (`2e2d6977` and one later uncommitted edit) change no retained
+log, run record, freeze record or hashed preparation file.
+
+| Added statement | Result | Evidence |
+| --- | --- | --- |
+| A missing input under `--evidence=events` exits 125, not 65 | Confirmed | Reproduced here; also in Phase 41 `deferred-items.md` and the audit |
+| The Unit capture validator accepts some forged documents, and the other items under "Disclosed, not fixed" in the audit stand | Matches the audit | The audit section holds those items; the forged-document behavior was not reproduced |
+| Hosted artifacts expire on 2026-12-29; binder `final` then refuses with `artifact_expired` before comparing bytes or history; close the milestone before that date | Confirmed for log bytes and history | Run record expiry times; in `check-milestone-binding.sh` the expiry check precedes both. Manifest and preparation-record hashes are compared earlier |
+
 ### Warnings
 
-1. **Binder `final` stops passing after 2026-12-29.** It refuses
-   `artifact_expired` from the recorded expiry date, even with unchanged
-   evidence. The receipt says a failure after a later commit reopens EVD-18, and
-   does not mention expiry. Close the milestone before then.
-2. **The receipt's limit list is shorter than the audit's.** `42-02-SUMMARY.md`
-   says the accepted limits and latent items are in the receipt. Several are only
-   in `.planning/M008-MILESTONE-AUDIT.md`, among them exit 125 for a missing
-   input under `--evidence=events` and the Unit capture validator accepting some
-   forged documents. The receipt does not link the audit.
-3. **The audit is a hashed preparation file.** Its frontmatter still reads
+1. **Close the milestone before 2026-12-29.** From that date binder `final`
+   refuses on artifact expiry and is no longer a usable check.
+2. **The audit is a hashed preparation file.** Its frontmatter still reads
    `gaps_found` with EVD-18 unsatisfied, which was right before the freeze. If the
    milestone close edits it, update its SHA-256 in `42-FREEZE.json` or `final`
    mode fails.
@@ -151,5 +153,5 @@ controls pass, and the limits are recorded.
 
 ---
 
-_Verified: 2026-12-15T03:08:22Z_
+_Verified: 2026-12-15T03:14:55Z_
 _Verifier: Claude (gsd-verifier)_

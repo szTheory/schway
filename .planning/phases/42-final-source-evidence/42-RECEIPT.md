@@ -79,8 +79,8 @@ the M008 logs above.
   listed under "Disclosed, not fixed" in `.planning/M008-MILESTONE-AUDIT.md`
   also stand.
 - The hosted artifacts expire on 2026-12-29. From then binder `final` refuses
-  with `artifact_expired` although the retained bytes are unchanged. That refusal
-  alone does not reopen EVD-18.
+  with `artifact_expired` before it compares any bytes or history, so it stops
+  being a usable check. Close the milestone before that date.
 
 No readability or developer feedback-latency improvement in the language or its
 tools was measured.
