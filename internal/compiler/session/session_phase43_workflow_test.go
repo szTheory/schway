@@ -1,6 +1,7 @@
 package session_test
 
 import (
+	"context"
 	"fmt"
 	"os"
 	"os/exec"
@@ -8,6 +9,7 @@ import (
 	"regexp"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/szTheory/schway/internal/compiler/testsupport"
 )
@@ -338,9 +340,11 @@ func TestPhase43ShardWorkflowControls(t *testing.T) {
 		t.Fatal("result step command not found")
 	}
 	for result, wantZero := range map[string]bool{"success": true, "failure": false, "skipped": false, "cancelled": false, "": false} {
-		cmd := exec.Command("sh", "-c", m[1])
+		ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
+		cmd := exec.CommandContext(ctx, "sh", "-c", m[1])
 		cmd.Env = append(os.Environ(), "CHECKS_RESULT="+result)
 		err := cmd.Run()
+		cancel()
 		if wantZero != (err == nil) {
 			t.Fatalf("CHECKS_RESULT=%q: exit error %v, want zero exit %v", result, err, wantZero)
 		}

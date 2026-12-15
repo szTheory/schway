@@ -57,13 +57,13 @@ checker="$root/scripts/check-go-shards.sh"
 module=$(go list -m)
 session_pkg=$(go list "./$session_rel")
 
-# (1) discovery: the Go tool's own listing, identifiers only, byte-sorted.
+# (1) discovery: the Go tool's own listing, identifiers only, byte-sorted. A
+# name may be listed twice because the package and its external test package
+# (session_test) each define it; one -run selector runs both, and the checker
+# keeps a failure of either, so the name is dealt once (sort -u).
 go test -list . "./$session_rel" >"$out/raw-list.txt"
-grep -E '^(Test|Fuzz|Example)[A-Za-z0-9_]*$' "$out/raw-list.txt" | LC_ALL=C sort >"$out/list.txt" || true
+grep -E '^(Test|Fuzz|Example)[A-Za-z0-9_]*$' "$out/raw-list.txt" | LC_ALL=C sort -u >"$out/list.txt" || true
 [ -s "$out/list.txt" ] || refuse empty_list "no tests listed for $session_rel"
-if [ -n "$(LC_ALL=C uniq -d "$out/list.txt")" ]; then
-	refuse duplicate_listing "$(LC_ALL=C uniq -d "$out/list.txt" | head -n 1)"
-fi
 
 # (2) this shard's session names: pinned names first, the rest by 1-based
 # sorted position among the unpinned names.

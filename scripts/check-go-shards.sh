@@ -101,11 +101,15 @@ def decode_events(path, problems, name):
 
 
 def finals(events):
-    """Last pass/fail/skip action per (package, test or '')."""
+    """Last pass/fail/skip action per (package, test or ''); a fail is never
+    overwritten, so a name defined in both the package and its external test
+    package cannot hide a failure behind the other copy's pass."""
     result = {}
     for item in events:
         if item["Action"] in FINAL and "Package" in item:
-            result[(item["Package"], item.get("Test", ""))] = item["Action"]
+            key = (item["Package"], item.get("Test", ""))
+            if result.get(key) != "fail":
+                result[key] = item["Action"]
     return result
 
 
