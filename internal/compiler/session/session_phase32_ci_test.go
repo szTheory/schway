@@ -10,26 +10,10 @@ import (
 )
 
 // phase32HostedCIEnvProblems reports missing hosted-CI env pins (D-00, D-04a).
+// Jobs are found by name (phase43Jobs), so declaration order does not matter.
 func phase32HostedCIEnvProblems(workflow string) []string {
-	var problems []string
-	cs := strings.Index(workflow, "\n  checks:\n")
-	es := strings.Index(workflow, "\n  evidence-aggregate:\n")
-	pe := strings.Index(workflow, "\n  phase26-focused:\n")
-	if cs < 0 || es < cs || pe < es {
-		return []string{"job boundaries not found"}
-	}
-	jobs := map[string]string{
-		"checks":             workflow[cs:es],
-		"evidence-aggregate": workflow[es:pe],
-	}
-	for name, job := range jobs {
-		if !strings.Contains(job, "\n      SCHWAY_REQUIRE_NATIVE: \"1\"\n") {
-			problems = append(problems, name+" lacks SCHWAY_REQUIRE_NATIVE: \"1\"")
-		}
-		if strings.Contains(job, "continue-on-error") {
-			problems = append(problems, name+" uses continue-on-error")
-		}
-	}
+	problems := phase43NativeEnvProblems(workflow)
+	_, jobs := phase43Jobs(workflow)
 	agg := jobs["evidence-aggregate"]
 	step := strings.Index(agg, "- name: scripts/verify-phase6.sh")
 	if step < 0 {
