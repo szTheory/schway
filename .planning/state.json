@@ -1,33 +1,12 @@
 {
   "contract": "1.0.0",
   "flavor": "core",
-  "milestone": "M008 — Composable Byte Scans and File Utilities",
-  "phases": [
-    {
-      "number": "39",
-      "name": "Scalar longest_line",
-      "status": "complete"
-    },
-    {
-      "number": "40",
-      "name": "Shared ScanStats and product types",
-      "status": "in_progress"
-    },
-    {
-      "number": "41",
-      "name": "Explicit file output and wc",
-      "status": "pending"
-    },
-    {
-      "number": "42",
-      "name": "Final-source evidence",
-      "status": "pending"
-    }
-  ],
+  "milestone": "M009",
+  "phases": [],
   "next": {
-    "command": "$gsd-progress --next",
-    "label": "Advance to the next step",
-    "reason": "Phase 2 of 4 · 25% · executing"
+    "command": "/gsd-discuss-phase",
+    "label": "Discuss the first phase",
+    "reason": "Project initialized — plan your first phase"
   },
-  "updated_at": "2026-10-20T01:55:06.453Z"
+  "updated_at": "2026-12-15T03:52:19.717Z"
 }

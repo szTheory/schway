@@ -6,7 +6,7 @@ status: planning
 last_updated: "2026-12-15T03:52:19.712Z"
 last_activity: 2026-12-14
 progress:
-  total_phases: 0
+  total_phases: 4
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
@@ -51,7 +51,7 @@ See: .planning/PROJECT.md (updated 2026-12-14)
 **Core value:** Give AI agents and human reviewers the shortest reliable path
 from intent to sound, reproducible evidence without wasting iteration time or
 hiding runtime costs.
-**Current focus:** Planning the next milestone (M008 shipped 2026-12-14)
+**Current focus:** M009 Honest Outcomes and Faster Feedback — Phase 43, CI feedback (M008 shipped 2026-12-14)
 
 M007 closes EVD-17 with retained39305431405/1 receipts at841a3f28/D096. Earlier M006 receipts retain their historical scope; final closeout checks preserve the M007 binding.
 
@@ -119,10 +119,28 @@ plans.
 
 ## Current Position
 
-Phase: Not started (defining requirements)
+Phase: 43 of 46 (CI feedback) — not started
 Plan: —
-Status: Defining requirements
-Last activity: 2026-12-14 — Milestone M009 started
+Status: Roadmap created; ready to discuss Phase 43
+Last activity: 2026-12-14 — M009 roadmap created (Phases 43–46, 12/12 requirements mapped)
+Progress: [░░░░░░░░░░] 0%
+
+## M009 Planning
+
+Roadmap created 2026-12-14 from the research synthesis's four-phase order.
+Requirements are in [REQUIREMENTS.md](REQUIREMENTS.md), phase detail in
+[ROADMAP.md](ROADMAP.md).
+
+| Phase | Name | Requirements |
+|-------|------|--------------|
+| 43 | CI feedback | CI-01, CI-02, CI-03, CI-04, CI-05 |
+| 44 | Honest output and exit status | EMIT-01, OUT-01, OUT-02, OUT-03 |
+| 45 | Checked programs build | BLD-01, BLD-02 |
+| 46 | Final evidence | EVD-19 |
+
+Phases 43 and 46 need hosted dispatches; pushing and dispatching need the
+user's approval at execution time. Phase directories 33–42 stay where they are.
+No new language surface or dependency.
 
 
 ## M008 activation — 2026-10-19
@@ -1295,10 +1313,10 @@ still has. Grade requirements against the tree, not the wiring diagram.
 
 ## Session Continuity
 
-Last session: 2026-12-14T21:43:53.023Z
-Stopped at: Phase 42 complete — all phases complete
+Last session: 2026-12-14
+Stopped at: M009 roadmap created
 Resume file: none
-Next action: Phase 42 is complete. Hosted run 49445076540 passed on the freeze at edb5109e and binder final mode passed (42-RECEIPT.md). EVD-18 is complete. Next is the M008 milestone audit, completion and cleanup. Until the milestone closes, keep changes under .planning/ so that binder final mode keeps passing.
+Next action: `/gsd-discuss-phase 43` (CI feedback).
 
 Routing resolution — 2026-10-10 (historical; superseded by the M006 line above): the Phase 27 routing notes below describe M005 and are complete.
 Routing resolution — 2026-10-03 (current): Phase 27 has eight of ten plans
@@ -1872,4 +1890,4 @@ dispositions are in40-CLOSEOUT.md. Preserve frozen evidence and user bytes.
 
 ## Operator Next Steps
 
-- Start the next milestone with /gsd-new-milestone
+- Discuss Phase 43 with /gsd-discuss-phase 43

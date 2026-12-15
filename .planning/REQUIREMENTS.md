@@ -20,9 +20,9 @@ hiding runtime costs.
 - [ ] **CI-04**: A contributor no longer waits for closed-milestone receipts to
   replay, and every process case and control root they ran still runs in a suite
   job.
-- [ ] **CI-05**: The maintainer can compare wall time and queue time before and
-  after from two green hosted runs. The goal is under 20 minutes wall; a miss is
-  reported, not hidden.
+- [ ] **CI-05**: The maintainer can compare wall time and queue time of two green
+  hosted runs of the new layout with run 49445076540. The goal is under 20 minutes
+  wall; a miss is reported, not hidden.
 
 ### Honest outcomes
 
@@ -79,8 +79,20 @@ hiding runtime costs.
 
 | Requirement | Phase | Status |
 |---|---|---|
+| CI-01 | Phase 43 | Pending |
+| CI-02 | Phase 43 | Pending |
+| CI-03 | Phase 43 | Pending |
+| CI-04 | Phase 43 | Pending |
+| CI-05 | Phase 43 | Pending |
+| EMIT-01 | Phase 44 | Pending |
+| OUT-01 | Phase 44 | Pending |
+| OUT-02 | Phase 44 | Pending |
+| OUT-03 | Phase 44 | Pending |
+| BLD-01 | Phase 45 | Pending |
+| BLD-02 | Phase 45 | Pending |
+| EVD-19 | Phase 46 | Pending |
 
 **Coverage:**
 - M009 requirements: 12 total
-- Mapped to phases: 0
-- Unmapped: 12
+- Mapped to phases: 12
+- Unmapped: 0
