@@ -1295,7 +1295,7 @@ still has. Grade requirements against the tree, not the wiring diagram.
 Last session: 2026-12-14T21:43:53.023Z
 Stopped at: Completed 42-01-PLAN.md
 Resume file: none
-Next action: history was rewritten on 2026-12-14 to remove a local home-directory path, which voided the first M008 freeze. Re-rehearse, re-freeze, then the developer force-pushes and dispatches CI. See HISTORY-REWRITE-2026-12-14.md. Do not change .planning/config.json before the hosted run is bound.
+Next action: history was rewritten on 2026-12-14 and M008 is frozen again (42-FREEZE.json, 42-PUSH-SCOPE.md). Do not freeze again. Waiting for the developer to force-push the listed branches and dispatch CI on phase26-validation; then run plan 42-02 Task 3. Do not change .planning/config.json before then.
 
 Routing resolution — 2026-10-10 (historical; superseded by the M006 line above): the Phase 27 routing notes below describe M005 and are complete.
 Routing resolution — 2026-10-03 (current): Phase 27 has eight of ten plans
