@@ -12,7 +12,7 @@ hiding runtime costs.
 - [ ] **CI-01**: A contributor gets race and ordinary test results from separate
   jobs on each host, and a suite job that runs without the native toolchain
   requirement fails a check.
-- [ ] **CI-02**: A contributor can read the aggregate step logs without the long
+- [x] **CI-02**: A contributor can read the aggregate step logs without the long
   control-events hex lines. CI-04 removes the only steps that print them, so no
   artifact of current source carries them; M007 and M008 are rechecked at their
   tags.
@@ -82,7 +82,7 @@ hiding runtime costs.
 | Requirement | Phase | Status |
 |---|---|---|
 | CI-01 | Phase 43 | Pending |
-| CI-02 | Phase 43 | Pending |
+| CI-02 | Phase 43 | Complete |
 | CI-03 | Phase 43 | Complete |
 | CI-04 | Phase 43 | Complete |
 | CI-05 | Phase 43 | Pending |
