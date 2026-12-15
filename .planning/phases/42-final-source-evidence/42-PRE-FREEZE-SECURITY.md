@@ -8,6 +8,7 @@ source_sha: 543e8de37ecb93b417fcbb38c992c5aa689b0d30
 codedigest: 7f224776531b89eaba53015bd3e5108238616385a7f98e522ee9de83c9f4726f
 created: "2026-12-14"
 ---
+<!-- phase42-preparation/1 kind=security source_sha=475c009596afad085cf0998f39ab8934f4cbd276 codedigest=7f224776531b89eaba53015bd3e5108238616385a7f98e522ee9de83c9f4726f disposition=secured -->
 
 # Phase 42 pre-freeze security
 

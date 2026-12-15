@@ -23,6 +23,7 @@ nyquist:
   partial_phases: ["42"]
   not_validated_phases: []
 ---
+<!-- phase42-preparation/1 kind=audit source_sha=475c009596afad085cf0998f39ab8934f4cbd276 codedigest=7f224776531b89eaba53015bd3e5108238616385a7f98e522ee9de83c9f4726f disposition=EVD-18-pending -->
 
 # M008 milestone audit
 
