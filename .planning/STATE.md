@@ -1,20 +1,16 @@
 ---
 gsd_state_version: "1.0"
-milestone: M008
-milestone_name: Composable Byte Scans and File Utilities
-status: Awaiting next milestone
-stopped_at: Phase 42 complete — all phases complete
-last_updated: "2026-12-15T03:35:55.825Z"
+milestone: M009
+milestone_name: Honest Outcomes and Faster Feedback
+status: planning
+last_updated: "2026-12-15T03:52:19.712Z"
 last_activity: 2026-12-14
-last_activity_desc: Milestone vM008 completed and archived
-state_head: 5943bc9ea1625153153e9f2b2dd89bb0c22c270a
 progress:
-  total_phases: 4
-  completed_phases: 4
-  total_plans: 14
-  completed_plans: 14
-  percent: 100
-current_phase: 42
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 ---
 
 <!-- schway-current:start -->
@@ -123,10 +119,11 @@ plans.
 
 ## Current Position
 
-Phase: Milestone vM008 complete
+Phase: Not started (defining requirements)
 Plan: —
-Status: Awaiting next milestone
-Last activity: 2026-12-14 — Milestone vM008 completed and archived
+Status: Defining requirements
+Last activity: 2026-12-14 — Milestone M009 started
+
 
 ## M008 activation — 2026-10-19
 

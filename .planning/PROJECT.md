@@ -176,7 +176,7 @@ is auto-followed. Copy-local code is preferred over new dependencies.
 
 ## Current State
 
-M008 shipped on 2026-12-14 (see above). No milestone is active. Phase
+M008 shipped on 2026-12-14 (see above). M009 is active (see below). Phase
 directories 39–42 stay at their paths because the freeze and receipt records
 bind them.
 
@@ -204,18 +204,44 @@ names. Final-source checks establish retained-byte/source consistency; they
 do not re-execute the hosted full/race suites. Human scope judgment remains
 the actual approved 38-UAT response, rather than a mechanical proof.
 
-## Next Milestone Goals
+## Current Milestone: M009 Honest Outcomes and Faster Feedback
 
-Not selected. `/gsd-new-milestone` owns the choice. Candidates, in the order the
-audit and the roadmap suggest:
+**Goal:** A program that loses its output says so, a program that `check`
+accepts builds, and the hosted loop gives an answer in about half the time.
 
-- Make native `longest_line` report a failed write.
-- Run the CI race job beside the test job and split the `session` package, which
-  dominates both. The M008 binder rejects source changes after its ingest base,
-  so make this change only after that evidence no longer needs re-checking.
-- The next program consumer named in
-  [PRODUCT-ROADMAP.md](PRODUCT-ROADMAP.md#horizons): a bounded key=value checker
-  or a named-schema JSON validator.
+**Target features:**
+- Race and ordinary tests in parallel jobs, the `session` package sharded with a
+  completeness check, and no replay of closed-milestone receipts
+- Native programs returning `U64` fail when their output cannot be written, and
+  report the right reason
+- Self-operand forms such as `y == y` build natively; the post-loop statement
+  refusal names the statement and its location
+- One same-source hosted receipt on macOS and Ubuntu
+
+No new language surface and no new dependency.
+
+## M009 Kickoff Decisions — 2026-12-14
+
+Auto-followed from three research lenses, per the standing preference for one
+recommendation over a question sequence. Sources:
+[summary](research/M009/SUMMARY.md).
+
+- **No new program.** The proposed `text_check` gate is deferred: its researcher
+  judged the check itself largely make-work, and its failing-exit statement is a
+  new core operation across about ten components. The next milestone should name
+  a consumer while M009 runs.
+- **Fix the output defect for every program.** It is not limited to
+  `longest_line`: all native `U64` programs share one `main` tail that never
+  flushes or checks stdout.
+- **Retire the historical emitted-C byte goldens** in favour of one regenerable
+  golden with a reviewed diff. Their migration claims are settled, and they would
+  otherwise turn the output fix into a large hand-edit.
+- **M008 is rechecked only at its freeze** (tag `vM008`). M009 may change source
+  and CI; the earlier condition on CI edits is met.
+- **No new milestone binder.** M009 evidence is one hosted same-source run
+  recorded in the last phase's receipt.
+- **Phase directories are not archived at this kickoff.** Tests read phases 35,
+  37 and 40 by literal path.
 
 ## M008 Kickoff Decisions — 2026-10-19
 
@@ -746,8 +772,13 @@ clarifications remain in the requirements archive):
 
 ### Active
 
-None. M008's 14 requirements are validated below. The next milestone defines a
-new REQUIREMENTS.md.
+M009 (Honest Outcomes and Faster Feedback). Atomic IDs are in
+[REQUIREMENTS.md](REQUIREMENTS.md).
+
+- [ ] Faster hosted feedback with no lost test
+- [ ] Failed output is reported, with the right reason and exit status
+- [ ] Every checked program builds; the post-loop refusal is located
+- [ ] Same-source macOS and Ubuntu evidence
 
 <details>
 <summary>Prior M006/M007 planning and phase-closeout narrative (historical)</summary>
@@ -1343,4 +1374,4 @@ witnesses in `corevalidate`, and a race-mode timeout in the `session` package on
 macOS. An earlier phase report had claimed concurrency safety from a run without
 the race detector. A concurrency claim needs a `-race` run behind it.
 
-*Last updated: 2026-12-14 after M008 closeout.*
+*Last updated: 2026-12-14 at M009 kickoff.*

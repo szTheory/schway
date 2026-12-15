@@ -1,5 +1,18 @@
 # Schway — Living Product Roadmap
 
+## M009 kickoff — 2026-12-14
+
+**Active milestone: M009 — Honest Outcomes and Faster Feedback.** It adds no
+language surface. It shortens the hosted loop, makes every native program report
+lost output, makes checked programs build, and records one two-host receipt.
+[REQUIREMENTS.md](REQUIREMENTS.md) and [ROADMAP.md](ROADMAP.md) own acceptance
+and phases; [research](research/M009/SUMMARY.md) records the choices.
+
+The next capability stays unchosen. M009 should end with a named consumer:
+`text_check` (a file-hygiene gate with a failing exit status), a bounded
+`key=value` checker or a named-schema JSON validator are the candidates, and
+none is promoted.
+
 ## Phase 42 hosted evidence — 2026-12-14
 
 One hosted attempt on the frozen M008 source passed on macOS and Ubuntu,
