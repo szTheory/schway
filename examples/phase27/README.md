@@ -69,13 +69,15 @@ development receipt, not cross-host evidence.
 
 ## Two-host evidence
 
-CI runs the driver in both the Ubuntu and macOS `evidence-aggregate` lanes and
-uploads each host's log as `phase27-receipt-<os>-<sha>`. The gate binds receipts
-to one exact revision, so there are two labeled uses.
+CI ran the driver in both the Ubuntu and macOS `evidence-aggregate` lanes and
+uploaded each host's log as `phase27-receipt-<os>-<sha>` through Phase 42. The
+receipts stay recheckable at their tags with the gate script; current CI runs
+those cases in the ordinary suite and no longer runs or uploads the driver. The
+gate binds receipts to one exact revision, so there are two labeled uses.
 
 ### Fresh CI artifacts at their commit
 
-CI uploads `phase27-receipt-macos-latest-<sha>` and
+For a commit through Phase 42, CI uploaded `phase27-receipt-macos-latest-<sha>` and
 `phase27-receipt-ubuntu-latest-<sha>`; artifacts expire after 14 days. Check
 out that `<sha>`, download both with
 `gh run download <run-id> -n phase27-receipt-macos-latest-<sha>` (and the ubuntu
