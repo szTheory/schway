@@ -62,7 +62,7 @@ surface and no new dependency. The capability order and horizons are in
 4. No job replays a closed-milestone receipt, and every process case and control root those replays ran is shown running in a suite job. (CI-04)
 5. The maintainer can compare wall time and queue time, reported separately, before (run 49445076540) and after (two green hosted runs of the new layout), against a goal of under 20 minutes wall. A miss is reported. (CI-05)
 
-**Plans**: 7/11 plans executed
+**Plans**: 7/12 plans executed
 
 Plans:
 **Wave 1**
@@ -90,13 +90,16 @@ Plans:
 - [ ] 43-08-PLAN.md — Record the missed goal in a shape the groundedness gate accepts
 
 **Wave 2** *(blocked on Wave 1 completion)*
-- [ ] 43-09-PLAN.md — Weighted shard dealing, per-mode counts and committed weights from hosted timing
+- [ ] 43-09-PLAN.md — Weighted shard dealing, per-mode counts, `weights` and `balance` subcommands
 
 **Wave 3** *(blocked on Wave 2 completion)*
-- [ ] 43-10-PLAN.md — Three race shards and two ordinary shards in the workflow, pinned and rehearsed
+- [ ] 43-10-PLAN.md — Weights from hosted timing, real-repo deal proven total, recorded projection
 
 **Wave 4** *(blocked on Wave 3 completion)*
-- [ ] 43-11-PLAN.md — Approved push and two measurement runs of the retuned layout, truthful verdict
+- [ ] 43-11-PLAN.md — Three race shards and two ordinary shards in the workflow, pinned and rehearsed
+
+**Wave 5** *(blocked on Wave 4 completion)*
+- [ ] 43-12-PLAN.md — Decision (measure, hold or amend the goal), two hosted runs on approval, truthful verdict
 
 **Notes**:
 
