@@ -1,5 +1,46 @@
 # Milestones
 
+## M008 Composable Byte Scans and File Utilities (Shipped: 2026-12-14)
+
+**Delivered:** `longest_line PATH` and `wc PATH` from one ordinary-source scan,
+on the interpreter and native engines.
+
+**Phases completed:** 4 phases (39–42), 14 plans, 38 tasks
+
+**Closeout:** override_closeout. All 14 requirements and all 4 phase
+verifications pass. Final audit `tech_debt`, with no requirement, integration or
+flow gap: [audit](milestones/vM008-MILESTONE-AUDIT.md),
+[requirements](milestones/vM008-REQUIREMENTS.md),
+[roadmap](milestones/vM008-ROADMAP.md). The user chose to close with the debt.
+
+Known verification overrides: 6 newly acknowledged, 6 carried forward from a
+prior close (see STATE.md Deferred Items).
+
+**Hosted evidence:** run 49445076540, attempt 1, freeze
+edb5109e03e4a61802e1e977b91160425060897a, codedigest
+4de8a983020827932a4e3fd6bdee074431b1131bda61381aacc3bdd4c6abb472. All four
+required jobs succeeded. The artifacts expire on 2026-12-29. The local tag is
+vM008; archival does not push it.
+
+Phase directories and the frozen pre-freeze audit keep their paths, because the
+freeze and receipt records bind them.
+
+**Key accomplishments:**
+- Ordinary-source longest_line PATH on both public engines with independent byte answers and reached delimiter/suffix controls
+- Both engines enforce exact longest_line file outcomes, while native receipts measure cleanup and two closed inventories admit the new sources.
+- Local nominal U64 products now construct, return, snapshot, and project through independently checked interpreter and C17 paths.
+- Explicit product-type imports now preserve defining-module identity through complete construction, returned module calls, projection, and independent validation.
+- Imported product returns now run through bounded file ownership, checked field projection, and post-read release, with independent peer controls and executed C17 cleanup and sanitizer evidence.
+- One ordinary-source scan now computes all four `ScanStats` fields in a scalar loop and powers the real `longest_line` owner route through direct product projection.
+- Count diagnostics now name the record and field, bound valid-field context, and explain the checked local-binding correction, with retained Glow 80-column evidence.
+- The existing shared file scan now powers a tracked `wc` program through a bounded, explicitly writing Unit route while the legacy U64 path and historical source evidence remain intact.
+- Renamed Packet routes now run through explicit Unit output, while six independent consumers enforce raw ownership, closure-effect, and bounded-work limits.
+- Independent byte oracles, actual C/Go output failures, physical discharge, and a shared scanner mutation now have source-bound local evidence.
+- Installed discovery and locatable diagnostics now lead developers to a tracked clean-checkout guide that runs `wc` and `longest_line` on both engines with exact byte and error results.
+- Refused neighbors of the Unit file route now report a located, route-naming diagnostic, and the installed surface states the real work bound and record import rule.
+
+---
+
 ## M007 Bitwise Checksum and Composable Scalar Helpers (Shipped: 2026-10-19)
 
 **Delivered:** Ordinary-source CRC-32/ISO-HDLC from a shared scalar-helper

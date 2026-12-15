@@ -2,19 +2,19 @@
 gsd_state_version: "1.0"
 milestone: M008
 milestone_name: Composable Byte Scans and File Utilities
-current_phase: 42
-status: completed
+status: Awaiting next milestone
 stopped_at: Phase 42 complete — all phases complete
-last_updated: "2026-12-15T03:17:04.268Z"
+last_updated: "2026-12-15T03:35:55.825Z"
 last_activity: 2026-12-14
-last_activity_desc: Phase 42 complete
-state_head: 571468bdcc9e2b77674726ab4f92380bd0bce0d1
+last_activity_desc: Milestone vM008 completed and archived
+state_head: 5943bc9ea1625153153e9f2b2dd89bb0c22c270a
 progress:
   total_phases: 4
   completed_phases: 4
   total_plans: 14
   completed_plans: 14
   percent: 100
+current_phase: 42
 ---
 
 <!-- schway-current:start -->
@@ -50,12 +50,12 @@ control list is parsed. Do not run project suites locally.
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-10-20)
+See: .planning/PROJECT.md (updated 2026-12-14)
 
 **Core value:** Give AI agents and human reviewers the shortest reliable path
 from intent to sound, reproducible evidence without wasting iteration time or
 hiding runtime costs.
-**Current focus:** Phase 41 — Explicit file output and wc
+**Current focus:** Planning the next milestone (M008 shipped 2026-12-14)
 
 M007 closes EVD-17 with retained39305431405/1 receipts at841a3f28/D096. Earlier M006 receipts retain their historical scope; final closeout checks preserve the M007 binding.
 
@@ -123,10 +123,10 @@ plans.
 
 ## Current Position
 
-Phase: 42
-Plan: Not started
-Status: All phases complete
-Last activity: 2026-12-14 — Phase 42 complete
+Phase: Milestone vM008 complete
+Plan: —
+Status: Awaiting next milestone
+Last activity: 2026-12-14 — Milestone vM008 completed and archived
 
 ## M008 activation — 2026-10-19
 
@@ -1269,6 +1269,12 @@ still has. Grade requirements against the tree, not the wiring diagram.
 
 | Category | Item | Status | Deferred At | Milestone |
 |----------|------|--------|-------------|-----------|
+| debug_sessions | phase40-product-diagnostics | diagnosed (acknowledged) | 2026-12-14 | M008 |
+| deferred_items | Phase 39/deferred-items.md: WINDOWS.md row 13 table and JSON mismatch | acknowledged | 2026-12-14 | M008 |
+| deferred_items | Phase 40/deferred-items.md: WINDOWS.md append rejected on the same row 13 mismatch | acknowledged | 2026-12-14 | M008 |
+| deferred_items | Phase 41/deferred-items.md: gofmt drift | acknowledged | 2026-12-14 | M008 |
+| deferred_items | Phase 41/deferred-items.md: accepted Unit-route diagnostic limits | acknowledged | 2026-12-14 | M008 |
+| deferred_items | Phase 41/deferred-items.md: accepted pre-freeze limits, including the unchecked native longest_line write | acknowledged | 2026-12-14 | M008 |
 | quick_tasks | 260928-tzu-prepare-a-public-ready-schway-repository | missing (acknowledged) | 2026-10-10 | M005 |
 | quick_tasks | 261002-4wy-regenerate-the-validation-corpus-run-rec | unknown (acknowledged) | 2026-10-10 | M005 |
 | quick_tasks | 261002-8ry-pin-the-two-measured-phase-25-groundne | unknown (acknowledged) | 2026-10-10 | M005 |
@@ -1866,3 +1872,7 @@ The fifth Phase40 plan has a named actual UAT witness; review remaining
 allocation before Unit widening. Phase42 retains final hosted evidence
 ownership. Current three-capability/seed details and scanner-warning
 dispositions are in40-CLOSEOUT.md. Preserve frozen evidence and user bytes.
+
+## Operator Next Steps
+
+- Start the next milestone with /gsd-new-milestone
